@@ -32,5 +32,29 @@ namespace CommunityHub.Application.Database.Repositories
 
             return AllCountries;
         }
+        /*
+         * Dodaje novu zemlju u bazu.
+         */
+        public Country Create(Country country)
+        {
+            using IDbConnection connection = PostgresConnection.CreateConnection();
+            IDbCommand command = connection.CreateCommand();
+            command.CommandText = @"
+                INSERT INTO country (name, label)
+                VALUES (@name, @label)
+                RETURNING id";
+            IDbDataParameter nameParam = command.CreateParameter();
+            nameParam.ParameterName = "@name";
+            nameParam.Value = country.Name;
+            command.Parameters.Add(nameParam);
+            IDbDataParameter labelParam = command.CreateParameter();
+            labelParam.ParameterName = "@label";
+            labelParam.Value = country.Label;
+            command.Parameters.Add(labelParam);
+
+            long id = Convert.ToInt64(command.ExecuteScalar());
+
+            return new Country(id, country.Name, country.Label);
+        }
     }
 }
