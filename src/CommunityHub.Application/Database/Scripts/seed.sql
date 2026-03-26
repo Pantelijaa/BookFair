@@ -29,3 +29,17 @@ INSERT INTO posts (id, title, content, created_at, user_id) VALUES
 (-18, 'Putovanje', 'Planiram putovanje na more.', '2024-01-24 12:00:00', -7),
 (-19, 'Film', 'Pogledala sam odličan film sinoć.', '2024-01-22 20:00:00', -8),
 (-20, 'Trening', 'Redovno treniram u teretani.', '2024-01-25 06:30:00', -8);
+
+INSERT INTO country (id, name, label) VALUES
+(-1, 'Srbija', 'SRB'),
+(-2, 'Hrvatska', 'HRV'),
+(-3, 'Bosna i Hercegovina', 'BIH');
+
+INSERT INTO city (id, name, country_id) VALUES
+(-1, 'Beograd', -1),
+(-2, 'Novi Sad', -1),
+(-3, 'Niš', -1),
+(-4, 'Zagreb', -2),
+(-5, 'Split', -2),
+(-6, 'Sarajevo', -3),
+(-7, 'Banja Luka', -3);
