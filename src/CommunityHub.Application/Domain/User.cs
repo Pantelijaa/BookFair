@@ -34,16 +34,6 @@ public class User
         Posts = null;
     }
 
-    public User(long id, Role role)
-    {
-        Id = id;
-        Role = role;
-        Username = "";
-        Password = "";
-        Name = "";
-        Surname = "";
-    }
-
     public void AddPost(Post post)
     {
         if (Posts == null)
