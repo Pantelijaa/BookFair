@@ -32,7 +32,7 @@ public partial class ProfileWindow : Window
         }
 
         _user = user;
-        UserInfoTextBlock.Text = $"{_user.Name} {_user.Surname} ({_user.BirthDay.ToString("dd.MM.yyyy.")})";
+        UserInfoTextBlock.Text = $"{_user.Name} {_user.Surname} ({_user.BirthDay.ToString("dd.MM.yyyy.")}) {_user.Role.ToString()}";
 
         _posts = new ObservableCollection<Post>(_user.Posts ?? []);
         PostsItemsControl.ItemsSource = _posts;

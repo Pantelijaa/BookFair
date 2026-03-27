@@ -35,6 +35,27 @@ public class UserDbRepository
         return null;
     }
 
+    public Role? GetRoleById(long userId)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT role FROM users WHERE id = @userId";
+
+        IDbDataParameter userIdParam = command.CreateParameter();
+        userIdParam.ParameterName = "@userId";
+        userIdParam.Value = userId;
+        command.Parameters.Add(userIdParam);
+
+        object? result = command.ExecuteScalar();
+        if (result != null)
+        {
+            Enum.TryParse(result.ToString(), true, out Role role);
+            return role;
+        }
+        return null;
+    }
+
     public User? GetWithPosts(long userId)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -43,7 +64,7 @@ public class UserDbRepository
         // LEFT JOIN vraća korisnika čak i ako nema objave
         // Rezultat: ako korisnik ima 3 objave, dobijamo 3 reda sa istim korisnikom
         command.CommandText = @"
-            SELECT u.id, u.username, u.password, u.name, u.surname, u.birthday,
+            SELECT u.id, u.username, u.password, u.name, u.surname, u.birthday, u.role,
                    p.id AS post_id, p.title, p.content, p.created_at
             FROM users u
             LEFT JOIN posts p ON u.id = p.user_id
@@ -77,18 +98,19 @@ public class UserDbRepository
                 string name = reader.GetString(3);
                 string surname = reader.GetString(4);
                 DateTime birthday = reader.GetDateTime(5);
+                Enum.TryParse(reader.GetString(6), true, out Role role);
 
-                user = new User(id, username, password, name, surname, birthday);
+                user = new User(id, username, password, name, surname, birthday, role);
             }
 
             // IsDBNull proverava da li je vrednost NULL u bazi
             // Ako korisnik nema objave, post_id će biti NULL
-            if (reader.IsDBNull(6)) continue;
+            if (reader.IsDBNull(7)) continue;
 
-            long postId = reader.GetInt64(6);
-            string title = reader.GetString(7);
-            string content = reader.GetString(8);
-            DateTime createdAt = reader.GetDateTime(9);
+            long postId = reader.GetInt64(7);
+            string title = reader.GetString(8);
+            string content = reader.GetString(9);
+            DateTime createdAt = reader.GetDateTime(10);
 
             Post post = new Post(postId, title, content, createdAt);
             // AddPost metoda povezuje objavu sa korisnikom

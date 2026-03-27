@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+
 namespace CommunityHub.Application.Domain;
 
 public enum Role
@@ -30,6 +32,16 @@ public class User
         BirthDay = birthDay;
         Role = role;
         Posts = null;
+    }
+
+    public User(long id, Role role)
+    {
+        Id = id;
+        Role = role;
+        Username = "";
+        Password = "";
+        Name = "";
+        Surname = "";
     }
 
     public void AddPost(Post post)

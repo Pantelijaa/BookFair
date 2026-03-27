@@ -5,7 +5,7 @@ CREATE TABLE users (
     password VARCHAR(50) NOT NULL,
     name VARCHAR(100) NOT NULL,
     surname VARCHAR(100) NOT NULL,
-    birthday DATE NOT NULL
+    birthday DATE NOT NULL,
     role user_role NOT NULL
 );
 
