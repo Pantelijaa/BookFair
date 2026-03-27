@@ -10,26 +10,13 @@ public partial class HomeWindow : Window
     {
         InitializeComponent();
         _userId = userId;
+        navframe.Navigate(new Uri("/Views/Manager/Pages/ProfilePage.xaml", UriKind.Relative));
     }
 
-    private void ProfileButton_Click(object sender, RoutedEventArgs e)
+    private void sidebar_SelectionChanged(object sender, RoutedEventArgs e)
     {
-        ProfileWindow profileWindow = new ProfileWindow(_userId);
-        profileWindow.Show();
-        this.Close();
-    }
+        var selected = sidebar.SelectedItem as NavButton;
 
-    private void LogoutButton_Click(object sender, RoutedEventArgs e)
-    {
-        LogInForm loginForm = new LogInForm();
-        loginForm.Show();
-        this.Close();
-    }
-
-    private void CountryButton_Click(object sender, RoutedEventArgs e)
-    {
-        CountryWindow countryWindow = new CountryWindow();
-        countryWindow.Show();
-        this.Close();
+        navframe.Navigate(selected.NavigationLink);
     }
 }
