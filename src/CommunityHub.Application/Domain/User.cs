@@ -1,5 +1,14 @@
 namespace CommunityHub.Application.Domain;
 
+public enum Role
+{
+    Manager,
+    Resident,
+    Coordinator,
+    Citizen,
+    Servicer
+}
+
 public class User
 {
     public long Id { get; private set; }
@@ -8,9 +17,10 @@ public class User
     public string Name { get; private set; }
     public string Surname { get; private set; }
     public DateTime BirthDay { get; private set; }
+    public Role Role { get; set; }
     public List<Post>? Posts { get; private set; }
 
-    public User(long id, string username, string password, string name, string surname, DateTime birthDay)
+    public User(long id, string username, string password, string name, string surname, DateTime birthDay, Role role)
     {
         Id = id;
         Username = username;
@@ -18,6 +28,7 @@ public class User
         Name = name;
         Surname = surname;
         BirthDay = birthDay;
+        Role = role;
         Posts = null;
     }
 
