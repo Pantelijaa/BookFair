@@ -42,14 +42,12 @@ namespace CommunityHub.Ui.Views.Manager
     ///     <MyNamespace:NavigationButton/>
     ///
     /// </summary>
-    public class NavigationButton : ListBoxItem
+    public class NavButton : ListBoxItem
     {
-        static NavigationButton()
+        static NavButton()
         {
-            DefaultStyleKeyProperty.OverrideMetadata(typeof(NavigationButton), new FrameworkPropertyMetadata(typeof(NavigationButton)));
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(NavButton), new FrameworkPropertyMetadata(typeof(NavButton)));
         }
-
-
 
         public Uri NavigationLink
         {
@@ -57,16 +55,14 @@ namespace CommunityHub.Ui.Views.Manager
             set { SetValue(NavigationLinkProperty, value); }
         }
 
-        // Using a DependencyProperty as the backing store for NavigationLink.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty NavigationLinkProperty = DependencyProperty.Register(nameof(NavigationLink), typeof(Uri), typeof(NavigationButton), new PropertyMetadata(null));
+        public static readonly DependencyProperty NavigationLinkProperty = DependencyProperty.Register(nameof(NavigationLink), typeof(Uri), typeof(NavButton), new PropertyMetadata(null));
 
         public Geometry Icon
         {
-            get { return (Geometry)GetValue(GeometryProperty); }
-            set { SetValue(GeometryProperty, value); }
+            get { return (Geometry)GetValue(IconProperty); }
+            set { SetValue(IconProperty, value); }
         }
 
-        // Using a DependencyProperty as the backing store for NavigationLink.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty GeometryProperty = DependencyProperty.Register(nameof(Icon), typeof(Geometry), typeof(NavigationButton), new PropertyMetadata(null));
+        public static readonly DependencyProperty IconProperty = DependencyProperty.Register(nameof(Icon), typeof(Geometry), typeof(NavButton), new PropertyMetadata(null));
     }
 }

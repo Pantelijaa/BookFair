@@ -3,10 +3,20 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager"
         mc:Ignorable="d"
         Title="Početna" Height="750" Width="430"
         WindowStartupLocation="CenterScreen">
     <Grid>
-
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="30"/>
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <ListBox x:Name="sidebar" Margin="0, 50, 0, 50" BorderThickness="0" Grid.Column="0">
+            <local:NavButton Margin="3" Padding="6" Icon="M 440-120 v -320 H 120 v -80 h 320 v -320 h 80 v 320 h 320 v 80 H 520 v 320 h -80 Z"/>
+            <local:NavButton Margin="3" Padding="6" Icon="M 520-600 v -240 h 320 v 240 H 520 Z M 120-440 v -400 h 320 v 400 H 120 Z m 400 320 v -400 h 320 v 400 H 520 Z m -400 0 v -240 h 320 v 240 H 120 Z m 80-400 h 160 v -240 H 200 v 240 Z m 400 320 h 160 v -240 H 600 v 240 Z m 0-480 h 160 v -80 H 600 v 80 Z M 200-200 h 160 v -80 H 200 v 80 Z m 160-320 Z m 240-160 Z m 0 240 Z M 360-280 Z"/>
+        </ListBox>
+        
+        <Frame Grid.Column="1" x:Name="navframe" Background="#e9ecef"/>
     </Grid>
 </Window>
