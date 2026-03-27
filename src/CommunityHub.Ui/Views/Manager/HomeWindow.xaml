@@ -7,13 +7,6 @@
         Title="Početna" Height="750" Width="430"
         WindowStartupLocation="CenterScreen">
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="50"/>
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
 
-        <Grid.Column>
-            
-        </Grid.Column>
     </Grid>
 </Window>
