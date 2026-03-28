@@ -9,14 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Images\burger_menu.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Images\burger_menu.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\CommunityHub.Application\CommunityHub.Application.csproj" />
   </ItemGroup>
 
