@@ -14,7 +14,7 @@ namespace CommunityHub.Application.Database.Repositories
         public List<Country> GetAll()
         {
             using IDbConnection connection = PostgresConnection.CreateConnection();
-            List<Country> AllCountries = new List<Country>();
+            List<Country> allCountries = new List<Country>();
 
             IDbCommand command = connection.CreateCommand();
             command.CommandText = "SELECT id, name, label FROM country";
@@ -27,11 +27,54 @@ namespace CommunityHub.Application.Database.Repositories
                 string name = reader.GetString(1);
                 string label = reader.GetString(2);
 
-                AllCountries.Add(new Country(id, name, label));
+                allCountries.Add(new Country(id, name, label));
             }
 
-            return AllCountries;
+            return allCountries;
         }
+        /// <summary>
+        /// Vraca sve pojave zemalja u bazi zajedno sa njihovim gradovima.
+        /// </summary>
+        /// <returns></returns>
+        public List<Country> GetAllWithCities()
+        {
+            using IDbConnection connection = PostgresConnection.CreateConnection();
+            List<Country> allCountries = new List<Country>();
+
+            IDbCommand command = connection.CreateCommand();
+            command.CommandText = @"
+                SELECT cntry.id, cntry.name, cntry.label, cty.id, cty.name
+                FROM country cntry 
+                LEFT JOIN city cty ON cntry.id = cty.country_id
+                ORDER BY cntry.id";
+
+            using IDataReader reader = command.ExecuteReader();
+            Country? currentCountry = null;
+
+            while (reader.Read())
+            {
+                long countryId = reader.GetInt64(0);
+                string countryName = reader.GetString(1);
+                string countryLabel = reader.GetString(2);
+
+                if (currentCountry == null || currentCountry.Id != countryId)
+                {
+                    currentCountry = new Country(countryId, countryName, countryLabel);
+                    allCountries.Add(currentCountry);
+                }
+
+                if (!reader.IsDBNull(3))
+                {
+                    long cityId = reader.GetInt64(3);
+                    string cityName = reader.GetString(4);
+                    City city = new City(cityId, cityName, currentCountry);
+                    currentCountry.AddCity(city);
+                }
+            }
+
+            return allCountries;
+        }
+
         /*
          * Dodaje novu zemlju u bazu.
          */

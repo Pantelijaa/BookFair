@@ -26,5 +26,16 @@ namespace CommunityHub.Application.Domain
             Label = label;
             Cities = null;
         }
+
+        public void AddCity(City city)
+        {
+            if (Cities == null)
+            {
+                Cities = new List<City>();
+            }
+
+            Cities.Add(city);
+            city.Country = this;
+        }
     }
 }

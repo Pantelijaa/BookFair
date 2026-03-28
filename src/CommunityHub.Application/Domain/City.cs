@@ -8,7 +8,7 @@ namespace CommunityHub.Application.Domain
     {
         public long Id { get; private set; }
         public string Name { get; private set; }
-        public Country Country { get; private set; }
+        public Country Country { get; internal set; }
 
         public City(long id, string name, Country country)
         {

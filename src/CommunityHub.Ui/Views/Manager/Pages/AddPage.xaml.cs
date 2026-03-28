@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using CommunityHub.Application.Domain;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -13,6 +14,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using CommunityHub.Application.Database.Repositories;
+
+using System.Collections.ObjectModel;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -22,9 +26,13 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     public partial class AddPage : Page
     {
         private static readonly Regex _numberOnly = new Regex("^[0-9]+");
+        private readonly CountryDbRepository _countryRepository;
+        private readonly ObservableCollection<Country> _countries;
         public AddPage()
         {
             InitializeComponent();
+            _countryRepository = new CountryDbRepository();
+            _countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
         }
 
         /// <summary>
@@ -84,6 +92,10 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             }
         }
 
+        /// <summary>
+        /// Generate new TextBox for room number
+        /// </summary>
+        /// <param name="parentPanel">Panel where TextBox will be docked</param>
         private void AddRoomTextBox(Panel parentPanel)
         {
             var textBox = new TextBox { Width = 25, Margin = new Thickness(0, 0, 5, 5) };
@@ -115,6 +127,9 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             }
         }
 
+        /// <summary>
+        /// Manages selection of mulitple images and displays them in gallery.
+        /// </summary>
         private void SelectMultipleImagesButton_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog openFileDialog = new OpenFileDialog
@@ -144,7 +159,15 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                     }
                 }
                 ImageGalleryControl.ItemsSource = images;
+                ImageGalleryBorder.Visibility = Visibility.Visible;
             }
+        }
+
+        private void RegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+            string streetName = StreetNameTextBox.Text;
+            int streetNumber = Convert.ToInt32(StreetNumberTextBox.Text);
+
         }
     }
 }
