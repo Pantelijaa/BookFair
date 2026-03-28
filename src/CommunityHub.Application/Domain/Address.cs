@@ -6,11 +6,11 @@ namespace CommunityHub.Application.Domain
 {
     public class Address
     {
-        public int Id { get; private set; }
+        public long Id { get; private set; }
         public string Street { get; private set; }
         public int Number { get; private set; }
 
-        public Address(int id, string street, int number)
+        public Address(long id, string street, int number)
         {
             Id = id;
             Street = street;
