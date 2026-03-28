@@ -7,9 +7,10 @@
       mc:Ignorable="d" 
       d:DesignHeight="700" d:DesignWidth="400"
       Title="AddPage">
-
-    <Grid>
+    <ScrollViewer>
+        <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
@@ -41,11 +42,33 @@
                 <TextBlock TextWrapping="Wrap" Text="Number of floors: " Margin="0,0,5,0"/>
                 <TextBox x:Name="NumberOfFloorsTextBox" Width="25" PreviewTextInput="NumberTextInput_PreviewTextInput" PreviewKeyDown="NumberTextInput_PreviewKeyDown" DataObject.Pasting="NumberTextInput_Pasting" TextChanged="NumberOfFloorsTextBox_TextChanged"/>
             </StackPanel>
-
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="20,0,0,20">
-            <StackPanel x:Name="FloorsPanel" Orientation="Vertical" MaxWidth="350" HorizontalAlignment="Left"/>
-        </ScrollViewer>
-    </Grid>
+        
+        <StackPanel Grid.Row="1" x:Name="FloorsPanel" Orientation="Vertical" MaxWidth="350" HorizontalAlignment="Left" Margin="20,0,0,20"/>
+
+            <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Left" Margin="20,0,0,20">
+                <Button Content="Select Images"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Click="SelectMultipleImagesButton_Click"/>
+                <ItemsControl x:Name="ImageGalleryControl">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel IsItemsHost="True" Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Image Source="{Binding}"
+                               Width="100"
+                               Height="100"
+                               Margin="5"
+                               Stretch="UniformToFill"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
 </Page>

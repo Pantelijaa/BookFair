@@ -1,5 +1,7 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -110,6 +112,38 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             else if (string.IsNullOrEmpty(textBox.Text) && !isLast)
             {
                 panel.Children.Remove(textBox);
+            }
+        }
+
+        private void SelectMultipleImagesButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Multiselect = true,
+                Filter = "Image files (*.png;*.jpeg;*.jpg;*.gif;*.bmp)|*.png;*.jpeg;*.jpg;*.gif;*.bmp",
+                Title = "Select Images"
+            };
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                List<BitmapImage> images = new List<BitmapImage>();
+                foreach (string filepath in openFileDialog.FileNames)
+                {
+                    try
+                    {
+                        BitmapImage bitmap = new BitmapImage();
+                        bitmap.BeginInit();
+                        bitmap.UriSource = new Uri(filepath);
+                        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                        bitmap.EndInit();
+                        images.Add(bitmap);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Error loading image: {ex.Message}");
+                    }
+                }
+                ImageGalleryControl.ItemsSource = images;
             }
         }
     }
