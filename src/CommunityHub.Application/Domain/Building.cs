@@ -8,5 +8,6 @@ namespace CommunityHub.Application.Domain
     {
         public long Id { get; private set; }
         public Address Address { get; private set; }
+        public Neighborhood Neighborhood { get; private set; }
     }
 }
