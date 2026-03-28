@@ -50,3 +50,22 @@ INSERT INTO street (id, name, number) VALUES
 (-3, 'Nemanjina', 20),
 (-4, 'Ilica', 30),
 (-5, 'Obala', 15);
+
+INSERT INTO neighborhood (id, name, city_id) VALUES
+(-1, 'Vračar', -1),
+(-2, 'Stari Grad', -1),
+(-3, 'Novi Beograd', -1),
+(-4, 'Petrovaradin', -2),
+(-5, 'Centar', -2),
+(-6, 'Medijana', -3),
+(-7, 'Centar', -4),
+(-8, 'Gripe', -5),
+(-9, 'Centar', -6),
+(-10, 'Banjalučka Pivara', -7);
+
+INSERT INTO building (id, address_id, neighborhood_id, city_id, number_of_floors, floor_flats, path_to_images) VALUES
+(-1, -1, -1, -1, 3, '[[1, 2], [3, 4], [5]]', '{"path/to/image1.jpg", "path/to/image2.jpg"}'),
+(-2, -2, -2, -1, 3, '[[1, 2], [3], [4, 5]]', '{"path/to/image3.jpg", "path/to/image4.jpg"}'),
+(-3, -3, -3, -1, 3, '[[1], [2, 3], [4]]', '{"path/to/image5.jpg", "path/to/image6.jpg"}'),
+(-4, -4, -4, -2, 3, '[[1], [2], [3]]', '{"path/to/image7.jpg", "path/to/image8.jpg"}'),
+(-5, -5, -5, -2, 4, '[[1], [2], [3], [4]]', '{"path/to/image9.jpg", "path/to/image10.jpg"}');
