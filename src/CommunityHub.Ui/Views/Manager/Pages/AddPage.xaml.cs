@@ -53,8 +53,64 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                     e.CancelCommand();
                 }
             }
-            
+
         }
 
+        /// <summary>
+        /// Change avaialbe floor inputs based on number of floors input.
+        /// </summary>
+        private void NumberOfFloorsTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (FloorsPanel == null) return;
+            FloorsPanel.Children.Clear();
+            if (int.TryParse(NumberOfFloorsTextBox.Text, out int floors) && floors > 0)
+            {
+                for (int i = 0; i < floors; i++)
+                {
+                    var floorPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+
+                    var textBlock = new TextBlock { Text = $"Floor {i + 1}: ", VerticalAlignment = VerticalAlignment.Top, Width = 100, Margin = new Thickness(0, 0, 10, 0) };
+                    floorPanel.Children.Add(textBlock);
+
+                    var roomsPanel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = 200 };
+                    floorPanel.Children.Add(roomsPanel);
+
+                    AddRoomTextBox(roomsPanel);
+
+                    FloorsPanel.Children.Add(floorPanel);
+                }
+            }
+        }
+
+        private void AddRoomTextBox(Panel parentPanel)
+        {
+            var textBox = new TextBox { Width = 25, Margin = new Thickness(0, 0, 5, 5) };
+            textBox.PreviewTextInput += NumberTextInput_PreviewTextInput;
+            textBox.PreviewKeyDown += NumberTextInput_PreviewKeyDown;
+            DataObject.AddPastingHandler(textBox, NumberTextInput_Pasting);
+            textBox.TextChanged += RoomTextBox_TextChanged;
+            parentPanel.Children.Add(textBox);
+        }
+
+        private void RoomTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var textBox = sender as TextBox;
+            if (textBox == null) return;
+
+            var panel = textBox.Parent as Panel;
+            if (panel == null) return;
+
+            int index = panel.Children.IndexOf(textBox);
+            bool isLast = index == panel.Children.Count - 1;
+
+            if (!string.IsNullOrEmpty(textBox.Text) && isLast)
+            {
+                AddRoomTextBox(panel);
+            }
+            else if (string.IsNullOrEmpty(textBox.Text) && !isLast)
+            {
+                panel.Children.Remove(textBox);
+            }
+        }
     }
 }
