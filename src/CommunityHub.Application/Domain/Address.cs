@@ -4,23 +4,23 @@ using System.Text;
 
 namespace CommunityHub.Application.Domain
 {
-    public class Street
+    public class Address
     {
         public int Id { get; private set; }
-        public string Name { get; private set; }
+        public string Street { get; private set; }
         public int Number { get; private set; }
 
-        public Street(int id, string name, int number)
+        public Address(int id, string street, int number)
         {
             Id = id;
-            Name = name;
+            Street = street;
             Number = number;
         }
 
-        public Street(string name, int number)
+        public Address(string street, int number)
         {
             Id = 0;
-            Name = name;
+            Street = street;
             Number = number;
         }
 
