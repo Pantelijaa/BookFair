@@ -3,7 +3,7 @@ using System.Windows;
 using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
 
-namespace CommunityHub.Ui.Views;
+namespace CommunityHub.Ui.Views.Coordinator;
 
 public partial class ProfileWindow : Window
 {

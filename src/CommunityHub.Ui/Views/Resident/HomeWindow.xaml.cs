@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace CommunityHub.Ui.Views;
+namespace CommunityHub.Ui.Views.Resident;
 
 public partial class HomeWindow : Window
 {

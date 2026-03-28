@@ -30,27 +30,31 @@ public partial class LogInForm : Window
                     MessageBox.Show("Dobrodošli, menadžeru!");
                     Manager.HomeWindow managerHomeWindow = new Manager.HomeWindow(userId.Value);
                     managerHomeWindow.Show();
-                    this.Close();
-                    return;
                     break;
                 case Role.Resident:
                     MessageBox.Show("Dobrodošli, stanovniče!");
+                    Resident.HomeWindow residentHomeWindow = new Resident.HomeWindow(userId.Value);
+                    residentHomeWindow.Show();
                     break;
                 case Role.Coordinator:
                     MessageBox.Show("Dobrodošli, koordinatoru!");
+                    Coordinator.HomeWindow coordinatorHomeWindow = new Coordinator.HomeWindow(userId.Value);
+                    coordinatorHomeWindow.Show();
                     break;
                 case Role.Citizen:
                     MessageBox.Show("Dobrodošli, građanine!");
+                    Citizen.HomeWindow citizenHomeWindow = new Citizen.HomeWindow(userId.Value);
+                    citizenHomeWindow.Show();
                     break;
                 case Role.Servicer:
                     MessageBox.Show("Dobrodošli, serviseru!");
+                    Servicer.HomeWindow servicerHomeWindow = new Servicer.HomeWindow(userId.Value);
+                    servicerHomeWindow.Show();
                     break;
                 default:
                     MessageBox.Show("Dobrodošli!");
                     break;
             }
-            HomeWindow homeWindow = new HomeWindow(userId.Value);
-            homeWindow.Show();
             this.Close();
         }
         else
