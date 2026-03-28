@@ -27,6 +27,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     {
         private static readonly Regex _numberOnly = new Regex("^[0-9]+");
         private readonly CountryDbRepository _countryRepository;
+        private readonly NeighborhoodDbRepository _neighborhoodRepository;
 
         private ObservableCollection<Country> _countries;
         public ObservableCollection<Country> Countries
@@ -56,10 +57,25 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             set { _selectedCity = value; OnPropertyChanged(nameof(SelectedCity)); }
         }
 
+        private ObservableCollection<Neighborhood> _neighborhoods;
+        public ObservableCollection<Neighborhood> Neighborhoods
+        {
+            get => _neighborhoods;
+            set { _neighborhoods = value; OnPropertyChanged(nameof(Neighborhoods)); }
+        }
+
+        private Neighborhood _selectedNeighborhood;
+        public Neighborhood SelectedNeighborhood
+        {
+            get => _selectedNeighborhood;
+            set { _selectedNeighborhood = value; OnPropertyChanged(nameof(SelectedNeighborhood)); }
+        }
+
         public AddPage()
         {
             InitializeComponent();
             _countryRepository = new CountryDbRepository();
+            _neighborhoodRepository = new NeighborhoodDbRepository();
             Countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
             this.DataContext = this;
         }
@@ -208,10 +224,26 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         private void CountryComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!CityComboBox.IsEnabled)
-            {
                 CityComboBox.IsEnabled = true;
-            }
             Cities = new ObservableCollection<City>(SelectedCountry.Cities ?? new List<City>());
+        }
+
+        private void CityComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!NeighborhoodComboBox.IsEnabled)
+                NeighborhoodComboBox.IsEnabled = true;
+            if (SelectedCity != null)
+            {
+                Neighborhoods = new ObservableCollection<Neighborhood>(_neighborhoodRepository.GetNeighborhoodsByCityId(_selectedCity.Id));
+
+            }
+            // Triggers when Neighborhood is selected but City is deselected by changing Country. In that case, disable Neighborhood selection and clear selected neighborhood.
+            else
+            {
+                NeighborhoodComboBox.IsEnabled = false;
+                SelectedNeighborhood = null;
+            }
+            
         }
     }
 }
