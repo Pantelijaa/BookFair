@@ -15,24 +15,59 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using CommunityHub.Application.Database.Repositories;
-
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
     /// <summary>
     /// Interaction logic for AddPage.xaml
     /// </summary>
-    public partial class AddPage : Page
+    public partial class AddPage : Page, INotifyPropertyChanged
     {
         private static readonly Regex _numberOnly = new Regex("^[0-9]+");
         private readonly CountryDbRepository _countryRepository;
-        private readonly ObservableCollection<Country> _countries;
+
+        private ObservableCollection<Country> _countries;
+        public ObservableCollection<Country> Countries
+        {
+            get => _countries;
+            set { _countries = value; OnPropertyChanged(nameof(Countries)); }
+        }
+
+        private Country _selectedCountry;
+        public Country SelectedCountry
+        {
+            get => _selectedCountry;
+            set { _selectedCountry = value; OnPropertyChanged(nameof(SelectedCountry)); }
+        }
+
+        private ObservableCollection<City> _cities;
+        public ObservableCollection<City> Cities
+        {
+            get => _cities;
+            set { _cities = value; OnPropertyChanged(nameof(Cities)); }
+        }
+
+        private City _selectedCity;
+        public City SelectedCity
+        {
+            get => _selectedCity;
+            set { _selectedCity = value; OnPropertyChanged(nameof(SelectedCity)); }
+        }
+
         public AddPage()
         {
             InitializeComponent();
             _countryRepository = new CountryDbRepository();
-            _countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
+            Countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
+            this.DataContext = this;
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected virtual void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
         /// <summary>
@@ -168,6 +203,15 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             string streetName = StreetNameTextBox.Text;
             int streetNumber = Convert.ToInt32(StreetNumberTextBox.Text);
 
+        }
+
+        private void CountryComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!CityComboBox.IsEnabled)
+            {
+                CityComboBox.IsEnabled = true;
+            }
+            Cities = new ObservableCollection<City>(SelectedCountry.Cities ?? new List<City>());
         }
     }
 }
