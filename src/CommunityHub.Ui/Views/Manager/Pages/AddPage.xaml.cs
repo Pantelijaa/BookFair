@@ -218,8 +218,38 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             string streetName = StreetNameTextBox.Text;
             int streetNumber = Convert.ToInt32(StreetNumberTextBox.Text);
+            Address address = new Address(streetName, streetNumber);
+            Neighborhood neighborhood = SelectedNeighborhood;
+            City city = SelectedCity;
+            int numberOfFloors = Convert.ToInt32(NumberOfFloorsTextBox.Text);
+            List<List<int>> floorsAndRooms = ExtractRoomsFromFloorsPanel();
+
 
         }
+
+        private List<List<int>> ExtractRoomsFromFloorsPanel()
+        {
+            List<List<int>> floorsAndRooms = new List<List<int>>();
+            if (FloorsPanel != null)
+            {
+                foreach (StackPanel floorPanel in FloorsPanel.Children)
+                {
+                    List<int> roomsOnFloor = new List<int>();
+                    if (floorPanel.Children.Count > 1 && floorPanel.Children[1] is WrapPanel roomsPanel)
+                    {
+                        foreach (var child in roomsPanel.Children)
+                        {
+                            if (child is TextBox textBox && int.TryParse(textBox.Text, out int roomNumber))
+                            {
+                                roomsOnFloor.Add(roomNumber);
+                            }
+                        }
+                    }
+                    floorsAndRooms.Add(roomsOnFloor);
+                }
+            }
+            return floorsAndRooms;
+        }   
 
         private void CountryComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
