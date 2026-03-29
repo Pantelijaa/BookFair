@@ -71,6 +71,8 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             set { _selectedNeighborhood = value; OnPropertyChanged(nameof(SelectedNeighborhood)); }
         }
 
+        private List<string> _selectedImagePaths = new List<string>();
+
         public AddPage()
         {
             InitializeComponent();
@@ -193,6 +195,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             if (openFileDialog.ShowDialog() == true)
             {
                 List<BitmapImage> images = new List<BitmapImage>();
+                _selectedImagePaths.Clear();
                 foreach (string filepath in openFileDialog.FileNames)
                 {
                     try
@@ -203,6 +206,9 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                         bitmap.CacheOption = BitmapCacheOption.OnLoad;
                         bitmap.EndInit();
                         images.Add(bitmap);
+
+                        string relativePath = System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filepath);
+                        _selectedImagePaths.Add(relativePath);
                     }
                     catch (Exception ex)
                     {
@@ -223,7 +229,8 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             City city = SelectedCity;
             int numberOfFloors = Convert.ToInt32(NumberOfFloorsTextBox.Text);
             List<List<int>> floorsAndRooms = ExtractRoomsFromFloorsPanel();
-
+            List<string> imagePaths = _selectedImagePaths;
+            Building building = new Building(address, neighborhood, city, numberOfFloors, floorsAndRooms, imagePaths);
 
         }
 
