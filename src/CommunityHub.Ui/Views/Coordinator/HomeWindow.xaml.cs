@@ -26,10 +26,4 @@ public partial class HomeWindow : Window
         this.Close();
     }
 
-    private void CountryButton_Click(object sender, RoutedEventArgs e)
-    {
-        CountryWindow countryWindow = new CountryWindow();
-        countryWindow.Show();
-        this.Close();
-    }
 }

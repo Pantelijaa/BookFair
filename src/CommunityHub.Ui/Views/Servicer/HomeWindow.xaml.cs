@@ -19,17 +19,5 @@ public partial class HomeWindow : Window
         this.Close();
     }
 
-    private void LogoutButton_Click(object sender, RoutedEventArgs e)
-    {
-        LogInForm loginForm = new LogInForm();
-        loginForm.Show();
-        this.Close();
-    }
 
-    private void CountryButton_Click(object sender, RoutedEventArgs e)
-    {
-        CountryWindow countryWindow = new CountryWindow();
-        countryWindow.Show();
-        this.Close();
-    }
 }
