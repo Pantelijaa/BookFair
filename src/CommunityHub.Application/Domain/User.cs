@@ -4,9 +4,9 @@ namespace CommunityHub.Application.Domain;
 
 public enum Role
 {
-    Manager,
+    BuildingManager,
     Resident,
-    Coordinator,
+    NeighborhoodCoordinator,
     Citizen,
     Servicer
 }

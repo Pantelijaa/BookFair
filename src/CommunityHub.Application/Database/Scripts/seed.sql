@@ -1,10 +1,10 @@
 INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
-(-1, 'marko', 'marko123', 'Marko', 'Marković', '2000-05-15', 'manager'),
-(-2, 'ana', 'ana123', 'Ana', 'Anić', '1998-08-22', 'manager'),
+(-1, 'marko', 'marko123', 'Marko', 'Marković', '2000-05-15', 'building_manager'),
+(-2, 'ana', 'ana123', 'Ana', 'Anić', '1998-08-22', 'building_manager'),
 (-3, 'petar', 'petar123', 'Petar', 'Petrović', '2001-03-10', 'resident'),
 (-4, 'jovana', 'jovana123', 'Jovana', 'Jovanović', '1999-11-30', 'resident'),
-(-5, 'stefan', 'stefan123', 'Stefan', 'Stefanović', '2002-01-25', 'coordinator'),
-(-6, 'milica', 'milica123', 'Milica', 'Milić', '2000-07-08', 'coordinator'),
+(-5, 'stefan', 'stefan123', 'Stefan', 'Stefanović', '2002-01-25', 'neighborhood_coordinator'),
+(-6, 'milica', 'milica123', 'Milica', 'Milić', '2000-07-08', 'neighborhood_coordinator'),
 (-7, 'nikola', 'nikola123', 'Nikola', 'Nikolić', '1997-12-18', 'citizen'),
 (-8, 'ivana', 'ivana123', 'Ivana', 'Ivanović', '2001-09-05', 'servicer');
 

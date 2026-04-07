@@ -26,7 +26,7 @@ public partial class LogInForm : Window
         {
             switch (role)
             {
-                case Role.Manager:
+                case Role.BuildingManager:
                     MessageBox.Show("Dobrodošli, menadžeru!");
                     Manager.HomeWindow managerHomeWindow = new Manager.HomeWindow(userId.Value);
                     managerHomeWindow.Show();
