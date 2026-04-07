@@ -63,9 +63,36 @@ INSERT INTO neighborhood (id, name, city_id) VALUES
 (-9, 'Centar', -6),
 (-10, 'Banjalučka Pivara', -7);
 
-INSERT INTO building (id, address_id, neighborhood_id, city_id, number_of_floors, floor_flats, path_to_images) VALUES
-(-1, -1, -1, -1, 3, '[[1, 2], [3, 4], [5]]', '{"path/to/image1.jpg", "path/to/image2.jpg"}'),
-(-2, -2, -2, -1, 3, '[[1, 2], [3], [4, 5]]', '{"path/to/image3.jpg", "path/to/image4.jpg"}'),
-(-3, -3, -3, -1, 3, '[[1], [2, 3], [4]]', '{"path/to/image5.jpg", "path/to/image6.jpg"}'),
-(-4, -4, -4, -2, 3, '[[1], [2], [3]]', '{"path/to/image7.jpg", "path/to/image8.jpg"}'),
-(-5, -5, -5, -2, 4, '[[1], [2], [3], [4]]', '{"path/to/image9.jpg", "path/to/image10.jpg"}');
+INSERT INTO building(id, manager_id, address_id, neighborhood_id, city_id, number_of_floors) VALUES
+(-1, -1, -1, -1, -1, 2),
+(-2, -2, -2, -2, -1, 3),
+(-3, -1, -3, -3, -1, 3),
+(-4, -2, -4, -4, -2, 4);
+
+INSERT INTO floor (id, building_id, floor_number) VALUES
+(-1, -1, 1),
+(-2, -1, 2),
+(-3, -2, 1),
+(-4, -2, 2),
+(-5, -2, 3),
+(-6, -3, 1),
+(-7, -3, 2),
+(-8, -3, 3),
+(-9, -4, 1),
+(-10, -4, 2),
+(-11, -4, 3),
+(-12, -4, 4);
+
+INSERT INTO apartment(id, floor_id, apartment_number) VALUES
+(-1, -1, 101),
+(-2, -1, 102),
+(-3, -2, 201),
+(-4, -2, 202),
+(-5, -3, 301),
+(-6, -3, 302),
+(-7, -4, 401),
+(-8, -4, 402),
+(-9, -5, 501),
+(-10, -5, 502),
+(-11, -6, 601),
+(-12, -6, 602);
