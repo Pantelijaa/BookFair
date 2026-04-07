@@ -10,8 +10,8 @@ namespace CommunityHub.Application.Database.Repositories
             IDbCommand command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = @"
-                INSERT INTO apartment (floor_id, apartment_number)
-                VALUES (@floor_id, @apartment_number);";
+                INSERT INTO apartment (floor_id, number)
+                VALUES (@floor_id, @number);";
 
             IDbDataParameter floorIdParam = command.CreateParameter();
             floorIdParam.ParameterName = "@floor_id";
@@ -19,7 +19,7 @@ namespace CommunityHub.Application.Database.Repositories
             command.Parameters.Add(floorIdParam);
 
             IDbDataParameter apartmentNumberParam = command.CreateParameter();
-            apartmentNumberParam.ParameterName = "@apartment_number";
+            apartmentNumberParam.ParameterName = "@number";
             apartmentNumberParam.Value = apt.Number;
             command.Parameters.Add(apartmentNumberParam);
 

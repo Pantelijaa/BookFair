@@ -44,7 +44,7 @@ INSERT INTO city (id, name, country_id) VALUES
 (-6, 'Sarajevo', -3),
 (-7, 'Banja Luka', -3);
 
-INSERT INTO address (id, name, number) VALUES
+INSERT INTO address (id, street, number) VALUES
 (-1, 'Knez Mihailova', 10),
 (-2, 'Bulevar Kralja Aleksandra', 50),
 (-3, 'Nemanjina', 20),

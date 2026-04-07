@@ -6,7 +6,7 @@ namespace CommunityHub.Application.Domain
 {
     public class Address
     {
-        public long Id { get; private set; }
+        public long Id { get; set; }
         public string Street { get; private set; }
         public int Number { get; private set; }
 

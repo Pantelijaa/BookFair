@@ -10,7 +10,7 @@ namespace CommunityHub.Application.Database.Repositories
             IDbCommand imgCmd = connection.CreateCommand();
             imgCmd.Transaction = transaction;
             imgCmd.CommandText = @"
-                INSERT INTO builing_image (building_id, url)
+                INSERT INTO building_image (building_id, url)
                 VALUES (@building_id, @url);";
             
             IDbDataParameter buildingIdParam = imgCmd.CreateParameter();

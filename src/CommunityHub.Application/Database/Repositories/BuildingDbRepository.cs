@@ -56,6 +56,12 @@ namespace CommunityHub.Application.Database.Repositories
             {
                 IDbCommand command = connection.CreateCommand();
                 command.Transaction = transaction;
+
+                /* First insert new address so we know ID for table linking
+                   Alternative: Put buidling refference in address table
+                 */
+                building.Address.Id =  InsertAddress(building.Address, connection, transaction);
+
                 command.CommandText = @"
                     INSERT INTO building (manager_id, address_id, neighborhood_id, city_id, number_of_floors)
                     VALUES (@managerId, @addressId, @neighborhoodId, @cityId, @numberOfFloors)
@@ -124,6 +130,12 @@ namespace CommunityHub.Application.Database.Repositories
             {
                 _buildingImageDbRepository.Insert(img, buildingId, connection, transaction);
             }
+        }
+
+        private long InsertAddress(Address address, IDbConnection connection, IDbTransaction transaction)
+        {
+            long addressId = _addressDbRepository.Insert(address, connection, transaction);
+            return addressId;
         }
     }
 }

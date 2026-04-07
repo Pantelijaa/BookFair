@@ -9,6 +9,28 @@ namespace CommunityHub.Application.Database.Repositories
     public class AddressDbRepository
     {
 
+        public long Insert(Address address, IDbConnection connection, IDbTransaction transaction)
+        {
+            IDbCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = @"
+                INSERT INTO address (street, number)
+                VALUES (@street, @number)
+                RETURNING id;";
+
+            IDbDataParameter NameParam = command.CreateParameter();
+            NameParam.ParameterName = "@street";
+            NameParam.Value = address.Street;
+            command.Parameters.Add(NameParam);
+
+            IDbDataParameter floorNumberParam = command.CreateParameter();
+            floorNumberParam.ParameterName = "@number";
+            floorNumberParam.Value = address.Number;
+            command.Parameters.Add(floorNumberParam);
+
+            return Convert.ToInt64(command.ExecuteScalar());
+        }
+
         public Address? GetById(long id)
         {
             using IDbConnection connection = PostgresConnection.CreateConnection();

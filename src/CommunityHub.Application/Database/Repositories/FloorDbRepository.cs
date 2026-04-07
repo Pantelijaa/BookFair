@@ -11,8 +11,8 @@ namespace CommunityHub.Application.Database.Repositories
             IDbCommand command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = @"
-                INSERT INTO floor (building_id, floor_number)
-                VALUES (@building_id, @floor_number)
+                INSERT INTO floor (building_id, number)
+                VALUES (@building_id, @number)
                 RETURNING id;";
             
             IDbDataParameter buildingIdParam = command.CreateParameter();
@@ -21,7 +21,7 @@ namespace CommunityHub.Application.Database.Repositories
             command.Parameters.Add(buildingIdParam);
 
             IDbDataParameter floorNumberParam = command.CreateParameter();
-            floorNumberParam.ParameterName = "@floor_number";
+            floorNumberParam.ParameterName = "@number";
             floorNumberParam.Value = floor.Number;
             command.Parameters.Add(floorNumberParam);
 
