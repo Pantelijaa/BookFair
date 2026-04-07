@@ -14,7 +14,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     /// <summary>
     /// Interaction logic for AddPage.xaml
     /// </summary>
-    public partial class AddPage : Page, INotifyPropertyChanged
+    public partial class AddBuildingPage : Page, INotifyPropertyChanged
     {
         private static readonly Regex _numberOnly = new Regex("^[0-9]+");
         private readonly CountryDbRepository _countryRepository;
@@ -65,7 +65,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
 
         private List<BuildingImage> _selectedImages = new List<BuildingImage>();
 
-        public AddPage()
+        public AddBuildingPage()
         {
             InitializeComponent();
             _countryRepository = new CountryDbRepository();
