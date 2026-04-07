@@ -69,7 +69,7 @@ INSERT INTO building(id, manager_id, address_id, neighborhood_id, city_id, numbe
 (-3, -1, -3, -3, -1, 3),
 (-4, -2, -4, -4, -2, 4);
 
-INSERT INTO floor (id, building_id, floor_number) VALUES
+INSERT INTO floor (id, building_id, number) VALUES
 (-1, -1, 1),
 (-2, -1, 2),
 (-3, -2, 1),
@@ -83,7 +83,7 @@ INSERT INTO floor (id, building_id, floor_number) VALUES
 (-11, -4, 3),
 (-12, -4, 4);
 
-INSERT INTO apartment(id, floor_id, apartment_number) VALUES
+INSERT INTO apartment(id, floor_id, number) VALUES
 (-1, -1, 101),
 (-2, -1, 102),
 (-3, -2, 201),
@@ -96,3 +96,9 @@ INSERT INTO apartment(id, floor_id, apartment_number) VALUES
 (-10, -5, 502),
 (-11, -6, 601),
 (-12, -6, 602);
+
+INSERT INTO building_image(id, building_id, url) VALUES
+(-1, -1, 'path/to/image1.jpg'),
+(-2, -2, 'path/to/image2.jpg'),
+(-3, -3, 'path/to/image3.jpg'),
+(-4, -4, 'path/to/image4.jpg');

@@ -14,9 +14,9 @@ namespace CommunityHub.Application.Domain
         public City City { get; private set; } // Location => City already has a reference to Country
         public int NumberOfFloors { get; private set; }
         public List<Floor> Floors { get; private set; }
-        public List<Image> PathToImages { get; private set; }
+        public List<BuildingImage> Images { get; private set; }
 
-        public Building(long id, User manager, Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<Floor> floors, List<Image> pathToImages)
+        public Building(long id, User manager, Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<Floor> floors, List<BuildingImage> pathToImages)
         {
             Id = id;
             Manager = manager;
@@ -25,19 +25,20 @@ namespace CommunityHub.Application.Domain
             City = city;
             NumberOfFloors = numberOfFloors;
             Floors = floors;
-            PathToImages = pathToImages;
+            Images = pathToImages;
         }
 
-        public Building(User manager, Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<Floor> floors, List<Image> pathToImages)
+        public Building(Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<Floor> floors, List<BuildingImage> pathToImages)
         {
             Id = 0;
-            Manager = manager;
+            Manager = null!;
             Address = address;
             Neighborhood = neighborhood;
             City = city;
             NumberOfFloors = numberOfFloors;
             Floors = floors;
-            PathToImages = pathToImages;
+            Images = pathToImages;
         }
+
     }
 }

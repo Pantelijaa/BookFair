@@ -36,7 +36,7 @@ public partial class LogInForm : Window
                     Resident.HomeWindow residentHomeWindow = new Resident.HomeWindow(userId.Value);
                     residentHomeWindow.Show();
                     break;
-                case Role.Coordinator:
+                case Role.NeighborhoodCoordinator:
                     MessageBox.Show("Dobrodošli, koordinatoru!");
                     Coordinator.HomeWindow coordinatorHomeWindow = new Coordinator.HomeWindow(userId.Value);
                     coordinatorHomeWindow.Show();

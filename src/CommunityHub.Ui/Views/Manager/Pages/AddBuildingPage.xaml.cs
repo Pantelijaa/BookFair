@@ -19,6 +19,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         private static readonly Regex _numberOnly = new Regex("^[0-9]+");
         private readonly CountryDbRepository _countryRepository;
         private readonly NeighborhoodDbRepository _neighborhoodRepository;
+        private readonly BuildingDbRepository _buildingRepository;
 
         private ObservableCollection<Country> _countries;
         public ObservableCollection<Country> Countries
@@ -62,13 +63,14 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             set { _selectedNeighborhood = value; OnPropertyChanged(nameof(SelectedNeighborhood)); }
         }
 
-        private List<string> _selectedImagePaths = new List<string>();
+        private List<BuildingImage> _selectedImages = new List<BuildingImage>();
 
         public AddPage()
         {
             InitializeComponent();
             _countryRepository = new CountryDbRepository();
             _neighborhoodRepository = new NeighborhoodDbRepository();
+            _buildingRepository = new BuildingDbRepository();
             Countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
             this.DataContext = this;
         }
@@ -186,7 +188,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             if (openFileDialog.ShowDialog() == true)
             {
                 List<BitmapImage> images = new List<BitmapImage>();
-                _selectedImagePaths.Clear();
+                _selectedImages.Clear();
                 foreach (string filepath in openFileDialog.FileNames)
                 {
                     try
@@ -199,7 +201,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                         images.Add(bitmap);
 
                         string relativePath = System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filepath);
-                        _selectedImagePaths.Add(relativePath);
+                        _selectedImages.Add(new BuildingImage(relativePath));
                     }
                     catch (Exception ex)
                     {
@@ -219,34 +221,40 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             Neighborhood neighborhood = SelectedNeighborhood;
             City city = SelectedCity;
             int numberOfFloors = Convert.ToInt32(NumberOfFloorsTextBox.Text);
-            List<List<int>> floorsAndRooms = ExtractRoomsFromFloorsPanel();
-            List<string> imagePaths = _selectedImagePaths;
+            List<Floor> floorsAndRooms = ExtractFloorApartmentInfo();
+            List<BuildingImage> imagePaths = _selectedImages;
             Building building = new Building(address, neighborhood, city, numberOfFloors, floorsAndRooms, imagePaths);
 
+            HomeWindow parentWindow = (HomeWindow)Window.GetWindow(this);
+            long managerId = parentWindow._userId;
+
+            _buildingRepository.Register(building, managerId);
         }
 
-        private List<List<int>> ExtractRoomsFromFloorsPanel()
+        private List<Floor> ExtractFloorApartmentInfo()
         {
-            List<List<int>> floorsAndRooms = new List<List<int>>();
+            List<Floor> floors = new List<Floor>();
+            int floorNumber = 1;
             if (FloorsPanel != null)
             {
                 foreach (StackPanel floorPanel in FloorsPanel.Children)
                 {
-                    List<int> roomsOnFloor = new List<int>();
+                    List<Apartment> apartmentsOnFloor = new List<Apartment>();
                     if (floorPanel.Children.Count > 1 && floorPanel.Children[1] is WrapPanel roomsPanel)
                     {
                         foreach (var child in roomsPanel.Children)
                         {
                             if (child is TextBox textBox && int.TryParse(textBox.Text, out int roomNumber))
                             {
-                                roomsOnFloor.Add(roomNumber);
+                                apartmentsOnFloor.Add(new Apartment(roomNumber));
                             }
                         }
                     }
-                    floorsAndRooms.Add(roomsOnFloor);
+                    floors.Add(new Floor(floorNumber, apartmentsOnFloor));
+                    floorNumber++;
                 }
             }
-            return floorsAndRooms;
+            return floors;
         }   
 
         private void CountryComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

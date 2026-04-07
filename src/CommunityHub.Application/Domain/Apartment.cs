@@ -17,10 +17,10 @@ namespace CommunityHub.Application.Domain
             Number = number;
         }
 
-        public Apartment(Floor floor, int number)
+        public Apartment(int number)
         {
             Id = 0;
-            Floor = floor;
+            Floor = null!;
             Number = number;
         }
     }

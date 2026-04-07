@@ -35,6 +35,30 @@ public class UserDbRepository
         return null;
     }
 
+    public User? GetById(long userId)
+    {
+        using IDbConnection connection = PostgresConnection.CreateConnection();
+        IDbCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT id, username, password, name, surname, birthday, role FROM users WHERE id = @userId";
+        IDbDataParameter userIdParam = command.CreateParameter();
+        userIdParam.ParameterName = "@userId";
+        userIdParam.Value = userId;
+        command.Parameters.Add(userIdParam);
+        using IDataReader reader = command.ExecuteReader();
+        if (reader.Read())
+        {
+            long id = reader.GetInt64(0);
+            string username = reader.GetString(1);
+            string password = reader.GetString(2);
+            string name = reader.GetString(3);
+            string surname = reader.GetString(4);
+            DateTime birthday = reader.GetDateTime(5);
+            Enum.TryParse(reader.GetString(6), true, out Role role);
+            return new User(id, username, password, name, surname, birthday, role);
+        }
+        return null;
+    }
+
     public Role? GetRoleById(long userId)
     {
         using IDbConnection connection = PostgresConnection.CreateConnection();

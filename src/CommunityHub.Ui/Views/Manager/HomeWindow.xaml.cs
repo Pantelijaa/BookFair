@@ -4,7 +4,7 @@ namespace CommunityHub.Ui.Views.Manager;
 
 public partial class HomeWindow : Window
 {
-    private readonly long _userId;
+    public readonly long _userId;
 
     public HomeWindow(long userId)
     {
