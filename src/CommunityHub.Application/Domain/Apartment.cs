@@ -7,21 +7,21 @@ namespace CommunityHub.Application.Domain
     public class Apartment
     {
         public long Id { get; private set; }
-        public int Number { get; private set; }
         public Floor Floor { get; private set; }
+        public int Number { get; private set; }
 
-        public Apartment(long id, int number, Floor floor)
+        public Apartment(long id, Floor floor, int number)
         {
             Id = id;
-            Number = number;
             Floor = floor;
+            Number = number;
         }
 
-        public Apartment(int number, Floor floor)
+        public Apartment(Floor floor, int number)
         {
             Id = 0;
-            Number = number;
             Floor = floor;
+            Number = number;
         }
     }
 }
