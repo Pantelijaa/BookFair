@@ -16,6 +16,10 @@ namespace CommunityHub.Application.Database.Repositories
         private readonly ApartmentDbRepository _apartmentDbRepository = new ApartmentDbRepository();
         private readonly BuildingImageDbRepository _buildingImageDbRepository = new BuildingImageDbRepository();
 
+
+        /*
+         * TODO: Ova funkcionalost nije implementirana do kraja!
+         */
         public List<Building> GetAllByManagerId(long managerId)
         {
             using IDbConnection connection = PostgresConnection.CreateConnection();
