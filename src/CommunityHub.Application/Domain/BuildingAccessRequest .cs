@@ -16,30 +16,30 @@ namespace CommunityHub.Application.Domain
         public long Id { get; private set; }
         public User Resident { get; private set; }
         public Building Building { get; private set; }
-        public Apartment Apartment { get; private set; }
+        public int ApartmentNumber { get; private set; }
         public DateOnly CreatedAt { get; private set; }
         public AccessRequestStatus Status { get; private set; }
         public string RejectionReason { get; private set; }
 
         // Konstruktor za čitanje iz baze (sa id-em)
-        public BuildingAccessRequest(long id, User resident, Building building, Apartment apartment, DateOnly createdAt, AccessRequestStatus status, string rejectionReason)
+        public BuildingAccessRequest(long id, User resident, Building building, int apartmentNumber, DateOnly createdAt, AccessRequestStatus status, string rejectionReason)
         {
             Id = id;
             Resident = resident;
             Building = building;
-            Apartment = apartment;
+            ApartmentNumber = apartmentNumber;
             CreatedAt = createdAt;
             Status = status;
             RejectionReason = rejectionReason;
         }
 
         // Konstruktor za kreiranje novog zahteva
-        public BuildingAccessRequest(User resident, Building building, Apartment apartment)
+        public BuildingAccessRequest(User resident, Building building, int apartmentNumber)
         {
             Id = 0;
             Resident = resident;
             Building = building;
-            Apartment = apartment;
+            ApartmentNumber = apartmentNumber;
             CreatedAt = DateOnly.FromDateTime(DateTime.Now);
             Status = AccessRequestStatus.PendingApproval;
             RejectionReason = string.Empty;
