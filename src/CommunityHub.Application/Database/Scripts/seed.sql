@@ -108,5 +108,5 @@ INSERT INTO building_access_request(id, user_id, building_id, apartment_number, 
 (-2, -3, -2, 102, '2026-01-16', 'approved'),
 (-3, -4, -2, 202, '2026-01-18', 'pending');
 
-INSERT INTO bulding_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
+INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
 (-1, -3, -2, 1, 102, '2026-02-15');

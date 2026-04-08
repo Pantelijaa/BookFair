@@ -89,8 +89,7 @@ CREATE TABLE building_access_request (
     status access_request_status NOT NULL,
     rejection_reason TEXT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (building_id) REFERENCES building(id) ON DELETE CASCADE,
-    FOREIGN KEY (apartment_id) REFERENCES apartment(id) ON DELETE CASCADE
+    FOREIGN KEY (building_id) REFERENCES building(id) ON DELETE CASCADE
 );
 
 CREATE TABLE building_membership (
