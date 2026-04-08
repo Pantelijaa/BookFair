@@ -86,12 +86,12 @@ namespace CommunityHub.Application.Database.Repositories
                 NeighborhoodIdParam.Value = building.Neighborhood.Id;
                 command.Parameters.Add(NeighborhoodIdParam);
 
-                var CityIdParam = command.CreateParameter();
+                IDbDataParameter CityIdParam = command.CreateParameter();
                 CityIdParam.ParameterName = "@cityId";
                 CityIdParam.Value = building.City.Id;
                 command.Parameters.Add(CityIdParam);
 
-                var NumFloorsParam = command.CreateParameter();
+                IDbDataParameter NumFloorsParam = command.CreateParameter();
                 NumFloorsParam.ParameterName = "@numberOfFloors";
                 NumFloorsParam.Value = building.NumberOfFloors;
                 command.Parameters.Add(NumFloorsParam);
