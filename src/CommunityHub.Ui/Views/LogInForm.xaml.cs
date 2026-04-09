@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 
 namespace CommunityHub.Ui.Views;
 
@@ -11,7 +12,7 @@ public partial class LogInForm : Window
     public LogInForm()
     {
         InitializeComponent();
-        _userRepository = new UserDbRepository();
+        _userRepository = new UserUnitOfWork().UserDbRepository;
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)

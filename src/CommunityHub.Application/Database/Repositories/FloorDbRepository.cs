@@ -1,4 +1,5 @@
 using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 using System;
 using System.Data;
 
@@ -6,10 +7,20 @@ namespace CommunityHub.Application.Database.Repositories
 {
     public class FloorDbRepository
     {
-        public long Insert(Floor floor, long buildingId, IDbConnection connection, IDbTransaction transaction)
+        private readonly IUnitOfWork _uow;
+
+        public FloorDbRepository(IUnitOfWork uow)
         {
-            IDbCommand command = connection.CreateCommand();
-            command.Transaction = transaction;
+            _uow = uow;
+        }
+
+        public long Insert(Floor floor, long buildingId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 INSERT INTO floor (building_id, number)
                 VALUES (@building_id, @number)

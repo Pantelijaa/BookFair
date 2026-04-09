@@ -1,4 +1,5 @@
 ﻿using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,11 +9,20 @@ namespace CommunityHub.Application.Database.Repositories
 {
     public class AddressDbRepository
     {
+        private readonly IUnitOfWork _uow;
 
-        public long Insert(Address address, IDbConnection connection, IDbTransaction transaction)
+        public AddressDbRepository(IUnitOfWork uow)
         {
-            IDbCommand command = connection.CreateCommand();
-            command.Transaction = transaction;
+            _uow = uow;
+        }
+
+        public long Insert(Address address)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 INSERT INTO address (street, number)
                 VALUES (@street, @number)
@@ -33,8 +43,11 @@ namespace CommunityHub.Application.Database.Repositories
 
         public Address? GetById(long id)
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = "SELECT street, number FROM address WHERE id = @addressId";
             IDbDataParameter addressIdParam = command.CreateParameter();
             addressIdParam.ParameterName = "@addressId";

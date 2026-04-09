@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 
 namespace CommunityHub.Ui.Views.Resident;
 
@@ -17,7 +18,7 @@ public partial class ProfileWindow : Window
     {
         InitializeComponent();
         _userId = userId;
-        _userRepository = new UserDbRepository();
+        _userRepository = new UserUnitOfWork().UserDbRepository;
         LoadUser();
     }
 

@@ -1,14 +1,25 @@
 using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 using System.Data;
 
 namespace CommunityHub.Application.Database.Repositories
 {
     public class ApartmentDbRepository
     {
-        public void Insert(Apartment apt, long floorId, IDbConnection connection, IDbTransaction transaction)
+        private readonly IUnitOfWork _uow;
+
+        public ApartmentDbRepository(IUnitOfWork uow)
         {
-            IDbCommand command = connection.CreateCommand();
-            command.Transaction = transaction;
+            _uow = uow;
+        }
+
+        public void Insert(Apartment apt, long floorId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 INSERT INTO apartment (floor_id, number)
                 VALUES (@floor_id, @number);";

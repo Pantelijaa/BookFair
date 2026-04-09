@@ -14,11 +14,11 @@ namespace CommunityHub.Application.Database.UnitOfWork
         private ApartmentDbRepository? _apartmentDbRepository;
         private BuildingImageDbRepository? _buildingImageDbRepository;
 
-        public UserDbRepository UserDbRepository => _userDbRepository ??= new UserDbRepository();
-        public AddressDbRepository AddressDbRepository => _addressDbRepository ??= new AddressDbRepository();
-        public NeighborhoodDbRepository NeighborhoodDbRepository => _neighborhoodDbRepository ??= new NeighborhoodDbRepository();
-        public FloorDbRepository FloorDbRepository => _floorDbRepository ??= new FloorDbRepository();
-        public ApartmentDbRepository ApartmentDbRepository => _apartmentDbRepository ??= new ApartmentDbRepository();
-        public BuildingImageDbRepository BuildingImageDbRepository => _buildingImageDbRepository ??= new BuildingImageDbRepository();
+        public UserDbRepository UserDbRepository => _userDbRepository ??= new UserDbRepository(this);
+        public AddressDbRepository AddressDbRepository => _addressDbRepository ??= new AddressDbRepository(this);
+        public NeighborhoodDbRepository NeighborhoodDbRepository => _neighborhoodDbRepository ??= new NeighborhoodDbRepository(this);
+        public FloorDbRepository FloorDbRepository => _floorDbRepository ??= new FloorDbRepository(this);
+        public ApartmentDbRepository ApartmentDbRepository => _apartmentDbRepository ??= new ApartmentDbRepository(this);
+        public BuildingImageDbRepository BuildingImageDbRepository => _buildingImageDbRepository ??= new BuildingImageDbRepository(this);
     }
 }

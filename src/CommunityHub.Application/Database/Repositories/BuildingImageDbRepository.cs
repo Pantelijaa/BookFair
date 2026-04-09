@@ -1,14 +1,25 @@
 using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 using System.Data;
 
 namespace CommunityHub.Application.Database.Repositories
 {
     public class BuildingImageDbRepository
     {
-        public void Insert(BuildingImage img, long buildingId, IDbConnection connection, IDbTransaction transaction)
+        private readonly IUnitOfWork _uow;
+
+        public BuildingImageDbRepository(IUnitOfWork uow)
         {
-            IDbCommand imgCmd = connection.CreateCommand();
-            imgCmd.Transaction = transaction;
+            _uow = uow;
+        }
+
+        public void Insert(BuildingImage img, long buildingId)
+        {
+            IDbCommand imgCmd = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                imgCmd.Transaction = _uow.Transaction;
+            }
             imgCmd.CommandText = @"
                 INSERT INTO building_image (building_id, url)
                 VALUES (@building_id, @url);";

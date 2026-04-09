@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using CommunityHub.Application.Database.Repositories;
+using CommunityHub.Application.Database.UnitOfWork;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 
@@ -65,11 +66,13 @@ namespace CommunityHub.Ui.Views.Manager.Pages
 
         private List<BuildingImage> _selectedImages = new List<BuildingImage>();
 
+        private readonly BuildingUnitOfWork _uow = new BuildingUnitOfWork();
+
         public AddBuildingPage()
         {
             InitializeComponent();
             _countryRepository = new CountryDbRepository();
-            _neighborhoodRepository = new NeighborhoodDbRepository();
+            _neighborhoodRepository = _uow.NeighborhoodDbRepository;
             _buildingRepository = new BuildingDbRepository();
             Countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
             this.DataContext = this;

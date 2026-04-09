@@ -1,4 +1,5 @@
 ﻿using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,13 +9,7 @@ namespace CommunityHub.Application.Database.Repositories
 {
     public class BuildingDbRepository
     {
-
-        private readonly UserDbRepository _userDbRepository = new UserDbRepository();
-        private readonly AddressDbRepository _addressDbRepository = new AddressDbRepository();
-        private readonly NeighborhoodDbRepository _neighborhoodDbRepository = new NeighborhoodDbRepository();
-        private readonly FloorDbRepository _floorDbRepository = new FloorDbRepository();
-        private readonly ApartmentDbRepository _apartmentDbRepository = new ApartmentDbRepository();
-        private readonly BuildingImageDbRepository _buildingImageDbRepository = new BuildingImageDbRepository();
+        private readonly BuildingUnitOfWork _uow = new BuildingUnitOfWork();
 
 
         /*
@@ -22,9 +17,8 @@ namespace CommunityHub.Application.Database.Repositories
          */
         public List<Building> GetAllByManagerId(long managerId)
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
             List<Building> buildings = new List<Building>();
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
             command.CommandText = @"
                 SELECT b.id, b.address_id, b.neighborhood_id, b.number_of_floors
                 FROM building b
@@ -41,9 +35,9 @@ namespace CommunityHub.Application.Database.Repositories
                 long neighborhoodId = reader.GetInt64(2);
                 int numberOfFloors = reader.GetInt32(3);
 
-                User? manager = _userDbRepository.GetById(managerId);
-                Address? address = _addressDbRepository.GetById(addressId);
-                Neighborhood? neighborhood = _neighborhoodDbRepository.GetById(neighborhoodId);
+                User? manager = _uow.UserDbRepository.GetById(managerId);
+                Address? address = _uow.AddressDbRepository.GetById(addressId);
+                Neighborhood? neighborhood = _uow.NeighborhoodDbRepository.GetById(neighborhoodId);
                 City? city = neighborhood?.City;
 
                 Building buildind = new Building(id, manager, address, neighborhood, city, numberOfFloors, new List<Floor>(), new List<BuildingImage>());
@@ -54,17 +48,16 @@ namespace CommunityHub.Application.Database.Repositories
 
         public void Register(Building building, long managerId)
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
-            using IDbTransaction transaction = connection.BeginTransaction();
+            _uow.BeginTransaction();
             try
             {
-                IDbCommand command = connection.CreateCommand();
-                command.Transaction = transaction;
+                IDbCommand command = _uow.Connection.CreateCommand();
+                command.Transaction = _uow.Transaction;
 
                 /* First insert new address so we know ID for table linking
                    Alternative: Put buidling refference in address table
                  */
-                building.Address.Id =  InsertAddress(building.Address, connection, transaction);
+                building.Address.Id =  InsertAddress(building.Address);
 
                 command.CommandText = @"
                     INSERT INTO building (manager_id, address_id, neighborhood_id, city_id, number_of_floors)
@@ -98,47 +91,47 @@ namespace CommunityHub.Application.Database.Repositories
 
                 long buildingId = Convert.ToInt64(command.ExecuteScalar());
 
-                InsertFloors(building.Floors, buildingId, connection, transaction);
+                InsertFloors(building.Floors, buildingId);
 
-                InsertImages(building.Images, buildingId, connection, transaction);
+                InsertImages(building.Images, buildingId);
 
-                transaction.Commit();
+                _uow.Commit();
             }
             catch
             {
-                transaction.Rollback();
+                _uow.Rollback();
                 throw;
             }
         }
 
-        private void InsertFloors(List<Floor> floors, long buildingId, IDbConnection connection, IDbTransaction transaction)
+        private void InsertFloors(List<Floor> floors, long buildingId)
         {
             foreach (var floor in floors)
             {
-                long floorId = _floorDbRepository.Insert(floor, buildingId, connection, transaction);
-                InsertApartments(floor.Apartments, floorId, connection, transaction);
+                long floorId = _uow.FloorDbRepository.Insert(floor, buildingId);
+                InsertApartments(floor.Apartments, floorId);
             }
         }
 
-        private void InsertApartments(List<Apartment> apartments, long floorId, IDbConnection connection, IDbTransaction transaction)
+        private void InsertApartments(List<Apartment> apartments, long floorId)
         {
             foreach (var apt in apartments)
             {
-                _apartmentDbRepository.Insert(apt, floorId, connection, transaction);
+                _uow.ApartmentDbRepository.Insert(apt, floorId);
             }
         }
 
-        private void InsertImages(List<BuildingImage> images, long buildingId, IDbConnection connection, IDbTransaction transaction)
+        private void InsertImages(List<BuildingImage> images, long buildingId)
         {
             foreach (var img in images)
             {
-                _buildingImageDbRepository.Insert(img, buildingId, connection, transaction);
+                _uow.BuildingImageDbRepository.Insert(img, buildingId);
             }
         }
 
-        private long InsertAddress(Address address, IDbConnection connection, IDbTransaction transaction)
+        private long InsertAddress(Address address)
         {
-            long addressId = _addressDbRepository.Insert(address, connection, transaction);
+            long addressId = _uow.AddressDbRepository.Insert(address);
             return addressId;
         }
     }

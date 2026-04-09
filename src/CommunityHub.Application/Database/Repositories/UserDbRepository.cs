@@ -1,16 +1,23 @@
 using System.Data;
 using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Database.Repositories;
 
 public class UserDbRepository
 {
+    private readonly IUnitOfWork _uow;
+
+    public UserDbRepository(IUnitOfWork uow)
+    {
+        _uow = uow;
+    }
+
     public long? GetIdByCredentials(string username, string password)
     {
-        // using blok automatski zatvara konekciju na kraju bloka u kom je pozvan
-        using IDbConnection connection = PostgresConnection.CreateConnection();
-
-        IDbCommand command = connection.CreateCommand();
+        // Oslanja se na konekciju iz UnitOfWork interfejsa umesto preuzimanja lokalne
+        IDbCommand command = _uow.Connection.CreateCommand();
+        if (_uow.Transaction != null) command.Transaction = _uow.Transaction;
         command.CommandText = "SELECT id FROM users WHERE username = @username AND password = @password";
 
         // Parametrizovani upiti sprečavaju SQL injection napade
@@ -37,8 +44,8 @@ public class UserDbRepository
 
     public User? GetById(long userId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
-        IDbCommand command = connection.CreateCommand();
+        IDbCommand command = _uow.Connection.CreateCommand();
+        if (_uow.Transaction != null) command.Transaction = _uow.Transaction;
         command.CommandText = "SELECT id, username, password, name, surname, birthday, role FROM users WHERE id = @userId";
         IDbDataParameter userIdParam = command.CreateParameter();
         userIdParam.ParameterName = "@userId";
@@ -61,9 +68,8 @@ public class UserDbRepository
 
     public Role? GetRoleById(long userId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
-
-        IDbCommand command = connection.CreateCommand();
+        IDbCommand command = _uow.Connection.CreateCommand();
+        if (_uow.Transaction != null) command.Transaction = _uow.Transaction;
         command.CommandText = "SELECT role FROM users WHERE id = @userId";
 
         IDbDataParameter userIdParam = command.CreateParameter();
@@ -82,9 +88,8 @@ public class UserDbRepository
 
     public User? GetWithPosts(long userId)
     {
-        using IDbConnection connection = PostgresConnection.CreateConnection();
-
-        IDbCommand command = connection.CreateCommand();
+        IDbCommand command = _uow.Connection.CreateCommand();
+        if (_uow.Transaction != null) command.Transaction = _uow.Transaction;
         // LEFT JOIN vraća korisnika čak i ako nema objave
         // Rezultat: ako korisnik ima 3 objave, dobijamo 3 reda sa istim korisnikom
         command.CommandText = @"

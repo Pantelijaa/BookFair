@@ -1,4 +1,5 @@
 ﻿using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,11 +9,20 @@ namespace CommunityHub.Application.Database.Repositories
 {
     public class NeighborhoodDbRepository
     {
+        private readonly IUnitOfWork _uow;
+
+        public NeighborhoodDbRepository(IUnitOfWork uow)
+        {
+            _uow = uow;
+        }
 
         public Neighborhood? GetById(long id)
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT n.id, n.name, c.id, c.name, cntry.id, cntry.name, cntry.label
                 FROM neighborhood n
@@ -43,9 +53,12 @@ namespace CommunityHub.Application.Database.Repositories
         }
         public List<Neighborhood> GetNeighborhoodsByCityId(long cityId)
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
             List<Neighborhood> neighborhoods = new List<Neighborhood>();
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT n.id, n.name, c.id, c.name, cntry.id, cntry.name, cntry.label
                 FROM neighborhood n

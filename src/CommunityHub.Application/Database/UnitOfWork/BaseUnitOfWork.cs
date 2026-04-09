@@ -6,7 +6,7 @@ using Npgsql.Replication.PgOutput.Messages;
 
 namespace CommunityHub.Application.Database.UnitOfWork
 {
-    public class BaseUnitOfWork
+    public class BaseUnitOfWork : IUnitOfWork
     {
         private IDbConnection? _connection;
         private IDbTransaction? _transaction;
@@ -20,14 +20,10 @@ namespace CommunityHub.Application.Database.UnitOfWork
             }
         }
 
-        public IDbTransaction Transaction
+        public IDbTransaction? Transaction
         {
             get
             {
-                if (_transaction == null)
-                {
-                    throw new InvalidOperationException("Transaction has not been started.");
-                }
                 return _transaction;
             }
         }
@@ -66,6 +62,12 @@ namespace CommunityHub.Application.Database.UnitOfWork
                 _transaction?.Dispose();
                 _transaction = null;
             }
+        }
+
+        public void Dispose()
+        {
+            _transaction?.Dispose();
+            _connection?.Dispose();
         }
 
     }
