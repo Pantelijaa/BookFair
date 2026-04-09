@@ -9,7 +9,12 @@ namespace CommunityHub.Application.Database.Repositories
 {
     public class BuildingDbRepository
     {
-        private readonly BuildingUnitOfWork _uow = new BuildingUnitOfWork();
+        private readonly BuildingUnitOfWork _uow;
+
+        public BuildingDbRepository(BuildingUnitOfWork uow)
+        {
+            _uow = uow;
+        }
 
 
         /*
@@ -46,93 +51,45 @@ namespace CommunityHub.Application.Database.Repositories
             return buildings;
         }
 
-        public void Register(Building building, long managerId)
+        public long Insert(Building building, long managerId)
         {
-            _uow.BeginTransaction();
-            try
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
             {
-                IDbCommand command = _uow.Connection.CreateCommand();
                 command.Transaction = _uow.Transaction;
-
-                /* First insert new address so we know ID for table linking
-                   Alternative: Put buidling refference in address table
-                 */
-                building.Address.Id =  InsertAddress(building.Address);
-
-                command.CommandText = @"
-                    INSERT INTO building (manager_id, address_id, neighborhood_id, city_id, number_of_floors)
-                    VALUES (@managerId, @addressId, @neighborhoodId, @cityId, @numberOfFloors)
-                    RETURNING id;";
-
-                IDbDataParameter ManagerIdParam = command.CreateParameter();
-                ManagerIdParam.ParameterName = "@managerId";
-                ManagerIdParam.Value = managerId;
-                command.Parameters.Add(ManagerIdParam);
-
-                IDbDataParameter AddressIdParam = command.CreateParameter();
-                AddressIdParam.ParameterName = "@addressId";
-                AddressIdParam.Value = building.Address.Id;
-                command.Parameters.Add(AddressIdParam);
-
-                IDbDataParameter NeighborhoodIdParam = command.CreateParameter();
-                NeighborhoodIdParam.ParameterName = "@neighborhoodId";
-                NeighborhoodIdParam.Value = building.Neighborhood.Id;
-                command.Parameters.Add(NeighborhoodIdParam);
-
-                IDbDataParameter CityIdParam = command.CreateParameter();
-                CityIdParam.ParameterName = "@cityId";
-                CityIdParam.Value = building.City.Id;
-                command.Parameters.Add(CityIdParam);
-
-                IDbDataParameter NumFloorsParam = command.CreateParameter();
-                NumFloorsParam.ParameterName = "@numberOfFloors";
-                NumFloorsParam.Value = building.NumberOfFloors;
-                command.Parameters.Add(NumFloorsParam);
-
-                long buildingId = Convert.ToInt64(command.ExecuteScalar());
-
-                InsertFloors(building.Floors, buildingId);
-
-                InsertImages(building.Images, buildingId);
-
-                _uow.Commit();
             }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
-        }
 
-        private void InsertFloors(List<Floor> floors, long buildingId)
-        {
-            foreach (var floor in floors)
-            {
-                long floorId = _uow.FloorDbRepository.Insert(floor, buildingId);
-                InsertApartments(floor.Apartments, floorId);
-            }
-        }
+            command.CommandText = @"
+                INSERT INTO building (manager_id, address_id, neighborhood_id, city_id, number_of_floors)
+                VALUES (@managerId, @addressId, @neighborhoodId, @cityId, @numberOfFloors)
+                RETURNING id;";
 
-        private void InsertApartments(List<Apartment> apartments, long floorId)
-        {
-            foreach (var apt in apartments)
-            {
-                _uow.ApartmentDbRepository.Insert(apt, floorId);
-            }
-        }
+            IDbDataParameter ManagerIdParam = command.CreateParameter();
+            ManagerIdParam.ParameterName = "@managerId";
+            ManagerIdParam.Value = managerId;
+            command.Parameters.Add(ManagerIdParam);
 
-        private void InsertImages(List<BuildingImage> images, long buildingId)
-        {
-            foreach (var img in images)
-            {
-                _uow.BuildingImageDbRepository.Insert(img, buildingId);
-            }
-        }
+            IDbDataParameter AddressIdParam = command.CreateParameter();
+            AddressIdParam.ParameterName = "@addressId";
+            AddressIdParam.Value = building.Address.Id;
+            command.Parameters.Add(AddressIdParam);
 
-        private long InsertAddress(Address address)
-        {
-            long addressId = _uow.AddressDbRepository.Insert(address);
-            return addressId;
+            IDbDataParameter NeighborhoodIdParam = command.CreateParameter();
+            NeighborhoodIdParam.ParameterName = "@neighborhoodId";
+            NeighborhoodIdParam.Value = building.Neighborhood.Id;
+            command.Parameters.Add(NeighborhoodIdParam);
+
+            IDbDataParameter CityIdParam = command.CreateParameter();
+            CityIdParam.ParameterName = "@cityId";
+            CityIdParam.Value = building.City.Id;
+            command.Parameters.Add(CityIdParam);
+
+            IDbDataParameter NumFloorsParam = command.CreateParameter();
+            NumFloorsParam.ParameterName = "@numberOfFloors";
+            NumFloorsParam.Value = building.NumberOfFloors;
+            command.Parameters.Add(NumFloorsParam);
+
+            return Convert.ToInt64(command.ExecuteScalar());
         }
     }
 }

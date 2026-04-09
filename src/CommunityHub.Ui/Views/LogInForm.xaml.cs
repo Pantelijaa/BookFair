@@ -1,18 +1,18 @@
 ﻿using System.Windows;
 using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
-using CommunityHub.Application.Database.UnitOfWork;
+using CommunityHub.Application.Service;
 
 namespace CommunityHub.Ui.Views;
 
 public partial class LogInForm : Window
 {
-    private readonly UserDbRepository _userRepository;
+    private readonly UserService _userService;
 
     public LogInForm()
     {
         InitializeComponent();
-        _userRepository = new UserUnitOfWork().UserDbRepository;
+        _userService = new UserService();
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -20,8 +20,8 @@ public partial class LogInForm : Window
         string username = UsernameTextBox.Text;
         string password = PasswordBox.Password;
 
-        long? userId = _userRepository.GetIdByCredentials(username, password);
-        Role? role = _userRepository.GetRoleById(userId ?? -1);
+        long? userId = _userService.GetIdByCredentials(username, password);
+        Role? role = _userService.GetRoleById(userId ?? -1);
 
         if (userId != null)
         {

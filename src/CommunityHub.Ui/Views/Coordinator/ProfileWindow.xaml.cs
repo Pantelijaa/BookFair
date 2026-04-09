@@ -2,13 +2,13 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
-using CommunityHub.Application.Database.UnitOfWork;
+using CommunityHub.Application.Service;
 
 namespace CommunityHub.Ui.Views.Coordinator;
 
 public partial class ProfileWindow : Window
 {
-    private readonly UserDbRepository _userRepository;
+    private readonly UserService _userService;
 
     private readonly long _userId;
     private User _user;
@@ -18,13 +18,13 @@ public partial class ProfileWindow : Window
     {
         InitializeComponent();
         _userId = userId;
-        _userRepository = new UserUnitOfWork().UserDbRepository;
+        _userService = new UserService();
         LoadUser();
     }
 
     private void LoadUser()
     {
-        User? user = _userRepository.GetWithPosts(_userId);
+        User? user = _userService.GetWithPosts(_userId);
         if (user == null)
         {
             MessageBox.Show("Korisnik nije pronađen.", "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
