@@ -3,12 +3,13 @@ using System.Windows;
 using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
 using CommunityHub.Application.Service;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CommunityHub.Ui.Views.Coordinator;
 
 public partial class ProfileWindow : Window
 {
-    private readonly UserService _userService;
+    private readonly IUserService _userService;
 
     private readonly long _userId;
     private User _user;
@@ -18,7 +19,7 @@ public partial class ProfileWindow : Window
     {
         InitializeComponent();
         _userId = userId;
-        _userService = new UserService();
+        _userService = ServiceProviderServiceExtensions.GetRequiredService<IUserService>(App.ServiceProvider);
         LoadUser();
     }
 
@@ -58,7 +59,7 @@ public partial class ProfileWindow : Window
 
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
-        LogInForm loginForm = new LogInForm();
+        LogInForm loginForm = ServiceProviderServiceExtensions.GetRequiredService<LogInForm>(App.ServiceProvider);
         loginForm.Show();
         this.Close();
     }

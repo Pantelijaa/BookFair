@@ -3,13 +3,13 @@ using CommunityHub.Application.Domain;
 
 namespace CommunityHub.Application.Service
 {
-    public class UserService : IDisposable
+    public class UserService : IUserService, IDisposable
     {
         private readonly UserUnitOfWork _uow;
 
-        public UserService()
+        public UserService(UserUnitOfWork uow)
         {
-            _uow = new UserUnitOfWork();
+            _uow = uow;
         }
 
         public long? GetIdByCredentials(string username, string password)

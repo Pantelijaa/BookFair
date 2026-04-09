@@ -1,4 +1,5 @@
 using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CommunityHub.Ui.Views.Citizen;
 
@@ -21,7 +22,7 @@ public partial class HomeWindow : Window
 
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
-        LogInForm loginForm = new LogInForm();
+        LogInForm loginForm = ServiceProviderServiceExtensions.GetRequiredService<LogInForm>(App.ServiceProvider);
         loginForm.Show();
         this.Close();
     }

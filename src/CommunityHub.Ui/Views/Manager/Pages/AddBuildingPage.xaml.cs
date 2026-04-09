@@ -9,6 +9,7 @@ using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Service;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -19,7 +20,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     {
         private static readonly Regex _numberOnly = new Regex("^[0-9]+");
         private readonly CountryDbRepository _countryRepository;
-        private readonly BuildingService _buildingService;
+        private readonly IBuildingService _buildingService;
 
         private ObservableCollection<Country> _countries;
         public ObservableCollection<Country> Countries
@@ -69,7 +70,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             InitializeComponent();
             _countryRepository = new CountryDbRepository();
-            _buildingService = new BuildingService();
+            _buildingService = ServiceProviderServiceExtensions.GetRequiredService<IBuildingService>(App.ServiceProvider);
             Countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
             this.DataContext = this;
         }

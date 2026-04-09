@@ -7,12 +7,12 @@ namespace CommunityHub.Ui.Views;
 
 public partial class LogInForm : Window
 {
-    private readonly UserService _userService;
+    private readonly IUserService _userService;
 
-    public LogInForm()
+    public LogInForm(IUserService userService)
     {
         InitializeComponent();
-        _userService = new UserService();
+        _userService = userService;
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)

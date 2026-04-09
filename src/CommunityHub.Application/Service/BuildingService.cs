@@ -3,13 +3,13 @@ using CommunityHub.Application.Domain;
 
 namespace CommunityHub.Application.Service
 {
-    public class BuildingService : IDisposable
+    public class BuildingService : IBuildingService, IDisposable
     {
         private readonly BuildingUnitOfWork _uow;
 
-        public BuildingService()
+        public BuildingService(BuildingUnitOfWork uow)
         {
-            _uow = new BuildingUnitOfWork();
+            _uow = uow;
         }
 
         public List<Building> GetAllByManagerId(long managerId)
