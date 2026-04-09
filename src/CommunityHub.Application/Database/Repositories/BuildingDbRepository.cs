@@ -9,11 +9,17 @@ namespace CommunityHub.Application.Database.Repositories
 {
     public class BuildingDbRepository
     {
-        private readonly BuildingUnitOfWork _uow;
+        private readonly IUnitOfWork _uow;
+        private readonly UserDbRepository _userRepo;
+        private readonly AddressDbRepository _addressRepo;
+        private readonly NeighborhoodDbRepository _neighborhoodRepo;
 
-        public BuildingDbRepository(BuildingUnitOfWork uow)
+        public BuildingDbRepository(IUnitOfWork uow, UserDbRepository userRepo, AddressDbRepository addressRepo, NeighborhoodDbRepository neighborhoodRepo)
         {
             _uow = uow;
+            _userRepo = userRepo;
+            _addressRepo = addressRepo;
+            _neighborhoodRepo = neighborhoodRepo;
         }
 
 
@@ -40,9 +46,9 @@ namespace CommunityHub.Application.Database.Repositories
                 long neighborhoodId = reader.GetInt64(2);
                 int numberOfFloors = reader.GetInt32(3);
 
-                User? manager = _uow.UserDbRepository.GetById(managerId);
-                Address? address = _uow.AddressDbRepository.GetById(addressId);
-                Neighborhood? neighborhood = _uow.NeighborhoodDbRepository.GetById(neighborhoodId);
+                User? manager = _userRepo.GetById(managerId);
+                Address? address = _addressRepo.GetById(addressId);
+                Neighborhood? neighborhood = _neighborhoodRepo.GetById(neighborhoodId);
                 City? city = neighborhood?.City;
 
                 Building buildind = new Building(id, manager, address, neighborhood, city, numberOfFloors, new List<Floor>(), new List<BuildingImage>());

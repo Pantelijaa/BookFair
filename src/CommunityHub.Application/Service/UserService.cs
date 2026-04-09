@@ -1,30 +1,33 @@
 using CommunityHub.Application.Database.UnitOfWork;
+using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
 
 namespace CommunityHub.Application.Service
 {
     public class UserService : IUserService, IDisposable
     {
-        private readonly UserUnitOfWork _uow;
+        private readonly IUnitOfWork _uow;
+        private readonly UserDbRepository _userRepo;
 
-        public UserService(UserUnitOfWork uow)
+        public UserService(IUnitOfWork uow, UserDbRepository userRepo)
         {
             _uow = uow;
+            _userRepo = userRepo;
         }
 
         public long? GetIdByCredentials(string username, string password)
         {
-            return _uow.UserDbRepository.GetIdByCredentials(username, password);
+            return _userRepo.GetIdByCredentials(username, password);
         }
 
         public User? GetById(long userId)
         {
-            return _uow.UserDbRepository.GetById(userId);
+            return _userRepo.GetById(userId);
         }
 
         public Role? GetRoleById(long userId)
         {
-            return _uow.UserDbRepository.GetRoleById(userId);
+            return _userRepo.GetRoleById(userId);
         }
 
         public void Dispose()

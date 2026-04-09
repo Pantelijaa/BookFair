@@ -18,8 +18,8 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     /// </summary>
     public partial class AddBuildingPage : Page, INotifyPropertyChanged
     {
-        private static readonly Regex _numberOnly = new Regex("^[0-9]+");
-        private readonly CountryDbRepository _countryRepository;
+        private static readonly Regex _numberOnly = new(@"^[0-9]+");
+        private readonly ICountryService _countryService;
         private readonly IBuildingService _buildingService;
 
         private ObservableCollection<Country> _countries;
@@ -69,13 +69,13 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         public AddBuildingPage()
         {
             InitializeComponent();
-            _countryRepository = new CountryDbRepository();
-            _buildingService = ServiceProviderServiceExtensions.GetRequiredService<IBuildingService>(App.ServiceProvider);
-            Countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
+            _countryService = App.ServiceProvider.GetRequiredService<ICountryService>();
+            _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
+            Countries = new ObservableCollection<Country>(_countryService.GetAllWithCities());
             this.DataContext = this;
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Application.Service;
 using CommunityHub.Application.Database.UnitOfWork;
 using CommunityHub.Ui.Views;
+using CommunityHub.Application.Database.Repositories;
 
 namespace CommunityHub.Ui
 {
@@ -29,9 +30,19 @@ namespace CommunityHub.Ui
 
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<IBuildingService, BuildingService>();
+            services.AddTransient<ICountryService, CountryService>();
+                     
+            services.AddTransient<UserDbRepository>();
+            services.AddTransient<AddressDbRepository>();
+            services.AddTransient<FloorDbRepository>();
+            services.AddTransient<ApartmentDbRepository>();
+            services.AddTransient<BuildingImageDbRepository>();
+            services.AddTransient<NeighborhoodDbRepository>();
+            services.AddTransient<BuildingDbRepository>();
+            services.AddTransient<CountryDbRepository>();
+            services.AddTransient<CityDbRepository>();
 
-            services.AddTransient<UserUnitOfWork>();
-            services.AddTransient<BuildingUnitOfWork>();
+            services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
         }
 
         protected override void OnStartup(StartupEventArgs e)

@@ -1,20 +1,40 @@
 using CommunityHub.Application.Database.UnitOfWork;
+using CommunityHub.Application.Database.Repositories;
 using CommunityHub.Application.Domain;
 
 namespace CommunityHub.Application.Service
 {
     public class BuildingService : IBuildingService, IDisposable
     {
-        private readonly BuildingUnitOfWork _uow;
+        private readonly IUnitOfWork _uow;
+        private readonly BuildingDbRepository _buildingRepo;
+        private readonly AddressDbRepository _addressRepo;
+        private readonly FloorDbRepository _floorRepo;
+        private readonly ApartmentDbRepository _apartmentRepo;
+        private readonly BuildingImageDbRepository _buildingImageRepo;
+        private readonly NeighborhoodDbRepository _neighborhoodRepo;
 
-        public BuildingService(BuildingUnitOfWork uow)
+        public BuildingService(
+            IUnitOfWork uow, 
+            BuildingDbRepository buildingRepo, 
+            AddressDbRepository addressRepo,
+            FloorDbRepository floorRepo,
+            ApartmentDbRepository apartmentRepo,
+            BuildingImageDbRepository buildingImageRepo,
+            NeighborhoodDbRepository neighborhoodRepo)
         {
             _uow = uow;
+            _buildingRepo = buildingRepo;
+            _addressRepo = addressRepo;
+            _floorRepo = floorRepo;
+            _apartmentRepo = apartmentRepo;
+            _buildingImageRepo = buildingImageRepo;
+            _neighborhoodRepo = neighborhoodRepo;
         }
 
         public List<Building> GetAllByManagerId(long managerId)
         {
-            return _uow.BuildingDbRepository.GetAllByManagerId(managerId);
+            return _buildingRepo.GetAllByManagerId(managerId);
         }
 
         public void Register(Building building, long managerId)
@@ -22,22 +42,22 @@ namespace CommunityHub.Application.Service
             _uow.BeginTransaction();
             try
             {
-                building.Address.Id = _uow.AddressDbRepository.Insert(building.Address);
+                building.Address.Id = _addressRepo.Insert(building.Address);
                 
-                long buildingId = _uow.BuildingDbRepository.Insert(building, managerId);
+                long buildingId = _buildingRepo.Insert(building, managerId);
                 
                 foreach (var floor in building.Floors)
                 {
-                    long floorId = _uow.FloorDbRepository.Insert(floor, buildingId);
+                    long floorId = _floorRepo.Insert(floor, buildingId);
                     foreach (var apt in floor.Apartments)
                     {
-                        _uow.ApartmentDbRepository.Insert(apt, floorId);
+                        _apartmentRepo.Insert(apt, floorId);
                     }
                 }
 
                 foreach (var img in building.Images)
                 {
-                    _uow.BuildingImageDbRepository.Insert(img, buildingId);
+                    _buildingImageRepo.Insert(img, buildingId);
                 }
 
                 _uow.Commit();
@@ -51,7 +71,7 @@ namespace CommunityHub.Application.Service
 
         public List<Neighborhood> GetNeighborhoodsByCityId(long cityId)
         {
-            return _uow.NeighborhoodDbRepository.GetNeighborhoodsByCityId(cityId);
+            return _neighborhoodRepo.GetNeighborhoodsByCityId(cityId);
         }
 
         public void Dispose()
