@@ -2,20 +2,31 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
+using CommunityHub.Application.Database.UnitOfWork;
 using CommunityHub.Application.Domain;
 
 namespace CommunityHub.Application.Database.Repositories
 {
     public class CityDbRepository
     {
+        private readonly IUnitOfWork _uow;
+
+        public CityDbRepository(IUnitOfWork uow)
+        {
+            _uow = uow;
+        }
+
         /*
          * Vraca sve pojave gradova u bazi.
          */
         public List<City> GetAllWithCountry()
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
             List<City> allCities = new List<City>();
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT city.id, city.name, cntry.id, cntry.name, cntry.label
                 FROM city

@@ -1,4 +1,5 @@
 ﻿using CommunityHub.Application.Domain;
+using CommunityHub.Application.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -8,15 +9,25 @@ namespace CommunityHub.Application.Database.Repositories
 {
     public class CountryDbRepository
     {
+        private readonly IUnitOfWork _uow;
+
+        public CountryDbRepository(IUnitOfWork uow)
+        {
+            _uow = uow;
+        }
+
         /*
          * Vraca sve pojave zemalja u bazi.
          */
         public List<Country> GetAll()
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
             List<Country> allCountries = new List<Country>();
 
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = "SELECT id, name, label FROM country";
 
             using IDataReader reader = command.ExecuteReader();
@@ -38,10 +49,13 @@ namespace CommunityHub.Application.Database.Repositories
         /// <returns></returns>
         public List<Country> GetAllWithCities()
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
             List<Country> allCountries = new List<Country>();
 
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT cntry.id, cntry.name, cntry.label, cty.id, cty.name
                 FROM country cntry 
@@ -80,8 +94,11 @@ namespace CommunityHub.Application.Database.Repositories
          */
         public Country Create(Country country)
         {
-            using IDbConnection connection = PostgresConnection.CreateConnection();
-            IDbCommand command = connection.CreateCommand();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 INSERT INTO country (name, label)
                 VALUES (@name, @label)
