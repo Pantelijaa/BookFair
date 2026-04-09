@@ -20,7 +20,6 @@ public class User
     public string Surname { get; private set; }
     public DateTime BirthDay { get; private set; }
     public Role Role { get; set; }
-    public List<Post>? Posts { get; private set; }
 
     public User(long id, string username, string password, string name, string surname, DateTime birthDay, Role role)
     {
@@ -31,17 +30,5 @@ public class User
         Surname = surname;
         BirthDay = birthDay;
         Role = role;
-        Posts = null;
-    }
-
-    public void AddPost(Post post)
-    {
-        if (Posts == null)
-        {
-            Posts = new List<Post>();
-        }
-
-        Posts.Add(post);
-        post.User = this;
     }
 }

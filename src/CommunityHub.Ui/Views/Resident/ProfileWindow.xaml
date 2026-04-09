@@ -21,11 +21,6 @@
                            HorizontalAlignment="Left"/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="Nova objava"
-                            Click="NewPostButton_Click"
-                            Padding="15,8"
-                            Margin="0,0,10,0"
-                            FontSize="14"/>
                     <Button Content="Početna"
                             Click="HomeButton_Click"
                             Padding="15,8"

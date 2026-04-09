@@ -27,11 +27,6 @@ namespace CommunityHub.Application.Service
             return _uow.UserDbRepository.GetRoleById(userId);
         }
 
-        public User? GetWithPosts(long userId)
-        {
-            return _uow.UserDbRepository.GetWithPosts(userId);
-        }
-
         public void Dispose()
         {
             _uow.Dispose();
