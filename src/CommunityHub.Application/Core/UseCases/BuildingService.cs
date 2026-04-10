@@ -1,7 +1,9 @@
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using AutoMapper;
 
 namespace CommunityHub.Application.Core.UseCases
 {
@@ -14,6 +16,7 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly ApartmentDbRepository _apartmentRepo;
         private readonly BuildingImageDbRepository _buildingImageRepo;
         private readonly NeighborhoodDbRepository _neighborhoodRepo;
+        private readonly IMapper _mapper;
 
         public BuildingService(
             IUnitOfWork uow, 
@@ -22,7 +25,8 @@ namespace CommunityHub.Application.Core.UseCases
             FloorDbRepository floorRepo,
             ApartmentDbRepository apartmentRepo,
             BuildingImageDbRepository buildingImageRepo,
-            NeighborhoodDbRepository neighborhoodRepo)
+            NeighborhoodDbRepository neighborhoodRepo,
+            IMapper mapper)
         {
             _uow = uow;
             _buildingRepo = buildingRepo;
@@ -31,6 +35,7 @@ namespace CommunityHub.Application.Core.UseCases
             _apartmentRepo = apartmentRepo;
             _buildingImageRepo = buildingImageRepo;
             _neighborhoodRepo = neighborhoodRepo;
+            _mapper = mapper;
         }
 
         public List<Building> GetAllByManagerId(long managerId)
@@ -39,13 +44,14 @@ namespace CommunityHub.Application.Core.UseCases
             //return _buildingRepo.GetAllByManagerId(managerId);
         }
 
-        public void Register(Building building, long managerId)
+        public void Register(RegisterBuildingDto dto, long managerId)
         {
             _uow.BeginTransaction();
             try
             {
+                Building building = _mapper.Map<Building>(dto);
+
                 building.Address.Id = _addressRepo.Insert(building.Address);
-                
                 long buildingId = _buildingRepo.Insert(building, managerId);
                 
                 foreach (var floor in building.Floors)

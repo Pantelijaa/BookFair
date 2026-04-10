@@ -3,6 +3,7 @@ using CommunityHub.Application.Core.UseCases;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Mappers;
 
 namespace CommunityHub.Application.API
 {
@@ -10,6 +11,8 @@ namespace CommunityHub.Application.API
     {
         public static IServiceCollection ConfigureApplicationModule(this IServiceCollection services)
         {
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterBuildingProfile).Assembly));
+
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<IBuildingService, BuildingService>();
             services.AddTransient<ICountryService, CountryService>();

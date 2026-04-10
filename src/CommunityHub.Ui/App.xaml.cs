@@ -2,6 +2,7 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Ui.Views;
 using CommunityHub.Application.API;
+using Microsoft.Extensions.Logging;
 
 namespace CommunityHub.Ui
 {
@@ -18,7 +19,9 @@ namespace CommunityHub.Ui
         }
 
         private void RegisterModules(ServiceCollection services)
-        { 
+        {
+            services.AddLogging();
+
             services.AddTransient<LogInForm>();
             services.AddTransient<Views.Citizen.ProfileWindow>();
             services.AddTransient<Views.Coordinator.ProfileWindow>();

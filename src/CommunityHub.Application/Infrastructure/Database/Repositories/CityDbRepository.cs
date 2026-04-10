@@ -18,7 +18,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
          */
         public List<City> GetAllWithCountry()
         {
-            List<City> allCities = new List<City>();
+            List<City> allCities = new();
             IDbCommand command = _uow.Connection.CreateCommand();
             if (_uow.Transaction != null)
             {
@@ -45,4 +45,5 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
 

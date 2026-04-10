@@ -40,9 +40,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 long countryId = reader.GetInt64(4);
                 string countryName = reader.GetString(5);
                 string countryLabel = reader.GetString(6);
-                Country country = new Country(countryId, countryName, countryLabel);
-                City city = new City(cityIdFromDb, cityName, country);
-                Neighborhood neighborhood = new Neighborhood(neighborhoodId, neighborhoodName, city);
+                Country country = new(countryId, countryName, countryLabel);
+                City city = new(cityIdFromDb, cityName, country);
+                Neighborhood neighborhood = new(neighborhoodId, neighborhoodName, city);
                 return neighborhood;
             }
             return null;
@@ -50,7 +50,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
         public List<Neighborhood> GetNeighborhoodsByCityId(long cityId)
         {
-            List<Neighborhood> neighborhoods = new List<Neighborhood>();
+            List<Neighborhood> neighborhoods = new();
             IDbCommand command = _uow.Connection.CreateCommand();
             if (_uow.Transaction != null)
             {
@@ -76,13 +76,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 long countryId = reader.GetInt64(4);
                 string countryName = reader.GetString(5);
                 string countryLabel = reader.GetString(6);
-                Country country = new Country(countryId, countryName, countryLabel);
-                City city = new City(cityIdFromDb, cityName, country);
-                Neighborhood neighborhood = new Neighborhood(neighborhoodId, neighborhoodName, city);
+                Country country = new(countryId, countryName, countryLabel);
+                City city = new(cityIdFromDb, cityName, country);
+                Neighborhood neighborhood = new(neighborhoodId, neighborhoodName, city);
                 neighborhoods.Add(neighborhood);
             }
             return neighborhoods;
         }
     }
 }
+
 

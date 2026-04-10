@@ -18,7 +18,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
          */
         public List<Country> GetAll()
         {
-            List<Country> allCountries = new List<Country>();
+            List<Country> allCountries = new();
 
             IDbCommand command = _uow.Connection.CreateCommand();
             if (_uow.Transaction != null)
@@ -46,7 +46,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// <returns></returns>
         public List<Country> GetAllWithCities()
         {
-            List<Country> allCountries = new List<Country>();
+            List<Country> allCountries = new();
 
             IDbCommand command = _uow.Connection.CreateCommand();
             if (_uow.Transaction != null)
@@ -78,7 +78,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 {
                     long cityId = reader.GetInt64(3);
                     string cityName = reader.GetString(4);
-                    City city = new City(cityId, cityName, currentCountry);
+                    City city = new(cityId, cityName, currentCountry);
                     currentCountry.AddCity(city);
                 }
             }
@@ -115,4 +115,5 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
 

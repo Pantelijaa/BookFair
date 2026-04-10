@@ -19,7 +19,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
          */
         /*public List<Building> GetAllByManagerId(long managerId)
         {
-            List<Building> buildings = new List<Building>();
+            List<Building> buildings = new();
             IDbCommand command = _uow.Connection.CreateCommand();
             command.CommandText = @"
                 SELECT b.id, b.address_id, b.neighborhood_id, b.number_of_floors
@@ -42,7 +42,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 Neighborhood? neighborhood = _neighborhoodRepo.GetById(neighborhoodId);
                 City? city = neighborhood?.City;
 
-                Building buildind = new Building(id, manager, address, neighborhood, city, numberOfFloors, new List<Floor>(), new List<BuildingImage>());
+                Building buildind = new(id, manager, address, neighborhood, city, numberOfFloors, new List<Floor>(), new List<BuildingImage>());
                 buildings.Add(buildind);
             }
             return buildings;
@@ -91,4 +91,5 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
 

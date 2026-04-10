@@ -1,3 +1,4 @@
+using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.Core.Domain;
 
 namespace CommunityHub.Application.API.Public
@@ -5,7 +6,7 @@ namespace CommunityHub.Application.API.Public
     public interface IBuildingService
     {
         List<Building> GetAllByManagerId(long managerId);
-        void Register(Building building, long managerId);
+        void Register(RegisterBuildingDto building, long managerId);
         List<Neighborhood> GetNeighborhoodsByCityId(long cityId);
     }
 }
