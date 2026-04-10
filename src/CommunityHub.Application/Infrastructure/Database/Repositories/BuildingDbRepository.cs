@@ -7,23 +7,17 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class BuildingDbRepository
     {
         private readonly IUnitOfWork _uow;
-        private readonly UserDbRepository _userRepo;
-        private readonly AddressDbRepository _addressRepo;
-        private readonly NeighborhoodDbRepository _neighborhoodRepo;
 
-        public BuildingDbRepository(IUnitOfWork uow, UserDbRepository userRepo, AddressDbRepository addressRepo, NeighborhoodDbRepository neighborhoodRepo)
+        public BuildingDbRepository(IUnitOfWork uow)
         {
             _uow = uow;
-            _userRepo = userRepo;
-            _addressRepo = addressRepo;
-            _neighborhoodRepo = neighborhoodRepo;
         }
 
 
         /*
-         * TODO: Ova funkcionalost nije implementirana do kraja!
+         * TODO: Ova funkcionalost nije implementirana do kraja
          */
-        public List<Building> GetAllByManagerId(long managerId)
+        /*public List<Building> GetAllByManagerId(long managerId)
         {
             List<Building> buildings = new List<Building>();
             IDbCommand command = _uow.Connection.CreateCommand();
@@ -53,6 +47,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
             return buildings;
         }
+        */
 
         public long Insert(Building building, long managerId)
         {
