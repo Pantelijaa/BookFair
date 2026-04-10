@@ -1,3 +1,39 @@
-﻿namespace CommunityHub.Ui;
+using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Ui.Views;
+using CommunityHub.Application.API;
 
-public partial class App : System.Windows.Application {}
+namespace CommunityHub.Ui
+{
+    public partial class App : System.Windows.Application
+    {
+        public static IServiceProvider ServiceProvider { get; private set; }
+
+        public App()
+        {
+            ServiceCollection services = new ServiceCollection();
+            RegisterModules(services);
+            ServiceProvider = services.BuildServiceProvider();
+
+        }
+
+        private void RegisterModules(ServiceCollection services)
+        { 
+            services.AddTransient<LogInForm>();
+            services.AddTransient<Views.Citizen.ProfileWindow>();
+            services.AddTransient<Views.Coordinator.ProfileWindow>();
+            services.AddTransient<Views.Resident.ProfileWindow>();
+            services.AddTransient<Views.Servicer.ProfileWindow>();
+            services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
+
+            services.ConfigureApplicationModule();
+        }
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+            var loginForm = ServiceProviderServiceExtensions.GetRequiredService<LogInForm>(ServiceProvider);
+            loginForm.Show();
+        }
+    }
+}

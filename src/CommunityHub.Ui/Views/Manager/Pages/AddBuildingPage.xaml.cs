@@ -1,13 +1,14 @@
-﻿using CommunityHub.Application.Domain;
+using CommunityHub.Application.Core.Domain;
 using Microsoft.Win32;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using CommunityHub.Application.Database.Repositories;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -16,10 +17,9 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     /// </summary>
     public partial class AddBuildingPage : Page, INotifyPropertyChanged
     {
-        private static readonly Regex _numberOnly = new Regex("^[0-9]+");
-        private readonly CountryDbRepository _countryRepository;
-        private readonly NeighborhoodDbRepository _neighborhoodRepository;
-        private readonly BuildingDbRepository _buildingRepository;
+        private static readonly Regex _numberOnly = new(@"^[0-9]+");
+        private readonly ICountryService _countryService;
+        private readonly IBuildingService _buildingService;
 
         private ObservableCollection<Country> _countries;
         public ObservableCollection<Country> Countries
@@ -68,14 +68,13 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         public AddBuildingPage()
         {
             InitializeComponent();
-            _countryRepository = new CountryDbRepository();
-            _neighborhoodRepository = new NeighborhoodDbRepository();
-            _buildingRepository = new BuildingDbRepository();
-            Countries = new ObservableCollection<Country>(_countryRepository.GetAllWithCities());
+            _countryService = App.ServiceProvider.GetRequiredService<ICountryService>();
+            _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
+            Countries = new ObservableCollection<Country>(_countryService.GetAllWithCities());
             this.DataContext = this;
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
         protected virtual void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -228,7 +227,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             HomeWindow parentWindow = (HomeWindow)Window.GetWindow(this);
             long managerId = parentWindow._userId;
 
-            _buildingRepository.Register(building, managerId);
+            _buildingService.Register(building, managerId);
         }
 
         private List<Floor> ExtractFloorApartmentInfo()
@@ -270,7 +269,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                 NeighborhoodComboBox.IsEnabled = true;
             if (SelectedCity != null)
             {
-                Neighborhoods = new ObservableCollection<Neighborhood>(_neighborhoodRepository.GetNeighborhoodsByCityId(_selectedCity.Id));
+                Neighborhoods = new ObservableCollection<Neighborhood>(_buildingService.GetNeighborhoodsByCityId(_selectedCity.Id));
 
             }
             // Triggers when Neighborhood is selected but City is deselected by changing Country. In that case, disable Neighborhood selection and clear selected neighborhood.

@@ -1,17 +1,17 @@
 ﻿using System.Windows;
-using CommunityHub.Application.Database.Repositories;
-using CommunityHub.Application.Domain;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views;
 
 public partial class LogInForm : Window
 {
-    private readonly UserDbRepository _userRepository;
+    private readonly IUserService _userService;
 
-    public LogInForm()
+    public LogInForm(IUserService userService)
     {
         InitializeComponent();
-        _userRepository = new UserDbRepository();
+        _userService = userService;
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -19,8 +19,8 @@ public partial class LogInForm : Window
         string username = UsernameTextBox.Text;
         string password = PasswordBox.Password;
 
-        long? userId = _userRepository.GetIdByCredentials(username, password);
-        Role? role = _userRepository.GetRoleById(userId ?? -1);
+        long? userId = _userService.GetIdByCredentials(username, password);
+        Role? role = _userService.GetRoleById(userId ?? -1);
 
         if (userId != null)
         {
@@ -32,7 +32,7 @@ public partial class LogInForm : Window
                     managerHomeWindow.Show();
                     break;
                 case Role.Resident:
-                    MessageBox.Show("Dobrodošli, stanovniče!");
+                    MessageBox.Show("Dobrodošli, stanovnice!");
                     Resident.HomeWindow residentHomeWindow = new Resident.HomeWindow(userId.Value);
                     residentHomeWindow.Show();
                     break;
@@ -42,7 +42,7 @@ public partial class LogInForm : Window
                     coordinatorHomeWindow.Show();
                     break;
                 case Role.Citizen:
-                    MessageBox.Show("Dobrodošli, građanine!");
+                    MessageBox.Show("Dobrodošli, gradanine!");
                     Citizen.HomeWindow citizenHomeWindow = new Citizen.HomeWindow(userId.Value);
                     citizenHomeWindow.Show();
                     break;
