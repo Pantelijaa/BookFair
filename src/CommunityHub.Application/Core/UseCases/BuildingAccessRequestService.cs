@@ -1,6 +1,7 @@
-﻿using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+﻿using AutoMapper;
+using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
-using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Application.Core.UseCases
@@ -9,21 +10,21 @@ namespace CommunityHub.Application.Core.UseCases
     {
         private readonly IUnitOfWork _uow;
         private readonly BuildingAccessRequestDbRepository _buildingAccessRequestRepo;
-        private readonly BuildingDbRepository _buildingRepo;
+        private readonly IMapper _mapper;
 
         public BuildingAccessRequestService(
             IUnitOfWork uow, 
             BuildingAccessRequestDbRepository buildingAccessRequestRepo,
-            BuildingDbRepository buildingRepo)
+            IMapper mapper)
         {
             _uow = uow;
             _buildingAccessRequestRepo = buildingAccessRequestRepo;
-            _buildingRepo = buildingRepo;
+            _mapper = mapper;
         }
 
-        public List<BuildingAccessRequest> GetRequestsForManager(long managerId)
+        public List<BuildingAccessRequestDto> GetRequestsForManager(long managerId)
         {
-            return _buildingAccessRequestRepo.GetAllByManagerId(managerId);
+            return _mapper.Map<List<BuildingAccessRequestDto>>(_buildingAccessRequestRepo.GetAllByManagerId(managerId));
         }
 
         public void AcceptRequest(long requestId, long managerId)
