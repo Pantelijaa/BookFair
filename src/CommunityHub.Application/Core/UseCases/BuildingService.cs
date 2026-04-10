@@ -35,7 +35,8 @@ namespace CommunityHub.Application.Core.UseCases
 
         public List<Building> GetAllByManagerId(long managerId)
         {
-            return _buildingRepo.GetAllByManagerId(managerId);
+            throw new NotImplementedException();
+            //return _buildingRepo.GetAllByManagerId(managerId);
         }
 
         public void Register(Building building, long managerId)
