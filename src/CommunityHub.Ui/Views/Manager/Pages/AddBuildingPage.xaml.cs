@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
@@ -63,7 +64,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             set { _selectedNeighborhood = value; OnPropertyChanged(nameof(SelectedNeighborhood)); }
         }
 
-        private List<BuildingImage> _selectedImages = new List<BuildingImage>();
+        private List<string> _selectedImages = new List<string>();
 
         public AddBuildingPage()
         {
@@ -200,7 +201,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                         images.Add(bitmap);
 
                         string relativePath = System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filepath);
-                        _selectedImages.Add(new BuildingImage(relativePath));
+                        _selectedImages.Add(relativePath);
                     }
                     catch (Exception ex)
                     {
@@ -216,18 +217,54 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             string streetName = StreetNameTextBox.Text;
             int streetNumber = Convert.ToInt32(StreetNumberTextBox.Text);
-            Address address = new Address(streetName, streetNumber);
+            Address address = new(streetName, streetNumber);
             Neighborhood neighborhood = SelectedNeighborhood;
             City city = SelectedCity;
             int numberOfFloors = Convert.ToInt32(NumberOfFloorsTextBox.Text);
-            List<Floor> floorsAndRooms = ExtractFloorApartmentInfo();
-            List<BuildingImage> imagePaths = _selectedImages;
-            Building building = new Building(address, neighborhood, city, numberOfFloors, floorsAndRooms, imagePaths);
-
+            
             HomeWindow parentWindow = (HomeWindow)Window.GetWindow(this);
             long managerId = parentWindow._userId;
 
-            _buildingService.Register(building, managerId);
+            var dto = new RegisterBuildingDto
+            {
+                StreetName = streetName,
+                StreetNumber = streetNumber,
+                NeighborhoodId = neighborhood.Id,
+                NeighborhoodName = neighborhood.Name,
+                CityId = city.Id,
+                CityName = city.Name,
+                NumberOfFloors = numberOfFloors,
+                Floors = ExtractFloorApartmentDtoInfo(),
+                ImagePaths = _selectedImages
+            };
+
+            _buildingService.Register(dto, managerId);
+        }
+
+        private List<FloorDto> ExtractFloorApartmentDtoInfo()
+        {
+            var floors = new List<FloorDto>();
+            int floorNumber = 1;
+            if (FloorsPanel != null)
+            {
+                foreach (StackPanel floorPanel in FloorsPanel.Children)
+                {
+                    List<int> apartmentsOnFloor = new();
+                    if (floorPanel.Children.Count > 1 && floorPanel.Children[1] is WrapPanel roomsPanel)
+                    {
+                        foreach (var child in roomsPanel.Children)
+                        {
+                            if (child is TextBox textBox && int.TryParse(textBox.Text, out int roomNumber))
+                            {
+                                apartmentsOnFloor.Add(roomNumber);
+                            }
+                        }
+                    }
+                    floors.Add(new FloorDto { Number = floorNumber, ApartmentNumbers = apartmentsOnFloor });
+                    floorNumber++;
+                }
+            }
+            return floors;
         }
 
         private List<Floor> ExtractFloorApartmentInfo()

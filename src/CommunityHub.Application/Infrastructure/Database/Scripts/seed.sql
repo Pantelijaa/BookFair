@@ -80,3 +80,11 @@ INSERT INTO building_image(id, building_id, url) VALUES
 (-2, -2, 'path/to/image2.jpg'),
 (-3, -3, 'path/to/image3.jpg'),
 (-4, -4, 'path/to/image4.jpg');
+
+INSERT INTO building_access_request(id, user_id, building_id, apartment_number, created_at, status) VALUES
+(-1, -3, -1, 101, '2026-01-15', 'pending'),
+(-2, -3, -2, 102, '2026-01-16', 'approved'),
+(-3, -4, -2, 202, '2026-01-18', 'pending');
+
+INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
+(-1, -3, -2, 1, 102, '2026-02-15');
