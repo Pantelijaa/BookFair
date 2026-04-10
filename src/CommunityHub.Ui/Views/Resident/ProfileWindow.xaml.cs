@@ -1,7 +1,7 @@
-using System.Windows;
-using CommunityHub.Application.Service;
-using CommunityHub.Application.Domain;
+using CommunityHub.Application.Core.Domain;
 using Microsoft.Extensions.DependencyInjection;
+using System.Windows;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views.Resident;
 

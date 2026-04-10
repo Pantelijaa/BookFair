@@ -1,9 +1,10 @@
-﻿using System.Windows;
+using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
-using CommunityHub.Application.Service;
-using CommunityHub.Application.Database.UnitOfWork;
+using CommunityHub.Application.Core.UseCases;
+using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Ui.Views;
-using CommunityHub.Application.Database.Repositories;
+using CommunityHub.Application.Infrastructure.Database.Repositories;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui
 {

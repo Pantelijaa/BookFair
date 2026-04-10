@@ -1,7 +1,7 @@
 using System.Windows;
-using CommunityHub.Application.Service;
-using CommunityHub.Application.Domain;
+using CommunityHub.Application.Core.Domain;
 using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views.Coordinator;
 
@@ -48,3 +48,4 @@ public partial class ProfileWindow : Window
         this.Close();
     }
 }
+

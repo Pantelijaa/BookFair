@@ -1,7 +1,6 @@
 ﻿using System.Windows;
-using CommunityHub.Application.Database.Repositories;
-using CommunityHub.Application.Domain;
-using CommunityHub.Application.Service;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views;
 
@@ -33,7 +32,7 @@ public partial class LogInForm : Window
                     managerHomeWindow.Show();
                     break;
                 case Role.Resident:
-                    MessageBox.Show("Dobrodošli, stanovniče!");
+                    MessageBox.Show("Dobrodošli, stanovnice!");
                     Resident.HomeWindow residentHomeWindow = new Resident.HomeWindow(userId.Value);
                     residentHomeWindow.Show();
                     break;
@@ -43,7 +42,7 @@ public partial class LogInForm : Window
                     coordinatorHomeWindow.Show();
                     break;
                 case Role.Citizen:
-                    MessageBox.Show("Dobrodošli, građanine!");
+                    MessageBox.Show("Dobrodošli, gradanine!");
                     Citizen.HomeWindow citizenHomeWindow = new Citizen.HomeWindow(userId.Value);
                     citizenHomeWindow.Show();
                     break;

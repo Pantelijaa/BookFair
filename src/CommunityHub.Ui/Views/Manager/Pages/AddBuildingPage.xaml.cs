@@ -1,15 +1,14 @@
-﻿using CommunityHub.Application.Domain;
+using CommunityHub.Application.Core.Domain;
 using Microsoft.Win32;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using CommunityHub.Application.Database.Repositories;
-using CommunityHub.Application.Service;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
