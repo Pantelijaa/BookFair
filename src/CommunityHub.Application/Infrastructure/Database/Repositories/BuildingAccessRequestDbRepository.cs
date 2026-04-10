@@ -18,15 +18,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         // C# enum: PendingApproval, Accepted, Rejected
         private static AccessRequestStatus ParseStatus(string status) => status switch
         {
-            "pending" => AccessRequestStatus.PendingApproval,
+            "pending" => AccessRequestStatus.Pending,
             "approved" => AccessRequestStatus.Accepted,
             "rejected" => AccessRequestStatus.Rejected,
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };
-
+            
         private static string StatusToString(AccessRequestStatus status) => status switch
-        {
-            AccessRequestStatus.PendingApproval => "pending",
+            {
+            AccessRequestStatus.Pending => "pending",
             AccessRequestStatus.Accepted => "approved",
             AccessRequestStatus.Rejected => "rejected",
             _ => throw new ArgumentException($"Nepoznat status: {status}")
@@ -78,5 +78,102 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             return Convert.ToInt64(command.ExecuteScalar());
         }
+        public List<BuildingAccessRequest> GetAllByManagerId(long managerId)
+        {
+            List<BuildingAccessRequest> requests = new();
+            IDbCommand command = _uow.Connection.CreateCommand();
+
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
+
+            command.CommandText = @"
+                SELECT 
+                    bar.id, bar.apartment_number, bar.created_at, bar.status,
+                    u.id as user_id, u.name, u.surname,
+                    b.id as building_id, b.number_of_floors,
+                    a.id as address_id, a.street, a.number,
+                    n.id as neighborhood_id, n.name as neighborhood_name,
+                    c.id as city_id, c.name as city_name,
+                    cntry.id as country_id, cntry.name as country_name, cntry.label as country_label
+                FROM building_access_request bar
+                JOIN users u ON bar.user_id = u.id
+                JOIN building b ON bar.building_id = b.id
+                JOIN address a ON b.address_id = a.id
+                JOIN neighborhood n ON b.neighborhood_id = n.id
+                JOIN city c ON b.city_id = c.id
+                JOIN country cntry ON c.country_id = cntry.id
+                WHERE b.manager_id = @ManagerId
+                ORDER BY bar.created_at DESC";
+
+            IDbDataParameter param = command.CreateParameter();
+            param.ParameterName = "@ManagerId";
+            param.Value = managerId;
+            command.Parameters.Add(param);
+
+            using IDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                Country country = new(
+                    id: Convert.ToInt64(reader["country_id"]),
+                    name: reader["country_name"].ToString() ?? string.Empty,
+                    label: reader["country_label"].ToString() ?? string.Empty
+                );
+
+                City city = new(
+                    id: Convert.ToInt64(reader["city_id"]),
+                    name: reader["city_name"].ToString() ?? string.Empty,
+                    country: country
+                );
+
+                Neighborhood neighborhood = new(
+                    id: Convert.ToInt64(reader["neighborhood_id"]),
+                    name: reader["neighborhood_name"].ToString() ?? string.Empty,
+                    city: city
+                );
+
+                Address address = new(
+                    id: Convert.ToInt64(reader["address_id"]),
+                    street: reader["a.street"].ToString() ?? string.Empty,
+                    number: Convert.ToInt32(reader["a.number"])
+                );
+
+                User resident = new(
+                    id: Convert.ToInt64(reader["user_id"]),
+                    name: reader["u.name"].ToString() ?? string.Empty,
+                    surname: reader["u.surname"].ToString() ?? string.Empty
+                );
+
+                Building building = new(
+                    id: Convert.ToInt64(reader["building_id"]),
+                    manager: null!,
+                    address: address,
+                    neighborhood: neighborhood,
+                    city: city,
+                    numberOfFloors: Convert.ToInt32(reader["b.number_of_floors"]),
+                    floors: null!,
+                    pathToImages: null!
+                );
+
+                AccessRequestStatus status = Enum.Parse<AccessRequestStatus>(reader.GetString(3));
+                DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
+
+                BuildingAccessRequest request = new(
+                    id: reader.GetInt64(0),
+                    resident: resident,
+                    building: building,
+                    apartmentNumber: reader.GetInt32(1),
+                    createdAt: createdAt,
+                    status: status,
+                    rejectionReason: null!
+                );
+
+                requests.Add(request);
+            }
+
+            return requests;
+        }
+
     }
 }

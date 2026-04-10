@@ -6,7 +6,7 @@ namespace CommunityHub.Application.Core.Domain
 {
     public enum AccessRequestStatus
     {
-        PendingApproval,
+        Pending,
         Accepted,
         Rejected
     }
@@ -41,17 +41,26 @@ namespace CommunityHub.Application.Core.Domain
             Building = building;
             ApartmentNumber = apartmentNumber;
             CreatedAt = DateOnly.FromDateTime(DateTime.Now);
-            Status = AccessRequestStatus.PendingApproval;
+            Status = AccessRequestStatus.Pending;
             RejectionReason = string.Empty;
         }
 
         public void Accept()
         {
+            if (Status != AccessRequestStatus.Pending)
+            {
+                throw new InvalidOperationException("Only pending requests can be accepted.");
+            }
             Status = AccessRequestStatus.Accepted;
         }
 
         public void Reject(string reason)
         {
+            if (Status != AccessRequestStatus.Pending)
+            {
+                throw new InvalidOperationException("Only pending requests can be rejected.");
+            }
+
             Status = AccessRequestStatus.Rejected;
             RejectionReason = reason;
         }

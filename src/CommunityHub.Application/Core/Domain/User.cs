@@ -19,6 +19,15 @@ public class User
     public DateTime BirthDay { get; private set; }
     public Role Role { get; set; }
 
+    public User(long id,  string name, string surname)
+    {
+        Id = id;
+        Name = name;
+        Surname = surname;
+        Username = string.Empty;
+        Password = string.Empty;
+    }
+
     public User(long id, string username, string password, string name, string surname, DateTime birthDay, Role role)
     {
         Id = id;
