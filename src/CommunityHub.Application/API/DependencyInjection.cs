@@ -1,0 +1,32 @@
+using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Application.Core.UseCases;
+using CommunityHub.Application.Infrastructure.Database.Repositories;
+using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.API.Public;
+
+namespace CommunityHub.Application.API
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection ConfigureApplicationModule(this IServiceCollection services)
+        {
+            services.AddTransient<IUserService, UserService>();
+            services.AddTransient<IBuildingService, BuildingService>();
+            services.AddTransient<ICountryService, CountryService>();
+                     
+            services.AddTransient<UserDbRepository>();
+            services.AddTransient<AddressDbRepository>();
+            services.AddTransient<FloorDbRepository>();
+            services.AddTransient<ApartmentDbRepository>();
+            services.AddTransient<BuildingImageDbRepository>();
+            services.AddTransient<NeighborhoodDbRepository>();
+            services.AddTransient<BuildingDbRepository>();
+            services.AddTransient<CountryDbRepository>();
+            services.AddTransient<CityDbRepository>();
+
+            services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
+
+            return services;
+        }
+    }
+}
