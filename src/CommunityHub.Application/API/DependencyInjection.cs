@@ -23,6 +23,7 @@ namespace CommunityHub.Application.API
             services.AddTransient<BuildingDbRepository>();
             services.AddTransient<CountryDbRepository>();
             services.AddTransient<CityDbRepository>();
+            services.AddTransient<BuildingAccessRequestDbRepository>();
 
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
 
