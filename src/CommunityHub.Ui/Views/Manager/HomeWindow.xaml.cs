@@ -13,10 +13,12 @@ public partial class HomeWindow : Window
         navframe.Navigate(new Uri("/Views/Manager/Pages/ProfilePage.xaml", UriKind.Relative));
     }
 
-    private void sidebar_SelectionChanged(object sender, RoutedEventArgs e)
+    private void Sidebar_SelectionChanged(object sender, RoutedEventArgs e)
     {
         var selected = sidebar.SelectedItem as NavButton;
-
-        navframe.Navigate(selected.NavigationLink);
+        if (selected != null)
+        {
+            navframe.Navigate(selected.NavigationLink);
+        }
     }
 }
