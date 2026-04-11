@@ -7,10 +7,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class BuildingDbRepository
     {
         private readonly IUnitOfWork _uow;
+        private readonly AddressDbRepository _addressRepo;
+        private readonly FloorDbRepository _floorRepo;
+        private readonly ApartmentDbRepository _apartmentRepo;
+        private readonly BuildingImageDbRepository _buildingImageRepo;
 
-        public BuildingDbRepository(IUnitOfWork uow)
+        public BuildingDbRepository(
+            IUnitOfWork uow,
+            AddressDbRepository addressRepo,
+            FloorDbRepository floorRepo,
+            ApartmentDbRepository apartmentRepo,
+            BuildingImageDbRepository buildingImageRepo)
         {
             _uow = uow;
+            _addressRepo = addressRepo;
+            _floorRepo = floorRepo;
+            _apartmentRepo = apartmentRepo;
+            _buildingImageRepo = buildingImageRepo;
         }
 
 
@@ -136,6 +149,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public long Insert(Building building, long managerId)
         {
+            // First insert Address to get its ID
+            building.Address.Id = _addressRepo.Insert(building.Address);
+
             IDbCommand command = _uow.Connection.CreateCommand();
             if (_uow.Transaction != null)
             {
@@ -172,7 +188,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             NumFloorsParam.Value = building.NumberOfFloors;
             command.Parameters.Add(NumFloorsParam);
 
-            return Convert.ToInt64(command.ExecuteScalar());
+            long buildingId = Convert.ToInt64(command.ExecuteScalar());
+
+            foreach (var floor in building.Floors)
+            {
+                long floorId = _floorRepo.Insert(floor, buildingId);
+                foreach (var apt in floor.Apartments)
+                {
+                    _apartmentRepo.Insert(apt, floorId);
+                }
+            }
+
+            foreach (var img in building.Images)
+            {
+                _buildingImageRepo.Insert(img, buildingId);
+            }
+
+            return buildingId;
         }
     }
 }
