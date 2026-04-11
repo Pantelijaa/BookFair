@@ -49,6 +49,91 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
         */
 
+        //vraca sve zgrade, mogu se opciono filtrirati
+
+        public List<Building> GetAll(string? addressFilter, string? neighborhoodFilter,
+            string? cityFilter, string? countryFilter)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+                command.Transaction = _uow.Transaction;
+
+            command.CommandText = @"
+                SELECT
+                    b.id,
+                    b.number_of_floors,
+                    a.id,    a.street,  a.number,
+                    n.id,    n.name,
+                    c.id,    c.name,
+                    cntry.id, cntry.name, cntry.label
+                FROM building b
+                JOIN address      a     ON b.address_id      = a.id
+                JOIN neighborhood n     ON b.neighborhood_id = n.id
+                JOIN city         c     ON n.city_id         = c.id
+                JOIN country      cntry ON c.country_id      = cntry.id
+                WHERE
+                    (@address      = '' OR a.street    ILIKE '%' || @address      || '%')
+                AND (@neighborhood = '' OR n.name      ILIKE '%' || @neighborhood || '%')
+                AND (@city         = '' OR c.name      ILIKE '%' || @city         || '%')
+                AND (@country      = '' OR cntry.name  ILIKE '%' || @country      || '%')
+                ORDER BY a.street, a.number";
+
+            // Parametri se direktno dodaju kao stringovi — null se pretvara u prazan string
+            IDbDataParameter addressParam = command.CreateParameter();
+            addressParam.ParameterName = "@address";
+            addressParam.Value = addressFilter ?? string.Empty;
+            command.Parameters.Add(addressParam);
+
+            IDbDataParameter neighborhoodParam = command.CreateParameter();
+            neighborhoodParam.ParameterName = "@neighborhood";
+            neighborhoodParam.Value = neighborhoodFilter ?? string.Empty;
+            command.Parameters.Add(neighborhoodParam);
+
+            IDbDataParameter cityParam = command.CreateParameter();
+            cityParam.ParameterName = "@city";
+            cityParam.Value = cityFilter ?? string.Empty;
+            command.Parameters.Add(cityParam);
+
+            IDbDataParameter countryParam = command.CreateParameter();
+            countryParam.ParameterName = "@country";
+            countryParam.Value = countryFilter ?? string.Empty;
+            command.Parameters.Add(countryParam);
+
+            using IDataReader reader = command.ExecuteReader();
+            List<Building> buildings = new();
+
+            while (reader.Read())
+            {
+                long id = reader.GetInt64(0);
+                int numberOfFloors = reader.GetInt32(1);
+
+                long addressId = reader.GetInt64(2);
+                string street = reader.GetString(3);
+                int streetNumber = reader.GetInt32(4);
+
+                long neighborhoodId = reader.GetInt64(5);
+                string neighborhoodName = reader.GetString(6);
+
+                long cityId = reader.GetInt64(7);
+                string cityName = reader.GetString(8);
+
+                long countryId = reader.GetInt64(9);
+                string countryName = reader.GetString(10);
+                string countryLabel = reader.GetString(11);
+
+                Country country = new(countryId, countryName, countryLabel);
+                City city = new(cityId, cityName, country);
+                Neighborhood neighborhood = new(neighborhoodId, neighborhoodName, city);
+                Address address = new(addressId, street, streetNumber);
+
+                buildings.Add(new Building(
+                    id, null!, address, neighborhood, city,
+                    numberOfFloors, new List<Floor>(), new List<BuildingImage>()));
+            }
+
+            return buildings;
+        }
+
         public long Insert(Building building, long managerId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
