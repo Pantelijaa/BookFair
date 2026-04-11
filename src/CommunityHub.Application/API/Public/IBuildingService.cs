@@ -7,6 +7,5 @@ namespace CommunityHub.Application.API.Public
     {
         List<Building> GetAllByManagerId(long managerId);
         void Register(RegisterBuildingDto building, long managerId);
-        List<Neighborhood> GetNeighborhoodsByCityId(long cityId);
     }
 }

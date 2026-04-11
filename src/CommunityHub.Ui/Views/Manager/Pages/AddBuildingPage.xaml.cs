@@ -21,6 +21,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         private static readonly Regex _numberOnly = new(@"^[0-9]+");
         private readonly ICountryService _countryService;
         private readonly IBuildingService _buildingService;
+        private readonly INeighborhoodService _neighborhoodService;
 
         private ObservableCollection<Country> _countries;
         public ObservableCollection<Country> Countries
@@ -71,6 +72,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             InitializeComponent();
             _countryService = App.ServiceProvider.GetRequiredService<ICountryService>();
             _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
+            _neighborhoodService = App.ServiceProvider.GetRequiredService<INeighborhoodService>();
             Countries = new ObservableCollection<Country>(_countryService.GetAllWithCities());
             this.DataContext = this;
         }
@@ -306,7 +308,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                 NeighborhoodComboBox.IsEnabled = true;
             if (SelectedCity != null)
             {
-                Neighborhoods = new ObservableCollection<Neighborhood>(_buildingService.GetNeighborhoodsByCityId(_selectedCity.Id));
+                Neighborhoods = new ObservableCollection<Neighborhood>(_neighborhoodService.GetNeighborhoodsByCityId(_selectedCity.Id));
 
             }
             // Triggers when Neighborhood is selected but City is deselected by changing Country. In that case, disable Neighborhood selection and clear selected neighborhood.
