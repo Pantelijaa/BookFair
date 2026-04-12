@@ -267,33 +267,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                 }
             }
             return floors;
-        }
-
-        private List<Floor> ExtractFloorApartmentInfo()
-        {
-            List<Floor> floors = new List<Floor>();
-            int floorNumber = 1;
-            if (FloorsPanel != null)
-            {
-                foreach (StackPanel floorPanel in FloorsPanel.Children)
-                {
-                    List<Apartment> apartmentsOnFloor = new List<Apartment>();
-                    if (floorPanel.Children.Count > 1 && floorPanel.Children[1] is WrapPanel roomsPanel)
-                    {
-                        foreach (var child in roomsPanel.Children)
-                        {
-                            if (child is TextBox textBox && int.TryParse(textBox.Text, out int roomNumber))
-                            {
-                                apartmentsOnFloor.Add(new Apartment(roomNumber));
-                            }
-                        }
-                    }
-                    floors.Add(new Floor(floorNumber, apartmentsOnFloor));
-                    floorNumber++;
-                }
-            }
-            return floors;
-        }   
+        } 
 
         private void CountryComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

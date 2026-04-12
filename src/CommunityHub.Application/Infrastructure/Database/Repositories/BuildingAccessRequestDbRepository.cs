@@ -19,7 +19,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private static AccessRequestStatus ParseStatus(string status) => status switch
         {
             "pending" => AccessRequestStatus.Pending,
-            "approved" => AccessRequestStatus.Accepted,
+            "approved" => AccessRequestStatus.Approved,
             "rejected" => AccessRequestStatus.Rejected,
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };
@@ -27,7 +27,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private static string StatusToString(AccessRequestStatus status) => status switch
             {
             AccessRequestStatus.Pending => "pending",
-            AccessRequestStatus.Accepted => "approved",
+            AccessRequestStatus.Approved => "approved",
             AccessRequestStatus.Rejected => "rejected",
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };
@@ -91,9 +91,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.CommandText = @"
                 SELECT 
                     bar.id, bar.apartment_number, bar.created_at, bar.status,
-                    u.id as user_id, u.name, u.surname,
+                    u.id as user_id, u.name as user_name, u.surname as user_surname,
                     b.id as building_id, b.number_of_floors,
-                    a.id as address_id, a.street, a.number,
+                    a.id as address_id, a.street as street_name, a.number as street_number,
                     n.id as neighborhood_id, n.name as neighborhood_name,
                     c.id as city_id, c.name as city_name,
                     cntry.id as country_id, cntry.name as country_name, cntry.label as country_label
@@ -135,14 +135,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
                 Address address = new(
                     id: Convert.ToInt64(reader["address_id"]),
-                    street: reader["a.street"].ToString() ?? string.Empty,
-                    number: Convert.ToInt32(reader["a.number"])
+                    street: reader["street_name"].ToString() ?? string.Empty,
+                    number: Convert.ToInt32(reader["street_number"])
                 );
 
                 User resident = new(
                     id: Convert.ToInt64(reader["user_id"]),
-                    name: reader["u.name"].ToString() ?? string.Empty,
-                    surname: reader["u.surname"].ToString() ?? string.Empty
+                    name: reader["user_name"].ToString() ?? string.Empty,
+                    surname: reader["user_surname"].ToString() ?? string.Empty
                 );
 
                 Building building = new(
@@ -151,12 +151,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     address: address,
                     neighborhood: neighborhood,
                     city: city,
-                    numberOfFloors: Convert.ToInt32(reader["b.number_of_floors"]),
+                    numberOfFloors: Convert.ToInt32(reader["number_of_floors"]),
                     floors: null!,
                     pathToImages: null!
                 );
 
-                AccessRequestStatus status = Enum.Parse<AccessRequestStatus>(reader.GetString(3));
+                AccessRequestStatus status = Enum.Parse<AccessRequestStatus>(reader.GetString(3), true);
                 DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
 
                 BuildingAccessRequest request = new(

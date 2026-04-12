@@ -36,7 +36,7 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<BuildingAccessRequestDto>>(_buildingAccessRequestRepo.GetAllByManagerId(managerId));
         }
 
-        public void AcceptRequest(long requestId, long managerId)
+        public void ApproveRequest(long requestId, long managerId)
         {
             throw new NotImplementedException();
         }

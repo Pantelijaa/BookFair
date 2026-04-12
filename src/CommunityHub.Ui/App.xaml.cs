@@ -36,6 +36,7 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.HomeWindow>();
             services.AddTransient<Views.Manager.Pages.ProfilePage>();
             services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
+            services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
 
             services.ConfigureApplicationModule();
         }
