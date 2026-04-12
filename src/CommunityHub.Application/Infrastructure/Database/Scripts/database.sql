@@ -1,4 +1,4 @@
-CREATE TYPE user_role AS ENUM ('building_manager', 'resident', 'neighborhood_coordinator', 'citizen', 'servicer');
+CREATE TYPE user_role AS ENUM ('BuildingManager', 'Resident', 'NeighborhoodCoordinator', 'Citizen', 'Servicer');
 CREATE TYPE access_request_status AS ENUM ('pending', 'approved', 'rejected');
 
 CREATE TABLE users (

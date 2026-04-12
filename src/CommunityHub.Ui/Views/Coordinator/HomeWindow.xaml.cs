@@ -1,4 +1,5 @@
 using System.Windows;
+using CommunityHub.Ui.Views.Coordinator.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CommunityHub.Ui.Views.Coordinator;
@@ -15,9 +16,7 @@ public partial class HomeWindow : Window
 
     private void ProfileButton_Click(object sender, RoutedEventArgs e)
     {
-        ProfileWindow profileWindow = new ProfileWindow(_userId);
-        profileWindow.Show();
-        this.Close();
+        MainFrame.Navigate(new ProfilePage(_userId));
     }
 
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
@@ -27,4 +26,8 @@ public partial class HomeWindow : Window
         this.Close();
     }
 
+    private void RegisterDistrictButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainFrame.Navigate(new AddDistrictPage(_userId));
+    }
 }
