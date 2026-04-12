@@ -88,3 +88,27 @@ INSERT INTO building_access_request(id, user_id, building_id, apartment_number, 
 
 INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
 (-1, -3, -2, 1, 102, '2026-02-15');
+
+INSERT INTO street(id, name, start_number, end_number) VALUES
+(-1, 'Knez Mihailova', 1, 100),
+(-2, 'Bulevar Kralja Aleksandra', 10, 150),
+(-3, 'Nemanjina', 5, 120),
+(-4, 'Ilica', 1, 200),
+(-5, 'Obala', 15, 180);
+
+INSERT INTO district(id, coordinator_id, name, description, city_id, budget) VALUES
+(-1, -5, 'Vračar', 'Istorijski deo Beograda sa bogatom kulturnom baštinom i znamenitostima.', -1, 500000.00),
+(-2, -6, 'Stari Grad', 'Centralna opština sa najbogatijom koncentracijom poslovnih i kulturnih sadržaja.', -1, 450000.00),
+(-3, -5, 'Novo Polje', 'Moderniji deo Novog Sada sa razvojnim potencijalom i dobrom infrastrukturom.', -2, 350000.00);
+
+INSERT INTO district_street(district_id, street_id) VALUES
+(-1, -1),
+(-1, -2),
+(-2, -3),
+(-2, -4),
+(-3, -5);
+
+INSERT INTO district_image(id, district_id, url) VALUES
+(-1, -1, 'path/to/district_image1.jpg'),
+(-2, -2, 'path/to/district_image2.jpg'),
+(-3, -3, 'path/to/district_image3.jpg');
