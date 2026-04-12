@@ -7,7 +7,7 @@ using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class BuildingAccessRequestService : IBuildingAccessRequestService, IDisposable
+    public class BuildingAccessRequestService : IBuildingAccessRequestService
     {
         private readonly IUnitOfWork _uow;
         private readonly BuildingAccessRequestDbRepository _buildingAccessRequestRepo;
@@ -46,9 +46,5 @@ namespace CommunityHub.Application.Core.UseCases
             throw new NotImplementedException();
         }
 
-        public void Dispose()
-        {
-            _uow.Dispose();
-        }
     }
 }

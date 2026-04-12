@@ -22,9 +22,5 @@ namespace CommunityHub.Application.Core.UseCases
             return _neighborhoodRepo.GetNeighborhoodsByCityId(cityId);
         }
 
-        public void Dispose()
-        {
-            _uow.Dispose();
-        }
     }
 }

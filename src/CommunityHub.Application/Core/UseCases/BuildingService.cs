@@ -7,7 +7,7 @@ using AutoMapper;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class BuildingService : IBuildingService, IDisposable
+    public class BuildingService : IBuildingService
     {
         private readonly IUnitOfWork _uow;
         private readonly BuildingDbRepository _buildingRepo;
@@ -47,9 +47,5 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
-        public void Dispose()
-        {
-            _uow.Dispose();
-        }
     }
 }

@@ -5,7 +5,7 @@ using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class CountryService : ICountryService, IDisposable
+    public class CountryService : ICountryService
     {
         private readonly IUnitOfWork _uow;
         private readonly CountryDbRepository _countryRepository;
@@ -31,9 +31,5 @@ namespace CommunityHub.Application.Core.UseCases
             return _countryRepository.Create(country);
         }
 
-        public void Dispose()
-        {
-            _uow.Dispose();
-        }
     }
 }
