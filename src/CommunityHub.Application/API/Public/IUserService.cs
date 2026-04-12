@@ -7,5 +7,6 @@ namespace CommunityHub.Application.API.Public
         long? GetIdByCredentials(string username, string password);
         User? GetById(long userId);
         Role? GetRoleById(long userId);
+        bool IsManager(long userId);
     }
 }

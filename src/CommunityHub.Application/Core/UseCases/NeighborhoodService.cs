@@ -28,4 +28,3 @@ namespace CommunityHub.Application.Core.UseCases
         }
     }
 }
-}

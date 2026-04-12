@@ -31,6 +31,11 @@ namespace CommunityHub.Application.Core.UseCases
             return _userRepo.GetRoleById(userId);
         }
 
+        public bool IsManager(long userId)
+        {
+            return _userRepo.GetRoleById(userId) == Role.BuildingManager;
+        }
+
         public void Dispose()
         {
             _uow.Dispose();
