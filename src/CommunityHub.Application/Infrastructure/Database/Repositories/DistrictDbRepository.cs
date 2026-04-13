@@ -53,8 +53,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public long Insert(District district, long coordinatorId)
         {
             district.Id = InsertDistrict(district, coordinatorId) ?? throw new InvalidOperationException("Failed to insert district");
-            InsertStreets(district.DistrictStreets);
-            InsertDistrictStreets(district.DistrictStreets, district.Id);
+            InsertStreets(district.Streets);
+            InsertDistrictStreets(district.Streets, district.Id);
             InsertImages(district.Images, district.Id);
             return district.Id;
         }
