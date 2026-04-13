@@ -137,7 +137,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     id: Convert.ToInt64(reader["address_id"]),
                     street: reader["a.street"].ToString() ?? string.Empty,
                     number: Convert.ToInt32(reader["a.number"])
-                );
+                    );
 
                 User resident = new(
                     id: Convert.ToInt64(reader["user_id"]),

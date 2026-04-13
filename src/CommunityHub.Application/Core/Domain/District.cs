@@ -37,6 +37,38 @@ namespace CommunityHub.Application.Core.Domain
             Images = images;
             Budget = 0;
         }
+      
 
+        public bool ContainsAddress(Address address)
+        {
+            if (address == null || DistrictStreets == null) return false;
+            return FindMatchingStreet(address) != null;
+        }
+
+        public Street? FindMatchingStreet(Address address)
+        {
+            if (address == null || DistrictStreets == null || !DistrictStreets.Any())
+                return null;
+
+            var normalizedAddressStreet = address.GetNormalizedStreet();
+
+            foreach (var street in DistrictStreets)
+            {
+                var normalizedStreetName = Street.NormalizeStreetName(street.Name);
+
+                if (normalizedAddressStreet != normalizedStreetName)
+                    continue;
+
+                if (street.ContainsNumber(address.Number))
+                    return street;
+            }
+
+            return null;
+        }
+
+        public bool CanAutoJoin(Address address)
+        {
+            return ContainsAddress(address);
+        }
     }
 }

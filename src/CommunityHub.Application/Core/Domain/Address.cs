@@ -19,6 +19,10 @@ namespace CommunityHub.Application.Core.Domain
             Street = street;
             Number = number;
         }
+        public string GetNormalizedStreet()
+        {
+            return Domain.Street.NormalizeStreetName(this.Street);
+        }
 
     }
 }
