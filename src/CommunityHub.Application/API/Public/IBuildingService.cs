@@ -8,5 +8,6 @@ namespace CommunityHub.Application.API.Public
         List<Building> GetAllByManagerId(long managerId);
         void Register(RegisterBuildingDto building, long managerId);
         int? GetApartmentFloorNumber(long buildingId, int apartmentNumber);
+        List<Building> GetAll(string? addressFilter, string? neighborhoodFilter, string? cityFilter, string? countryFilter);
     }
 }

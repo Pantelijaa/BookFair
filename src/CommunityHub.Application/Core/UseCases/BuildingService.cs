@@ -32,6 +32,11 @@ namespace CommunityHub.Application.Core.UseCases
             //return _buildingRepo.GetAllByManagerId(managerId);
         }
 
+        public List<Building> GetAll(string? addressFilter, string? neighborhoodFilter, string? cityFilter, string? countryFilter)
+        {
+            return _buildingRepo.GetAll(addressFilter, neighborhoodFilter, cityFilter, countryFilter);
+        }
+
         public int? GetApartmentFloorNumber(long buildingId, int apartmentNumber)
         {
             return _apartmentRepo.GetFloorNumber(buildingId, apartmentNumber);
