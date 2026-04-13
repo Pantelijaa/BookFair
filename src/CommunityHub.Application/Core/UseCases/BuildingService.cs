@@ -11,15 +11,18 @@ namespace CommunityHub.Application.Core.UseCases
     {
         private readonly IUnitOfWork _uow;
         private readonly BuildingDbRepository _buildingRepo;
+        private readonly ApartmentDbRepository _apartmentRepo;
         private readonly IMapper _mapper;
 
         public BuildingService(
             IUnitOfWork uow, 
             BuildingDbRepository buildingRepo, 
+            ApartmentDbRepository apartmentRepo,
             IMapper mapper)
         {
             _uow = uow;
             _buildingRepo = buildingRepo;
+            _apartmentRepo = apartmentRepo;
             _mapper = mapper;
         }
 
@@ -27,6 +30,11 @@ namespace CommunityHub.Application.Core.UseCases
         {
             throw new NotImplementedException();
             //return _buildingRepo.GetAllByManagerId(managerId);
+        }
+
+        public int? GetApartmentFloorNumber(long buildingId, int apartmentNumber)
+        {
+            return _apartmentRepo.GetFloorNumber(buildingId, apartmentNumber);
         }
 
         public void Register(RegisterBuildingDto dto, long managerId)
@@ -46,6 +54,5 @@ namespace CommunityHub.Application.Core.UseCases
                 throw;
             }
         }
-
     }
 }

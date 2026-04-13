@@ -12,17 +12,20 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IUnitOfWork _uow;
         private readonly BuildingAccessRequestDbRepository _buildingAccessRequestRepo;
         private readonly IUserService _userService;
+        private readonly IBuildingMembershipService _buildingMembershipService;
         private readonly IMapper _mapper;
 
         public BuildingAccessRequestService(
             IUnitOfWork uow,
             BuildingAccessRequestDbRepository buildingAccessRequestRepo,
             IUserService userService,
+            IBuildingMembershipService buildingMembershipService,
             IMapper mapper)
         {
             _uow = uow;
             _buildingAccessRequestRepo = buildingAccessRequestRepo;
             _userService = userService;
+            _buildingMembershipService = buildingMembershipService;
             _mapper = mapper;
         }
 
@@ -48,6 +51,15 @@ namespace CommunityHub.Application.Core.UseCases
 
             request.Approve();
 
+            var addResidentDto = new AddResidentToBuildingDto
+            {
+                ResidentId = request.Resident.Id,
+                BuildingId = request.Building.Id,
+                ApartmentNumber = request.ApartmentNumber
+            };
+            
+            _buildingMembershipService.AddResidentToBuilding(addResidentDto);
+            
             _buildingAccessRequestRepo.Update(request);
         }
 

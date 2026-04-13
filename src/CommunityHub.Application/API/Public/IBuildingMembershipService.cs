@@ -1,0 +1,12 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using CommunityHub.Application.API.Dtos;
+
+namespace CommunityHub.Application.API.Public
+{
+    public interface IBuildingMembershipService
+    {
+        void AddResidentToBuilding(AddResidentToBuildingDto dto);
+    }
+}
