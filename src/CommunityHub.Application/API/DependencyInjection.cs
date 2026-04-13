@@ -18,6 +18,7 @@ namespace CommunityHub.Application.API
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<IBuildingService, BuildingService>();
             services.AddTransient<IBuildingAccessRequestService, BuildingAccessRequestService>();
+            services.AddTransient<IBuildingMembershipService, BuildingMembershipService>();
             services.AddTransient<ICountryService, CountryService>();
             services.AddTransient<INeighborhoodService, NeighborhoodService>();
             services.AddTransient<IDistrictService, DistrictService>();
