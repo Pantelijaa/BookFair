@@ -15,7 +15,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         // Mapiranje između stringa u bazi i C# enuma
         // Baza čuva: 'pending', 'approved', 'rejected'
-        // C# enum: PendingApproval, Accepted, Rejected
+        // C# enum: Pending, Approved, Rejected
         private static AccessRequestStatus ParseStatus(string status) => status switch
         {
             "pending" => AccessRequestStatus.Pending,
@@ -78,6 +78,62 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             return Convert.ToInt64(command.ExecuteScalar());
         }
+
+        public void Update(BuildingAccessRequest request)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+                command.Transaction = _uow.Transaction;
+
+            command.CommandText = @"
+                UPDATE building_access_request 
+                SET 
+                    user_id = @userId,
+                    building_id = @buildingId,
+                    apartment_number = @apartmentNumber,
+                    created_at = @createdAt,
+                    status = @status::access_request_status,
+                    rejection_reason = @rejectionReason
+                WHERE id = @id;";
+
+            IDbDataParameter idParam = command.CreateParameter();
+            idParam.ParameterName = "@id";
+            idParam.Value = request.Id;
+            command.Parameters.Add(idParam);
+
+            IDbDataParameter userIdParam = command.CreateParameter();
+            userIdParam.ParameterName = "@userId";
+            userIdParam.Value = request.Resident.Id;
+            command.Parameters.Add(userIdParam);
+
+            IDbDataParameter buildingIdParam = command.CreateParameter();
+            buildingIdParam.ParameterName = "@buildingId";
+            buildingIdParam.Value = request.Building.Id;
+            command.Parameters.Add(buildingIdParam);
+
+            IDbDataParameter apartmentNumberParam = command.CreateParameter();
+            apartmentNumberParam.ParameterName = "@apartmentNumber";
+            apartmentNumberParam.Value = request.ApartmentNumber;
+            command.Parameters.Add(apartmentNumberParam);
+
+            IDbDataParameter createdAtParam = command.CreateParameter();
+            createdAtParam.ParameterName = "@createdAt";
+            createdAtParam.Value = request.CreatedAt;
+            command.Parameters.Add(createdAtParam);
+
+            IDbDataParameter statusParam = command.CreateParameter();
+            statusParam.ParameterName = "@status";
+            statusParam.Value = StatusToString(request.Status);
+            command.Parameters.Add(statusParam);
+
+            IDbDataParameter rejectionReasonParam = command.CreateParameter();
+            rejectionReasonParam.ParameterName = "@rejectionReason";
+            rejectionReasonParam.Value = (object?)request.RejectionReason ?? DBNull.Value;
+            command.Parameters.Add(rejectionReasonParam);
+
+            command.ExecuteNonQuery();
+        }
+
         public List<BuildingAccessRequest> GetAllByManagerId(long managerId)
         {
             List<BuildingAccessRequest> requests = new();
@@ -90,7 +146,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             command.CommandText = @"
                 SELECT 
-                    bar.id, bar.apartment_number, bar.created_at, bar.status,
+                    bar.id, bar.apartment_number, bar.created_at, bar.status, bar.rejection_reason,
                     u.id as user_id, u.name as user_name, u.surname as user_surname,
                     b.id as building_id, b.number_of_floors,
                     a.id as address_id, a.street as street_name, a.number as street_number,
@@ -157,6 +213,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 );
 
                 AccessRequestStatus status = Enum.Parse<AccessRequestStatus>(reader.GetString(3), true);
+                string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
                 DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
 
                 BuildingAccessRequest request = new(
@@ -166,13 +223,107 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     apartmentNumber: reader.GetInt32(1),
                     createdAt: createdAt,
                     status: status,
-                    rejectionReason: null!
+                    rejectionReason: rejectionReason
                 );
 
                 requests.Add(request);
             }
 
             return requests;
+        }
+
+        public BuildingAccessRequest? GetById(long id)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
+
+            command.CommandText = @"
+                SELECT 
+                    bar.id, bar.apartment_number, bar.created_at, bar.status, bar.rejection_reason,
+                    u.id as user_id, u.name as user_name, u.surname as user_surname,
+                    b.id as building_id, b.number_of_floors,
+                    a.id as address_id, a.street as street_name, a.number as street_number,
+                    n.id as neighborhood_id, n.name as neighborhood_name,
+                    c.id as city_id, c.name as city_name,
+                    cntry.id as country_id, cntry.name as country_name, cntry.label as country_label
+                FROM building_access_request bar
+                JOIN users u ON bar.user_id = u.id
+                JOIN building b ON bar.building_id = b.id
+                JOIN address a ON b.address_id = a.id
+                JOIN neighborhood n ON b.neighborhood_id = n.id
+                JOIN city c ON b.city_id = c.id
+                JOIN country cntry ON c.country_id = cntry.id
+                WHERE bar.id = @Id";
+
+            IDbDataParameter param = command.CreateParameter();
+            param.ParameterName = "@Id";
+            param.Value = id;
+            command.Parameters.Add(param);
+
+            using IDataReader reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                Country country = new(
+                    id: Convert.ToInt64(reader["country_id"]),
+                    name: reader["country_name"].ToString() ?? string.Empty,
+                    label: reader["country_label"].ToString() ?? string.Empty
+                );
+
+                City city = new(
+                    id: Convert.ToInt64(reader["city_id"]),
+                    name: reader["city_name"].ToString() ?? string.Empty,
+                    country: country
+                );
+
+                Neighborhood neighborhood = new(
+                    id: Convert.ToInt64(reader["neighborhood_id"]),
+                    name: reader["neighborhood_name"].ToString() ?? string.Empty,
+                    city: city
+                );
+
+                Address address = new(
+                    id: Convert.ToInt64(reader["address_id"]),
+                    street: reader["street_name"].ToString() ?? string.Empty,
+                    number: Convert.ToInt32(reader["street_number"])
+                );
+
+                User resident = new(
+                    id: Convert.ToInt64(reader["user_id"]),
+                    name: reader["user_name"].ToString() ?? string.Empty,
+                    surname: reader["user_surname"].ToString() ?? string.Empty
+                );
+
+                Building building = new(
+                    id: Convert.ToInt64(reader["building_id"]),
+                    manager: null!,
+                    address: address,
+                    neighborhood: neighborhood,
+                    city: city,
+                    numberOfFloors: Convert.ToInt32(reader["number_of_floors"]),
+                    floors: null!,
+                    pathToImages: null!
+                );
+
+                AccessRequestStatus status = ParseStatus(reader.GetString(3));
+                string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
+                DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
+
+                return new BuildingAccessRequest(
+                    id: reader.GetInt64(0),
+                    resident: resident,
+                    building: building,
+                    apartmentNumber: reader.GetInt32(1),
+                    createdAt: createdAt,
+                    status: status,
+                    rejectionReason: rejectionReason
+                );
+            }
+
+            return null;
         }
 
     }

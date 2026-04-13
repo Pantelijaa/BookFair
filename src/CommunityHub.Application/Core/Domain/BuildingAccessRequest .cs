@@ -56,11 +56,6 @@ namespace CommunityHub.Application.Core.Domain
 
         public void Reject(string reason)
         {
-            if (Status != AccessRequestStatus.Pending)
-            {
-                throw new InvalidOperationException("Only pending requests can be rejected.");
-            }
-
             Status = AccessRequestStatus.Rejected;
             RejectionReason = reason;
         }

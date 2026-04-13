@@ -27,7 +27,9 @@
                             </TextBlock>
 
                             <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,15,0">
-                                <Run Text="{Binding Street}"/> <Run Text="{Binding StreetNumber}"/>, Apt <Run Text="{Binding ApartmentNumber}"/>
+                                 <Run Text="{Binding ApartmentNumber, StringFormat='Apartment: {0}'}" FontWeight="Bold"/>
+                                 <LineBreak/>
+                                <Run Text="{Binding Street}"/> <Run Text="{Binding StreetNumber}"/>
                                 <LineBreak/>
                                 <Run Text="{Binding NeighborhoodName}"/>, <Run Text="{Binding CityName}"/>, <Run Text="{Binding CountryName}"/>
                             </TextBlock>
@@ -36,11 +38,15 @@
                                 <TextBlock Text="{Binding CreatedAt}" Margin="0,0,0,10" HorizontalAlignment="Right"/>
                                 
                                 <StackPanel x:Name="ActionPanel" Orientation="Vertical" HorizontalAlignment="Right">
-                                    <Button Content="Approve" Background="LightGreen" Margin="0,0,0,5" Padding="10,5"/>
-                                    <Button Content="Reject" Background="LightCoral" Padding="10,5"/>
+                                    <Button Content="Approve" Background="LightGreen" Margin="0,0,0,5" Padding="10,5" Click="Approve_Request_Click"/>
+                                    <Button Content="Reject" Background="LightCoral" Padding="10,5" Click="Reject_Request_Click"/>
                                 </StackPanel>
 
                                 <TextBlock x:Name="StatusLabel" Visibility="Collapsed" FontWeight="Bold" FontSize="16" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="ReasonLabel" Visibility="Collapsed" Foreground="Red" FontSize="12" TextWrapping="Wrap" MaxWidth="150" HorizontalAlignment="Right" Margin="0,5,0,0">
+                                    <Run Text="Reason: "/>
+                                    <Run Text="{Binding RejectionReason}"/>
+                                </TextBlock>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -58,6 +64,7 @@
                             <Setter TargetName="StatusLabel" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="StatusLabel" Property="Text" Value="Rejected!"/>
                             <Setter TargetName="StatusLabel" Property="Foreground" Value="Red"/>
+                            <Setter TargetName="ReasonLabel" Property="Visibility" Value="Visible"/>
                         </DataTrigger>
                     </DataTemplate.Triggers>
                 </DataTemplate>

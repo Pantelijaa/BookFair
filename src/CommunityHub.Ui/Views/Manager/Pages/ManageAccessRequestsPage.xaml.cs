@@ -44,5 +44,74 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             AccessRequests = new ObservableCollection<BuildingAccessRequestDto>(_buildingAccessRequestService.GetRequestsForManager(_managerId));
             this.DataContext = this;
         }
+
+        private void Approve_Request_Click(object sender, RoutedEventArgs e)
+        {
+           if (sender is Button button && button.DataContext is BuildingAccessRequestDto request)
+            {
+                MessageBoxResult dialog = MessageBox.Show($"Are you sure you want to approve the access request from {request.ResidentName} {request.ResidentSurname}?", 
+                    "Confirm Approval", MessageBoxButton.YesNo);
+                if (dialog == MessageBoxResult.Yes)
+                {
+                    _buildingAccessRequestService.ApproveRequest(request.Id);
+                    // Treba napraviti ViewModel za ovo
+                    int index = AccessRequests.IndexOf(request);
+                    if (index >= 0)
+                    {
+                        var updatedRequest = new BuildingAccessRequestDto
+                        {
+                            Id = request.Id,
+                            ResidentName = request.ResidentName,
+                            ResidentSurname = request.ResidentSurname,
+                            Street = request.Street,
+                            StreetNumber = request.StreetNumber,
+                            NeighborhoodName = request.NeighborhoodName,
+                            CityName = request.CityName,
+                            CountryName = request.CountryName,
+                            ApartmentNumber = request.ApartmentNumber,
+                            CreatedAt = request.CreatedAt,
+                            Status = "Approved",
+                            RejectionReason = request.RejectionReason
+                        };
+                        AccessRequests[index] = updatedRequest;
+                    }
+                }
+            }
+        }
+
+        private void Reject_Request_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button && button.DataContext is BuildingAccessRequestDto request)
+            {
+                MessageBoxResult dialog = MessageBox.Show($"Are you sure you want to reject the access request from {request.ResidentName} {request.ResidentSurname}?", 
+                    "Confirm Rejection", MessageBoxButton.YesNo);
+                if (dialog == MessageBoxResult.Yes)
+                {
+                    string rejectionReason = "Your access request has been rejected. Please contact the building management for more information.";
+                    _buildingAccessRequestService.RejectRequest(request.Id, rejectionReason);
+                    // Treba napraviti ViewModel za ovo
+                    int index = AccessRequests.IndexOf(request);
+                    if (index >= 0)
+                    {
+                        var updatedRequest = new BuildingAccessRequestDto
+                        {
+                            Id = request.Id,
+                            ResidentName = request.ResidentName,
+                            ResidentSurname = request.ResidentSurname,
+                            Street = request.Street,
+                            StreetNumber = request.StreetNumber,
+                            NeighborhoodName = request.NeighborhoodName,
+                            CityName = request.CityName,
+                            CountryName = request.CountryName,
+                            ApartmentNumber = request.ApartmentNumber,
+                            CreatedAt = request.CreatedAt,
+                            Status = "Rejected",
+                            RejectionReason = rejectionReason
+                        };
+                        AccessRequests[index] = updatedRequest;
+                    }
+                }
+            }
+        }
     }
 }

@@ -15,7 +15,7 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IMapper _mapper;
 
         public BuildingAccessRequestService(
-            IUnitOfWork uow, 
+            IUnitOfWork uow,
             BuildingAccessRequestDbRepository buildingAccessRequestRepo,
             IUserService userService,
             IMapper mapper)
@@ -36,15 +36,40 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<BuildingAccessRequestDto>>(_buildingAccessRequestRepo.GetAllByManagerId(managerId));
         }
 
-        public void ApproveRequest(long requestId, long managerId)
+        public void ApproveRequest(long requestId)
         {
-            throw new NotImplementedException();
+            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
+                ?? throw new InvalidOperationException("Request not found.");
+
+            if (!IsPending(request))
+            {
+                throw new InvalidOperationException("Request is not pending.");
+            }
+
+            request.Approve();
+
+            _buildingAccessRequestRepo.Update(request);
         }
 
-        public void RejectRequest(long requestId, long managerId, string reason)
+        public void RejectRequest(long requestId, string reason)
         {
-            throw new NotImplementedException();
+            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
+                ?? throw new InvalidOperationException("Request not found.");
+
+            if (!IsPending(request))
+            {
+                throw new InvalidOperationException("Request is not pending.");
+            }
+
+            request.Reject(reason);
+
+            _buildingAccessRequestRepo.Update(request);
         }
 
+
+        public bool IsPending(BuildingAccessRequest request)
+        {
+            return request.Status == AccessRequestStatus.Pending;
+        }
     }
 }

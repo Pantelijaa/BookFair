@@ -17,7 +17,8 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.NeighborhoodName, opt => opt.MapFrom(src => src.Building != null && src.Building.Neighborhood != null ? src.Building.Neighborhood.Name : string.Empty))
                 .ForMember(dest => dest.CityName, opt => opt.MapFrom(src => src.Building != null && src.Building.City != null ? src.Building.City.Name : string.Empty))
                 .ForMember(dest => dest.CountryName, opt => opt.MapFrom(src => src.Building != null && src.Building.City != null && src.Building.City.Country != null ? src.Building.City.Country.Name : string.Empty))
-                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()));
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
+                .ForMember(dest => dest.RejectionReason, opt => opt.MapFrom(src => src.RejectionReason));
         }
     }
 }
