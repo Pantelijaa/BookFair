@@ -21,7 +21,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             _streetDbRepository = streetDbRepository;
             _cityDbRepository = cityDbRepository;
         }
-        /*
+        
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
             using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -49,7 +49,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 districts.Add(district);
             }
             return districts;
-        }*/
+        }
 
         public District? GetById(long districtId)
         {
