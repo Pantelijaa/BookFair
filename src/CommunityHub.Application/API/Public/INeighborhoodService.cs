@@ -1,10 +1,9 @@
-using CommunityHub.Application.Core.Domain;
-using System.Collections.Generic;
+using CommunityHub.Application.API.Dtos;
 
 namespace CommunityHub.Application.API.Public
 {
     public interface INeighborhoodService
     {
-        List<Neighborhood> GetNeighborhoodsByCityId(long cityId);
+        List<NeighborhoodDto> GetNeighborhoodsByCityId(long cityId);
     }
 }

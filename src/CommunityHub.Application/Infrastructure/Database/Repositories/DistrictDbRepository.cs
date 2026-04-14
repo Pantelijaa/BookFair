@@ -1,25 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Data;
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class DistrictDbRepository
+    public class DistrictDbRepository : IDistrictRepository
     {
         private readonly IUnitOfWork _uow;
-        private readonly UserDbRepository _userDbRepository;
-        private readonly StreetDbRepository _streetDbRepository;
-        private readonly CityDbRepository _cityDbRepository;
 
-        public DistrictDbRepository(IUnitOfWork uow, UserDbRepository userDbRepository, StreetDbRepository streetDbRepository, CityDbRepository cityDbRepository)
+        public DistrictDbRepository(IUnitOfWork uow)
         {
             _uow = uow;
-            _userDbRepository = userDbRepository;
-            _streetDbRepository = streetDbRepository;
-            _cityDbRepository = cityDbRepository;
         }
         
         public List<District> GetAllByCoordinatorId(long coordinatorId)

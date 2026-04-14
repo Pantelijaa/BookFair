@@ -1,13 +1,15 @@
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.API.Dtos;
 
 namespace CommunityHub.Application.API.Public
 {
     public interface ICountryService
     {
-        List<Country> GetAll();
-        List<Country> GetAllWithCities();
-        // Alias kept for UI convenience
+        List<CountryDto> GetAll();
+        List<CountryDto> GetAllWithCities();
+
         List<Country> GetAllCities();
+
         Country Create(Country country);
     }
 }

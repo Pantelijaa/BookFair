@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Application.Core.UseCases;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Mappers;
@@ -19,29 +20,33 @@ namespace CommunityHub.Application.API
 
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<IBuildingService, BuildingService>();
+            services.AddTransient<IBuildingAccessRequestService, BuildingAccessRequestService>();
+            services.AddTransient<IBuildingMembershipService, BuildingMembershipService>();
             services.AddTransient<ICountryService, CountryService>();
             services.AddTransient<INeighborhoodService, NeighborhoodService>();
             services.AddTransient<IDistrictService, DistrictService>();
+
             services.AddTransient<ICitizenService, CitizenService>();
             services.AddTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
 
-            services.AddTransient<UserDbRepository>();
-            services.AddTransient<AddressDbRepository>();
-            services.AddTransient<FloorDbRepository>();
-            services.AddTransient<ApartmentDbRepository>();
-            services.AddTransient<BuildingImageDbRepository>();
-            services.AddTransient<NeighborhoodDbRepository>();
-            services.AddTransient<BuildingDbRepository>();
-            services.AddTransient<CountryDbRepository>();
-            services.AddTransient<CityDbRepository>();
-            services.AddTransient<BuildingAccessRequestDbRepository>();
-            services.AddTransient<BuildingMembershipDbRepository>();
-            services.AddTransient<DistrictDbRepository>();
-            services.AddTransient<DistrictImageDbRepository>();
-            services.AddTransient<StreetDbRepository>();
+            services.AddTransient<IUserRepository, UserDbRepository>();
+            services.AddTransient<IAddressRepository, AddressDbRepository>();
+            services.AddTransient<IFloorRepository, FloorDbRepository>();
+            services.AddTransient<IApartmentRepository, ApartmentDbRepository>();
+            services.AddTransient<IBuildingImageRepository, BuildingImageDbRepository>();
+            services.AddTransient<INeighborhoodRepository, NeighborhoodDbRepository>();
+            services.AddTransient<IBuildingRepository, BuildingDbRepository>();
+            services.AddTransient<ICountryRepository, CountryDbRepository>();
+            services.AddTransient<ICityRepository, CityDbRepository>();
+            services.AddTransient<IBuildingAccessRequestRepository, BuildingAccessRequestDbRepository>();
+            services.AddTransient<IBuildingMembershipRepository, BuildingMembershipDbRepository>();
+            services.AddTransient<IDistrictRepository, DistrictDbRepository>();
+            services.AddTransient<IDistrictImageRepository, DistrictImageDbRepository>();
+            services.AddTransient<IStreetRepository, StreetDbRepository>();
             services.AddTransient<CitizenDbRepository>();
             services.AddTransient<DistrictAccessRequestDbRepository>();
             services.AddTransient<DistrictMembershipDbRepository>();
+
 
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
 

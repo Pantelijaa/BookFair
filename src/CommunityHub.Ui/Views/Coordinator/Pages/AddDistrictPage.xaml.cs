@@ -31,31 +31,31 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         private readonly IDistrictService _districtService;
         private readonly long _coordinatorId;
 
-        private ObservableCollection<Country> _countries;
+        private ObservableCollection<CountryDto> _countries;
 
         private bool isDistrictNameValid = false;
 
-        private ObservableCollection<City> _cities;
-        public ObservableCollection<City> Cities
+        private ObservableCollection<CityDto> _cities;
+        public ObservableCollection<CityDto> Cities
         {
             get => _cities;
             set { _cities = value; OnPropertyChanged(nameof(Cities)); }
         }
-        private City _selectedCity;
-        public City SelectedCity
+        private CityDto _selectedCity;
+        public CityDto SelectedCity
         {
             get => _selectedCity;
             set { _selectedCity = value; OnPropertyChanged(nameof(SelectedCity)); }
         }
 
-        private Country _selectedCountry;
-        public Country SelectedCountry
+        private CountryDto _selectedCountry;
+        public CountryDto SelectedCountry
         {
             get => _selectedCountry;
             set { _selectedCountry = value; OnPropertyChanged(nameof(SelectedCountry)); }
         }
 
-        public ObservableCollection<Country> Countries
+        public ObservableCollection<CountryDto> Countries
         {
             get => _countries;
             set
@@ -73,7 +73,7 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             _coordinatorId = coordinatorId;
             _countryService = App.ServiceProvider.GetRequiredService<ICountryService>();
             _districtService = App.ServiceProvider.GetRequiredService<IDistrictService>();
-            Countries = new ObservableCollection<Country>(_countryService.GetAllWithCities());
+            Countries = new ObservableCollection<CountryDto>(_countryService.GetAllWithCities());
             this.DataContext = this;
             AddStreetPanel();
         }
@@ -89,7 +89,7 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         {
             if (!CityComboBox.IsEnabled)
                 CityComboBox.IsEnabled = true;
-            Cities = new ObservableCollection<City>(SelectedCountry.Cities ?? new List<City>());
+            Cities = new ObservableCollection<CityDto>(SelectedCountry.Cities ?? new List<CityDto>());
             UpdateRegisterButtonState();
         }
 
@@ -139,7 +139,7 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         {
             string districtName = DistrictNameTextBox.Text.Trim();
             string description = DescriptionTextBox.Text.Trim();
-            City city = _selectedCity;
+            CityDto city = _selectedCity;
             var dto = new RegisterDistrictDto
             {
                 Name = districtName,
