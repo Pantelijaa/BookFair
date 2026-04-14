@@ -55,6 +55,47 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return Convert.ToInt64(command.ExecuteScalar());
         }
 
+        public List<BuildingMembership> GetAllByBuildingId(long buildingId)
+        {
+            List<BuildingMembership> memberships = new List<BuildingMembership>();
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+                command.Transaction = _uow.Transaction;
+            command.CommandText = @"
+                SELECT id, user_id, users.name as user_name, users.surname as user_surname,
+                     building_id, floor_number, apartment_number, join_date 
+                FROM building_membership
+                JOIN users ON building_membership.user_id = users.id
+                WHERE building_id = @buildingId";
+            IDbDataParameter buildingIdParam = command.CreateParameter();
+            buildingIdParam.ParameterName = "@buildingId";
+            buildingIdParam.Value = buildingId;
+            command.Parameters.Add(buildingIdParam);
+            using (IDataReader reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    long id = reader.GetInt64(0);
+                    long userId = reader.GetInt64(1);
+                    string userName = reader.GetString(2);
+                    string userSurname = reader.GetString(3);
+                    long bldngId = reader.GetInt64(4);
+                    int floorNumber = reader.GetInt32(5);
+                    int apartmentNumber = reader.GetInt32(6);
+                    DateOnly joinDate = DateOnly.FromDateTime(reader.GetDateTime(7));
+                    memberships.Add(new BuildingMembership(
+                        id: id,
+                        resident: new User(userId, userName, userSurname),
+                        building: new Building(bldngId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>()),
+                        floorNumber: floorNumber,
+                        apartmentNumber: apartmentNumber,
+                        joinDate: joinDate
+                    ));
+                }
+            }
+            return memberships;
+        }
+
         public bool IsApartmentOccupied(long buildingId, int apartmentNumber)
         {
             IDbCommand command = _uow.Connection.CreateCommand();

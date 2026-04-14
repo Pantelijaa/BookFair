@@ -3,6 +3,7 @@ using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
+using AutoMapper;
 
 namespace CommunityHub.Application.Core.UseCases
 {
@@ -11,15 +12,18 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IUnitOfWork _uow;
         private readonly BuildingMembershipDbRepository _membershipRepo;
         private readonly IBuildingService _buildingService;
+        private readonly IMapper _mapper;
 
         public BuildingMembershipService(
             IUnitOfWork uow, 
             BuildingMembershipDbRepository membershipRepo,
-            IBuildingService buildingService)
+            IBuildingService buildingService,
+            IMapper mapper)
         {
             _uow = uow;
             _membershipRepo = membershipRepo;
             _buildingService = buildingService;
+            _mapper = mapper;
         }
 
         public void AddResidentToBuilding(AddResidentToBuildingDto dto)
@@ -47,6 +51,12 @@ namespace CommunityHub.Application.Core.UseCases
                 _uow.Rollback();
                 throw;
             }
+        }
+
+        public List<BuildingMembershipDto> GetResidentsInBuilding(long buildingId)
+        {
+            return _mapper.Map<List<BuildingMembershipDto>>(_membershipRepo.GetAllByBuildingId(buildingId));
+
         }
 
         public bool IsApartmentOccupied(long buildingId, int apartmentNumber)

@@ -8,6 +8,7 @@ namespace CommunityHub.Application.API.Public
     public interface IBuildingMembershipService
     {
         void AddResidentToBuilding(AddResidentToBuildingDto dto);
+        List<BuildingMembershipDto> GetResidentsInBuilding(long buildingId);
 
         bool IsApartmentOccupied(long buildingId, int apartmentNumber);
     }
