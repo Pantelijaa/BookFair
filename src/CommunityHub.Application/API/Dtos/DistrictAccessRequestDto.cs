@@ -6,6 +6,10 @@ namespace CommunityHub.Application.API.Dtos
     {
         public long Id { get; set; }
         public long CitizenId { get; set; }
+        public string CitizenName { get; set; }
+        public long AddressId { get; set; }
+        public string AddressName { get; set; }
+        public int AddressNumber { get; set; }
         public long DistrictId { get; set; }
         public string DistrictName { get; set; }
         public string Status { get; set; } // "Pending", "Approved", "Rejected"

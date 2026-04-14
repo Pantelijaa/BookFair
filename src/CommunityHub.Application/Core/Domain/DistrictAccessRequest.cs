@@ -11,30 +11,29 @@
     public class DistrictAccessRequest
     {
         public long Id { get; set; }
-        public long CitizenId { get; private set; }
         public Citizen Citizen { get; set; }
-        public long DistrictId { get; private set; }
         public District District { get; set; }
         public DistrictAccessRequestStatus Status { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public string? RejectionReason { get; private set; }
 
-        public DistrictAccessRequest(long id, long citizenId, long districtId,
+
+        public DistrictAccessRequest(long id, Citizen citizen, District district,
             DistrictAccessRequestStatus status, DateTime createdAt, string? rejectionReason = null)
         {
             Id = id;
-            CitizenId = citizenId;
-            DistrictId = districtId;
+            Citizen = citizen;
+            District = district;
             Status = status;
             CreatedAt = createdAt;
             RejectionReason = rejectionReason;
         }
 
-        public DistrictAccessRequest(long citizenId, long districtId)
+        public DistrictAccessRequest(Citizen citizen, District district)
         {
             Id = 0;
-            CitizenId = citizenId;
-            DistrictId = districtId;
+            Citizen = citizen;
+            District = district;
             Status = DistrictAccessRequestStatus.Pending;
             CreatedAt = DateTime.UtcNow;
             RejectionReason = null;

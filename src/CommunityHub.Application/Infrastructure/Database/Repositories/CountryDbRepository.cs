@@ -86,6 +86,29 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return allCountries;
         }
 
+        public Country? GetById(long id)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
+            command.CommandText = "SELECT id, name, label FROM country WHERE id = @id";
+            IDbDataParameter idParam = command.CreateParameter();
+            idParam.ParameterName = "@id";
+            idParam.Value = id;
+            command.Parameters.Add(idParam);
+            using IDataReader reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                long countryId = reader.GetInt64(0);
+                string name = reader.GetString(1);
+                string label = reader.GetString(2);
+                return new Country(countryId, name, label);
+            }
+            return null;
+        }
+
         /*
          * Dodaje novu zemlju u bazu.
          */

@@ -8,6 +8,6 @@ namespace CommunityHub.Application.API.Public
         CitizenDto? GetByUserId(long userId);
         CitizenDto? GetById(long citizenId);
         void UpdateCurrentDistrict(long citizenId, long districtId);
-        long Register(long userId, long addressId);
+        long Register(CitizenDto citizenDto);
     }
 }

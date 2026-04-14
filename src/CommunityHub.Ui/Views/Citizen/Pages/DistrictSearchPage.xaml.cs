@@ -140,7 +140,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             txtDistrictName.Text = district.Name;
             txtDistrictDescription.Text = district.Description;
             txtLocation.Text = $"{district.City.Name}, {district.City.Country.Name}";
-            lvStreets.ItemsSource = district.DistrictStreets;
+            lvStreets.ItemsSource = district.Streets;
 
             txtMembershipStatus.Text = string.Empty;
             pnlDetails.Visibility = Visibility.Visible;

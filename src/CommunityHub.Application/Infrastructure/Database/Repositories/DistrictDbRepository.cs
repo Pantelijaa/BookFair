@@ -21,7 +21,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             _streetDbRepository = streetDbRepository;
             _cityDbRepository = cityDbRepository;
         }
-        /*
+        
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
             using IDbConnection connection = PostgresConnection.CreateConnection();
@@ -49,12 +49,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 districts.Add(district);
             }
             return districts;
-        }*/
+        }
+
+       
         public long Insert(District district, long coordinatorId)
         {
             district.Id = InsertDistrict(district, coordinatorId) ?? throw new InvalidOperationException("Failed to insert district");
-            InsertStreets(district.DistrictStreets);
-            InsertDistrictStreets(district.DistrictStreets, district.Id);
+            InsertStreets(district.Streets);
+            InsertDistrictStreets(district.Streets, district.Id);
             InsertImages(district.Images, district.Id);
             return district.Id;
         }
@@ -379,7 +381,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     streets.Add(new Street(sid, sname, sstart, send));
                 }
             }
-            district.DistrictStreets = streets;
+            district.Streets = streets;
 
             // Load images
             IDbCommand imgCommand = _uow.Connection.CreateCommand();

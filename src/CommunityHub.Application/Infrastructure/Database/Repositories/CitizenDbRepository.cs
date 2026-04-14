@@ -1,4 +1,5 @@
 ﻿using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.UseCases;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
@@ -9,14 +10,17 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class CitizenDbRepository
     {
         private readonly IUnitOfWork _uow;
+        private readonly UserDbRepository _userRepo;
         private readonly AddressDbRepository _addressRepo;
 
         public CitizenDbRepository(
             IUnitOfWork uow,
+            UserDbRepository userRepo,
             AddressDbRepository addressRepo)
         {
             _uow = uow;
             _addressRepo = addressRepo;
+            _userRepo = userRepo;
         }
 
         /// <summary>
@@ -41,16 +45,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 return null;
 
             long id = reader.GetInt64(0);
-            long userId = reader.GetInt64(1);
-            long addressId = reader.GetInt64(2);
+            var user = _userRepo.GetById(reader.GetInt64(1));
+            var address = _addressRepo.GetById(reader.GetInt64(2));
             long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
 
             reader.Close();
 
-            // Učitaj adresu
-            Address? address = _addressRepo.GetById(addressId);
 
-            var citizen = new Citizen(id, userId, addressId, currentDistrictId);
+            var citizen = new Citizen(id, user, address, currentDistrictId);
             citizen.Address = address!;
 
             return citizen;
@@ -77,6 +79,25 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             long citizenId = Convert.ToInt64(result);
             return GetByIdWithAddress(citizenId);
         }
+
+        /*public Citizen? GetById(long citizenId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            command.Transaction = _uow.Transaction;
+            command.CommandText = "SELECT id, user_id, address_id, current_district_id FROM citizen WHERE id = @citizenId";
+            var param = command.CreateParameter();
+            param.ParameterName = "@citizenId";
+            param.Value = citizenId;
+            command.Parameters.Add(param);
+            using var reader = command.ExecuteReader();
+            if (!reader.Read())
+                return null;
+            long id = reader.GetInt64(0);
+            var user = _userRepo.GetById(reader.GetInt64(1));
+            var address = _addressRepo.GetById(reader.GetInt64(2));
+            long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
+            return new Citizen(id, user, address, currentDistrictId);
+        }*/
 
         /// <summary>
         /// Ažurira CurrentDistrictId građanina
@@ -114,7 +135,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             var userIdParam = command.CreateParameter();
             userIdParam.ParameterName = "@userId";
-            userIdParam.Value = citizen.UserId;
+            userIdParam.Value = citizen.User.Id;
             command.Parameters.Add(userIdParam);
 
             var addressIdParam = command.CreateParameter();

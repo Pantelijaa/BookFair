@@ -27,8 +27,18 @@ namespace CommunityHub.Application.Core.UseCases
         }
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
-            throw new NotImplementedException();
-            //return _districtRepo.GetAllByCoordinatorId(coordinatorId);
+            _uow.BeginTransaction();
+            try
+            {
+                List<District> districts = _districtRepo.GetAllByCoordinatorId(coordinatorId);
+                _uow.Commit();
+                return districts;
+            }
+            catch
+            {
+                _uow.Rollback();
+                throw;
+            }
         }
         public void Register(RegisterDistrictDto dto, long coordinatorId)
         {

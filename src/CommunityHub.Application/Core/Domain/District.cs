@@ -10,7 +10,7 @@ namespace CommunityHub.Application.Core.Domain
         public User Coordinator { get; private set; }
         public string Name { get; private set; }
         public string Description { get; private set; }
-        public List<Street>? DistrictStreets { get;  set; }
+        public List<Street>? Streets { get;  set; }
         public City City { get; internal set; }
         public List<DistrictImage> Images { get;  set; }
         public decimal Budget { get; private set; }
@@ -21,7 +21,7 @@ namespace CommunityHub.Application.Core.Domain
             Coordinator = coordinator;
             Name = name;
             Description = description;
-            DistrictStreets = districtStreets;
+            Streets = districtStreets;
             City = city;
             Images = images;
             Budget = 0;
@@ -32,7 +32,7 @@ namespace CommunityHub.Application.Core.Domain
             Coordinator = null!;
             Name = name;
             Description = description;
-            DistrictStreets = districtStreets;
+            Streets = districtStreets;
             City = city;
             Images = images;
             Budget = 0;
@@ -41,18 +41,18 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool ContainsAddress(Address address)
         {
-            if (address == null || DistrictStreets == null) return false;
+            if (address == null || Streets == null) return false;
             return FindMatchingStreet(address) != null;
         }
 
         public Street? FindMatchingStreet(Address address)
         {
-            if (address == null || DistrictStreets == null || !DistrictStreets.Any())
+            if (address == null || Streets == null || !Streets.Any())
                 return null;
 
             var normalizedAddressStreet = address.GetNormalizedStreet();
 
-            foreach (var street in DistrictStreets)
+            foreach (var street in Streets)
             {
                 var normalizedStreetName = Street.NormalizeStreetName(street.Name);
 
