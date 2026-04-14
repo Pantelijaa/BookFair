@@ -73,8 +73,8 @@ INSERT INTO apartment(id, floor_id, number) VALUES
 (-9, -5, 501),
 (-10, -5, 502),
 (-11, -6, 601),
-(-12, -6, 602);
-(-13, -9, 101);
+(-12, -6, 602),
+(-13, -9, 101),
 (-14, -9, 102);
 
 INSERT INTO building_image(id, building_id, url) VALUES
@@ -88,7 +88,7 @@ INSERT INTO building_access_request(id, user_id, building_id, apartment_number, 
 (-2, -4, -2, 102, '2026-01-16', 'pending'),
 (-3, -3, -4, 101, '2025-12-12', 'rejected'),
 (-4, -3, -4, 101, '2025-12-15', 'pending'),
-(-5, -3, -2, 102, '2026-01-16', 'approved'),
+(-5, -3, -2, 102, '2026-01-16', 'pending'),
 (-6, -4, -2, 202, '2026-01-18', 'pending');
 
 INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
