@@ -37,8 +37,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             {
                 long cityId = reader.GetInt64(0);
                 string name = reader.GetString(1);
-                var country = _countryRepo.GetById(reader.GetInt64(2));
-                return new City(cityId,name, country);
+                long countryId = reader.GetInt64(2);
+                
+                reader.Close();
+                
+                var country = _countryRepo.GetById(countryId);
+                return new City(cityId, name, country);
             }
             return null;
         }

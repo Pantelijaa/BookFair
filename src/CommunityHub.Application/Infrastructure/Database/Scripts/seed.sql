@@ -121,3 +121,8 @@ INSERT INTO district_image(id, district_id, url) VALUES
 INSERT INTO citizen (user_id, address_id, current_district_id) VALUES
 (4, 1, NULL)
 ON CONFLICT (user_id) DO NOTHING;
+INSERT INTO district_access_request(id, citizen_id, district_id, created_at, status, rejection_reason) VALUES
+(-1, -1, -3, '2026-02-22', 'pending', NULL),
+(-1, -1, -3, '2026-02-23', 'pending', NULL),
+(-1, -1, -3, '2026-02-24', 'pending', NULL),
+(-1, -1, -3, '2026-02-25', 'pending', NULL);

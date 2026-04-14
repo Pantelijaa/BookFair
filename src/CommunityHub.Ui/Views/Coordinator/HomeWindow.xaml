@@ -17,6 +17,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*"/>
                     <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="3*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -35,8 +36,14 @@
                         Margin="0,0,10,0"
                         FontSize="14"
                         HorizontalAlignment="Stretch"/>
-                <Button Content="Odjavi se"
+                <Button Content="Zahtevi"
                         Grid.Column="2"
+                        Click="RequestsButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14" Height="37" VerticalAlignment="Top"/>
+                <Button Content="Odjavi se"
+                        Grid.Column="3"
                         Click="LogoutButton_Click"
                         Padding="15,8"
                         FontSize="14"

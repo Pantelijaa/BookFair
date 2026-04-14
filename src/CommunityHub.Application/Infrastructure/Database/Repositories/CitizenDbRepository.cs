@@ -30,7 +30,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public Citizen? GetByIdWithAddress(long citizenId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT c.id, c.user_id, c.address_id, c.current_district_id
                 FROM citizen c
@@ -46,12 +49,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 return null;
 
             long id = reader.GetInt64(0);
-            var user = _userRepo.GetById(reader.GetInt64(1));
-            var address = _addressRepo.GetById(reader.GetInt64(2));
+            long userId = reader.GetInt64(1);
+            long addressId = reader.GetInt64(2);
             long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
 
             reader.Close();
 
+            var user = _userRepo.GetById(userId);
+            var address = _addressRepo.GetById(addressId);
 
             var citizen = new Citizen(id, user, address, currentDistrictId);
             citizen.Address = address!;
@@ -65,7 +70,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public Citizen? GetByUserId(long userId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = "SELECT id FROM citizen WHERE user_id = @userId";
 
             var param = command.CreateParameter();
@@ -106,7 +114,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public void UpdateCurrentDistrict(long citizenId, long districtId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = "UPDATE citizen SET current_district_id = @districtId WHERE id = @citizenId";
 
             var districtParam = command.CreateParameter();
@@ -128,7 +139,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public long Insert(Citizen citizen)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 INSERT INTO citizen (user_id, address_id, current_district_id)
                 VALUES (@userId, @addressId, @currentDistrictId)
