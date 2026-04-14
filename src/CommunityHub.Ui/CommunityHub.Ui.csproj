@@ -12,4 +12,13 @@
     <ProjectReference Include="..\CommunityHub.Application\CommunityHub.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Images\Buildings\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.5" />
+  </ItemGroup>
+
 </Project>

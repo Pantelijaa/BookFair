@@ -1,16 +1,17 @@
 ﻿using System.Windows;
-using CommunityHub.Application.Database.Repositories;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Ui.Views;
 
 public partial class LogInForm : Window
 {
-    private readonly UserDbRepository _userRepository;
+    private readonly IUserService _userService;
 
-    public LogInForm()
+    public LogInForm(IUserService userService)
     {
         InitializeComponent();
-        _userRepository = new UserDbRepository();
+        _userService = userService;
     }
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -18,12 +19,42 @@ public partial class LogInForm : Window
         string username = UsernameTextBox.Text;
         string password = PasswordBox.Password;
 
-        long? userId = _userRepository.GetIdByCredentials(username, password);
+        long? userId = _userService.GetIdByCredentials(username, password);
+        Role? role = _userService.GetRoleById(userId ?? -1);
 
         if (userId != null)
         {
-            HomeWindow homeWindow = new HomeWindow(userId.Value);
-            homeWindow.Show();
+            switch (role)
+            {
+                case Role.BuildingManager:
+                    MessageBox.Show("Dobrodošli, menadžeru!");
+                    Manager.HomeWindow managerHomeWindow = new Manager.HomeWindow(userId.Value);
+                    managerHomeWindow.Show();
+                    break;
+                case Role.Resident:
+                    MessageBox.Show("Dobrodošli, stanovnice!");
+                    Resident.HomeWindow residentHomeWindow = new Resident.HomeWindow(userId.Value);
+                    residentHomeWindow.Show();
+                    break;
+                case Role.NeighborhoodCoordinator:
+                    MessageBox.Show("Dobrodošli, koordinatoru!");
+                    Coordinator.HomeWindow coordinatorHomeWindow = new Coordinator.HomeWindow(userId.Value);
+                    coordinatorHomeWindow.Show();
+                    break;
+                case Role.Citizen:
+                    MessageBox.Show("Dobrodošli, gradanine!");
+                    Citizen.HomeWindow citizenHomeWindow = new Citizen.HomeWindow(userId.Value);
+                    citizenHomeWindow.Show();
+                    break;
+                case Role.Servicer:
+                    MessageBox.Show("Dobrodošli, serviseru!");
+                    Servicer.HomeWindow servicerHomeWindow = new Servicer.HomeWindow(userId.Value);
+                    servicerHomeWindow.Show();
+                    break;
+                default:
+                    MessageBox.Show("Dobrodošli!");
+                    break;
+            }
             this.Close();
         }
         else
