@@ -9,6 +9,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class DistrictMembershipDbRepository
     {
         private readonly IUnitOfWork _uow;
+        private readonly CitizenDbRepository _citizenRepo;
+        private readonly DistrictDbRepository _districtRepo;
 
         public DistrictMembershipDbRepository(IUnitOfWork uow)
         {
@@ -29,12 +31,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             var citizenIdParam = command.CreateParameter();
             citizenIdParam.ParameterName = "@citizenId";
-            citizenIdParam.Value = membership.CitizenId;
+            citizenIdParam.Value = membership.Citizen.Id;
             command.Parameters.Add(citizenIdParam);
 
             var districtIdParam = command.CreateParameter();
             districtIdParam.ParameterName = "@districtId";
-            districtIdParam.Value = membership.DistrictId;
+            districtIdParam.Value = membership.District.Id;
             command.Parameters.Add(districtIdParam);
 
             var joinDateParam = command.CreateParameter();
@@ -68,11 +70,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 return null;
 
             long id = reader.GetInt64(0);
-            long cId = reader.GetInt64(1);
-            long districtId = reader.GetInt64(2);
+            var citizen = _citizenRepo.GetByIdWithAddress(reader.GetInt64(1));
+            var district = _districtRepo.GetById(reader.GetInt64(2));
             DateTime joinDate = reader.GetDateTime(3);
 
-            return new DistrictMembership(id, cId, districtId, joinDate);
+            return new DistrictMembership(id, citizen, district, joinDate);
         }
 
         /// <summary>

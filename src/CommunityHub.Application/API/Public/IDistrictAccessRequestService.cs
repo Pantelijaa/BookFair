@@ -1,4 +1,5 @@
 ﻿using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.Core.Domain;
 using System.Collections.Generic;
 
 namespace CommunityHub.Application.API.Public
@@ -7,6 +8,7 @@ namespace CommunityHub.Application.API.Public
     {
         DistrictJoinResultDto SubmitJoinRequest(long citizenId, long districtId);
       //  List<DistrictAccessRequestDto> GetByCitizenId(long citizenId);
+        List<DistrictAccessRequest> GetAll(long coordinatorId);
         void Delete(long requestId, long citizenId);
         void Approve(long requestId);
         void Reject(long requestId, string reason);

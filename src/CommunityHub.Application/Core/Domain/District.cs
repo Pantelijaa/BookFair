@@ -41,18 +41,18 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool ContainsAddress(Address address)
         {
-            if (address == null || DistrictStreets == null) return false;
+            if (address == null || Streets == null) return false;
             return FindMatchingStreet(address) != null;
         }
 
         public Street? FindMatchingStreet(Address address)
         {
-            if (address == null || DistrictStreets == null || !DistrictStreets.Any())
+            if (address == null || Streets == null || !Streets.Any())
                 return null;
 
             var normalizedAddressStreet = address.GetNormalizedStreet();
 
-            foreach (var street in DistrictStreets)
+            foreach (var street in Streets)
             {
                 var normalizedStreetName = Street.NormalizeStreetName(street.Name);
 

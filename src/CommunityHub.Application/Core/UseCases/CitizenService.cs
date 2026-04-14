@@ -36,6 +36,8 @@ namespace CommunityHub.Application.Core.UseCases
         /// <summary>
         /// Vraća građanina po ID-u
         /// </summary>
+        /// 
+
         public CitizenDto? GetById(long citizenId)
         {
             var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
@@ -53,12 +55,12 @@ namespace CommunityHub.Application.Core.UseCases
         /// <summary>
         /// Kreira novog građanina (registracija)
         /// </summary>
-        public long Register(long userId, long addressId)
+        public long Register(CitizenDto citizenDto)
         {
             _uow.BeginTransaction();
             try
             {
-                var citizen = new Citizen(userId, addressId);
+                var citizen = _mapper.Map<Citizen>(citizenDto);
                 long citizenId = _citizenRepo.Insert(citizen);
 
                 _uow.Commit();

@@ -7,26 +7,27 @@ namespace CommunityHub.Application.Core.Domain
     public class Citizen
     {
         public long Id { get; set; }
-        public long UserId { get; private set; }
         public User User { get; set; }
         public long AddressId { get; private set; }
         public Address Address { get; set; }
         public long? CurrentDistrictId { get; private set; }
         public District? CurrentDistrict { get; set; }
 
-        public Citizen(long id, long userId, long addressId, long? currentDistrictId = null)
+        public Citizen(long id, User user, Address address, long? currentDistrictId = null)
         {
             Id = id;
-            UserId = userId;
-            AddressId = addressId;
+            User = user;
+            Address = address;
+            AddressId = address.Id;
             CurrentDistrictId = currentDistrictId;
         }
 
-        public Citizen(long userId, long addressId)
+        public Citizen(User user, Address address)
         {
             Id = 0;
-            UserId = userId;
-            AddressId = addressId;
+            User = user;
+            Address = address;
+            AddressId = address.Id;
             CurrentDistrictId = null;
         }
 

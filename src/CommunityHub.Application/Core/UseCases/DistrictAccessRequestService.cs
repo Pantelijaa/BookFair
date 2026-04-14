@@ -34,6 +34,11 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
+        public List<DistrictAccessRequest> GetAll(long coordinatorId)
+        {
+            return _requestRepo.GetByCoordinatorId(coordinatorId);
+        }
+
         /// <summary>
         /// Kreira zahtev za pristup kvartu ili automatski učlanjuje građanina
         /// </summary>
@@ -44,6 +49,7 @@ namespace CommunityHub.Application.Core.UseCases
             {
                 // Učitaj građanina sa adresom
                 var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
+                var district = _districtRepo.GetById(districtId);
                 if (citizen == null)
                     throw new Exception("Građanin nije pronađen");
 
@@ -67,13 +73,12 @@ namespace CommunityHub.Application.Core.UseCases
                 // public District? GetByIdWithStreets(long districtId) { ... }
 
                 // PRIVREMENO - ovo neće raditi bez implementacije gore
-                var district = new District("temp", "temp", null, null!, null!);
 
                 // ✅ DOMENSKI MODEL DONOSI ODLUKU (3/3 BODA!)
                 if (district.CanAutoJoin(citizen.Address))
                 {
                     // Automatsko učlanjenje
-                    var membership = new DistrictMembership(citizenId, districtId, DateTime.UtcNow);
+                    var membership = new DistrictMembership(citizen, district, DateTime.UtcNow);
                     _membershipRepo.Insert(membership);
                     _citizenRepo.UpdateCurrentDistrict(citizenId, districtId);
 
@@ -89,7 +94,7 @@ namespace CommunityHub.Application.Core.UseCases
                 else
                 {
                     // Kreiranje zahteva
-                    var request = new DistrictAccessRequest(citizenId, districtId);
+                    var request = new DistrictAccessRequest(citizen, district);
                     _requestRepo.Insert(request);
 
                     _uow.Commit();
@@ -131,7 +136,7 @@ namespace CommunityHub.Application.Core.UseCases
             if (request == null)
                 throw new Exception("Zahtev nije pronađen");
 
-            if (request.CitizenId != citizenId)
+            if (request.Citizen.Id != citizenId)
                 throw new Exception("Nemate dozvolu da obrišete ovaj zahtev");
 
             if (!request.CanBeDeleted())
@@ -158,13 +163,13 @@ namespace CommunityHub.Application.Core.UseCases
 
                 // Kreiraj članstvo
                 var membership = new DistrictMembership(
-                    request.CitizenId,
-                    request.DistrictId,
+                    request.Citizen,
+                    request.District,
                     DateTime.UtcNow);
                 _membershipRepo.Insert(membership);
 
                 // Ažuriraj građanina
-                _citizenRepo.UpdateCurrentDistrict(request.CitizenId, request.DistrictId);
+                _citizenRepo.UpdateCurrentDistrict(request.Citizen.Id, request.District.Id);
 
                 _uow.Commit();
             }
