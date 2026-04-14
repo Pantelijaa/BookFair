@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using CommunityHub.Application.Infrastructure.Database.Repositories;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using System;
 
 namespace CommunityHub.Application.Core.UseCases
@@ -11,12 +11,12 @@ namespace CommunityHub.Application.Core.UseCases
     public class CitizenService : ICitizenService, IDisposable
     {
         private readonly IUnitOfWork _uow;
-        private readonly CitizenDbRepository _citizenRepo;
+        private readonly ICitizenRepository _citizenRepo;
         private readonly IMapper _mapper;
 
         public CitizenService(
             IUnitOfWork uow,
-            CitizenDbRepository citizenRepo,
+            ICitizenRepository citizenRepo,
             IMapper mapper)
         {
             _uow = uow;

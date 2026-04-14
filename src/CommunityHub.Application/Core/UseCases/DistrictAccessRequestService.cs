@@ -6,24 +6,25 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using System;
 using System.Collections.Generic;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class DistrictAccessRequestService : IDistrictAccessRequestService, IDisposable
     {
         private readonly IUnitOfWork _uow;
-        private readonly DistrictAccessRequestDbRepository _requestRepo;
-        private readonly CitizenDbRepository _citizenRepo;
-        private readonly DistrictDbRepository _districtRepo;
-        private readonly DistrictMembershipDbRepository _membershipRepo;
+        private readonly IDistrictAccessRequestRepository _requestRepo;
+        private readonly ICitizenRepository _citizenRepo;
+        private readonly IDistrictRepository _districtRepo;
+        private readonly IDistrictMembershipRepository _membershipRepo;
         private readonly IMapper _mapper;
 
         public DistrictAccessRequestService(
             IUnitOfWork uow,
-            DistrictAccessRequestDbRepository requestRepo,
-            CitizenDbRepository citizenRepo,
-            DistrictDbRepository districtRepo,
-            DistrictMembershipDbRepository membershipRepo,
+            IDistrictAccessRequestRepository requestRepo,
+            ICitizenRepository citizenRepo,
+            IDistrictRepository districtRepo,
+            IDistrictMembershipRepository membershipRepo,
             IMapper mapper)
         {
             _uow = uow;

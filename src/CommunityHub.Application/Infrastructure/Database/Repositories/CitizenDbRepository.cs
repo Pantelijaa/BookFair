@@ -4,19 +4,20 @@ using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class CitizenDbRepository
+    public class CitizenDbRepository : ICitizenRepository
     {
         private readonly IUnitOfWork _uow;
-        private readonly UserDbRepository _userRepo;
-        private readonly AddressDbRepository _addressRepo;
+        private readonly IUserRepository _userRepo;
+        private readonly IAddressRepository _addressRepo;
 
         public CitizenDbRepository(
             IUnitOfWork uow,
-            UserDbRepository userRepo,
-            AddressDbRepository addressRepo)
+            IUserRepository userRepo,
+            IAddressRepository addressRepo)
         {
             _uow = uow;
             _addressRepo = addressRepo;

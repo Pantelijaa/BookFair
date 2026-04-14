@@ -3,19 +3,20 @@ using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class DistrictAccessRequestDbRepository
+    public class DistrictAccessRequestDbRepository : IDistrictAccessRequestRepository
     {
         private readonly IUnitOfWork _uow;
-        private readonly DistrictDbRepository _districtRepo;
-        private readonly CitizenDbRepository _citizenRepo;
+        private readonly IDistrictRepository _districtRepo;
+        private readonly ICitizenRepository _citizenRepo;
 
         public DistrictAccessRequestDbRepository(
             IUnitOfWork uow,
-            DistrictDbRepository districtRepo,
-            CitizenDbRepository citizenRepo)
+            IDistrictRepository districtRepo,
+            ICitizenRepository citizenRepo)
         {
             _uow = uow;
             _districtRepo = districtRepo;

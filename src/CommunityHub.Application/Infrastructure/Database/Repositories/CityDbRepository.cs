@@ -8,9 +8,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class CityDbRepository : ICityRepository
     {
         private readonly IUnitOfWork _uow;
-        private readonly CountryDbRepository _countryRepo;
+        private readonly ICountryRepository _countryRepo;
 
-        public CityDbRepository(IUnitOfWork uow, CountryDbRepository countryRepo)
+        public CityDbRepository(IUnitOfWork uow, ICountryRepository countryRepo)
         {
             _uow = uow;
             _countryRepo = countryRepo; 
@@ -73,6 +73,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
      
     }
 }
+
 
 
 

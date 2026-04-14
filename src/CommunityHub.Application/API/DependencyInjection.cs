@@ -43,9 +43,9 @@ namespace CommunityHub.Application.API
             services.AddTransient<IDistrictRepository, DistrictDbRepository>();
             services.AddTransient<IDistrictImageRepository, DistrictImageDbRepository>();
             services.AddTransient<IStreetRepository, StreetDbRepository>();
-            services.AddTransient<CitizenDbRepository>();
-            services.AddTransient<DistrictAccessRequestDbRepository>();
-            services.AddTransient<DistrictMembershipDbRepository>();
+            services.AddTransient<ICitizenRepository, CitizenDbRepository>();
+            services.AddTransient<IDistrictAccessRequestRepository, DistrictAccessRequestDbRepository>();
+            services.AddTransient<IDistrictMembershipRepository, DistrictMembershipDbRepository>();
 
 
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();

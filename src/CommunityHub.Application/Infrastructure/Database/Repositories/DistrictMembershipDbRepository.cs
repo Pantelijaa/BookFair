@@ -1,16 +1,16 @@
-﻿
-using CommunityHub.Application.Core.Domain;
+﻿using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class DistrictMembershipDbRepository
+    public class DistrictMembershipDbRepository : IDistrictMembershipRepository
     {
         private readonly IUnitOfWork _uow;
-        private readonly CitizenDbRepository _citizenRepo;
-        private readonly DistrictDbRepository _districtRepo;
+        private readonly ICitizenRepository _citizenRepo;
+        private readonly IDistrictRepository _districtRepo;
 
         public DistrictMembershipDbRepository(IUnitOfWork uow)
         {
