@@ -42,7 +42,7 @@ namespace CommunityHub.Application.Core.UseCases
 
         public List<BuildingAccessRequestDto> GetRequestsForResident(long residentId)
         {
-            if (!_userService.isResident(residentId))
+            if (!_userService.IsResident(residentId))
             {
                 throw new UnauthorizedAccessException("User is not a Resident.");
             }
