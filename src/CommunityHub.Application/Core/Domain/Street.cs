@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace CommunityHub.Application.Core.Domain
 {
@@ -24,6 +26,48 @@ namespace CommunityHub.Application.Core.Domain
             StartNumber = startNumber;
             EndNumber = endNumber;
         }
+        
 
+        public bool ContainsNumber(int houseNumber)
+        {
+            var (min, max) = NormalizeRange();
+            return houseNumber >= min && houseNumber <= max;
+        }
+
+        private (int min, int max) NormalizeRange()
+        {
+            if (StartNumber <= EndNumber)
+                return (StartNumber, EndNumber);
+            else
+                return (EndNumber, StartNumber);
+        }
+
+        public static string NormalizeStreetName(string rawStreet)
+        {
+            if (string.IsNullOrWhiteSpace(rawStreet)) return string.Empty;
+
+            var normalized = rawStreet.Trim().ToLowerInvariant();
+            normalized = RemoveDiacritics(normalized);
+            normalized = Regex.Replace(normalized, @"\s+", " ");
+
+            return normalized;
+        }
+
+        private static string RemoveDiacritics(string text)
+        {
+            var normalizedString = text.Normalize(NormalizationForm.FormD);
+            var stringBuilder = new StringBuilder();
+
+            foreach (var c in normalizedString)
+            {
+                var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
+                if (unicodeCategory != UnicodeCategory.NonSpacingMark)
+                {
+                    stringBuilder.Append(c);
+                }
+            }
+
+            return stringBuilder.ToString().Normalize(NormalizationForm.FormC);
+        }
     }
 }

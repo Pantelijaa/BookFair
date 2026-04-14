@@ -8,15 +8,41 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class CityDbRepository : ICityRepository
     {
         private readonly IUnitOfWork _uow;
+        private readonly ICountryRepository _countryRepo;
 
-        public CityDbRepository(IUnitOfWork uow)
+        public CityDbRepository(IUnitOfWork uow, ICountryRepository countryRepo)
         {
             _uow = uow;
+            _countryRepo = countryRepo; 
         }
 
         /*
          * Vraca sve pojave gradova u bazi.
          */
+
+        public City? GetById(long id)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
+            command.CommandText = "SELECT id, name, country_id FROM city WHERE id = @id";
+            IDbDataParameter idParam = command.CreateParameter();
+            idParam.ParameterName = "@id";
+            idParam.Value = id;
+            command.Parameters.Add(idParam);
+            using IDataReader reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                long cityId = reader.GetInt64(0);
+                string name = reader.GetString(1);
+                var country = _countryRepo.GetById(reader.GetInt64(2));
+                return new City(cityId,name, country);
+            }
+            return null;
+        }
+
         public List<City> GetAllWithCountry()
         {
             List<City> allCities = new();
@@ -44,8 +70,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             return allCities;
         }
+     
     }
 }
+
 
 
 

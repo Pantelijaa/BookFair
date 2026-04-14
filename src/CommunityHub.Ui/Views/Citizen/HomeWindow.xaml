@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Početna" Height="600" Width="900"
+        Title="Početna - Građanin" Height="700" Width="1000"
         WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
@@ -12,26 +12,47 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <!-- Header -->
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Drzava"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        FontSize="14"/>
-                <Button Content="Profil"
-                        Click="ProfileButton_Click"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        FontSize="14"/>
-                <Button Content="Odjavi se"
-                        Click="LogoutButton_Click"
-                        Padding="15,8"
-                        FontSize="14"/>
-            </StackPanel>
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <TextBlock Text="CommunityHub" FontSize="20" FontWeight="Bold" 
+                               Foreground="White" VerticalAlignment="Center"/>
+                    <TextBlock Text=" - Građanin" FontSize="16" 
+                               Foreground="#ecf0f1" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Pretraga kvartova"
+                            Click="SearchDistrictsButton_Click"
+                            Padding="15,8"
+                            Margin="0,0,10,0"
+                            FontSize="14"
+                            Background="#3498db"
+                            Foreground="White"/>
+                    <Button Content="Moji zahtevi"
+                            Click="MyRequestsButton_Click"
+                            Padding="15,8"
+                            Margin="0,0,10,0"
+                            FontSize="14"
+                            Background="#16a085"
+                            Foreground="White"/>
+                    <Button Content="Profil"
+                            Click="ProfileButton_Click"
+                            Padding="15,8"
+                            Margin="0,0,10,0"
+                            FontSize="14"/>
+                    <Button Content="Odjavi se"
+                            Click="LogoutButton_Click"
+                            Padding="15,8"
+                            FontSize="14"
+                            Background="#e74c3c"
+                            Foreground="White"/>
+                </StackPanel>
+            </Grid>
         </Border>
 
-        <Grid Grid.Row="1">
-
-        </Grid>
+        <!-- Content Frame -->
+        <Frame x:Name="ContentFrame" Grid.Row="1" NavigationUIVisibility="Hidden"/>
     </Grid>
 </Window>

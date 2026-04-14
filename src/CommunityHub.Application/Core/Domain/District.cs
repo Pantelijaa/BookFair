@@ -10,9 +10,9 @@ namespace CommunityHub.Application.Core.Domain
         public User Coordinator { get; private set; }
         public string Name { get; private set; }
         public string Description { get; private set; }
-        public List<Street>? Streets { get; private set; }
+        public List<Street>? Streets { get;  set; }
         public City City { get; internal set; }
-        public List<DistrictImage> Images { get; private set; }
+        public List<DistrictImage> Images { get;  set; }
         public decimal Budget { get; private set; }
 
         public District(long id, User coordinator, string name, string description, List<Street>? districtStreets, City city, List<DistrictImage> images)
@@ -37,6 +37,38 @@ namespace CommunityHub.Application.Core.Domain
             Images = images;
             Budget = 0;
         }
+      
 
+        public bool ContainsAddress(Address address)
+        {
+            if (address == null || Streets == null) return false;
+            return FindMatchingStreet(address) != null;
+        }
+
+        public Street? FindMatchingStreet(Address address)
+        {
+            if (address == null || Streets == null || !Streets.Any())
+                return null;
+
+            var normalizedAddressStreet = address.GetNormalizedStreet();
+
+            foreach (var street in Streets)
+            {
+                var normalizedStreetName = Street.NormalizeStreetName(street.Name);
+
+                if (normalizedAddressStreet != normalizedStreetName)
+                    continue;
+
+                if (street.ContainsNumber(address.Number))
+                    return street;
+            }
+
+            return null;
+        }
+
+        public bool CanAutoJoin(Address address)
+        {
+            return ContainsAddress(address);
+        }
     }
 }

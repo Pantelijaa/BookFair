@@ -117,3 +117,7 @@ INSERT INTO district_image(id, district_id, url) VALUES
 (-1, -1, 'path/to/district_image1.jpg'),
 (-2, -2, 'path/to/district_image2.jpg'),
 (-3, -3, 'path/to/district_image3.jpg');
+
+INSERT INTO citizen (user_id, address_id, current_district_id) VALUES
+(4, 1, NULL)
+ON CONFLICT (user_id) DO NOTHING;

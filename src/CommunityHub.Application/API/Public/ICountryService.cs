@@ -7,6 +7,9 @@ namespace CommunityHub.Application.API.Public
     {
         List<CountryDto> GetAll();
         List<CountryDto> GetAllWithCities();
+
+        List<Country> GetAllCities();
+
         Country Create(Country country);
     }
 }

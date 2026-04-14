@@ -24,8 +24,18 @@ namespace CommunityHub.Application.Core.UseCases
         }
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
-            throw new NotImplementedException();
-            //return _districtRepo.GetAllByCoordinatorId(coordinatorId);
+            _uow.BeginTransaction();
+            try
+            {
+                List<District> districts = _districtRepo.GetAllByCoordinatorId(coordinatorId);
+                _uow.Commit();
+                return districts;
+            }
+            catch
+            {
+                _uow.Rollback();
+                throw;
+            }
         }
         public void Register(RegisterDistrictDto dto, long coordinatorId)
         {
@@ -42,6 +52,23 @@ namespace CommunityHub.Application.Core.UseCases
                 throw;
             }
         }
+
+        /// <summary>
+        /// Vraća kvart po ID-u sa učitanim ulicama i slikama
+        /// </summary>
+        public District? GetByIdWithStreets(long districtId)
+        {
+            return _districtRepo.GetByIdWithStreets(districtId);
+        }
+
+        /// <summary>
+        /// Pretraga kvartova po kriterijumima
+        /// </summary>
+        public List<District> Search(string? name, string? street, int? streetNumber, long? cityId)
+        {
+            return _districtRepo.Search(name, street, streetNumber, cityId);
+        }
+
         public void Dispose()
         {
             _uow.Dispose();
