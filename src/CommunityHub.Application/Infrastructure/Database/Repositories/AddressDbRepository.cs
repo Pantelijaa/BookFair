@@ -1,10 +1,11 @@
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class AddressDbRepository
+    public class AddressDbRepository : IAddressRepository
     {
         private readonly IUnitOfWork _uow;
 
@@ -62,4 +63,5 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
 

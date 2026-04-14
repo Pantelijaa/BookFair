@@ -13,6 +13,7 @@ namespace CommunityHub.Application.API.Dtos
         public int ApartmentNumber { get; set; }
         public DateOnly CreatedAt { get; set; }
         public string Status { get; set; }
+        public string? RejectionReason { get; set; }
 
     }
 }

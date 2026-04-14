@@ -1,11 +1,12 @@
 using System.Data;
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories;
 
-public class UserDbRepository
-{
+public class UserDbRepository : IUserRepository
+    {
     private readonly IUnitOfWork _uow;
 
     public UserDbRepository(IUnitOfWork uow)
@@ -86,4 +87,5 @@ public class UserDbRepository
         return null;
     }
 }
+
 

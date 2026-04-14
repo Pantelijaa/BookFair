@@ -1,10 +1,11 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class FloorDbRepository
+    public class FloorDbRepository : IFloorRepository
     {
         private readonly IUnitOfWork _uow;
 
@@ -39,3 +40,4 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
