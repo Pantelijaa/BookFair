@@ -149,7 +149,7 @@ namespace CommunityHub.Application.Core.UseCases
 
                 // Odobri zahtev
                 request.Approve();
-                _requestRepo.UpdateStatus(requestId, AccessRequestStatus.Approved);
+                _requestRepo.UpdateStatus(requestId, DistrictAccessRequestStatus.Approved);
 
                 // Kreiraj članstvo
                 var membership = new DistrictMembership(
@@ -180,7 +180,7 @@ namespace CommunityHub.Application.Core.UseCases
                 throw new Exception("Zahtev nije pronađen");
 
             request.Reject(reason);
-            _requestRepo.UpdateStatus(requestId, AccessRequestStatus.Rejected, reason);
+            _requestRepo.UpdateStatus(requestId, DistrictAccessRequestStatus.Rejected, reason);
         }
 
         public void Dispose()

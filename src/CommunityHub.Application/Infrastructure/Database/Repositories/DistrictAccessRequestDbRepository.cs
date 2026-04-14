@@ -152,7 +152,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// <summary>
         /// Ažurira status zahteva
         /// </summary>
-        public void UpdateStatus(long requestId, AccessRequestStatus status, string? rejectionReason = null)
+        public void UpdateStatus(long requestId, DistrictAccessRequestStatus status, string? rejectionReason = null)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
             command.Transaction = _uow.Transaction;

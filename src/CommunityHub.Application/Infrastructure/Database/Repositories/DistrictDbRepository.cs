@@ -2,16 +2,21 @@ using System.Data;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using System.Text;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictDbRepository : IDistrictRepository
     {
         private readonly IUnitOfWork _uow;
+        private readonly IUserRepository _userRepository;
+        private readonly ICityRepository _cityRepository;
 
-        public DistrictDbRepository(IUnitOfWork uow)
+        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository)
         {
             _uow = uow;
+            _userRepository = userRepository;
+            _cityRepository = cityRepository;
         }
         
         public List<District> GetAllByCoordinatorId(long coordinatorId)
@@ -35,8 +40,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 string description = reader.GetString(2);
                 long cityId = reader.GetInt64(3);
                 decimal budget = reader.GetDecimal(4);
-                User? coordinator = _userDbRepository.GetById(coordinatorId);
-                City? city = _cityDbRepository.GetById(cityId);
+                User? coordinator = _userRepository.GetById(coordinatorId);
+                City? city = _cityRepository.GetById(cityId);
                 District district = new District(id, coordinator, name, description, null, city, new List<DistrictImage>());
                 districts.Add(district);
             }
@@ -52,7 +57,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             InsertImages(district.Images, district.Id);
             return district.Id;
         }
-        private long? InsertDistrict(District district, long coordinatorId)
+        public long? InsertDistrict(District district, long coordinatorId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
             if (_uow.Transaction != null)
@@ -95,7 +100,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
             throw new Exception("Failed to insert district");
         }
-        private void InsertImages(List<DistrictImage> images, long districtId)
+        public void InsertImages(List<DistrictImage> images, long districtId)
         {
             DistrictImageDbRepository districtImageDbRepository = new DistrictImageDbRepository(_uow);
             foreach (var img in images)
@@ -103,7 +108,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 districtImageDbRepository.Insert(img, districtId);
             }
         }
-        private void InsertStreets(List<Street>? streets)
+        public void InsertStreets(List<Street>? streets)
         {
             if (streets == null) return;
             
@@ -113,7 +118,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 street.Id = streetDbRepository.Insert(street);
             }
         }
-        private void InsertDistrictStreets(List<Street>? streets, long districtId)
+        public void InsertDistrictStreets(List<Street>? streets, long districtId)
         {
             if (streets == null) return;
             
@@ -171,8 +176,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             reader.Close();
 
-            User? coordinator = _userDbRepository.GetById(coordinatorId);
-            City? city = _cityDbRepository.GetById(cityId);
+            User? coordinator = _userRepository.GetById(coordinatorId);
+            City? city = _cityRepository.GetById(cityId);
 
             District district = new District(id, coordinator, name, description, null, city, new List<DistrictImage>());
             return district;
@@ -329,8 +334,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 string description = reader.GetString(3);
                 long districtCityId = reader.GetInt64(4);
 
-                User? coordinator = _userDbRepository.GetById(coordinatorId);
-                City? city = _cityDbRepository.GetById(districtCityId);
+                User? coordinator = _userRepository.GetById(coordinatorId);
+                City? city = _cityRepository.GetById(districtCityId);
 
                 District district = new District(id, coordinator, districtName, description, null, city, new List<DistrictImage>());
                 districts.Add(district);
