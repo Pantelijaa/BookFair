@@ -99,7 +99,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
             var district = _districtRepo.GetById(districtId);
-            var status = Enum.Parse<AccessRequestStatus>(statusString, true);
+            var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
 
             return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
         }
@@ -144,7 +144,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             {
                 var citizen = _citizenRepo.GetByIdWithAddress(data.citizenId);
                 var district = _districtRepo.GetById(data.districtId);
-                var status = Enum.Parse<AccessRequestStatus>(data.status, true);
+                var status = Enum.Parse<DistrictAccessRequestStatus>(data.status, true);
                 var request = new DistrictAccessRequest(data.id, citizen, district, status, data.createdAt, data.rejectionReason);
                 requests.Add(request);
             }

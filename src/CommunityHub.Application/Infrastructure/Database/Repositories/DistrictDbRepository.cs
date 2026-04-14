@@ -47,7 +47,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
             return districts;
         }
-
+        /*
         public District? GetById(long districtId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
@@ -72,11 +72,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string description = reader.GetString(3);
             long cityId = reader.GetInt64(4);
             decimal budget = reader.GetDecimal(5);
-            User? coordinator = _userDbRepository.GetById(coordinatorId);
-            City? city = _cityDbRepository.GetById(cityId);
+            User? coordinator = _userRepository.GetById(coordinatorId);
+            City? city = _cityRepository.GetById(cityId);
             District district = new District(id, coordinator, name, description, null, city, new List<DistrictImage>());
             return district;
-        }
+        }*/
 
         public long Insert(District district, long coordinatorId)
         {
