@@ -14,19 +14,20 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IUserService _userService;
         private readonly IBuildingMembershipService _buildingMembershipService;
         private readonly IMapper _mapper;
+        private readonly BuildingDbRepository _buildingRepo;
 
         public BuildingAccessRequestService(
             IUnitOfWork uow,
             BuildingAccessRequestDbRepository buildingAccessRequestRepo,
             IUserService userService,
-            IBuildingMembershipService buildingMembershipService,
-            IMapper mapper)
+            IBuildingMembershipService buildingMembershipService, IMapper mapper, UserDbRepository userRepo, BuildingDbRepository buildingRepo)
         {
             _uow = uow;
             _buildingAccessRequestRepo = buildingAccessRequestRepo;
             _userService = userService;
             _buildingMembershipService = buildingMembershipService;
             _mapper = mapper;
+            _buildingRepo = buildingRepo;
         }
 
         public List<BuildingAccessRequestDto> GetRequestsForManager(long managerId)
@@ -37,6 +38,16 @@ namespace CommunityHub.Application.Core.UseCases
             }
 
             return _mapper.Map<List<BuildingAccessRequestDto>>(_buildingAccessRequestRepo.GetAllByManagerId(managerId));
+        }
+
+        public List<BuildingAccessRequestDto> GetRequestsForResident(long residentId)
+        {
+            if (!_userService.isResident(residentId))
+            {
+                throw new UnauthorizedAccessException("User is not a Resident.");
+            }
+
+            return _mapper.Map<List<BuildingAccessRequestDto>>(_buildingAccessRequestRepo.GetAllByResidentId(residentId));
         }
 
         public void ApproveRequest(long requestId)
@@ -78,10 +89,36 @@ namespace CommunityHub.Application.Core.UseCases
             _buildingAccessRequestRepo.Update(request);
         }
 
-
         public bool IsPending(BuildingAccessRequest request)
         {
             return request.Status == AccessRequestStatus.Pending;
         }
+
+        public void CreateRequest(long residentId, long buildingId, int apartmentNumber)
+        {
+
+            User resident = _userService.GetById(residentId)
+                ?? throw new InvalidOperationException("Resident not found.");
+
+            Building building = _buildingRepo.GetById(buildingId)
+                ?? throw new InvalidOperationException("Building not found.");
+
+            BuildingAccessRequest request = new(resident, building, apartmentNumber);
+
+            _buildingAccessRequestRepo.Insert(request);
+
+        }
+
+        public void CancelRequest(long requestId)
+        {
+            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
+                ?? throw new InvalidOperationException("Request not found.");
+
+            if (request.Status != AccessRequestStatus.Pending)
+                throw new InvalidOperationException("Only requests pending approval can be canceled.");
+
+            _buildingAccessRequestRepo.Delete(requestId);
+        }
+
     }
 }

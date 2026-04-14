@@ -147,6 +147,65 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return buildings;
         }
 
+        public Building? GetById(long buildingId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null) 
+                command.Transaction = _uow.Transaction;
+
+            command.CommandText = @"
+                SELECT
+                    b.id,
+                    b.number_of_floors,
+                    a.id, a.street, a.number,
+                    n.id, n.name,
+                    c.id, c.name,
+                    cntry.id, cntry.name, cntry.label
+                FROM building b
+                JOIN address      a     ON b.address_id      = a.id
+                JOIN neighborhood n     ON b.neighborhood_id = n.id
+                JOIN city         c     ON n.city_id         = c.id
+                JOIN country      cntry ON c.country_id      = cntry.id
+                WHERE b.id = @buildingId";
+
+            IDbDataParameter idParam = command.CreateParameter();
+            idParam.ParameterName = "@buildingId";
+            idParam.Value = buildingId;
+            command.Parameters.Add(idParam);
+
+            using IDataReader reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                long id = reader.GetInt64(0);
+                int numberOfFloors = reader.GetInt32(1);
+
+                long addressId = reader.GetInt64(2);
+                string street = reader.GetString(3);
+                int streetNumber = reader.GetInt32(4);
+
+                long neighborhoodId = reader.GetInt64(5);
+                string neighborhoodName = reader.GetString(6);
+
+                long cityId = reader.GetInt64(7);
+                string cityName = reader.GetString(8);
+
+                long countryId = reader.GetInt64(9);
+                string countryName = reader.GetString(10);
+                string countryLabel = reader.GetString(11);
+
+                Country country = new(countryId, countryName, countryLabel);
+                City city = new(cityId, cityName, country);
+                Neighborhood neighborhood = new(neighborhoodId, neighborhoodName, city);
+                Address address = new(addressId, street, streetNumber);
+
+                return new Building(
+                    id, null!, address, neighborhood, city,
+                    numberOfFloors, new List<Floor>(), new List<BuildingImage>());
+            }
+
+            return null;
+        }
+
         public long Insert(Building building, long managerId)
         {
             // First insert Address to get its ID
