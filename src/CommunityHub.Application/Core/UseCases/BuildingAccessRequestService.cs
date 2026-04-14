@@ -14,20 +14,20 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IUserService _userService;
         private readonly IBuildingMembershipService _buildingMembershipService;
         private readonly IMapper _mapper;
-        private readonly BuildingDbRepository _buildingRepo;
+        private readonly BuildingService _buildingService;
 
         public BuildingAccessRequestService(
             IUnitOfWork uow,
             BuildingAccessRequestDbRepository buildingAccessRequestRepo,
             IUserService userService,
-            IBuildingMembershipService buildingMembershipService, IMapper mapper, UserDbRepository userRepo, BuildingDbRepository buildingRepo)
+            IBuildingMembershipService buildingMembershipService, IMapper mapper, BuildingService buildingService)
         {
             _uow = uow;
             _buildingAccessRequestRepo = buildingAccessRequestRepo;
             _userService = userService;
             _buildingMembershipService = buildingMembershipService;
             _mapper = mapper;
-            _buildingRepo = buildingRepo;
+            _buildingService = buildingService;
         }
 
         public List<BuildingAccessRequestDto> GetRequestsForManager(long managerId)
@@ -42,7 +42,7 @@ namespace CommunityHub.Application.Core.UseCases
 
         public List<BuildingAccessRequestDto> GetRequestsForResident(long residentId)
         {
-            if (!_userService.isResident(residentId))
+            if (!_userService.IsResident(residentId))
             {
                 throw new UnauthorizedAccessException("User is not a Resident.");
             }
@@ -100,7 +100,7 @@ namespace CommunityHub.Application.Core.UseCases
             User resident = _userService.GetById(residentId)
                 ?? throw new InvalidOperationException("Resident not found.");
 
-            Building building = _buildingRepo.GetById(buildingId)
+            Building building = _buildingService.GetById(buildingId)
                 ?? throw new InvalidOperationException("Building not found.");
 
             BuildingAccessRequest request = new(resident, building, apartmentNumber);
