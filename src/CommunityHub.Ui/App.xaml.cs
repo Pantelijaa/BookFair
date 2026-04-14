@@ -26,6 +26,7 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Citizen.ProfileWindow>();
             services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
             services.AddTransient<Views.Coordinator.Pages.ProfilePage>();
+            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
             services.AddTransient<Views.Resident.ProfileWindow>();
             services.AddTransient<Views.Servicer.ProfileWindow>();
             services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
