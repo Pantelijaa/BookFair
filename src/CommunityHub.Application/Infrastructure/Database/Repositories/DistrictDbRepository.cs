@@ -75,6 +75,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string description = reader.GetString(3);
             long cityId = reader.GetInt64(4);
             decimal budget = reader.GetDecimal(5);
+            
+            reader.Close();
+            
             User? coordinator = _userDbRepository.GetById(coordinatorId);
             City? city = _cityDbRepository.GetById(cityId);
             District district = new District(id, coordinator, name, description, null, city, new List<DistrictImage>());

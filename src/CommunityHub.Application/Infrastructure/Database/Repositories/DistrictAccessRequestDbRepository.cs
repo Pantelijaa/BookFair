@@ -69,7 +69,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public DistrictAccessRequest? GetById(long requestId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT id, citizen_id, district_id, created_at, status, rejection_reason
                 FROM district_access_request
@@ -85,12 +88,16 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 return null;
 
             long id = reader.GetInt64(0);
-            var citizen = _citizenRepo.GetByIdWithAddress(reader.GetInt64(1));
-            var district = _districtRepo.GetById(reader.GetInt64(2));
+            long citizenId = reader.GetInt64(1);
+            long districtId = reader.GetInt64(2);
             DateTime createdAt = reader.GetDateTime(3);
             string statusString = reader.GetString(4);
             string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
+            
+            reader.Close();
 
+            var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
+            var district = _districtRepo.GetById(districtId);
             var status = Enum.Parse<AccessRequestStatus>(statusString, true);
 
             return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
@@ -99,7 +106,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason
                 FROM district_access_request r
@@ -114,18 +124,30 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             var requests = new List<DistrictAccessRequest>();
             using var reader = command.ExecuteReader();
+            var requestData = new List<(long id, long citizenId, long districtId, DateTime createdAt, string status, string? rejectionReason)>();
+            
             while (reader.Read())
             {
-                long id = reader.GetInt64(0);
-                var citizen = _citizenRepo.GetByIdWithAddress(reader.GetInt64(1));
-                var district = _districtRepo.GetById(reader.GetInt64(2));
-                DateTime createdAt = reader.GetDateTime(3);
-                string statusString = reader.GetString(4);
-                string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
-                var status = Enum.Parse<AccessRequestStatus>(statusString, true);
-                var request = new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
+                requestData.Add((
+                    reader.GetInt64(0),
+                    reader.GetInt64(1),
+                    reader.GetInt64(2),
+                    reader.GetDateTime(3),
+                    reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetString(5)
+                ));
+            }
+            reader.Close();
+
+            foreach (var data in requestData)
+            {
+                var citizen = _citizenRepo.GetByIdWithAddress(data.citizenId);
+                var district = _districtRepo.GetById(data.districtId);
+                var status = Enum.Parse<AccessRequestStatus>(data.status, true);
+                var request = new DistrictAccessRequest(data.id, citizen, district, status, data.createdAt, data.rejectionReason);
                 requests.Add(request);
             }
+            
             return requests;
         }
 

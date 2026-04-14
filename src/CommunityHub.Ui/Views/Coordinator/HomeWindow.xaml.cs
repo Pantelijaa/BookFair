@@ -30,4 +30,9 @@ public partial class HomeWindow : Window
     {
         MainFrame.Navigate(new AddDistrictPage(_userId));
     }
+
+    private void RequestsButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainFrame.Navigate(new RequestManagmentPage(_userId));
+    }
 }
