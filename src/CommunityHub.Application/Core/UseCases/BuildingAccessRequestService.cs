@@ -52,41 +52,63 @@ namespace CommunityHub.Application.Core.UseCases
 
         public void ApproveRequest(long requestId)
         {
-            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
-                ?? throw new InvalidOperationException("Request not found.");
-
-            if (!IsPending(request))
+            _uow.BeginTransaction();
+            try
             {
-                throw new InvalidOperationException("Request is not pending.");
+                BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
+                    ?? throw new InvalidOperationException("Request not found.");
+
+                if (!IsPending(request))
+                {
+                    throw new InvalidOperationException("Request is not pending.");
+                }
+
+                request.Approve();
+
+                var addResidentDto = new AddResidentToBuildingDto
+                {
+                    ResidentId = request.Resident.Id,
+                    BuildingId = request.Building.Id,
+                    ApartmentNumber = request.ApartmentNumber
+                };
+                
+                _buildingMembershipService.AddResidentToBuilding(addResidentDto);
+                
+                _buildingAccessRequestRepo.Update(request);
+
+                _uow.Commit();
             }
-
-            request.Approve();
-
-            var addResidentDto = new AddResidentToBuildingDto
+            catch
             {
-                ResidentId = request.Resident.Id,
-                BuildingId = request.Building.Id,
-                ApartmentNumber = request.ApartmentNumber
-            };
-            
-            _buildingMembershipService.AddResidentToBuilding(addResidentDto);
-            
-            _buildingAccessRequestRepo.Update(request);
+                _uow.Rollback();
+                throw;
+            }
         }
 
         public void RejectRequest(long requestId, string reason)
         {
-            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
-                ?? throw new InvalidOperationException("Request not found.");
-
-            if (!IsPending(request))
+            _uow.BeginTransaction();
+            try
             {
-                throw new InvalidOperationException("Request is not pending.");
+                BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
+                    ?? throw new InvalidOperationException("Request not found.");
+
+                if (!IsPending(request))
+                {
+                    throw new InvalidOperationException("Request is not pending.");
+                }
+
+                request.Reject(reason);
+
+                _buildingAccessRequestRepo.Update(request);
+
+                _uow.Commit();
             }
-
-            request.Reject(reason);
-
-            _buildingAccessRequestRepo.Update(request);
+            catch
+            {
+                _uow.Rollback();
+                throw;
+            }
         }
 
         public bool IsPending(BuildingAccessRequest request)
