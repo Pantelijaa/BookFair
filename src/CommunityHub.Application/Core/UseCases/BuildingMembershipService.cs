@@ -48,5 +48,10 @@ namespace CommunityHub.Application.Core.UseCases
                 throw;
             }
         }
+
+        public bool IsApartmentOccupied(long buildingId, int apartmentNumber)
+        {
+            return _membershipRepo.IsApartmentOccupied(buildingId, apartmentNumber);
+        }
     }
 }

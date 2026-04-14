@@ -54,5 +54,29 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             return Convert.ToInt64(command.ExecuteScalar());
         }
+
+        public bool IsApartmentOccupied(long buildingId, int apartmentNumber)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+                command.Transaction = _uow.Transaction;
+
+            command.CommandText = @"
+                SELECT COUNT(*) FROM building_membership
+                WHERE building_id = @buildingId AND apartment_number = @apartmentNumber";
+
+            IDbDataParameter buildingIdParam = command.CreateParameter();
+            buildingIdParam.ParameterName = "@buildingId";
+            buildingIdParam.Value = buildingId;
+            command.Parameters.Add(buildingIdParam);
+
+            IDbDataParameter aptParam = command.CreateParameter();
+            aptParam.ParameterName = "@apartmentNumber";
+            aptParam.Value = apartmentNumber;
+            command.Parameters.Add(aptParam);
+
+            long count = Convert.ToInt64(command.ExecuteScalar());
+            return count > 0;
+        }
     }
 }
