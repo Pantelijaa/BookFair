@@ -12,7 +12,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             _uow = uow;
         }
-
+            
         // Upisuje novo članstvo u bazu i vraća dodijeljeni ID
         public long Insert(BuildingMembership membership)
         {
