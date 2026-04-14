@@ -16,19 +16,19 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         // Mapiranje između stringa u bazi i C# enuma
         // Baza čuva: 'pending', 'approved', 'rejected'
         // C# enum: Pending, Approved, Rejected
-        private static AccessRequestStatus ParseStatus(string status) => status switch
+        private static BuildingAccessRequestStatus ParseStatus(string status) => status switch
         {
-            "pending" => AccessRequestStatus.Pending,
-            "approved" => AccessRequestStatus.Approved,
-            "rejected" => AccessRequestStatus.Rejected,
+            "pending" => BuildingAccessRequestStatus.Pending,
+            "approved" => BuildingAccessRequestStatus.Approved,
+            "rejected" => BuildingAccessRequestStatus.Rejected,
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };
             
-        private static string StatusToString(AccessRequestStatus status) => status switch
+        private static string StatusToString(BuildingAccessRequestStatus status) => status switch
             {
-            AccessRequestStatus.Pending => "pending",
-            AccessRequestStatus.Approved => "approved",
-            AccessRequestStatus.Rejected => "rejected",
+            BuildingAccessRequestStatus.Pending => "pending",
+            BuildingAccessRequestStatus.Approved => "approved",
+            BuildingAccessRequestStatus.Rejected => "rejected",
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };
 
@@ -212,7 +212,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     pathToImages: null!
                 );
 
-                AccessRequestStatus status = Enum.Parse<AccessRequestStatus>(reader.GetString(3), true);
+                BuildingAccessRequestStatus status = Enum.Parse<BuildingAccessRequestStatus>(reader.GetString(3), true);
                 string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
                 DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
 
@@ -313,7 +313,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     pathToImages: null!
                 );
 
-                AccessRequestStatus status = Enum.Parse<AccessRequestStatus>(reader.GetString(3), true);
+                BuildingAccessRequestStatus status = Enum.Parse<BuildingAccessRequestStatus>(reader.GetString(3), true);
                 string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
                 DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
 
@@ -430,7 +430,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     pathToImages: null!
                 );
 
-                AccessRequestStatus status = ParseStatus(reader.GetString(3));
+                BuildingAccessRequestStatus status = ParseStatus(reader.GetString(3));
                 string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
                 DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
 
