@@ -13,14 +13,14 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly BuildingAccessRequestDbRepository _buildingAccessRequestRepo;
         private readonly IUserService _userService;
         private readonly IBuildingMembershipService _buildingMembershipService;
+        private readonly IBuildingService _buildingService;
         private readonly IMapper _mapper;
-        private readonly BuildingService _buildingService;
 
         public BuildingAccessRequestService(
             IUnitOfWork uow,
             BuildingAccessRequestDbRepository buildingAccessRequestRepo,
             IUserService userService,
-            IBuildingMembershipService buildingMembershipService, IMapper mapper, BuildingService buildingService)
+            IBuildingMembershipService buildingMembershipService, IMapper mapper, IBuildingService buildingService)
         {
             _uow = uow;
             _buildingAccessRequestRepo = buildingAccessRequestRepo;

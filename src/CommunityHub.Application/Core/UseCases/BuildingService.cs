@@ -37,9 +37,9 @@ namespace CommunityHub.Application.Core.UseCases
             return _buildingRepo.GetAll(addressFilter, neighborhoodFilter, cityFilter, countryFilter);
         }
 
-        public Building GetById(long buildingId)
+        public Building GetById(long id)
         {
-            return _buildingRepo.GetById(buildingId)
+            return _buildingRepo.GetById(id)
                 ?? throw new InvalidOperationException("Building not found.");
         }
 

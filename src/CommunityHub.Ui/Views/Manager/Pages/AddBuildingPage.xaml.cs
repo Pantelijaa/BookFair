@@ -1,4 +1,3 @@
-using CommunityHub.Application.Core.Domain;
 using Microsoft.Win32;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -10,6 +9,8 @@ using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using System.Collections.Generic;
+using System;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -23,43 +24,43 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         private readonly IBuildingService _buildingService;
         private readonly INeighborhoodService _neighborhoodService;
 
-        private ObservableCollection<Country> _countries;
-        public ObservableCollection<Country> Countries
+        private ObservableCollection<CountryDto> _countries;
+        public ObservableCollection<CountryDto> Countries
         {
             get => _countries;
             set { _countries = value; OnPropertyChanged(nameof(Countries)); }
         }
 
-        private Country _selectedCountry;
-        public Country SelectedCountry
+        private CountryDto _selectedCountry;
+        public CountryDto SelectedCountry
         {
             get => _selectedCountry;
             set { _selectedCountry = value; OnPropertyChanged(nameof(SelectedCountry)); }
         }
 
-        private ObservableCollection<City> _cities;
-        public ObservableCollection<City> Cities
+        private ObservableCollection<CityDto> _cities;
+        public ObservableCollection<CityDto> Cities
         {
             get => _cities;
             set { _cities = value; OnPropertyChanged(nameof(Cities)); }
         }
 
-        private City _selectedCity;
-        public City SelectedCity
+        private CityDto _selectedCity;
+        public CityDto SelectedCity
         {
             get => _selectedCity;
             set { _selectedCity = value; OnPropertyChanged(nameof(SelectedCity)); }
         }
 
-        private ObservableCollection<Neighborhood> _neighborhoods;
-        public ObservableCollection<Neighborhood> Neighborhoods
+        private ObservableCollection<NeighborhoodDto> _neighborhoods;
+        public ObservableCollection<NeighborhoodDto> Neighborhoods
         {
             get => _neighborhoods;
             set { _neighborhoods = value; OnPropertyChanged(nameof(Neighborhoods)); }
         }
 
-        private Neighborhood _selectedNeighborhood;
-        public Neighborhood SelectedNeighborhood
+        private NeighborhoodDto _selectedNeighborhood;
+        public NeighborhoodDto SelectedNeighborhood
         {
             get => _selectedNeighborhood;
             set { _selectedNeighborhood = value; OnPropertyChanged(nameof(SelectedNeighborhood)); }
@@ -73,7 +74,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             _countryService = App.ServiceProvider.GetRequiredService<ICountryService>();
             _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
             _neighborhoodService = App.ServiceProvider.GetRequiredService<INeighborhoodService>();
-            Countries = new ObservableCollection<Country>(_countryService.GetAllWithCities());
+            Countries = new ObservableCollection<CountryDto>(_countryService.GetAllWithCities());
             this.DataContext = this;
         }
 
@@ -219,9 +220,8 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             string streetName = StreetNameTextBox.Text;
             int streetNumber = Convert.ToInt32(StreetNumberTextBox.Text);
-            Address address = new(streetName, streetNumber);
-            Neighborhood neighborhood = SelectedNeighborhood;
-            City city = SelectedCity;
+            NeighborhoodDto neighborhood = SelectedNeighborhood;
+            CityDto city = SelectedCity;
             int numberOfFloors = Convert.ToInt32(NumberOfFloorsTextBox.Text);
             
             HomeWindow parentWindow = (HomeWindow)Window.GetWindow(this);
@@ -273,7 +273,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             if (!CityComboBox.IsEnabled)
                 CityComboBox.IsEnabled = true;
-            Cities = new ObservableCollection<City>(SelectedCountry.Cities ?? new List<City>());
+            Cities = new ObservableCollection<CityDto>(SelectedCountry.Cities ?? new List<CityDto>());
         }
 
         private void CityComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -282,7 +282,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                 NeighborhoodComboBox.IsEnabled = true;
             if (SelectedCity != null)
             {
-                Neighborhoods = new ObservableCollection<Neighborhood>(_neighborhoodService.GetNeighborhoodsByCityId(_selectedCity.Id));
+                Neighborhoods = new ObservableCollection<NeighborhoodDto>(_neighborhoodService.GetNeighborhoodsByCityId(_selectedCity.Id));
 
             }
             // Triggers when Neighborhood is selected but City is deselected by changing Country. In that case, disable Neighborhood selection and clear selected neighborhood.
