@@ -65,16 +65,9 @@ namespace CommunityHub.Application.Core.UseCases
                     };
                 }
 
-                // Učitaj kvart sa ulicama - OVDE MORAŠ DODATI METOD U DistrictDbRepository!
-                // var district = _districtRepo.GetByIdWithStreets(districtId);
+              
 
-                // ZA SADA PLACEHOLDER - moraš implementirati GetByIdWithStreets u DistrictDbRepository
-                // ⚠️ OVO MORAŠ DODATI U DistrictDbRepository.cs:
-                // public District? GetByIdWithStreets(long districtId) { ... }
-
-                // PRIVREMENO - ovo neće raditi bez implementacije gore
-
-                // ✅ DOMENSKI MODEL DONOSI ODLUKU (3/3 BODA!)
+              
                 if (district.CanAutoJoin(citizen.Address))
                 {
                     // Automatsko učlanjenje
