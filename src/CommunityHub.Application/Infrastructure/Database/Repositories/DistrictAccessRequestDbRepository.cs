@@ -88,19 +88,21 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string statusString = reader.GetString(4);
             string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-            var status = Enum.Parse<AccessRequestStatus>(statusString, true);
+            var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
 
-            return new DistrictAccessRequest(id, citizenId, districtId, status, createdAt, rejectionReason);
+            return new DistrictAccessRequest(id, citizenId, districtId,     status, createdAt, rejectionReason);
         }
 
         /// <summary>
         /// Vraća sve zahteve građanina
         /// </summary>
-        /*
         public List<DistrictAccessRequest> GetByCitizenId(long citizenId)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
             command.CommandText = @"
                 SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason
                 FROM district_access_request r
@@ -124,24 +126,16 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 string statusString = reader.GetString(4);
                 string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-                var status = Enum.Parse<AccessRequestStatus>(statusString, true);
+                var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
 
                 var request = new DistrictAccessRequest(id, cId, districtId, status, createdAt, rejectionReason);
+                // optionally load district basic info
+                request.District = _districtRepo.GetById(districtId);
                 requests.Add(request);
             }
 
-            reader.Close();
-        
-
-            // Učitaj District za svaki zahtev
-            /*
-            foreach (var request in requests)
-            {
-                request.District = _districtRepo.GetById(request.DistrictId);
-            }
-
             return requests;
-        }*/
+        }
 
         /// <summary>
         /// Briše zahtev

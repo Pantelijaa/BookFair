@@ -26,7 +26,7 @@ namespace CommunityHub.Application.Core.Domain
             StartNumber = startNumber;
             EndNumber = endNumber;
         }
-        // ✅ DOMENSKI METODI
+        
 
         public bool ContainsNumber(int houseNumber)
         {

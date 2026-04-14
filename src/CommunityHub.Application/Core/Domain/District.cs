@@ -10,9 +10,9 @@ namespace CommunityHub.Application.Core.Domain
         public User Coordinator { get; private set; }
         public string Name { get; private set; }
         public string Description { get; private set; }
-        public List<Street>? DistrictStreets { get; private set; }
+        public List<Street>? DistrictStreets { get;  set; }
         public City City { get; internal set; }
-        public List<DistrictImage> Images { get; private set; }
+        public List<DistrictImage> Images { get;  set; }
         public decimal Budget { get; private set; }
 
         public District(long id, User coordinator, string name, string description, List<Street>? districtStreets, City city, List<DistrictImage> images)

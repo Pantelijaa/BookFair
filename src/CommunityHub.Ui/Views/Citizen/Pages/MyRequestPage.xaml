@@ -1,0 +1,74 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Citizen.Pages.MyRequestsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      mc:Ignorable="d" 
+      d:DesignHeight="600" d:DesignWidth="900"
+      Title="Moji zahtevi za pristup kvartovima">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Naslov -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Moji zahtevi za pristup kvartovima" 
+                       FontSize="24" FontWeight="Bold" Foreground="#2c3e50"/>
+            <TextBlock Text="Ovde možete pregledati i upravljati svojim zahtevima" 
+                       FontSize="13" Foreground="#7f8c8d" Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <!-- Lista zahteva -->
+        <Border Grid.Row="1" BorderBrush="#bdc3c7" BorderThickness="1">
+            <DataGrid x:Name="dgRequests" AutoGenerateColumns="False"
+                      IsReadOnly="True" SelectionMode="Single"
+                      SelectionChanged="dgRequests_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
+                    <DataGridTextColumn Header="Datum" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy}" Width="120"/>
+                    <DataGridTemplateColumn Header="Status" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Status}" HorizontalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                                    <Setter Property="Foreground" Value="Orange"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Accepted">
+                                                    <Setter Property="Foreground" Value="Green"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Rejected">
+                                                    <Setter Property="Foreground" Value="Red"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Razlog odbijanja" Binding="{Binding RejectionReason}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Dugmad -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" 
+                    HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="btnRefresh" Content="Osveži" Width="120" Height="35"
+                    Click="btnRefresh_Click" Margin="0,0,10,0"/>
+            <Button x:Name="btnDelete" Content="Obriši zahtev" Width="120" Height="35"
+                    Click="btnDelete_Click" IsEnabled="False" 
+                    Background="#e74c3c" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Page>

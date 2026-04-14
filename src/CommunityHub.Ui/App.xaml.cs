@@ -24,11 +24,15 @@ namespace CommunityHub.Ui
 
             services.AddTransient<LogInForm>();
             services.AddTransient<Views.Citizen.ProfileWindow>();
+            services.AddTransient<Views.Citizen.Pages.DistrictSearchPage>();
+            services.AddTransient<Views.Citizen.Pages.MyRequestsPage>();
             services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
             services.AddTransient<Views.Coordinator.Pages.ProfilePage>();
             services.AddTransient<Views.Resident.ProfileWindow>();
             services.AddTransient<Views.Servicer.ProfileWindow>();
             services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
+
+
 
             services.ConfigureApplicationModule();
         }

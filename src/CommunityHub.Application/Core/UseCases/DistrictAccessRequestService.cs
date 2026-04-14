@@ -109,7 +109,6 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
-        /*
         /// <summary>
         /// Vraća sve zahteve građanina
         /// </summary>
@@ -118,8 +117,6 @@ namespace CommunityHub.Application.Core.UseCases
             var requests = _requestRepo.GetByCitizenId(citizenId);
             return _mapper.Map<List<DistrictAccessRequestDto>>(requests);
         }
-
-        */
 
         /// <summary>
         /// Briše zahtev (samo ako je status Pending)
@@ -154,7 +151,7 @@ namespace CommunityHub.Application.Core.UseCases
 
                 // Odobri zahtev
                 request.Approve();
-                _requestRepo.UpdateStatus(requestId, AccessRequestStatus.Accepted);
+                _requestRepo.UpdateStatus(requestId, AccessRequestStatus.Approved);
 
                 // Kreiraj članstvo
                 var membership = new DistrictMembership(

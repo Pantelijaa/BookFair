@@ -6,6 +6,8 @@ namespace CommunityHub.Application.API.Public
     {
         List<Country> GetAll();
         List<Country> GetAllWithCities();
+        // Alias kept for UI convenience
+        List<Country> GetAllCities();
         Country Create(Country country);
     }
 }

@@ -19,7 +19,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private static AccessRequestStatus ParseStatus(string status) => status switch
         {
             "pending" => AccessRequestStatus.Pending,
-            "approved" => AccessRequestStatus.Accepted,
+            "approved" => AccessRequestStatus.Approved,
             "rejected" => AccessRequestStatus.Rejected,
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };
@@ -27,7 +27,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private static string StatusToString(AccessRequestStatus status) => status switch
             {
             AccessRequestStatus.Pending => "pending",
-            AccessRequestStatus.Accepted => "approved",
+            AccessRequestStatus.Approved => "approved",
             AccessRequestStatus.Rejected => "rejected",
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };

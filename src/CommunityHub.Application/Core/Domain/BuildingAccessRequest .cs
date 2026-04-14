@@ -7,7 +7,7 @@ namespace CommunityHub.Application.Core.Domain
     public enum AccessRequestStatus
     {
         Pending,
-        Accepted,
+        Approved,
         Rejected
     }
 
@@ -51,7 +51,7 @@ namespace CommunityHub.Application.Core.Domain
             {
                 throw new InvalidOperationException("Only pending requests can be accepted.");
             }
-            Status = AccessRequestStatus.Accepted;
+            Status = AccessRequestStatus.Approved;
         }
 
         public void Reject(string reason)
