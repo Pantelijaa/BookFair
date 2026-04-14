@@ -113,7 +113,7 @@ namespace CommunityHub.Application.Core.UseCases
 
         public bool IsPending(BuildingAccessRequest request)
         {
-            return request.Status == AccessRequestStatus.Pending;
+            return request.Status == BuildingAccessRequestStatus.Pending;
         }
 
         public void CreateRequest(long residentId, long buildingId, int apartmentNumber)
@@ -136,7 +136,7 @@ namespace CommunityHub.Application.Core.UseCases
             BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                 ?? throw new InvalidOperationException("Request not found.");
 
-            if (request.Status != AccessRequestStatus.Pending)
+            if (request.Status != BuildingAccessRequestStatus.Pending)
                 throw new InvalidOperationException("Only requests pending approval can be canceled.");
 
             _buildingAccessRequestRepo.Delete(requestId);
