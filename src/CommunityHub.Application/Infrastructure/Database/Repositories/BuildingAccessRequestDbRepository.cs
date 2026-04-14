@@ -1,10 +1,11 @@
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class BuildingAccessRequestDbRepository
+    public class BuildingAccessRequestDbRepository : IBuildingAccessRequestRepository
     {
         private readonly IUnitOfWork _uow;
 
@@ -450,4 +451,5 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
     }
 }
+
 

@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using CommunityHub.Application.Infrastructure.Database.Repositories;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
@@ -10,7 +10,7 @@ namespace CommunityHub.Application.Core.UseCases
     public class BuildingAccessRequestService : IBuildingAccessRequestService
     {
         private readonly IUnitOfWork _uow;
-        private readonly BuildingAccessRequestDbRepository _buildingAccessRequestRepo;
+        private readonly IBuildingAccessRequestRepository _buildingAccessRequestRepo;
         private readonly IUserService _userService;
         private readonly IBuildingMembershipService _buildingMembershipService;
         private readonly IBuildingService _buildingService;
@@ -18,7 +18,7 @@ namespace CommunityHub.Application.Core.UseCases
 
         public BuildingAccessRequestService(
             IUnitOfWork uow,
-            BuildingAccessRequestDbRepository buildingAccessRequestRepo,
+            IBuildingAccessRequestRepository buildingAccessRequestRepo,
             IUserService userService,
             IBuildingMembershipService buildingMembershipService, IMapper mapper, IBuildingService buildingService)
         {

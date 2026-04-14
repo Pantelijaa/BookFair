@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Data;
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class StreetDbRepository
+    public class StreetDbRepository : IStreetRepository
     {
         private readonly IUnitOfWork _uow;
         public StreetDbRepository(IUnitOfWork uow)
@@ -66,3 +64,4 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+

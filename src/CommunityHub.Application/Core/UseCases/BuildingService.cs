@@ -1,5 +1,5 @@
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using CommunityHub.Application.Infrastructure.Database.Repositories;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
@@ -10,14 +10,14 @@ namespace CommunityHub.Application.Core.UseCases
     public class BuildingService : IBuildingService
     {
         private readonly IUnitOfWork _uow;
-        private readonly BuildingDbRepository _buildingRepo;
-        private readonly ApartmentDbRepository _apartmentRepo;
+        private readonly IBuildingRepository _buildingRepo;
+        private readonly IApartmentRepository _apartmentRepo;
         private readonly IMapper _mapper;
 
         public BuildingService(
             IUnitOfWork uow, 
-            BuildingDbRepository buildingRepo, 
-            ApartmentDbRepository apartmentRepo,
+            IBuildingRepository buildingRepo, 
+            IApartmentRepository apartmentRepo,
             IMapper mapper)
         {
             _uow = uow;

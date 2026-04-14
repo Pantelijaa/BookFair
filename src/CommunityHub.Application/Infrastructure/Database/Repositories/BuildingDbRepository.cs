@@ -1,23 +1,24 @@
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class BuildingDbRepository
+    public class BuildingDbRepository : IBuildingRepository
     {
         private readonly IUnitOfWork _uow;
-        private readonly AddressDbRepository _addressRepo;
-        private readonly FloorDbRepository _floorRepo;
-        private readonly ApartmentDbRepository _apartmentRepo;
-        private readonly BuildingImageDbRepository _buildingImageRepo;
+        private readonly IAddressRepository _addressRepo;
+        private readonly IFloorRepository _floorRepo;
+        private readonly IApartmentRepository _apartmentRepo;
+        private readonly IBuildingImageRepository _buildingImageRepo;
 
         public BuildingDbRepository(
             IUnitOfWork uow,
-            AddressDbRepository addressRepo,
-            FloorDbRepository floorRepo,
-            ApartmentDbRepository apartmentRepo,
-            BuildingImageDbRepository buildingImageRepo)
+            IAddressRepository addressRepo,
+            IFloorRepository floorRepo,
+            IApartmentRepository apartmentRepo,
+            IBuildingImageRepository buildingImageRepo)
         {
             _uow = uow;
             _addressRepo = addressRepo;
@@ -267,5 +268,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
 
 

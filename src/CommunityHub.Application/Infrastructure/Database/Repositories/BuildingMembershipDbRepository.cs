@@ -1,10 +1,11 @@
-﻿using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class BuildingMembershipDbRepository
+    public class BuildingMembershipDbRepository : IBuildingMembershipRepository
     {
         private readonly IUnitOfWork _uow;
 
@@ -13,7 +14,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             _uow = uow;
         }
             
-        // Upisuje novo članstvo u bazu i vraća dodijeljeni ID
+        // Upisuje novo clanstvo u bazu i vraca dodijeljeni ID
         public long Insert(BuildingMembership membership)
         {
             IDbCommand command = _uow.Connection.CreateCommand();

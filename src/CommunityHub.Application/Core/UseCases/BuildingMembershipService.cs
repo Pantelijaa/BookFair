@@ -1,6 +1,6 @@
 ﻿using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using CommunityHub.Application.Infrastructure.Database.Repositories;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using AutoMapper;
@@ -10,13 +10,13 @@ namespace CommunityHub.Application.Core.UseCases
     public class BuildingMembershipService : IBuildingMembershipService
     {
         private readonly IUnitOfWork _uow;
-        private readonly BuildingMembershipDbRepository _membershipRepo;
+        private readonly IBuildingMembershipRepository _membershipRepo;
         private readonly IBuildingService _buildingService;
         private readonly IMapper _mapper;
 
         public BuildingMembershipService(
             IUnitOfWork uow, 
-            BuildingMembershipDbRepository membershipRepo,
+            IBuildingMembershipRepository membershipRepo,
             IBuildingService buildingService,
             IMapper mapper)
         {
