@@ -15,8 +15,7 @@ namespace CommunityHub.Application.API
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterBuildingProfile).Assembly));
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterDistrictProfile).Assembly));
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(CitizenProfile).Assembly));
-
-
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(DistrictAccessRequestProfile).Assembly));
 
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<IBuildingService, BuildingService>();
@@ -24,6 +23,7 @@ namespace CommunityHub.Application.API
             services.AddTransient<INeighborhoodService, NeighborhoodService>();
             services.AddTransient<IDistrictService, DistrictService>();
             services.AddTransient<ICitizenService, CitizenService>();
+            services.AddTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
 
             services.AddTransient<UserDbRepository>();
             services.AddTransient<AddressDbRepository>();
@@ -40,7 +40,8 @@ namespace CommunityHub.Application.API
             services.AddTransient<DistrictImageDbRepository>();
             services.AddTransient<StreetDbRepository>();
             services.AddTransient<CitizenDbRepository>();
-
+            services.AddTransient<DistrictAccessRequestDbRepository>();
+            services.AddTransient<DistrictMembershipDbRepository>();
 
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
 

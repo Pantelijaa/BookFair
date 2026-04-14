@@ -148,6 +148,207 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 command.ExecuteNonQuery();
             }
         }
-    
+
+        /*
+        public District? GetById(long districtId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            command.Transaction = _uow.Transaction;
+            command.CommandText = @"
+        SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
+        FROM district d
+        WHERE d.id = @districtId";
+
+            var param = command.CreateParameter();
+            param.ParameterName = "@districtId";
+            param.Value = districtId;
+            command.Parameters.Add(param);
+
+            using var reader = command.ExecuteReader();
+            if (!reader.Read())
+                return null;
+
+            long id = reader.GetInt64(0);
+            long coordinatorId = reader.GetInt64(1);
+            string name = reader.GetString(2);
+            string description = reader.GetString(3);
+            long cityId = reader.GetInt64(4);
+            decimal budget = reader.GetDecimal(5);
+
+            reader.Close();
+
+            User? coordinator = _userDbRepository.GetById(coordinatorId);
+            City? city = _cityDbRepository.GetById(cityId);
+
+            District district = new District(id, coordinator, name, description, null, city, new List<DistrictImage>());
+            return district;
+        }
+        */
+
+        /*
+        /// <summary>
+        /// Vraća kvart po ID-u sa učitanim ulicama i slikama
+        /// </summary>
+        public District? GetByIdWithStreets(long districtId)
+        {
+            // Učitaj osnovne podatke o kvartu
+            District? district = GetById(districtId);
+            if (district == null)
+                return null;
+
+            // Učitaj ulice preko join tabele district_street
+            IDbCommand streetCommand = _uow.Connection.CreateCommand();
+            streetCommand.Transaction = _uow.Transaction;
+            streetCommand.CommandText = @"
+        SELECT s.id, s.name, s.start_number, s.end_number
+        FROM street s
+        INNER JOIN district_street ds ON s.id = ds.street_id
+        WHERE ds.district_id = @districtId
+        ORDER BY s.name";
+
+            var districtIdParam = streetCommand.CreateParameter();
+            districtIdParam.ParameterName = "@districtId";
+            districtIdParam.Value = districtId;
+            streetCommand.Parameters.Add(districtIdParam);
+
+            List<Street> streets = new List<Street>();
+            using (var streetReader = streetCommand.ExecuteReader())
+            {
+                while (streetReader.Read())
+                {
+                    long streetId = streetReader.GetInt64(0);
+                    string streetName = streetReader.GetString(1);
+                    int startNumber = streetReader.GetInt32(2);
+                    int endNumber = streetReader.GetInt32(3);
+
+                    Street street = new Street(streetId, streetName, startNumber, endNumber);
+                    streets.Add(street);
+                }
+            }
+
+            // Postavi ulice
+            district.DistrictStreets = streets;
+
+            // Učitaj slike
+            IDbCommand imageCommand = _uow.Connection.CreateCommand();
+            imageCommand.Transaction = _uow.Transaction;
+            imageCommand.CommandText = @"
+        SELECT id, url
+        FROM district_image
+        WHERE district_id = @districtId";
+
+            var imageDistrictIdParam = imageCommand.CreateParameter();
+            imageDistrictIdParam.ParameterName = "@districtId";
+            imageDistrictIdParam.Value = districtId;
+            imageCommand.Parameters.Add(imageDistrictIdParam);
+
+            List<DistrictImage> images = new List<DistrictImage>();
+            using (var imageReader = imageCommand.ExecuteReader())
+            {
+                while (imageReader.Read())
+                {
+                    long imageId = imageReader.GetInt64(0);
+                    string url = imageReader.GetString(1);
+
+                    DistrictImage image = new DistrictImage(imageId, url);
+                    images.Add(image);
+                }
+            }
+
+            district.Images = images;
+
+            return district;
+        }
+        */
+        /*
+        /// <summary>
+        /// Pretraga kvartova po kriterijumima
+        /// </summary>
+        public List<District> Search(string? name, string? street, int? streetNumber, long? cityId)
+        {
+            var sql = new StringBuilder(@"
+        SELECT DISTINCT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
+        FROM district d");
+
+            bool hasStreetFilter = !string.IsNullOrWhiteSpace(street);
+            if (hasStreetFilter)
+            {
+                sql.Append(@"
+        INNER JOIN district_street ds ON d.id = ds.district_id
+        INNER JOIN street s ON ds.street_id = s.id");
+            }
+
+            sql.Append(" WHERE 1=1");
+
+            IDbCommand command = _uow.Connection.CreateCommand();
+            command.Transaction = _uow.Transaction;
+
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                sql.Append(" AND d.name ILIKE @name");
+                var nameParam = command.CreateParameter();
+                nameParam.ParameterName = "@name";
+                nameParam.Value = "%" + name + "%";
+                command.Parameters.Add(nameParam);
+            }
+
+            if (hasStreetFilter)
+            {
+                sql.Append(" AND s.name ILIKE @street");
+                var streetParam = command.CreateParameter();
+                streetParam.ParameterName = "@street";
+                streetParam.Value = "%" + street + "%";
+                command.Parameters.Add(streetParam);
+
+                if (streetNumber.HasValue)
+                {
+                    sql.Append(" AND s.start_number <= @streetNumber AND s.end_number >= @streetNumber");
+                    var streetNumberParam = command.CreateParameter();
+                    streetNumberParam.ParameterName = "@streetNumber";
+                    streetNumberParam.Value = streetNumber.Value;
+                    command.Parameters.Add(streetNumberParam);
+                }
+            }
+
+            if (cityId.HasValue)
+            {
+                sql.Append(" AND d.city_id = @cityId");
+                var cityIdParam = command.CreateParameter();
+                cityIdParam.ParameterName = "@cityId";
+                cityIdParam.Value = cityId.Value;
+                command.Parameters.Add(cityIdParam);
+            }
+
+            sql.Append(" ORDER BY d.name");
+            command.CommandText = sql.ToString();
+
+            List<District> districts = new List<District>();
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                long id = reader.GetInt64(0);
+                long coordinatorId = reader.GetInt64(1);
+                string districtName = reader.GetString(2);
+                string description = reader.GetString(3);
+                long districtCityId = reader.GetInt64(4);
+                decimal budget = reader.GetDecimal(5);
+
+                reader.Close();
+
+                User? coordinator = _userDbRepository.GetById(coordinatorId);
+                City? city = _cityDbRepository.GetById(districtCityId);
+
+                District district = new District(id, coordinator, districtName, description, null, city, new List<DistrictImage>());
+                districts.Add(district);
+
+                // Nastavi čitanje
+                reader = command.ExecuteReader();
+            }
+
+            return districts;
+        }
+        */
+
     }
 }
