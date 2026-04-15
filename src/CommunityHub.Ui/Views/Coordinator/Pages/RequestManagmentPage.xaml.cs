@@ -111,15 +111,18 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         {
             if(RequestsDataGrid.SelectedItem is DistrictAccessRequestDto selectedRequest)
             {
-                /*
+                if(selectedRequest.Status == "Approved")
+                {
+                    MessageBox.Show("Once approved a request cant be rejected.", "Invalid Action", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
                 var reasonDialog = new RejectionReasonDialog();
                 if (reasonDialog.ShowDialog() == true)
                 {
                     var reason = reasonDialog.RejectionReason;
                     _requestService.Reject(selectedRequest.Id, reason);
                     LoadRequests();
-                }*/
-                _requestService.Reject(selectedRequest.Id, "Placeholder");
+                }
                 LoadRequests();
             }
         }
@@ -128,6 +131,11 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         {
             if(RequestsDataGrid.SelectedItem is DistrictAccessRequestDto selectedRequest)
             {
+                if(selectedRequest.Status != "Pending")
+                {
+                    MessageBox.Show("Only pending requests can be approved.", "Invalid Action", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
                 _requestService.Approve(selectedRequest.Id);
                 LoadRequests();
             }
