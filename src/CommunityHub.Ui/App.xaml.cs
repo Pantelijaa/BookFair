@@ -15,6 +15,7 @@ namespace CommunityHub.Ui
             ServiceCollection services = new ServiceCollection();
             RegisterModules(services);
             ServiceProvider = services.BuildServiceProvider();
+
         }
 
         private void RegisterModules(ServiceCollection services)
@@ -35,6 +36,9 @@ namespace CommunityHub.Ui
 
             services.AddTransient<Views.Servicer.ProfileWindow>();
             services.AddTransient<Views.Servicer.ServiceRegistrationWindow>();
+            services.AddTransient<Views.Servicer.ForumListWindow>();
+            services.AddTransient<Views.Servicer.ForumDetailsWindow>();
+            services.AddTransient<Views.Servicer.CreateForumWindow>();
 
             services.AddTransient<Views.Manager.HomeWindow>();
             services.AddTransient<Views.Manager.Pages.ProfilePage>();
