@@ -1,0 +1,99 @@
+using System.Data;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+
+namespace CommunityHub.Application.Infrastructure.Database.Repositories
+{
+    public class ServiceDbRepository : IServiceRepository
+    {
+        private readonly IUnitOfWork _uow;
+        private readonly IPriceRepository _priceRepository;
+        private readonly IServiceImageRepository _serviceImageRepository;
+
+        public ServiceDbRepository(IUnitOfWork uow, IPriceRepository priceRepository, IServiceImageRepository serviceImageRepository)
+        {
+            _uow = uow;
+            _priceRepository = priceRepository;
+            _serviceImageRepository = serviceImageRepository;
+        }
+
+        public long Insert(Service service, long providerId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
+
+            command.CommandText = @"
+                INSERT INTO servicer_service (provider_id, name, description, payment_type, city_id)
+                VALUES (@providerId, @name, @description, @paymentType, @cityId)
+                RETURNING id";
+
+            AddParameter(command, "@providerId", providerId);
+            AddParameter(command, "@name", service.Name);
+            AddParameter(command, "@description", service.Description);
+            AddParameter(command, "@paymentType", (int)service.PaymentType);
+            AddParameter(command, "@cityId", service.City.Id);
+
+            long serviceId = Convert.ToInt64(command.ExecuteScalar());
+
+            foreach (Price price in service.Prices)
+            {
+                _priceRepository.Insert(price, serviceId);
+            }
+
+            foreach (ServiceImage image in service.Images)
+            {
+                _serviceImageRepository.Insert(image, serviceId);
+            }
+
+            return serviceId;
+        }
+
+        public List<Service> GetByProviderId(long providerId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
+
+            command.CommandText = @"
+                SELECT s.id, s.name, s.description, s.payment_type,
+                       u.id, u.username, u.password, u.name, u.surname, u.birthday,
+                       c.id, c.name,
+                       co.id, co.name, co.label
+                FROM servicer_service s
+                JOIN users u ON s.provider_id = u.id
+                JOIN city c ON s.city_id = c.id
+                JOIN country co ON c.country_id = co.id
+                WHERE s.provider_id = @providerId
+                ORDER BY s.id DESC";
+
+            AddParameter(command, "@providerId", providerId);
+
+            using IDataReader reader = command.ExecuteReader();
+            List<Service> services = new();
+            while (reader.Read())
+            {
+                ServiceProvider provider = new(reader.GetInt64(4), reader.GetString(5), reader.GetString(6), reader.GetString(7), reader.GetString(8), reader.GetDateTime(9));
+                Country country = new(reader.GetInt64(12), reader.GetString(13), reader.GetString(14));
+                City city = new(reader.GetInt64(10), reader.GetString(11), country);
+                Service service = new(reader.GetInt64(0), provider, reader.GetString(1), reader.GetString(2), (PaymentType)reader.GetInt32(3), city, new List<Price>(), new List<ServiceImage>());
+                services.Add(service);
+            }
+
+            return services;
+        }
+
+        private void AddParameter(IDbCommand command, string name, object value)
+        {
+            IDbDataParameter parameter = command.CreateParameter();
+            parameter.ParameterName = name;
+            parameter.Value = value;
+            command.Parameters.Add(parameter);
+        }
+    }
+}
