@@ -17,6 +17,7 @@
                 <TextBlock Text="Serviser" FontSize="26" FontWeight="Bold" Margin="0,10,0,30" HorizontalAlignment="Center"/>
                 <Button Content="Početna" Height="64" Margin="0,0,0,15" FontSize="22" Click="HomeButton_Click"/>
                 <Button Content="Registracija usluge" Height="64" Margin="0,0,0,15" FontSize="20" FontWeight="SemiBold"/>
+                <Button Content="Forumi" Height="64" Margin="0,0,0,15" FontSize="22" Click="ForumsButton_Click"/>
                 <Button Content="Otkaži" Height="64" FontSize="22" Click="CancelButton_Click"/>
             </StackPanel>
         </Border>

@@ -9,6 +9,7 @@ public partial class HomeWindow : Window
     private readonly long _userId;
     private readonly IUserService _userService;
     private readonly IServiceService _serviceService;
+    private readonly IForumService _forumService;
 
     public HomeWindow(long userId)
     {
@@ -16,6 +17,7 @@ public partial class HomeWindow : Window
         _userId = userId;
         _userService = App.ServiceProvider.GetRequiredService<IUserService>();
         _serviceService = App.ServiceProvider.GetRequiredService<IServiceService>();
+        _forumService = App.ServiceProvider.GetRequiredService<IForumService>();
         LoadDashboard();
     }
 
@@ -31,7 +33,7 @@ public partial class HomeWindow : Window
 
         WelcomeTextBlock.Text = $"Zdravo {user.Name}!";
         ServicesCountTextBlock.Text = _serviceService.GetByProviderId(_userId).Count.ToString();
-        ForumsCountTextBlock.Text = "0";
+        ForumsCountTextBlock.Text = _forumService.GetVisibleForums(_userId).Count.ToString();
     }
 
     private void ServiceRegistrationButton_Click(object sender, RoutedEventArgs e)
@@ -39,6 +41,13 @@ public partial class HomeWindow : Window
         ServiceRegistrationWindow window = new(_userId);
         window.ShowDialog();
         LoadDashboard();
+    }
+
+    private void ForumsButton_Click(object sender, RoutedEventArgs e)
+    {
+        ForumListWindow window = new(_userId);
+        window.Show();
+        Close();
     }
 
     private void ProfileButton_Click(object sender, RoutedEventArgs e)

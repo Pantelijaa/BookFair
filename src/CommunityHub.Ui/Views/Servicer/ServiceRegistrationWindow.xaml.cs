@@ -206,6 +206,13 @@ public partial class ServiceRegistrationWindow : Window
         Close();
     }
 
+    private void ForumsButton_Click(object sender, RoutedEventArgs e)
+    {
+        ForumListWindow forumListWindow = new(_serviceProviderId);
+        forumListWindow.Show();
+        Close();
+    }
+
     private void CancelButton_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = false;
