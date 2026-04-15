@@ -77,6 +77,32 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return new DistrictMembership(id, citizen, district, joinDate);
         }
 
+        public List<DistrictMembership> GetByCoordinatorId(long coordinatorId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            command.Transaction = _uow.Transaction;
+            command.CommandText = @"
+                SELECT dm.id, dm.citizen_id, dm.district_id, dm.join_date
+                FROM district_membership dm
+                JOIN district d ON dm.district_id = d.id
+                WHERE d.coordinator_id = @coordinatorId";
+            var param = command.CreateParameter();
+            param.ParameterName = "@coordinatorId";
+            param.Value = coordinatorId;
+            command.Parameters.Add(param);
+            var memberships = new List<DistrictMembership>();
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                long id = reader.GetInt64(0);
+                var citizen = _citizenRepo.GetByIdWithAddress(reader.GetInt64(1));
+                var district = _districtRepo.GetById(reader.GetInt64(2));
+                DateTime joinDate = reader.GetDateTime(3);
+                memberships.Add(new DistrictMembership(id, citizen, district, joinDate));
+            }
+            return memberships;
+        }
+
         /// <summary>
         /// Briše članstvo
         /// </summary>
