@@ -47,15 +47,15 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
-        public ManageAccessRequestsViewModel()
+        public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService)
         {
             if (DesignerProperties.GetIsInDesignMode(new DependencyObject())) return;
+
+            _buildingAccessRequestService = buildingAccessRequestService;
 
             HomeWindow parentWindow = System.Windows.Application.Current.Windows.OfType<HomeWindow>().FirstOrDefault() 
                                       ?? throw new InvalidOperationException("HomeWindow is not currently open.");
             _managerId = parentWindow._userId;
-            _buildingAccessRequestService = App.ServiceProvider.GetRequiredService<IBuildingAccessRequestService>();
-
             var dtos = _buildingAccessRequestService.GetRequestsForManager(_managerId);
             var viewModels = dtos.Select(dto => new BuildingAccessRequestItemViewModel(dto, this));
             

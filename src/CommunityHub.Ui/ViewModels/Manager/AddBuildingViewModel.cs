@@ -125,11 +125,14 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ICommand RegisterCommand { get; }
 
-        public AddBuildingViewModel()
+        public AddBuildingViewModel(
+            ICountryService countryService,
+            INeighborhoodService neighborhoodService,
+            IBuildingService buildingService)
         {
-            _countryService = App.ServiceProvider.GetRequiredService<ICountryService>();
-            _neighborhoodService = App.ServiceProvider.GetRequiredService<INeighborhoodService>();
-            _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
+            _countryService = countryService;
+            _neighborhoodService = neighborhoodService;
+            _buildingService = buildingService;
 
             _countries = new ObservableCollection<CountryDto>(_countryService.GetAllWithCities());
             _cities = new ObservableCollection<CityDto>();
