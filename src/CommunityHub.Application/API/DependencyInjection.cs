@@ -60,6 +60,7 @@ namespace CommunityHub.Application.API
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
 
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
+           
 
             return services;
         }

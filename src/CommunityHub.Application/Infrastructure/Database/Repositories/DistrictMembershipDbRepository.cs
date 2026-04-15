@@ -2,7 +2,9 @@
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
@@ -12,9 +14,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private readonly ICitizenRepository _citizenRepo;
         private readonly IDistrictRepository _districtRepo;
 
-        public DistrictMembershipDbRepository(IUnitOfWork uow)
+        public DistrictMembershipDbRepository(
+            IUnitOfWork uow,
+            ICitizenRepository citizenRepo,
+            IDistrictRepository districtRepo)
         {
             _uow = uow;
+            _citizenRepo = citizenRepo;
+            _districtRepo = districtRepo;
         }
 
         /// <summary>
@@ -70,9 +77,17 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 return null;
 
             long id = reader.GetInt64(0);
-            var citizen = _citizenRepo.GetByIdWithAddress(reader.GetInt64(1));
-            var district = _districtRepo.GetById(reader.GetInt64(2));
+            long citizenIdFromDb = reader.GetInt64(1);
+            long districtIdFromDb = reader.GetInt64(2);
             DateTime joinDate = reader.GetDateTime(3);
+            
+            reader.Close();
+
+            var citizen = _citizenRepo.GetByIdWithAddress(citizenIdFromDb);
+            var district = _districtRepo.GetById(districtIdFromDb);
+            
+            if (citizen == null || district == null)
+                return null;
 
             return new DistrictMembership(id, citizen, district, joinDate);
         }
@@ -86,20 +101,40 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 FROM district_membership dm
                 JOIN district d ON dm.district_id = d.id
                 WHERE d.coordinator_id = @coordinatorId";
+            
             var param = command.CreateParameter();
             param.ParameterName = "@coordinatorId";
             param.Value = coordinatorId;
             command.Parameters.Add(param);
-            var memberships = new List<DistrictMembership>();
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
+            
+            var membershipData = new List<(long id, long citizenId, long districtId, DateTime joinDate)>();
+            
+            using (var reader = command.ExecuteReader())
             {
-                long id = reader.GetInt64(0);
-                var citizen = _citizenRepo.GetByIdWithAddress(reader.GetInt64(1));
-                var district = _districtRepo.GetById(reader.GetInt64(2));
-                DateTime joinDate = reader.GetDateTime(3);
-                memberships.Add(new DistrictMembership(id, citizen, district, joinDate));
+                while (reader.Read())
+                {
+                    long id = reader.GetInt64(0);
+                    long citizenId = reader.GetInt64(1);
+                    long districtId = reader.GetInt64(2);
+                    DateTime joinDate = reader.GetDateTime(3);
+                    
+                    membershipData.Add((id, citizenId, districtId, joinDate));
+                }
             }
+
+            var memberships = new List<DistrictMembership>();
+            
+            foreach (var data in membershipData)
+            {
+                var citizen = _citizenRepo.GetByIdWithAddress(data.citizenId);
+                var district = _districtRepo.GetById(data.districtId);
+                
+                if (citizen == null || district == null)
+                    continue;
+
+                memberships.Add(new DistrictMembership(data.id, citizen, district, data.joinDate));
+            }
+            
             return memberships;
         }
 
@@ -120,4 +155,4 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
     }
-}
+}   
