@@ -19,6 +19,7 @@ namespace CommunityHub.Application.API
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(DistrictAccessRequestProfile).Assembly));
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ServiceProfile).Assembly));
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ForumProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(DistrictMembershipProfile).Assembly));
 
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<IServiceService, ServiceService>();
@@ -29,6 +30,7 @@ namespace CommunityHub.Application.API
             services.AddTransient<ICountryService, CountryService>();
             services.AddTransient<INeighborhoodService, NeighborhoodService>();
             services.AddTransient<IDistrictService, DistrictService>();
+            services.AddTransient<IDistrictMembershipService, DistrictMembershipService>();
 
             services.AddTransient<ICitizenService, CitizenService>();
             services.AddTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
