@@ -4,8 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using System.Collections.Generic;
-using System;
+using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Ui.ViewModels.Manager;
 
@@ -24,7 +23,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         public AddBuildingPage()
         {
             InitializeComponent();
-            ViewModel = new AddBuildingViewModel();
+            ViewModel = App.ServiceProvider.GetRequiredService<AddBuildingViewModel>();
             this.DataContext = ViewModel;
             this.Loaded += AddBuildingPage_Loaded;
         }

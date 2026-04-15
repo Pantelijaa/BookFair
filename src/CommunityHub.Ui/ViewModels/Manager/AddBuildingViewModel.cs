@@ -155,6 +155,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 return;
             }
 
+            if (!int.TryParse(StreetNumber, out int streetNum) || !int.TryParse(NumberOfFloors, out int floorsNum))
+            {
+                MessageBox.Show("Street Number and Number of Floors must be valid numbers.", "Invalid Information", MessageBoxButton.OK);
+                return;
+            }
+
             var floors = new List<FloorDto>();
             var images = new List<string>();
 
@@ -167,12 +173,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
             var dto = new RegisterBuildingDto
             {
                 StreetName = StreetName,
-                StreetNumber = Convert.ToInt32(StreetNumber),
+                StreetNumber = streetNum,
                 NeighborhoodId = SelectedNeighborhood.Id,
                 NeighborhoodName = SelectedNeighborhood.Name,
                 CityId = SelectedCity.Id,
                 CityName = SelectedCity.Name,
-                NumberOfFloors = Convert.ToInt32(NumberOfFloors),
+                NumberOfFloors = floorsNum,
                 Floors = floors,
                 ImagePaths = images
             };
