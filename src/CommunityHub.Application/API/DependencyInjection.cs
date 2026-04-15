@@ -17,8 +17,12 @@ namespace CommunityHub.Application.API
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterDistrictProfile).Assembly));
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(CitizenProfile).Assembly));
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(DistrictAccessRequestProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ServiceProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ForumProfile).Assembly));
 
             services.AddTransient<IUserService, UserService>();
+            services.AddTransient<IServiceService, ServiceService>();
+            services.AddTransient<IForumService, ForumService>();
             services.AddTransient<IBuildingService, BuildingService>();
             services.AddTransient<IBuildingAccessRequestService, BuildingAccessRequestService>();
             services.AddTransient<IBuildingMembershipService, BuildingMembershipService>();
@@ -46,7 +50,12 @@ namespace CommunityHub.Application.API
             services.AddTransient<ICitizenRepository, CitizenDbRepository>();
             services.AddTransient<IDistrictAccessRequestRepository, DistrictAccessRequestDbRepository>();
             services.AddTransient<IDistrictMembershipRepository, DistrictMembershipDbRepository>();
-
+            services.AddTransient<IServiceRepository, ServiceDbRepository>();
+            services.AddTransient<IPriceRepository, PriceDbRepository>();
+            services.AddTransient<IServiceImageRepository, ServiceImageDbRepository>();
+            services.AddTransient<IForumRepository, ForumDbRepository>();
+            services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
+            services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
 
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
 
