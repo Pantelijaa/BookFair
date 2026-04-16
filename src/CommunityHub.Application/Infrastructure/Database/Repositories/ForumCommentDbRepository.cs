@@ -5,27 +5,16 @@ using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class ForumCommentDbRepository : IForumCommentRepository
+    public class ForumCommentDbRepository : BaseDbRepository, IForumCommentRepository
     {
-        private readonly IUnitOfWork _uow;
-
-        public ForumCommentDbRepository(IUnitOfWork uow)
-        {
-            _uow = uow;
-        }
+        public ForumCommentDbRepository(IUnitOfWork uow) : base(uow) {}
 
         public long Insert(ForumComment comment)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO servicer_forum_comment (forum_id, author_id, author_city_id, content, creation_time)
                 VALUES (@forumId, @authorId, @authorCityId, @content, @creationTime)
-                RETURNING id";
+                RETURNING id");
 
             AddParameter(command, "@forumId", comment.Forum.Id);
             AddParameter(command, "@authorId", comment.Author.Id);
@@ -41,13 +30,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public List<ForumComment> GetByForumId(Forum forum)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT fc.id, fc.content, fc.creation_time,
                        au.id, au.username, au.password, au.name, au.surname, au.birthday,
                        c.id, c.name,
@@ -57,7 +40,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 LEFT JOIN city c ON fc.author_city_id = c.id
                 LEFT JOIN country co ON c.country_id = co.id
                 WHERE fc.forum_id = @forumId
-                ORDER BY fc.creation_time ASC";
+                ORDER BY fc.creation_time ASC");
 
             AddParameter(command, "@forumId", forum.Id);
 
@@ -77,14 +60,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
 
             return comments;
-        }
-
-        private void AddParameter(IDbCommand command, string name, object value)
-        {
-            IDbDataParameter parameter = command.CreateParameter();
-            parameter.ParameterName = name;
-            parameter.Value = value;
-            command.Parameters.Add(parameter);
-        }
+        }   
     }
 }

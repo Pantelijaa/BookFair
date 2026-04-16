@@ -6,15 +6,13 @@ using System.Text;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class DistrictDbRepository : IDistrictRepository
+    public class DistrictDbRepository : BaseDbRepository, IDistrictRepository
     {
-        private readonly IUnitOfWork _uow;
         private readonly IUserRepository _userRepository;
         private readonly ICityRepository _cityRepository;
 
-        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository)
+        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository) : base(uow) 
         {
-            _uow = uow;
             _userRepository = userRepository;
             _cityRepository = cityRepository;
         }
@@ -50,15 +48,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /*
         public District? GetById(long districtId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
                 FROM district d
-                WHERE d.id = @districtId";
+                WHERE d.id = @districtId");
             var param = command.CreateParameter();
             param.ParameterName = "@districtId";
             param.Value = districtId;
@@ -88,15 +81,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
         public long? InsertDistrict(District district, long coordinatorId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO district (coordinator_id, name, description, city_id, budget)
                 VALUES (@coordinatorId, @name, @description,@cityId, @budget)
-                RETURNING id";
+                RETURNING id");
             var coordinatorIdParam = command.CreateParameter();
             coordinatorIdParam.ParameterName = "@coordinatorId";
             coordinatorIdParam.Value = coordinatorId;
@@ -151,20 +139,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             if (streets == null) return;
             
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO district_street (district_id, street_id)
-                VALUES (@districtId, @streetId)";
+                VALUES (@districtId, @streetId)");
 
-            IDbDataParameter districtIdParam = command.CreateParameter();
-            districtIdParam.ParameterName = "@districtId";
-            districtIdParam.Value = districtId;
-            command.Parameters.Add(districtIdParam);
+            AddParameter(command, "@districtId", districtId);
 
             IDbDataParameter streetIdParam = command.CreateParameter();
             streetIdParam.ParameterName = "@streetId";

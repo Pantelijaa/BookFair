@@ -5,13 +5,9 @@ using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class StreetDbRepository : IStreetRepository
+    public class StreetDbRepository : BaseDbRepository, IStreetRepository
     {
-        private readonly IUnitOfWork _uow;
-        public StreetDbRepository(IUnitOfWork uow)
-        {
-            _uow = uow;
-        }
+        public StreetDbRepository(IUnitOfWork uow) : base(uow) {}
         public long Insert(Street street)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
@@ -24,20 +20,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 VALUES (@name, @start_number, @end_number)
                 RETURNING id;";
 
-            IDbDataParameter nameParam = command.CreateParameter();
-            nameParam.ParameterName = "@name";
-            nameParam.Value = street.Name;
-            command.Parameters.Add(nameParam);
-
-            IDbDataParameter startNumberParam = command.CreateParameter();
-            startNumberParam.ParameterName = "@start_number";
-            startNumberParam.Value = street.StartNumber;
-            command.Parameters.Add(startNumberParam);
-
-            IDbDataParameter endNumberParam = command.CreateParameter();
-            endNumberParam.ParameterName = "@end_number";
-            endNumberParam.Value = street.EndNumber;
-            command.Parameters.Add(endNumberParam);
+            AddParameter(command, "@name", street.Name);
+            AddParameter(command, "@start_number", street.StartNumber);
+            AddParameter(command, "@end_number", street.EndNumber);
 
             return Convert.ToInt64(command.ExecuteScalar());
         }
@@ -47,10 +32,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             using IDbConnection connection = PostgresConnection.CreateConnection();
             IDbCommand command = connection.CreateCommand();
             command.CommandText = "SELECT name, start_number, end_number FROM street WHERE id = @streetId";
-            IDbDataParameter streetIdParam = command.CreateParameter();
-            streetIdParam.ParameterName = "@streetId";
-            streetIdParam.Value = id;
-            command.Parameters.Add(streetIdParam);
+            AddParameter(command, "@streetId", id);
 
             using IDataReader reader = command.ExecuteReader();
             if (reader.Read())
@@ -64,4 +46,3 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
-

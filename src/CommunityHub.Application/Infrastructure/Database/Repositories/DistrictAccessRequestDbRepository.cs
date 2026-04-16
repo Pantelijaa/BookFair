@@ -1,4 +1,4 @@
-﻿using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
@@ -7,19 +7,17 @@ using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class DistrictAccessRequestDbRepository : IDistrictAccessRequestRepository
+    public class DistrictAccessRequestDbRepository : BaseDbRepository, IDistrictAccessRequestRepository
     {
-        private readonly IUnitOfWork _uow;
         private readonly IDistrictRepository _districtRepo;
         private readonly ICitizenRepository _citizenRepo;
 
         public DistrictAccessRequestDbRepository(
             IUnitOfWork uow,
             IDistrictRepository districtRepo,
-            ICitizenRepository citizenRepo)
+            ICitizenRepository citizenRepo) : base(uow)
         {
-            _uow = uow;
-            _districtRepo = districtRepo;
+                        _districtRepo = districtRepo;
             _citizenRepo = citizenRepo;
         }
 
@@ -65,19 +63,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         /// <summary>
-        /// Vraća zahtev po ID-u
+        /// Vraca zahtev po ID-u
         /// </summary>
         public DistrictAccessRequest? GetById(long requestId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT id, citizen_id, district_id, created_at, status, rejection_reason
                 FROM district_access_request
-                WHERE id = @requestId";
+                WHERE id = @requestId");
 
             var param = command.CreateParameter();
             param.ParameterName = "@requestId";
@@ -106,17 +99,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason
                 FROM district_access_request r
                 JOIN district d ON r.district_id = d.id
                 WHERE d.coordinator_id = @coordinatorId
-                ORDER BY r.created_at DESC";
+                ORDER BY r.created_at DESC");
 
             var param = command.CreateParameter();
             param.ParameterName = "@coordinatorId";
@@ -154,7 +142,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         /// <summary>
-        /// Briše zahtev
+        /// Bri�e zahtev
         /// </summary>
         public bool Delete(long requestId)
         {
@@ -172,7 +160,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         /// <summary>
-        /// Ažurira status zahteva
+        /// A�urira status zahteva
         /// </summary>
         public void UpdateStatus(long requestId, DistrictAccessRequestStatus status, string? rejectionReason = null)
         {
@@ -255,3 +243,4 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
