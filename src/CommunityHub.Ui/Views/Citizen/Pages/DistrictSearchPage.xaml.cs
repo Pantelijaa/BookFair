@@ -1,13 +1,13 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Xml.Linq;
 
 namespace CommunityHub.Ui.Views.Citizen.Pages
 {
@@ -44,7 +44,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             try
             {
-                // Učitaj gradove
+                // Učitaj GRADOVE umesto država
                 var cities = _countryService.GetAllCities();
                 cmbCity.ItemsSource = cities;
 
@@ -82,7 +82,12 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                     }
                 }
 
-                long? cityId = cmbCity.SelectedValue as long?;
+                //  Uzmi cityId umesto countryId
+                long? cityId = null;
+                if (cmbCity.SelectedItem is City selectedCity)
+                {
+                    cityId = selectedCity.Id;
+                }
 
                 // Poziv servisa za pretragu
                 var results = _districtService.Search(name, street, streetNumber, cityId);
@@ -161,7 +166,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                 txtMembershipStatus.Text = "Obrada zahteva...";
                 txtMembershipStatus.Foreground = new SolidColorBrush(Colors.Gray);
 
-                // ✅ Poziv servisa koji koristi DOMENSKU LOGIKU
+                //  Poziv servisa koji koristi DOMENSKU LOGIKU
                 var result = _requestService.SubmitJoinRequest(_currentCitizenId, _selectedDistrict.Id);
 
                 if (result.Success)
@@ -191,11 +196,13 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                         if (msgResult == MessageBoxResult.Yes)
                         {
                             // Navigiraj na My Requests stranicu
-                            var myRequestsPage = App.ServiceProvider.GetService(typeof(MyRequestsPage)) as MyRequestsPage;
-                            if (myRequestsPage != null)
-                            {
-                                this.NavigationService.Navigate(myRequestsPage);
-                            }
+                            var sp = App.ServiceProvider;
+                            var requestsPage = new MyRequestsPage(
+                                sp.GetRequiredService<IDistrictAccessRequestService>(),
+                                sp.GetRequiredService<ICitizenService>(),
+                                _currentUserId);
+
+                            this.NavigationService.Navigate(requestsPage);
                         }
                     }
                 }

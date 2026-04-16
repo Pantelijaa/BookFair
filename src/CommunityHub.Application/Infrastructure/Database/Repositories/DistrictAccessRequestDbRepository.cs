@@ -201,5 +201,57 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             command.ExecuteNonQuery();
         }
+        public List<DistrictAccessRequest> GetByCitizenId(long citizenId)
+        {
+            IDbCommand command = _uow.Connection.CreateCommand();
+            if (_uow.Transaction != null)
+            {
+                command.Transaction = _uow.Transaction;
+            }
+
+            // SQL upit filtrira po citizen_id
+            command.CommandText = @"
+        SELECT id, citizen_id, district_id, created_at, status, rejection_reason
+        FROM district_access_request
+        WHERE citizen_id = @citizenId
+        ORDER BY created_at DESC";
+
+            var param = command.CreateParameter();
+            param.ParameterName = "@citizenId";
+            param.Value = citizenId;
+            command.Parameters.Add(param);
+
+            var requests = new List<DistrictAccessRequest>();
+            using var reader = command.ExecuteReader();
+
+            // Prvo kupimo sirove podatke da ne bismo držali Reader otvoren dok pozivamo druge repozitorijume
+            var requestData = new List<(long id, long citizenId, long districtId, DateTime createdAt, string status, string? rejectionReason)>();
+
+            while (reader.Read())
+            {
+                requestData.Add((
+                    reader.GetInt64(0),
+                    reader.GetInt64(1),
+                    reader.GetInt64(2),
+                    reader.GetDateTime(3),
+                    reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetString(5)
+                ));
+            }
+            reader.Close();
+
+            // Sada "sklapamo" objekte (pozivamo citizen i district repo kao u tvom ostatku koda)
+            foreach (var data in requestData)
+            {
+                var citizen = _citizenRepo.GetByIdWithAddress(data.citizenId);
+                var district = _districtRepo.GetById(data.districtId);
+                var status = Enum.Parse<DistrictAccessRequestStatus>(data.status, true);
+
+                var request = new DistrictAccessRequest(data.id, citizen, district, status, data.createdAt, data.rejectionReason);
+                requests.Add(request);
+            }
+
+            return requests;
+        }
     }
 }
