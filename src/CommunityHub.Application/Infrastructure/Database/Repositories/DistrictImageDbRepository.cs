@@ -5,13 +5,9 @@ using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class DistrictImageDbRepository : IDistrictImageRepository
+    public class DistrictImageDbRepository : BaseDbRepository, IDistrictImageRepository
     {
-        private readonly IUnitOfWork _uow;
-        public DistrictImageDbRepository(IUnitOfWork uow)
-        {
-            _uow = uow;
-        }
+        public DistrictImageDbRepository(IUnitOfWork uow) : base(uow) {}
         public void Insert(DistrictImage img, long districtId)
         {
             IDbCommand imgCmd = _uow.Connection.CreateCommand();
@@ -37,4 +33,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
+
+
 

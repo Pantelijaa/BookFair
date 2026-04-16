@@ -43,7 +43,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return null;
         }
 
-        protected List<T> ReadList<T>(IDbCommand command, Func<IDataReader, T> mapFunc)
+        protected List<T> ReadList<T>(IDbCommand command, Func<IDataReader, T> mapFunc) where T : class
         {
             var results = new List<T>();
             using IDataReader reader = command.ExecuteReader();
