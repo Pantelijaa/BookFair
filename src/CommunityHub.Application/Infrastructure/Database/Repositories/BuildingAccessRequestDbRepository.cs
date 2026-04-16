@@ -165,32 +165,32 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             Country country = new(
                 id: Convert.ToInt64(reader["country_id"]),
-                name: reader["country_name"].ToString() ?? string.Empty,
-                label: reader["country_label"].ToString() ?? string.Empty
+                name: reader["country_name"].ToString()!,
+                label: reader["country_label"].ToString()!
             );
 
             City city = new(
                 id: Convert.ToInt64(reader["city_id"]),
-                name: reader["city_name"].ToString() ?? string.Empty,
+                name: reader["city_name"].ToString()!,
                 country: country
             );
 
             Neighborhood neighborhood = new(
                 id: Convert.ToInt64(reader["neighborhood_id"]),
-                name: reader["neighborhood_name"].ToString() ?? string.Empty,
+                name: reader["neighborhood_name"].ToString()!,
                 city: city
             );
 
             Address address = new(
                 id: Convert.ToInt64(reader["address_id"]),
-                street: reader["street_name"].ToString() ?? string.Empty,
+                street: reader["street_name"].ToString()!,
                 number: Convert.ToInt32(reader["street_number"])
             );
 
             User resident = new(
                 id: Convert.ToInt64(reader["user_id"]),
-                name: reader["user_name"].ToString() ?? string.Empty,
-                surname: reader["user_surname"].ToString() ?? string.Empty
+                name: reader["user_name"].ToString()!,
+                surname: reader["user_surname"].ToString()!
             );
 
             Building building = new(
