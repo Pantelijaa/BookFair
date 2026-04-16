@@ -153,5 +153,4 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
     }
-}   
-
+}

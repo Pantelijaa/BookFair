@@ -62,6 +62,10 @@ namespace CommunityHub.Application.API
             services.AddTransient<IForumRepository, ForumDbRepository>();
             services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
+
+            services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
+
+            return services;
         }
     }
 }
