@@ -27,44 +27,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             _buildingImageRepo = buildingImageRepo;
         }
 
-
-        /*
-         * TODO: Ova funkcionalost nije implementirana do kraja
-         */
-        /*public List<Building> GetAllByManagerId(long managerId)
-        {
-            List<Building> buildings = new();
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.CommandText = @"
-                SELECT b.id, b.address_id, b.neighborhood_id, b.number_of_floors
-                FROM building b
-                WHERE b.manager_id = @managerId";
-            var managerIdParameter = command.CreateParameter();
-            managerIdParameter.ParameterName = "@managerId";
-            managerIdParameter.Value = managerId;
-            command.Parameters.Add(managerIdParameter);
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                long id = reader.GetInt64(0);
-                long addressId = reader.GetInt64(1);
-                long neighborhoodId = reader.GetInt64(2);
-                int numberOfFloors = reader.GetInt32(3);
-
-                User? manager = _userRepo.GetById(managerId);
-                Address? address = _addressRepo.GetById(addressId);
-                Neighborhood? neighborhood = _neighborhoodRepo.GetById(neighborhoodId);
-                City? city = neighborhood?.City;
-
-                Building buildind = new(id, manager, address, neighborhood, city, numberOfFloors, new List<Floor>(), new List<BuildingImage>());
-                buildings.Add(buildind);
-            }
-            return buildings;
-        }
-        */
-
         //vraca sve zgrade, mogu se opciono filtrirati
-
         public List<Building> GetAll(string? addressFilter, string? neighborhoodFilter,
             string? cityFilter, string? countryFilter)
         {
