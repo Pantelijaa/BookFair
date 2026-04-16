@@ -33,6 +33,9 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
 
             services.AddTransient<Views.Resident.ProfileWindow>();
+            services.AddTransient<Views.Resident.HomeWindow>();
+            services.AddTransient<Views.Resident.Pages.BuildingSearchPage>();
+            services.AddTransient<Views.Resident.Pages.MyRequestsPage>();
 
             services.AddTransient<Views.Servicer.ProfileWindow>();
             services.AddTransient<Views.Servicer.ServiceRegistrationWindow>();

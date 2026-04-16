@@ -54,25 +54,25 @@
                 <StackPanel Grid.Column="0" Margin="0,0,12,0">
                     <TextBlock Text="Adresa" Style="{StaticResource FilterLabelStyle}"/>
                     <TextBox x:Name="TxtAdresa" Style="{StaticResource FilterBoxStyle}"
-                             PlaceholderText="npr. Dunavska"/>
+                             ToolTip="npr. Dunavska"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                     <TextBlock Text="Naselje" Style="{StaticResource FilterLabelStyle}"/>
                     <TextBox x:Name="TxtNaselje" Style="{StaticResource FilterBoxStyle}"
-                             PlaceholderText="npr. Zemun"/>
+                             ToolTip="npr. Zemun"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Margin="0,0,12,0">
                     <TextBlock Text="Grad" Style="{StaticResource FilterLabelStyle}"/>
                     <TextBox x:Name="TxtGrad" Style="{StaticResource FilterBoxStyle}"
-                             PlaceholderText="npr. Beograd"/>
+                             ToolTip="npr. Beograd"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="3" Margin="0,0,12,0">
                     <TextBlock Text="Država" Style="{StaticResource FilterLabelStyle}"/>
                     <TextBox x:Name="TxtDrzava" Style="{StaticResource FilterBoxStyle}"
-                             PlaceholderText="npr. Srbija"/>
+                             ToolTip="npr. Srbija"/>
                 </StackPanel>
 
                 <Button Grid.Column="4"
