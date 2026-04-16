@@ -9,6 +9,7 @@ namespace CommunityHub.Application.Core.Domain
         public City City { get; private set; } // Location => City already has a reference to Country
         public int NumberOfFloors { get; private set; }
         public List<Floor> Floors { get; private set; }
+        public int TotalApartments { get; private set; }
         public List<BuildingImage> Images { get; private set; }
 
         //Koristi se prilikom citanja kompletne zgrade iz baze podataka(npr.od strane menadzera)
@@ -38,7 +39,7 @@ namespace CommunityHub.Application.Core.Domain
         }
 
         //Koristi se prilikom citanja zgrada za rezultate pretrage
-        public Building(long id, Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<BuildingImage> pathToImages)
+        public Building(long id, Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<BuildingImage> pathToImages, int totalApartments)
         {
             Id = id;
             Manager = null!;
@@ -48,6 +49,7 @@ namespace CommunityHub.Application.Core.Domain
             NumberOfFloors = numberOfFloors;
             Floors = new List<Floor>();
             Images = pathToImages;
+            TotalApartments = totalApartments;
         }
 
     }

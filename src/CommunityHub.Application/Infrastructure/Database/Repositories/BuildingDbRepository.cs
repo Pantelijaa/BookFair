@@ -79,7 +79,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     a.id,    a.street,  a.number,
                     n.id,    n.name,
                     c.id,    c.name,
-                    cntry.id, cntry.name, cntry.label
+                    cntry.id, cntry.name, cntry.label,
+                    (SELECT COUNT(*) 
+                    FROM floor f 
+                    JOIN apartment ap ON ap.floor_id = f.id 
+                    WHERE f.building_id = b.id) AS total_apartments
                 FROM building b
                 JOIN address      a     ON b.address_id      = a.id
                 JOIN neighborhood n     ON b.neighborhood_id = n.id
@@ -134,6 +138,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 long countryId = reader.GetInt64(9);
                 string countryName = reader.GetString(10);
                 string countryLabel = reader.GetString(11);
+                int totalApartments = reader.GetInt32(12);
 
                 Country country = new(countryId, countryName, countryLabel);
                 City city = new(cityId, cityName, country);
@@ -141,8 +146,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 Address address = new(addressId, street, streetNumber);
 
                 buildings.Add(new Building(
-                    id, null!, address, neighborhood, city,
-                    numberOfFloors, new List<Floor>(), new List<BuildingImage>()));
+                    id, address, neighborhood, city,
+                    numberOfFloors,new List<BuildingImage>(), totalApartments));
             }
 
             return buildings;
