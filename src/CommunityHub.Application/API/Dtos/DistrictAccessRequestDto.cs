@@ -6,7 +6,8 @@ namespace CommunityHub.Application.API.Dtos
     {
         public long Id { get; set; }
         public long CitizenId { get; set; }
-        public string CitizenName { get; set; }
+        public string CitizenFirstName { get; set; }
+        public string CitizenLastName { get; set; }
         public long AddressId { get; set; }
         public string AddressName { get; set; }
         public int AddressNumber { get; set; }
