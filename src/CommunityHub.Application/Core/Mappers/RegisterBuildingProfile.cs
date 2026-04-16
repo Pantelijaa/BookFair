@@ -31,6 +31,23 @@ namespace CommunityHub.Application.Core.Mappers
                         ? src.ImagePaths.Select(path => new BuildingImage(path)).ToList() 
                         : new List<BuildingImage>()
                 ));
+            CreateMap<Building, BuildingDto>()
+                .ConstructUsing(src => new BuildingDto
+                {
+                    Id = src.Id,
+                    Street = src.Address != null ? src.Address.Street : string.Empty,
+                    StreetNumber = src.Address != null ? src.Address.Number : 0,
+                    NeighborhoodName = src.Neighborhood != null ? src.Neighborhood.Name : string.Empty,
+                    CityName = src.City != null ? src.City.Name : string.Empty,
+                    CountryName = (src.City != null && src.City.Country != null)
+                        ? src.City.Country.Name
+                        : string.Empty,
+                    TotalApartments = src.TotalApartments,
+                    ImagePaths = src.Images != null
+                        ? src.Images.Select(img => img.Url).ToList()
+                        : new List<string>()
+                });
+
         }
     }
 }

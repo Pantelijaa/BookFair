@@ -5,14 +5,10 @@ using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class BuildingImageDbRepository : IBuildingImageRepository
+    public class BuildingImageDbRepository : BaseDbRepository, IBuildingImageRepository
     {
-        private readonly IUnitOfWork _uow;
-
-        public BuildingImageDbRepository(IUnitOfWork uow)
-        {
-            _uow = uow;
-        }
+        
+        public BuildingImageDbRepository(IUnitOfWork uow) : base(uow) {}
 
         public void Insert(BuildingImage img, long buildingId)
         {
@@ -39,4 +35,3 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }
-

@@ -5,31 +5,23 @@ using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class ServiceDbRepository : IServiceRepository
+    public class ServiceDbRepository : BaseDbRepository, IServiceRepository
     {
-        private readonly IUnitOfWork _uow;
         private readonly IPriceRepository _priceRepository;
         private readonly IServiceImageRepository _serviceImageRepository;
 
-        public ServiceDbRepository(IUnitOfWork uow, IPriceRepository priceRepository, IServiceImageRepository serviceImageRepository)
+        public ServiceDbRepository(IUnitOfWork uow, IPriceRepository priceRepository, IServiceImageRepository serviceImageRepository) : base(uow) 
         {
-            _uow = uow;
-            _priceRepository = priceRepository;
+             _priceRepository = priceRepository;
             _serviceImageRepository = serviceImageRepository;
         }
 
         public long Insert(Service service, long providerId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO servicer_service (provider_id, name, description, payment_type, city_id)
                 VALUES (@providerId, @name, @description, @paymentType, @cityId)
-                RETURNING id";
+                RETURNING id");
 
             AddParameter(command, "@providerId", providerId);
             AddParameter(command, "@name", service.Name);
@@ -54,13 +46,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public List<Service> GetByProviderId(long providerId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT s.id, s.name, s.description, s.payment_type,
                        u.id, u.username, u.password, u.name, u.surname, u.birthday,
                        c.id, c.name,
@@ -70,7 +56,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 JOIN city c ON s.city_id = c.id
                 JOIN country co ON c.country_id = co.id
                 WHERE s.provider_id = @providerId
-                ORDER BY s.id DESC";
+                ORDER BY s.id DESC");
 
             AddParameter(command, "@providerId", providerId);
 
@@ -86,14 +72,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
 
             return services;
-        }
-
-        private void AddParameter(IDbCommand command, string name, object value)
-        {
-            IDbDataParameter parameter = command.CreateParameter();
-            parameter.ParameterName = name;
-            parameter.Value = value;
-            command.Parameters.Add(parameter);
-        }
+        }    
     }
 }
