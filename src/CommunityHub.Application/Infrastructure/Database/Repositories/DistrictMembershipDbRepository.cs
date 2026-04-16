@@ -1,4 +1,4 @@
-﻿using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
@@ -8,24 +8,22 @@ using System.Linq;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class DistrictMembershipDbRepository : IDistrictMembershipRepository
+    public class DistrictMembershipDbRepository : BaseDbRepository, IDistrictMembershipRepository
     {
-        private readonly IUnitOfWork _uow;
         private readonly ICitizenRepository _citizenRepo;
         private readonly IDistrictRepository _districtRepo;
 
         public DistrictMembershipDbRepository(
             IUnitOfWork uow,
             ICitizenRepository citizenRepo,
-            IDistrictRepository districtRepo)
+            IDistrictRepository districtRepo) : base(uow)
         {
-            _uow = uow;
             _citizenRepo = citizenRepo;
             _districtRepo = districtRepo;
         }
 
         /// <summary>
-        /// Kreira novo članstvo
+        /// Kreira novo clanstvo
         /// </summary>
         public long Insert(DistrictMembership membership)
         {
@@ -56,7 +54,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         /// <summary>
-        /// Vraća članstvo po citizen_id
+        /// Vraca clanstvo po citizen_id
         /// </summary>
         public DistrictMembership? GetByCitizenId(long citizenId)
         {
@@ -139,7 +137,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         /// <summary>
-        /// Briše članstvo
+        /// Bri�e clanstvo
         /// </summary>
         public void Delete(long membershipId)
         {
@@ -156,3 +154,4 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
     }
 }   
+

@@ -7,86 +7,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class BuildingAccessRequestDbRepository : BaseDbRepository, IBuildingAccessRequestRepository
     {
-        public BuildingAccessRequestDbRepository(IUnitOfWork uow) : base(uow)
-        {
-        }
-
-        // Mapiranje između stringa u bazi i C# enuma
-        // Baza čuva: 'pending', 'approved', 'rejected'
-        // C# enum: Pending, Approved, Rejected
-        private static BuildingAccessRequestStatus ParseStatus(string status) => status switch
-        {
-            "pending" => BuildingAccessRequestStatus.Pending,
-            "approved" => BuildingAccessRequestStatus.Approved,
-            "rejected" => BuildingAccessRequestStatus.Rejected,
-            _ => throw new ArgumentException($"Nepoznat status: {status}")
-        };
-            
-        private static string StatusToString(BuildingAccessRequestStatus status) => status switch
-        {
-            BuildingAccessRequestStatus.Pending => "pending",
-            BuildingAccessRequestStatus.Approved => "approved",
-            BuildingAccessRequestStatus.Rejected => "rejected",
-            _ => throw new ArgumentException($"Nepoznat status: {status}")
-        };
-
-        private BuildingAccessRequest MapReaderToEntity(IDataReader reader)
-        {
-            Country country = new(
-                id: Convert.ToInt64(reader["country_id"]),
-                name: reader["country_name"].ToString() ?? string.Empty,
-                label: reader["country_label"].ToString() ?? string.Empty
-            );
-
-            City city = new(
-                id: Convert.ToInt64(reader["city_id"]),
-                name: reader["city_name"].ToString() ?? string.Empty,
-                country: country
-            );
-
-            Neighborhood neighborhood = new(
-                id: Convert.ToInt64(reader["neighborhood_id"]),
-                name: reader["neighborhood_name"].ToString() ?? string.Empty,
-                city: city
-            );
-
-            Address address = new(
-                id: Convert.ToInt64(reader["address_id"]),
-                street: reader["street_name"].ToString() ?? string.Empty,
-                number: Convert.ToInt32(reader["street_number"])
-            );
-
-            User resident = new(
-                id: Convert.ToInt64(reader["user_id"]),
-                name: reader["user_name"].ToString() ?? string.Empty,
-                surname: reader["user_surname"].ToString() ?? string.Empty
-            );
-
-            Building building = new(
-                id: Convert.ToInt64(reader["building_id"]),
-                manager: null!,
-                address: address,
-                neighborhood: neighborhood,
-                city: city,
-                numberOfFloors: Convert.ToInt32(reader["number_of_floors"]),
-                floors: null!,
-                pathToImages: null!
-            );
-
-            BuildingAccessRequestStatus status = ParseStatus(reader.GetString(3));
-            string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
-            DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
-
-            return new BuildingAccessRequest(
-                id: reader.GetInt64(0),
-                resident: resident,
-                building: building,
-                apartmentNumber: reader.GetInt32(1),
-                createdAt: createdAt,
-                status: status,
-                rejectionReason: rejectionReason
-            );
-        }
+        public BuildingAccessRequestDbRepository(IUnitOfWork uow) : base(uow) {}
 
         // Upisuje novi zahtev u bazu i vraća dodijeljeni ID
         public long Insert(BuildingAccessRequest request)
@@ -219,6 +140,83 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@Id", id);
 
             return ReadSingle(command, MapReaderToEntity);
+        }
+
+        // Mapiranje između stringa u bazi i C# enuma
+        // Baza čuva: 'pending', 'approved', 'rejected'
+        // C# enum: Pending, Approved, Rejected
+        private static BuildingAccessRequestStatus ParseStatus(string status) => status switch
+        {
+            "pending" => BuildingAccessRequestStatus.Pending,
+            "approved" => BuildingAccessRequestStatus.Approved,
+            "rejected" => BuildingAccessRequestStatus.Rejected,
+            _ => throw new ArgumentException($"Nepoznat status: {status}")
+        };
+
+        private static string StatusToString(BuildingAccessRequestStatus status) => status switch
+        {
+            BuildingAccessRequestStatus.Pending => "pending",
+            BuildingAccessRequestStatus.Approved => "approved",
+            BuildingAccessRequestStatus.Rejected => "rejected",
+            _ => throw new ArgumentException($"Nepoznat status: {status}")
+        };
+
+        private BuildingAccessRequest MapReaderToEntity(IDataReader reader)
+        {
+            Country country = new(
+                id: Convert.ToInt64(reader["country_id"]),
+                name: reader["country_name"].ToString() ?? string.Empty,
+                label: reader["country_label"].ToString() ?? string.Empty
+            );
+
+            City city = new(
+                id: Convert.ToInt64(reader["city_id"]),
+                name: reader["city_name"].ToString() ?? string.Empty,
+                country: country
+            );
+
+            Neighborhood neighborhood = new(
+                id: Convert.ToInt64(reader["neighborhood_id"]),
+                name: reader["neighborhood_name"].ToString() ?? string.Empty,
+                city: city
+            );
+
+            Address address = new(
+                id: Convert.ToInt64(reader["address_id"]),
+                street: reader["street_name"].ToString() ?? string.Empty,
+                number: Convert.ToInt32(reader["street_number"])
+            );
+
+            User resident = new(
+                id: Convert.ToInt64(reader["user_id"]),
+                name: reader["user_name"].ToString() ?? string.Empty,
+                surname: reader["user_surname"].ToString() ?? string.Empty
+            );
+
+            Building building = new(
+                id: Convert.ToInt64(reader["building_id"]),
+                manager: null!,
+                address: address,
+                neighborhood: neighborhood,
+                city: city,
+                numberOfFloors: Convert.ToInt32(reader["number_of_floors"]),
+                floors: null!,
+                pathToImages: null!
+            );
+
+            BuildingAccessRequestStatus status = ParseStatus(reader.GetString(3));
+            string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
+            DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
+
+            return new BuildingAccessRequest(
+                id: reader.GetInt64(0),
+                resident: resident,
+                building: building,
+                apartmentNumber: reader.GetInt32(1),
+                createdAt: createdAt,
+                status: status,
+                rejectionReason: rejectionReason
+            );
         }
     }
 }
