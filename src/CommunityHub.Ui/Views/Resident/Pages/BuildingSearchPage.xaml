@@ -1,0 +1,214 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Resident.Pages.BuildingSearchPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d"
+      Title="Pretraga zgrada">
+
+    <Page.Resources>
+        <Style x:Key="FilterLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#555"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+        <Style x:Key="FilterBoxStyle" TargetType="TextBox">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#CCC"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="30,25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+
+        <TextBlock Grid.Row="0"
+                   Text="Pretraga zgrada"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="#2C3E50"
+                   Margin="0,0,0,20"/>
+
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="20,15"
+                Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                    <TextBlock Text="Adresa" Style="{StaticResource FilterLabelStyle}"/>
+                    <TextBox x:Name="TxtAdresa" Style="{StaticResource FilterBoxStyle}"
+                             PlaceholderText="npr. Dunavska"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="Naselje" Style="{StaticResource FilterLabelStyle}"/>
+                    <TextBox x:Name="TxtNaselje" Style="{StaticResource FilterBoxStyle}"
+                             PlaceholderText="npr. Zemun"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                    <TextBlock Text="Grad" Style="{StaticResource FilterLabelStyle}"/>
+                    <TextBox x:Name="TxtGrad" Style="{StaticResource FilterBoxStyle}"
+                             PlaceholderText="npr. Beograd"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Margin="0,0,12,0">
+                    <TextBlock Text="Država" Style="{StaticResource FilterLabelStyle}"/>
+                    <TextBox x:Name="TxtDrzava" Style="{StaticResource FilterBoxStyle}"
+                             PlaceholderText="npr. Srbija"/>
+                </StackPanel>
+
+                <Button Grid.Column="4"
+                        Content="🔍 Pretraži"
+                        Click="BtnPretrazi_Click"
+                        VerticalAlignment="Bottom"
+                        Padding="18,7"
+                        FontSize="13"
+                        Background="#2980B9"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+            </Grid>
+        </Border>
+
+
+        <Border Grid.Row="2"
+                Background="White"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                CornerRadius="6">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+
+                <Border Grid.Row="0" Background="#F7F9FC" Padding="15,10" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="130"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Adresa" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="1" Text="Naselje" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="2" Text="Lokacija" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="3" Text="Spratova" FontWeight="SemiBold" FontSize="12" Foreground="#555" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="Stanova" FontWeight="SemiBold" FontSize="12" Foreground="#555" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="5" Text="" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                    </Grid>
+                </Border>
+
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ListaZgrada">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="15,12">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#F5F8FF"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="130"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="#2C3E50">
+                                                <Run Text="{Binding Street}"/>
+                                                <Run Text=" "/>
+                                                <Run Text="{Binding StreetNumber}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding NeighborhoodName}"
+                                                   FontSize="13"
+                                                   Foreground="#34495E"
+                                                   VerticalAlignment="Center"/>
+
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock FontSize="13" Foreground="#34495E">
+                                                <Run Text="{Binding CityName}"/>
+                                                <Run Text=", "/>
+                                                <Run Text="{Binding CountryName}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding NumberOfFloors}"
+                                                   FontSize="13"
+                                                   Foreground="#34495E"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+
+                                        <TextBlock Grid.Column="4"
+                                                   Text="{Binding TotalApartments}"
+                                                   FontSize="13"
+                                                   Foreground="#34495E"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+
+                                        <Button Grid.Column="5"
+                                                Content="Podnesi zahtev"
+                                                Tag="{Binding}"
+                                                Click="BtnPodneziZahtev_Click"
+                                                Padding="10,6"
+                                                FontSize="12"
+                                                Background="#27AE60"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+
+                <TextBlock x:Name="TxtNemaRezultata"
+                           Grid.Row="1"
+                           Text="Nema zgrada koje odgovaraju zadatim filterima."
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="14"
+                           Foreground="#999"
+                           Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>
