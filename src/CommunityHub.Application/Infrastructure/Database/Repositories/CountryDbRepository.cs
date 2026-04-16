@@ -35,17 +35,20 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             List<Country> allCountries = new();
             Country? currentCountry = null;
 
-            foreach (var (country, city) in mappedData)
+            foreach (var rowCountry in mappedData)
             {
-                if (currentCountry == null || currentCountry.Id != country.Id)
+                if (currentCountry == null || currentCountry.Id != rowCountry.Id)
                 {
-                    currentCountry = country;
+                    currentCountry = rowCountry;
                     allCountries.Add(currentCountry);
                 }
-
-                if (city != null)
+                else
                 {
-                    currentCountry.AddCity(city);
+                    var city = rowCountry.Cities.FirstOrDefault();
+                    if (city != null)
+                    {
+                        currentCountry.AddCity(city);
+                    }
                 }
             }
 
@@ -86,17 +89,17 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             );
         }
 
-        private (Country Country, City? City) MapCountryWithCity(IDataReader reader)
+        private Country MapCountryWithCity(IDataReader reader)
         {
             Country country = MapReaderToEntity(reader);
-            City? city = null;
 
             if (!reader.IsDBNull(3))
             {
-                city = new City(reader.GetInt64(3), reader.GetString(4), country);
+                City city = new City(reader.GetInt64(3), reader.GetString(4), country);
+                country.AddCity(city);
             }
 
-            return (country, city);
+            return country;
         }
     }
 }
