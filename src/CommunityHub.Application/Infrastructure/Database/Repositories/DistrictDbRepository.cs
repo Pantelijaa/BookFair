@@ -8,8 +8,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictDbRepository : BaseDbRepository, IDistrictRepository
     {
-        private readonly IUserRepository _userRepository;
-        private readonly ICityRepository _cityRepository;
 
         public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository) : base(uow) 
         {
