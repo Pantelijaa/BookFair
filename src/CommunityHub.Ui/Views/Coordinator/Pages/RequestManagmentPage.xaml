@@ -43,10 +43,12 @@
                   ItemsSource="{Binding Path=Requests}"
                   GridLinesVisibility="Horizontal">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Citizen" Binding="{Binding CitizenName}" Width="120"/>
-                <DataGridTextColumn Header="Address" Binding="{Binding CitizenAddress}" Width="180"/>
-                <DataGridTextColumn Header="District" Binding="{Binding District}" Width="120"/>
-                <DataGridTextColumn Header="Date Created" Binding="{Binding CreatedDate}" Width="100"/>
+                <DataGridTextColumn Header="First Name" Binding="{Binding CitizenFirstName}" Width="120"/>
+                <DataGridTextColumn Header="Last Name" Binding="{Binding CitizenLastName}" Width="120"  />
+                <DataGridTextColumn Header="Address" Binding="{Binding AddressName}" Width="180"/>
+                <DataGridTextColumn Header="Address Number" Binding="{Binding AddressNumber}" Width="120"/>
+                <DataGridTextColumn Header="District" Binding="{Binding DistrictName}" Width="120"/>
+                <DataGridTextColumn Header="Date Created" Binding="{Binding CreatedAt}" Width="100"/>
                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
             </DataGrid.Columns>
         </DataGrid>
