@@ -30,29 +30,24 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 LEFT JOIN city cty ON cntry.id = cty.country_id
                 ORDER BY cntry.id");
 
-            var mappedData = ReadList(command, MapCountryWithCity);
-
-            List<Country> allCountries = new();
-            Country? currentCountry = null;
-
-            foreach (var rowCountry in mappedData)
-            {
-                if (currentCountry == null || currentCountry.Id != rowCountry.Id)
+            return ReadList(command, MapCountryWithCity)
+                .GroupBy(c => new { c.Id, c.Name, c.Label })
+                .Select(g =>
                 {
-                    currentCountry = rowCountry;
-                    allCountries.Add(currentCountry);
-                }
-                else
-                {
-                    var city = rowCountry.Cities.FirstOrDefault();
-                    if (city != null)
+                    var country = new Country(g.Key.Id, g.Key.Name, g.Key.Label);
+
+                    var cities = g.SelectMany(x => x.Cities)
+                                  .Select(c => new City(c.Id, c.Name, country))
+                                  .ToList();
+
+                    foreach (var city in cities)
                     {
-                        currentCountry.AddCity(city);
+                        country.AddCity(city);
                     }
-                }
-            }
 
-            return allCountries;
+                    return country;
+                })
+                .ToList();
         }
 
         public Country? GetById(long id)
