@@ -18,6 +18,10 @@ namespace CommunityHub.Application.Core.Mappers
                         : new List<Apartment>()
                 ));
 
+            CreateMap<Floor, FloorDto>()
+                .ForMember(dest => dest.Number, opt => opt.MapFrom(src => src.Number))
+                .ForMember(dest => dest.ApartmentNumbers, opt => opt.MapFrom(src => src.Apartments != null ? src.Apartments.Select(a => a.Number).ToList() : new List<int>()));
+
             CreateMap<RegisterBuildingDto, Building>()
                 .ConstructUsing((src, context) => new Building(
                     new Address(src.StreetName, src.StreetNumber),

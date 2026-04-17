@@ -10,5 +10,6 @@ namespace CommunityHub.Application.API.Public
         Building GetById(long id);
         void Register(RegisterBuildingDto building, long managerId);
         int? GetApartmentFloorNumber(long buildingId, int apartmentNumber);
+        List<FloorDto> GetFloorsByBuildingId(long buildingId);
     }
 }

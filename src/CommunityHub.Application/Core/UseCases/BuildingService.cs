@@ -12,6 +12,7 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IUnitOfWork _uow;
         private readonly IBuildingRepository _buildingRepo;
         private readonly IApartmentRepository _apartmentRepo;
+        private readonly IFloorRepository _floorRepo;
         private readonly IUserService _userService;
         private readonly IMapper _mapper;
 
@@ -19,12 +20,14 @@ namespace CommunityHub.Application.Core.UseCases
             IUnitOfWork uow, 
             IBuildingRepository buildingRepo, 
             IApartmentRepository apartmentRepo,
+            IFloorRepository floorRepo,
             IUserService userService,
             IMapper mapper)
         {
             _uow = uow;
             _buildingRepo = buildingRepo;
             _apartmentRepo = apartmentRepo;
+            _floorRepo = floorRepo;
             _userService = userService;
             _mapper = mapper;
         }
@@ -52,6 +55,11 @@ namespace CommunityHub.Application.Core.UseCases
         public int? GetApartmentFloorNumber(long buildingId, int apartmentNumber)
         {
             return _apartmentRepo.GetFloorNumber(buildingId, apartmentNumber);
+        }
+
+        public List<FloorDto> GetFloorsByBuildingId(long buildingId)
+        {
+            return _mapper.Map<List<FloorDto>>(_floorRepo.GetByBuildingId(buildingId));
         }
 
         public void Register(RegisterBuildingDto dto, long managerId)

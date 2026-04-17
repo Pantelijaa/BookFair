@@ -27,6 +27,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             {
                 Buildings.Add(new BuildingCardViewModel
                 {
+                    BuildingId = dto.Id,
                     StreetAndNumber = $"{dto.Street} {dto.StreetNumber}",
                     NeighborhoodAndCity = $"{dto.NeighborhoodName}, {dto.CityName}",
                     TotalApartments = dto.TotalApartments,
@@ -47,6 +48,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
     public class BuildingCardViewModel
     {
+        public long BuildingId { get; set; }
         public string StreetAndNumber { get; set; }
         public string NeighborhoodAndCity { get; set; }
         public int TotalApartments { get; set; }

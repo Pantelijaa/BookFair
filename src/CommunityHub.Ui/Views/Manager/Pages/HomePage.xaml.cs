@@ -34,5 +34,23 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             this.NavigationService.Navigate(new Uri("/Views/Manager/Pages/AddBuildingPage.xaml", UriKind.Relative));
         }
+
+        private void BuildingCard_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.DataContext is BuildingCardViewModel config)
+            {
+                var inspectPage = new InspectBuildingsPage();
+                
+                var parentWindow = (HomeWindow)Window.GetWindow(this);
+                if (parentWindow != null)
+                {
+                    long managerId = parentWindow._userId;
+                    var memService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
+                    inspectPage.DataContext = new InspectBuildingsViewModel(_buildingService, memService, managerId, config.BuildingId);
+                }
+
+                this.NavigationService.Navigate(inspectPage);
+            }
+        }
     }
 }
