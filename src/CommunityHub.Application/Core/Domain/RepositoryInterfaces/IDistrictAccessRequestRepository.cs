@@ -11,5 +11,6 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId);
         bool Delete(long requestId);
         void UpdateStatus(long requestId, DistrictAccessRequestStatus status, string? rejectionReason = null);
+        List<DistrictAccessRequest> GetByCitizenId(long citizenId);
     }
 }

@@ -32,29 +32,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 FROM citizen c
                 WHERE c.id = @citizenId");
 
-            var param = command.CreateParameter();
-            param.ParameterName = "@citizenId";
-            param.Value = citizenId;
-            command.Parameters.Add(param);
+            AddParameter(command, "@citizenId", citizenId);
 
-            using var reader = command.ExecuteReader();
-            if (!reader.Read())
-                return null;
+            return ReadSingle<Citizen?>(command, reader =>
+            {
+                long id = reader.GetInt64(0);
+                long userId = reader.GetInt64(1);
+                long addressId = reader.GetInt64(2);
+                long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
 
-            long id = reader.GetInt64(0);
-            long userId = reader.GetInt64(1);
-            long addressId = reader.GetInt64(2);
-            long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
+                var user = _userRepo.GetById(userId);
+                var address = _addressRepo.GetById(addressId);
 
-            reader.Close();
+                var citizen = new Citizen(id, user, address, currentDistrictId);
+                citizen.Address = address!;
 
-            var user = _userRepo.GetById(userId);
-            var address = _addressRepo.GetById(addressId);
-
-            var citizen = new Citizen(id, user, address, currentDistrictId);
-            citizen.Address = address!;
-
-            return citizen;
+                return citizen;
+            });
         }
 
         /// <summary>
@@ -63,11 +57,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public Citizen? GetByUserId(long userId)
         {
             IDbCommand command = CreateCommand("SELECT id FROM citizen WHERE user_id = @userId");
-
-            var param = command.CreateParameter();
-            param.ParameterName = "@userId";
-            param.Value = userId;
-            command.Parameters.Add(param);
+            AddParameter(command, "@userId", userId);
 
             var result = command.ExecuteScalar();
             if (result == null)
@@ -102,17 +92,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public void UpdateCurrentDistrict(long citizenId, long districtId)
         {
             IDbCommand command = CreateCommand("UPDATE citizen SET current_district_id = @districtId WHERE id = @citizenId");
-
-            var districtParam = command.CreateParameter();
-            districtParam.ParameterName = "@districtId";
-            districtParam.Value = districtId;
-            command.Parameters.Add(districtParam);
-
-            var citizenParam = command.CreateParameter();
-            citizenParam.ParameterName = "@citizenId";
-            citizenParam.Value = citizenId;
-            command.Parameters.Add(citizenParam);
-
+            AddParameter(command, "@districtId", districtId);
+            AddParameter(command, "@citizenId", citizenId);
             command.ExecuteNonQuery();
         }
 
@@ -126,20 +107,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 VALUES (@userId, @addressId, @currentDistrictId)
                 RETURNING id");
 
-            var userIdParam = command.CreateParameter();
-            userIdParam.ParameterName = "@userId";
-            userIdParam.Value = citizen.User.Id;
-            command.Parameters.Add(userIdParam);
-
-            var addressIdParam = command.CreateParameter();
-            addressIdParam.ParameterName = "@addressId";
-            addressIdParam.Value = citizen.AddressId;
-            command.Parameters.Add(addressIdParam);
-
-            var districtParam = command.CreateParameter();
-            districtParam.ParameterName = "@currentDistrictId";
-            districtParam.Value = (object?)citizen.CurrentDistrictId ?? DBNull.Value;
-            command.Parameters.Add(districtParam);
+            AddParameter(command, "@userId", citizen.User.Id);
+            AddParameter(command, "@addressId", citizen.AddressId);
+            AddParameter(command, "@currentDistrictId", citizen.CurrentDistrictId);
 
             var result = command.ExecuteScalar();
             return Convert.ToInt64(result);
