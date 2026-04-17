@@ -12,22 +12,29 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IUnitOfWork _uow;
         private readonly IBuildingRepository _buildingRepo;
         private readonly IApartmentRepository _apartmentRepo;
+        private readonly IUserService _userService;
         private readonly IMapper _mapper;
 
         public BuildingService(
             IUnitOfWork uow, 
             IBuildingRepository buildingRepo, 
             IApartmentRepository apartmentRepo,
+            IUserService userService,
             IMapper mapper)
         {
             _uow = uow;
             _buildingRepo = buildingRepo;
             _apartmentRepo = apartmentRepo;
+            _userService = userService;
             _mapper = mapper;
         }
 
         public List<BuildingDto> GetAllByManagerId(long managerId)
         {
+            if (!_userService.IsManager(managerId))
+            {
+                throw new UnauthorizedAccessException("User is not a manager.");
+            }
             return _mapper.Map<List<BuildingDto>>(_buildingRepo.GetAllByManagerId(managerId));
         }
 
