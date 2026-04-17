@@ -26,10 +26,9 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
-        public List<Building> GetAllByManagerId(long managerId)
+        public List<BuildingDto> GetAllByManagerId(long managerId)
         {
-            throw new NotImplementedException();
-            //return _buildingRepo.GetAllByManagerId(managerId);
+            return _mapper.Map<List<BuildingDto>>(_buildingRepo.GetAllByManagerId(managerId));
         }
 
         public List<BuildingDto> GetAll(string? addressFilter, string? neighborhoodFilter, string? cityFilter, string? countryFilter)
