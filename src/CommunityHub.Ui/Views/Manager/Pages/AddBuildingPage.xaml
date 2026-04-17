@@ -19,29 +19,29 @@
             <StackPanel Grid.Row="0" Orientation="Vertical"  Margin="20,15,0,0">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20" VerticalAlignment="Center">
                     <TextBlock TextWrapping="Wrap" Text="Street Name: " Margin="0,0,5,0"/>
-                    <TextBox x:Name="StreetNameTextBox" Width="100" Margin="13,0,10,0"/>
+                    <TextBox x:Name="StreetNameTextBox" Text="{Binding StreetName, UpdateSourceTrigger=PropertyChanged}" Width="100" Margin="13,0,10,0"/>
                     <TextBlock TextWrapping="Wrap" Text="Number: " Margin="0,0,5,0"/>
-                    <TextBox x:Name="StreetNumberTextBox" Width="25" PreviewTextInput="NumberTextInput_PreviewTextInput" PreviewKeyDown="NumberTextInput_PreviewKeyDown" DataObject.Pasting="NumberTextInput_Pasting"/>
+                    <TextBox x:Name="StreetNumberTextBox" Text="{Binding StreetNumber, UpdateSourceTrigger=PropertyChanged}" Width="25" PreviewTextInput="NumberTextInput_PreviewTextInput" PreviewKeyDown="NumberTextInput_PreviewKeyDown" DataObject.Pasting="NumberTextInput_Pasting"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,20">
                     <TextBlock TextWrapping="Wrap" Text="Country: " Margin="0,0,5,0"/>
-                    <ComboBox x:Name="CountryComboBox" ItemsSource="{Binding Countries}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCountry}" IsTextSearchEnabled="True"  Width="100" Margin="36,0,0,0" SelectionChanged="CountryComboBox_SelectionChanged"/>
+                    <ComboBox x:Name="CountryComboBox" ItemsSource="{Binding Countries}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCountry}" IsTextSearchEnabled="True"  Width="100" Margin="36,0,0,0"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,20">
                     <TextBlock TextWrapping="Wrap" Text="City: " Margin="0,0,5,0"/>
-                    <ComboBox x:Name="CityComboBox" IsEnabled="False" ItemsSource="{Binding Cities}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCity}" IsTextSearchEnabled="True" Width="100" Margin="58,0,0,0" SelectionChanged="CityComboBox_SelectionChanged"/>
+                    <ComboBox x:Name="CityComboBox" IsEnabled="{Binding IsCityEnabled}" ItemsSource="{Binding Cities}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCity}" IsTextSearchEnabled="True" Width="100" Margin="58,0,0,0"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,20">
                     <TextBlock TextWrapping="Wrap" Text="Neighborhood: " Margin="0,0,5,0"/>
-                    <ComboBox x:Name="NeighborhoodComboBox" IsEnabled="False" ItemsSource="{Binding Neighborhoods}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedNeighborhood}" IsTextSearchEnabled="True" Width="100" Margin="1,0,0,0"/>
+                    <ComboBox x:Name="NeighborhoodComboBox" IsEnabled="{Binding IsNeighborhoodEnabled}" ItemsSource="{Binding Neighborhoods}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedNeighborhood}" IsTextSearchEnabled="True" Width="100" Margin="1,0,0,0"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,10,0,20">
                     <TextBlock TextWrapping="Wrap" Text="Number of floors: " Margin="0,0,5,0"/>
-                    <TextBox x:Name="NumberOfFloorsTextBox" Width="25" PreviewTextInput="NumberTextInput_PreviewTextInput" PreviewKeyDown="NumberTextInput_PreviewKeyDown" DataObject.Pasting="NumberTextInput_Pasting" TextChanged="NumberOfFloorsTextBox_TextChanged"/>
+                    <TextBox x:Name="NumberOfFloorsTextBox" Text="{Binding NumberOfFloors, UpdateSourceTrigger=PropertyChanged}" Width="25" PreviewTextInput="NumberTextInput_PreviewTextInput" PreviewKeyDown="NumberTextInput_PreviewKeyDown" DataObject.Pasting="NumberTextInput_Pasting" TextChanged="NumberOfFloorsTextBox_TextChanged"/>
                 </StackPanel>
             </StackPanel>
 

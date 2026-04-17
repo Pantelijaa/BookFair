@@ -48,6 +48,9 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
             services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
 
+            services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
+            services.AddTransient<ViewModels.Manager.ManageAccessRequestsViewModel>();
+
             services.ConfigureApplicationModule();
         }
 
