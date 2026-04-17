@@ -27,8 +27,11 @@
                       RowHeight="30"
                       HeadersVisibility="Column">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="User Name" 
-                                        Binding="{Binding UserName}" 
+                    <DataGridTextColumn Header="First Name" 
+                                        Binding="{Binding FirstName}" 
+                                        Width="200"/>
+                    <DataGridTextColumn Header="Last Name" 
+                                        Binding="{Binding LastName}" 
                                         Width="200"/>
                     <DataGridTextColumn Header="Address" 
                                         Binding="{Binding Address}" 

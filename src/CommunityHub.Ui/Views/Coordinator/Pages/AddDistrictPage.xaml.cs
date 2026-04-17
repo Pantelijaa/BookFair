@@ -98,42 +98,70 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             UpdateRegisterButtonState();
         }
 
+        private const string ImageFilter = "Image files (*.png;*.jpeg;*.jpg;*.gif;*.bmp)|*.png;*.jpeg;*.jpg;*.gif;*.bmp";
+
         private void SelectMultipleImagesButton_Click(object sender, RoutedEventArgs e)
         {
-            OpenFileDialog openFileDialog = new OpenFileDialog
-            {
-                Multiselect = true,
-                Filter = "Image files (*.png;*.jpeg;*.jpg;*.gif;*.bmp)|*.png;*.jpeg;*.jpg;*.gif;*.bmp",
-                Title = "Select Images"
-            };
+            var selectedFiles = ShowImageSelectionDialog();
+            if (selectedFiles.Length == 0)
+                return;
 
-            if (openFileDialog.ShowDialog() == true)
+            var (images, paths) = LoadImages(selectedFiles);
+            if (images.Count > 0)
             {
-                List<BitmapImage> images = new List<BitmapImage>();
                 _selectedImages.Clear();
-                foreach (string filepath in openFileDialog.FileNames)
-                {
-                    try
-                    {
-                        BitmapImage bitmap = new BitmapImage();
-                        bitmap.BeginInit();
-                        bitmap.UriSource = new Uri(filepath);
-                        bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                        bitmap.EndInit();
-                        images.Add(bitmap);
-
-                        string relativePath = System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filepath);
-                        _selectedImages.Add(relativePath);
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Error loading image: {ex.Message}");
-                    }
-                }
+                _selectedImages.AddRange(paths);
                 ImageGalleryItemsControl.ItemsSource = images;
                 ImageGalleryBorder.Visibility = Visibility.Visible;
             }
         }
+
+        private string[] ShowImageSelectionDialog()
+        {
+            var openFileDialog = new OpenFileDialog
+            {
+                Multiselect = true,
+                Filter = ImageFilter,
+                Title = "Select Images"
+            };
+
+            return openFileDialog.ShowDialog() == true ? openFileDialog.FileNames : Array.Empty<string>();
+        }
+
+        private (List<BitmapImage> images, List<string> paths) LoadImages(string[] filePaths)
+        {
+            var images = new List<BitmapImage>();
+            var paths = new List<string>();
+
+            foreach (var filepath in filePaths)
+            {
+                try
+                {
+                    var bitmap = CreateBitmapImage(filepath);
+                    images.Add(bitmap);
+                    paths.Add(GetRelativePath(filepath));
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error loading image '{System.IO.Path.GetFileName(filepath)}': {ex.Message}");
+                }
+            }
+
+            return (images, paths);
+        }
+
+        private BitmapImage CreateBitmapImage(string filepath)
+        {
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(filepath);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+            return bitmap;
+        }
+
+        private string GetRelativePath(string filepath)
+            => System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filepath);
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
@@ -231,50 +259,38 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         /// </summary>
         private void StreetTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (StreetsPanel == null || StreetsPanel.Children.Count == 0) return;
+            if (!IsStreetsContainerValid())
+                return;
 
-            // Check the last street panel
-            var lastStreetPanel = StreetsPanel.Children[StreetsPanel.Children.Count - 1] as StackPanel;
-            if (lastStreetPanel == null) return;
-
-            // Get the three textboxes from the last panel
-            var lastStreetNameTextBox = lastStreetPanel.Children[1] as TextBox;
-            var lastStartNumberTextBox = lastStreetPanel.Children[3] as TextBox;
-            var lastEndNumberTextBox = lastStreetPanel.Children[5] as TextBox;
-
-            // Check if all three fields in the last panel are filled
-            bool lastPanelFilled = !string.IsNullOrWhiteSpace(lastStreetNameTextBox?.Text) &&
-                                   !string.IsNullOrWhiteSpace(lastStartNumberTextBox?.Text) &&
-                                   !string.IsNullOrWhiteSpace(lastEndNumberTextBox?.Text);
-
-            // If all fields are filled and this is the last panel, add a new one
-            if (lastPanelFilled && sender == lastEndNumberTextBox)
-            {
-                AddStreetPanel();
-            }
-
-            // Check non-last panels for removal (if all fields are empty)
-            for (int i = 0; i < StreetsPanel.Children.Count - 1; i++)
-            {
-                var panel = StreetsPanel.Children[i] as StackPanel;
-                if (panel == null) continue;
-
-                var streetNameBox = panel.Children[1] as TextBox;
-                var startNumberBox = panel.Children[3] as TextBox;
-                var endNumberBox = panel.Children[5] as TextBox;
-
-                bool allEmpty = string.IsNullOrWhiteSpace(streetNameBox?.Text) &&
-                                string.IsNullOrWhiteSpace(startNumberBox?.Text) &&
-                                string.IsNullOrWhiteSpace(endNumberBox?.Text);
-
-                if (allEmpty)
-                {
-                    StreetsPanel.Children.RemoveAt(i);
-                    i--;
-                }
-            }
-
+            AddNewPanelIfLastFilled(sender);
+            RemoveAllEmptyNonLastPanels();
             UpdateRegisterButtonState();
+        }
+
+        private bool IsStreetsContainerValid() => StreetsPanel?.Children.Count > 0;
+
+        private void AddNewPanelIfLastFilled(object sender)
+        {
+            int lastIndex = StreetsPanel.Children.Count - 1;
+            var (_, _, lastEndBox) = GetStreetTextBoxes(lastIndex);
+
+            if (IsStreetPanelFilled(lastIndex) && sender == lastEndBox)
+                AddStreetPanel();
+        }
+
+        private void RemoveAllEmptyNonLastPanels()
+        {
+            for (int i = StreetsPanel.Children.Count - 2; i >= 0; i--)
+                if (IsStreetPanelEmpty(i))
+                    StreetsPanel.Children.RemoveAt(i);
+        }
+
+        private bool IsStreetPanelEmpty(int panelIndex)
+        {
+            var (name, start, end) = GetStreetTextBoxes(panelIndex);
+            return string.IsNullOrWhiteSpace(name?.Text) &&
+                   string.IsNullOrWhiteSpace(start?.Text) &&
+                   string.IsNullOrWhiteSpace(end?.Text);
         }
 
         /// <summary>
@@ -320,37 +336,51 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
 
         private bool AreStreetsValid()
         {
-            for (int i = 0; i < StreetsPanel.Children.Count-1; i++)
+            // Check all panels except the last one must be fully filled
+            for (int i = 0; i < StreetsPanel.Children.Count - 1; i++)
             {
-                var child = StreetsPanel.Children[i];
-                if (child is StackPanel panel && panel.Children.Count >= 6)
+                if (!IsStreetPanelFilled(i))
                 {
-                    var streetNameBox = panel.Children[1] as TextBox;
-                    var startNumberBox = panel.Children[3] as TextBox;
-                    var endNumberBox = panel.Children[5] as TextBox;
+                    return false;
+                }
+            }
 
-                    if (string.IsNullOrWhiteSpace(streetNameBox?.Text) ||
-                        string.IsNullOrWhiteSpace(startNumberBox?.Text) ||
-                        string.IsNullOrWhiteSpace(endNumberBox?.Text))
-                    {
-                        return false;
-                    }
-                }
-            }
-            var finalChild = StreetsPanel.Children[StreetsPanel.Children.Count-1];
-            if (finalChild is StackPanel finalPanel && finalPanel.Children.Count >= 6)
-            {
-                var streetNameBox = finalPanel.Children[1] as TextBox;
-                var startNumberBox = finalPanel.Children[3] as TextBox;
-                var endNumberBox = finalPanel.Children[5] as TextBox;
-                if (string.IsNullOrWhiteSpace(streetNameBox?.Text) &&
-                    string.IsNullOrWhiteSpace(startNumberBox?.Text) &&
-                    string.IsNullOrWhiteSpace(endNumberBox?.Text))
-                {
-                    return true;
-                }
-            }
-            return false;
+            // Last panel must be empty
+            return IsLastStreetPanelEmpty();
+        }
+
+        private bool IsStreetPanelFilled(int panelIndex)
+        {
+            var (streetNameBox, startNumberBox, endNumberBox) = GetStreetTextBoxes(panelIndex);
+
+            return !string.IsNullOrWhiteSpace(streetNameBox?.Text) &&
+                   !string.IsNullOrWhiteSpace(startNumberBox?.Text) &&
+                   !string.IsNullOrWhiteSpace(endNumberBox?.Text);
+        }
+
+        private bool IsLastStreetPanelEmpty()
+        {
+            if (StreetsPanel.Children.Count == 0)
+                return true;
+
+            var (streetNameBox, startNumberBox, endNumberBox) = GetStreetTextBoxes(StreetsPanel.Children.Count - 1);
+
+            return string.IsNullOrWhiteSpace(streetNameBox?.Text) &&
+                   string.IsNullOrWhiteSpace(startNumberBox?.Text) &&
+                   string.IsNullOrWhiteSpace(endNumberBox?.Text);
+        }
+
+        private (TextBox, TextBox, TextBox) GetStreetTextBoxes(int panelIndex)
+        {
+            var child = StreetsPanel.Children[panelIndex];
+            if (child is not StackPanel panel || panel.Children.Count < 6)
+                return (null, null, null);
+
+            return (
+                panel.Children[1] as TextBox,
+                panel.Children[3] as TextBox,
+                panel.Children[5] as TextBox
+            );
         }
 
         private void UpdateRegisterButtonState()

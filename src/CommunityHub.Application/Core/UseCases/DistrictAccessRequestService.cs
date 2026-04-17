@@ -40,6 +40,16 @@ namespace CommunityHub.Application.Core.UseCases
             return _requestRepo.GetByCoordinatorId(coordinatorId);
         }
 
+       
+        /// <summary>
+        /// Vraća sve zahteve građanina
+        /// </summary>
+        public List<DistrictAccessRequestDto> GetByCitizenId(long citizenId)
+        {
+            var requests = _requestRepo.GetById(citizenId);
+            return _mapper.Map<List<DistrictAccessRequestDto>>(requests);
+        }
+
         /// <summary>
         /// Kreira zahtev za pristup kvartu ili automatski učlanjuje građanina
         /// </summary>
@@ -50,9 +60,13 @@ namespace CommunityHub.Application.Core.UseCases
             {
                 // Učitaj građanina sa adresom
                 var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
-                var district = _districtRepo.GetById(districtId);
+                var district = _districtRepo.GetByIdWithStreets(districtId);
+
                 if (citizen == null)
                     throw new Exception("Građanin nije pronađen");
+
+                if (district == null)
+                    throw new Exception("Kvart nije pronađen");
 
                 // Proveri da li je već član nekog kvarta
                 if (citizen.IsMemberOfAnyDistrict())
@@ -66,9 +80,23 @@ namespace CommunityHub.Application.Core.UseCases
                     };
                 }
 
-              
+                //  NOVA PROVERA: Da li već postoji zahtev za ovaj kvart?
+                var existingRequests = _requestRepo.GetByCitizenId(citizenId);
+                var existingRequest = existingRequests
+                    .FirstOrDefault(r => r.Id == districtId && r.Status == DistrictAccessRequestStatus.Pending);
 
-              
+                if (existingRequest != null)
+                {
+                    _uow.Rollback();
+                    return new DistrictJoinResultDto
+                    {
+                        Success = false,
+                        IsAutoJoined = false,
+                        Message = "Već ste podneli zahtev za pristup ovom kvartu. Molimo sačekajte odluku koordinatora."
+                    };
+                }
+
+               
                 if (district.CanAutoJoin(citizen.Address))
                 {
                     // Automatsko učlanjenje
@@ -82,7 +110,7 @@ namespace CommunityHub.Application.Core.UseCases
                     {
                         Success = true,
                         IsAutoJoined = true,
-                        Message = "Automatski ste učlanjeni u kvart"
+                        Message = "Automatski ste učlanjeni u kvart jer se vaša adresa nalazi u spisku ulica ovog kvarta"
                     };
                 }
                 else
@@ -101,20 +129,24 @@ namespace CommunityHub.Application.Core.UseCases
                     };
                 }
             }
-            catch
+            catch (Exception ex)
             {
                 _uow.Rollback();
+
+                //  Hvatanje UNIQUE constraint greške
+                if (ex.Message.Contains("unique_citizen_district_request") ||
+                    ex.Message.Contains("duplicate key"))
+                {
+                    return new DistrictJoinResultDto
+                    {
+                        Success = false,
+                        IsAutoJoined = false,
+                        Message = "Već ste podneli zahtev za pristup ovom kvartu"
+                    };
+                }
+
                 throw;
             }
-        }
-
-        /// <summary>
-        /// Vraća sve zahteve građanina
-        /// </summary>
-        public List<DistrictAccessRequestDto> GetByCitizenId(long citizenId)
-        {
-            var requests = _requestRepo.GetById(citizenId);
-            return _mapper.Map<List<DistrictAccessRequestDto>>(requests);
         }
 
         /// <summary>
