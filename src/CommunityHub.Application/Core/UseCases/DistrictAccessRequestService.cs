@@ -47,8 +47,14 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public List<DistrictAccessRequestDto> GetByCitizenId(long citizenId)
         {
-            var requests = _requestRepo.GetById(citizenId);
-            return _mapper.Map<List<DistrictAccessRequestDto>>(requests);
+            var request = _requestRepo.GetById(citizenId);
+            if (request == null)
+                return new List<DistrictAccessRequestDto>();
+            
+            return new List<DistrictAccessRequestDto> 
+            { 
+                _mapper.Map<DistrictAccessRequestDto>(request) 
+            };
         }
 
         /// <summary>

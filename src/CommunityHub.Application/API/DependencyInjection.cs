@@ -5,6 +5,7 @@ using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Mappers;
+using CommunityHub.Application.Core.Domain;
 
 
 namespace CommunityHub.Application.API
@@ -13,14 +14,23 @@ namespace CommunityHub.Application.API
     {
         public static IServiceCollection ConfigureApplicationModule(this IServiceCollection services)
         {
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterBuildingProfile).Assembly));
+            RegisterMappers(services);
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
             RegisterServices(services);
             RegisterRepositories(services);
 
             return services;
         }
-
+        private static void RegisterMappers(IServiceCollection services)
+        {
+            services.AddAutoMapper(cfg =>
+            {
+                cfg.AddMaps(typeof(RegisterBuildingProfile).Assembly);
+                cfg.AddMaps(typeof(DistrictAccessRequestProfile).Assembly);
+                cfg.AddMaps(typeof(ForumProfile).Assembly);
+                cfg.AddMaps(typeof(RegisterDistrictProfile).Assembly);
+            });
+        }
         private static void RegisterServices(IServiceCollection services)
         {
             services.AddTransient<IUserService, UserService>();
