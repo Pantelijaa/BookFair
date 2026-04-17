@@ -58,7 +58,7 @@ namespace CommunityHub.Application.Core.UseCases
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
 
-                if (!IsPending(request))
+                if (!IsPending(request.Id))
                 {
                     throw new InvalidOperationException("Request is not pending.");
                 }
@@ -93,7 +93,7 @@ namespace CommunityHub.Application.Core.UseCases
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
 
-                if (!IsPending(request))
+                if (!IsPending(request.Id))
                 {
                     throw new InvalidOperationException("Request is not pending.");
                 }
@@ -111,8 +111,11 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
-        public bool IsPending(BuildingAccessRequest request)
+        public bool IsPending(long requestId)
         {
+            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
+                ?? throw new InvalidOperationException("Request not found.");
+
             return request.Status == BuildingAccessRequestStatus.Pending;
         }
 

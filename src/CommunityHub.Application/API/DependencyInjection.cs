@@ -13,7 +13,7 @@ namespace CommunityHub.Application.API
     {
         public static IServiceCollection ConfigureApplicationModule(this IServiceCollection services)
         {
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterBuildingProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(BuildingProfile).Assembly));
             services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
             RegisterServices(services);
             RegisterRepositories(services);

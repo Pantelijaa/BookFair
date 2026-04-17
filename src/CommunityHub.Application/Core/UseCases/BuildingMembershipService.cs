@@ -37,6 +37,10 @@ namespace CommunityHub.Application.Core.UseCases
                 {
                     throw new InvalidOperationException($"Apartment {dto.ApartmentNumber} not found in building {dto.BuildingId}.");
                 }
+                if (IsApartmentOccupied(dto.BuildingId, dto.ApartmentNumber))
+                {
+                    throw new InvalidOperationException($"Apartment {dto.ApartmentNumber} in building {dto.BuildingId} is already occupied.");
+                }
 
                 var resident = new User(dto.ResidentId, string.Empty, string.Empty);
                 var building = new Building(dto.BuildingId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>());

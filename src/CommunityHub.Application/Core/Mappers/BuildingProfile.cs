@@ -6,9 +6,9 @@ using CommunityHub.Application.Core.Domain;
 
 namespace CommunityHub.Application.Core.Mappers
 {
-    public class RegisterBuildingProfile : Profile
+    public class BuildingProfile : Profile
     {
-        public RegisterBuildingProfile()
+        public BuildingProfile()
         {
             CreateMap<FloorDto, Floor>()
                 .ConstructUsing(src => new Floor(
@@ -17,6 +17,10 @@ namespace CommunityHub.Application.Core.Mappers
                         ? src.ApartmentNumbers.Select(num => new Apartment(num)).ToList() 
                         : new List<Apartment>()
                 ));
+
+            CreateMap<Floor, FloorDto>()
+                .ForMember(dest => dest.Number, opt => opt.MapFrom(src => src.Number))
+                .ForMember(dest => dest.ApartmentNumbers, opt => opt.MapFrom(src => src.Apartments != null ? src.Apartments.Select(a => a.Number).ToList() : new List<int>()));
 
             CreateMap<RegisterBuildingDto, Building>()
                 .ConstructUsing((src, context) => new Building(

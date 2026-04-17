@@ -4,34 +4,76 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Početna" Height="600" Width="900"
+        Title="CommunityHub — Stanar" Height="700" Width="1050"
         WindowStartupLocation="CenterScreen">
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="170"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="0" Background="#2C3E50" Padding="15">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Drzava"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        FontSize="14"/>
-                <Button Content="Profil"
+        <Border Grid.Column="0" Background="#2C3E50">
+            <StackPanel Margin="0,30,0,0">
+                <TextBlock Text="CommunityHub"
+                           Foreground="#BDC3C7"
+                           FontSize="13"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,30"/>
+
+                <Button x:Name="BuildingButton"
+                        Content="🏢  Pretraga zgrada"
+                        Click="BuildingButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="18,12"
+                        Margin="0,2"
+                        FontSize="13"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+
+                <Button x:Name="RequestButton"
+                        Content="📋  Moji zahtevi"
+                        Click="RequestButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="18,12"
+                        Margin="0,2"
+                        FontSize="13"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+                <Button x:Name="ProfileButton"
+                        Content="👤  Profil"
                         Click="ProfileButton_Click"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        FontSize="14"/>
-                <Button Content="Odjavi se"
+                        HorizontalContentAlignment="Left"
+                        Padding="18,12"
+                        FontSize="13"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+                <Button x:Name="LogoutButton"
+                        Content="🚪  Odjavi se"
                         Click="LogoutButton_Click"
-                        Padding="15,8"
-                        FontSize="14"/>
+                        HorizontalContentAlignment="Left"
+                        Padding="18,12"
+                        FontSize="13"
+                        Background="Transparent"
+                        Foreground="#E74C3C"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+
+                <Separator Background="#3D5166" Margin="15,20"/>
             </StackPanel>
         </Border>
 
-        <Grid Grid.Row="1">
-
-        </Grid>
+        <Frame Grid.Column="1"
+               x:Name="navframe"
+               NavigationUIVisibility="Hidden"
+               Background="#F0F2F5"/>
     </Grid>
 </Window>
