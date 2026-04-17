@@ -10,6 +10,7 @@ using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Ui.Views.Manager;
+using System.Collections;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
@@ -56,8 +57,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
             HomeWindow parentWindow = System.Windows.Application.Current.Windows.OfType<HomeWindow>().FirstOrDefault() 
                                       ?? throw new InvalidOperationException("HomeWindow is not currently open.");
             _managerId = parentWindow._userId;
-            var dtos = _buildingAccessRequestService.GetRequestsForManager(_managerId);
-            var viewModels = dtos.Select(dto => new BuildingAccessRequestItemViewModel(dto, this));
+            List<BuildingAccessRequestDto> dtos = _buildingAccessRequestService.GetRequestsForManager(_managerId);
+            IEnumerable<BuildingAccessRequestItemViewModel> viewModels = dtos.Select(dto => new BuildingAccessRequestItemViewModel(dto, this));
             
             AccessRequests = new ObservableCollection<BuildingAccessRequestItemViewModel>(viewModels);
 

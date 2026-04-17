@@ -6,7 +6,7 @@
       xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
       xmlns:vm="clr-namespace:CommunityHub.Ui.ViewModels.Manager"
       mc:Ignorable="d" 
-      d:DesignHeight="700" d:DesignWidth="400"
+      d:DesignHeight="700" d:DesignWidth="430"
       Title="ManageAccessRequestsPage">
 
     <Grid>

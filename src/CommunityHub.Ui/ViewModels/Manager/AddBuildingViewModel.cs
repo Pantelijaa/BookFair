@@ -59,7 +59,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                         : new ObservableCollection<CityDto>();
                         
                     IsCityEnabled = Cities.Count > 0;
-                    SelectedCity = null; // Reset selection
+                    SelectedCity = null;
                 }
             }
         }

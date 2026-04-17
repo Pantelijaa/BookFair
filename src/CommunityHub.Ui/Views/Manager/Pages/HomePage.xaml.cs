@@ -3,11 +3,11 @@
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
     /// <summary>
-    /// Interaction logic for ProfilePage.xaml
+    /// Interaction logic for HomePage.xaml
     /// </summary>
-    public partial class ProfilePage : Page
+    public partial class HomePage : Page
     {
-        public ProfilePage()
+        public HomePage()
         {
             InitializeComponent();
         }

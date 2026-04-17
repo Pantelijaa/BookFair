@@ -44,7 +44,7 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Servicer.CreateForumWindow>();
 
             services.AddTransient<Views.Manager.HomeWindow>();
-            services.AddTransient<Views.Manager.Pages.ProfilePage>();
+            services.AddTransient<Views.Manager.Pages.HomePage>();
             services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
             services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
 

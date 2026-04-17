@@ -9,6 +9,24 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images\BuildingManager\Ads.png" />
+    <None Remove="Images\BuildingManager\Home.png" />
+    <None Remove="Images\BuildingManager\Meetings.png" />
+    <None Remove="Images\BuildingManager\Problems.png" />
+    <None Remove="Images\BuildingManager\Requests.png" />
+    <None Remove="Images\BuildingManager\Settings.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\BuildingManager\Ads.png" />
+    <Resource Include="Images\BuildingManager\Home.png" />
+    <Resource Include="Images\BuildingManager\Meetings.png" />
+    <Resource Include="Images\BuildingManager\Problems.png" />
+    <Resource Include="Images\BuildingManager\Requests.png" />
+    <Resource Include="Images\BuildingManager\Settings.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CommunityHub.Application\CommunityHub.Application.csproj" />
   </ItemGroup>
 
