@@ -143,40 +143,18 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void RegisterBuilding(object? parameter)
         {
-            if (SelectedNeighborhood == null || SelectedCity == null) 
-            {
-                MessageBox.Show("Please select a City and Neighborhood.", "Missing Information", MessageBoxButton.OK);
+            ExtractParameters(parameter, out List<FloorDto> floors, out List<string> images);
+
+            if (!ValidateInputs(floors, images, out int streetNum, out int floorsNum)) 
                 return;
-            }
-
-            if (string.IsNullOrWhiteSpace(StreetName) || string.IsNullOrWhiteSpace(StreetNumber) || string.IsNullOrWhiteSpace(NumberOfFloors))
-            {
-                MessageBox.Show("Please fill out all address and floor details.", "Missing Information", MessageBoxButton.OK);
-                return;
-            }
-
-            if (!int.TryParse(StreetNumber, out int streetNum) || !int.TryParse(NumberOfFloors, out int floorsNum))
-            {
-                MessageBox.Show("Street Number and Number of Floors must be valid numbers.", "Invalid Information", MessageBoxButton.OK);
-                return;
-            }
-
-            var floors = new List<FloorDto>();
-            var images = new List<string>();
-
-            if (parameter is object[] values && values.Length == 2)
-            {
-                floors = values[0] as List<FloorDto> ?? new List<FloorDto>();
-                images = values[1] as List<string> ?? new List<string>();
-            }
 
             var dto = new RegisterBuildingDto
             {
                 StreetName = StreetName,
                 StreetNumber = streetNum,
-                NeighborhoodId = SelectedNeighborhood.Id,
+                NeighborhoodId = SelectedNeighborhood!.Id,
                 NeighborhoodName = SelectedNeighborhood.Name,
-                CityId = SelectedCity.Id,
+                CityId = SelectedCity!.Id,
                 CityName = SelectedCity.Name,
                 NumberOfFloors = floorsNum,
                 Floors = floors,
@@ -190,7 +168,63 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to register building. Error: {ex.Message}", "Error", MessageBoxButton.OK);
+                MessageBox.Show($"Failed to register. Error: {ex.Message}", "Error", MessageBoxButton.OK);
+            }
+        }
+
+        private bool ValidateInputs(List<FloorDto> floors, List<string> images, out int streetNum, out int floorsNum)
+        {
+            streetNum = 0; floorsNum = 0;
+
+            if (!IsLocationSelected()) 
+                return ShowError("Please select a City and Neighborhood.", "Missing Information");
+            
+            if (!AreTextInputsFilled()) 
+                return ShowError("Please fill out all address and floor details.", "Missing Information");
+            
+            if (!AreNumericInputsValid(out streetNum, out floorsNum)) 
+                return ShowError("Street Number and Number of Floors must be numbers.", "Invalid Information");
+            
+            if (!AreImagesAvailable(images)) 
+                return ShowError("Please select at least one image.", "Missing Image");
+            
+            if (!AreFloorsValid(floors)) 
+                return ShowError("Every floor must have at least one room.", "Missing Room");
+
+            return true;
+        }
+
+        private bool IsLocationSelected() => SelectedNeighborhood != null && SelectedCity != null;
+
+        private bool AreTextInputsFilled() => !string.IsNullOrWhiteSpace(StreetName) 
+                                           && !string.IsNullOrWhiteSpace(StreetNumber) 
+                                           && !string.IsNullOrWhiteSpace(NumberOfFloors);
+
+        private bool AreNumericInputsValid(out int streetNum, out int floorsNum)
+        {
+            floorsNum = 0;
+            return int.TryParse(StreetNumber, out streetNum) && int.TryParse(NumberOfFloors, out floorsNum);
+        }
+
+        private bool AreImagesAvailable(List<string> images) => images != null && images.Count > 0;
+
+        private bool AreFloorsValid(List<FloorDto> floors) => floors == null || !floors.Exists(f => f.ApartmentNumbers == null || f.ApartmentNumbers.Count == 0);
+
+        private bool ShowError(string message, string title)
+        {
+            MessageBox.Show(message, title, MessageBoxButton.OK);
+            return false;
+        }
+
+        private void ExtractParameters(object? parameter, out List<FloorDto> floors, out List<string> images)
+        {
+            floors = new List<FloorDto>();
+            images = new List<string>();
+
+            if (parameter is object[] values && values.Length == 2)
+            {
+                floors = values[0] as List<FloorDto> ?? new List<FloorDto>();
+                images = values[1] as List<string> ?? new List<string>();
             }
         }
     }

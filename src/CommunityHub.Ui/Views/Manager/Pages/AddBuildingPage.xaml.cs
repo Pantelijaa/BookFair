@@ -143,30 +143,37 @@ namespace CommunityHub.Ui.Views.Manager.Pages
 
             if (openFileDialog.ShowDialog() == true)
             {
-                List<BitmapImage> images = new List<BitmapImage>();
-                _selectedImages.Clear();
-                foreach (string filepath in openFileDialog.FileNames)
-                {
-                    try
-                    {
-                        BitmapImage bitmap = new BitmapImage();
-                        bitmap.BeginInit();
-                        bitmap.UriSource = new Uri(filepath);
-                        bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                        bitmap.EndInit();
-                        images.Add(bitmap);
-
-                        string relativePath = System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filepath);
-                        _selectedImages.Add(relativePath);
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Error loading image: {ex.Message}");
-                    }
-                }
-                ImageGalleryControl.ItemsSource = images;
-                ImageGalleryBorder.Visibility = Visibility.Visible;
+                ProcessSelectedImages(openFileDialog.FileNames);
             }
+        }
+
+        private void ProcessSelectedImages(string[] filePaths)
+        {
+            List<BitmapImage> images = new List<BitmapImage>();
+            _selectedImages.Clear();
+            
+            foreach (string filePath in filePaths)
+            {
+                try
+                {
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(filePath);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.EndInit();
+                    images.Add(bitmap);
+
+                    string relativePath = System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filePath);
+                    _selectedImages.Add(relativePath);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error loading image: {ex.Message}");
+                }
+            }
+            
+            ImageGalleryControl.ItemsSource = images;
+            ImageGalleryBorder.Visibility = Visibility.Visible;
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
