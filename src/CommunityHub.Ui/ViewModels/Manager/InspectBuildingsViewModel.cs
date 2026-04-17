@@ -100,33 +100,34 @@ namespace CommunityHub.Ui.ViewModels.Manager
             var residents = _membershipService.GetResidentsInBuilding(buildingId);
             Memberships = new ObservableCollection<BuildingMembershipDto>(residents);
 
-            var floors = _buildingService.GetFloorsByBuildingId(buildingId);
+            var floors = _buildingService.GetAllFloorsInBuilding(buildingId);
 
-            var displayFloors = new ObservableCollection<FloorDisplayItem>();
-            int totalApts = 0;
-            int occupiedApts = 0;
+            PopulateFloorsDisplay(floors, residents);
+        }
+
+        private void PopulateFloorsDisplay(List<FloorDto> floors, List<BuildingMembershipDto> residents)
+        {
+            ObservableCollection<FloorDisplayItem> displayFloors = new();
+            int totalApartments = 0;
+            int occupiedApartments = 0;
 
             foreach (var floor in floors)
             {
                 var fDisplay = new FloorDisplayItem { FloorNumber = floor.Number, Apartments = new ObservableCollection<ApartmentDisplayItem>() };
                 foreach (var aptNum in floor.ApartmentNumbers)
                 {
-                    totalApts++;
+                    totalApartments++;
                     bool isOccupied = residents.Any(r => r.ApartmentNumber == aptNum);
-                    if (isOccupied) occupiedApts++;
+                    if (isOccupied) occupiedApartments++;
 
-                    fDisplay.Apartments.Add(new ApartmentDisplayItem
-                    {
-                        Number = aptNum,
-                        IsOccupied = isOccupied
-                    });
+                    fDisplay.Apartments.Add(new ApartmentDisplayItem { Number = aptNum, IsOccupied = isOccupied });
                 }
                 displayFloors.Add(fDisplay);
             }
 
             FloorsDisplay = displayFloors;
-            TotalApartmentsCount = totalApts;
-            OccupiedApartmentsCount = occupiedApts;
+            TotalApartmentsCount = totalApartments;
+            OccupiedApartmentsCount = occupiedApartments;
         }
     }
 

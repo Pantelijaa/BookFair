@@ -57,7 +57,7 @@ namespace CommunityHub.Application.Core.UseCases
             return _apartmentRepo.GetFloorNumber(buildingId, apartmentNumber);
         }
 
-        public List<FloorDto> GetFloorsByBuildingId(long buildingId)
+        public List<FloorDto> GetAllFloorsInBuilding(long buildingId)
         {
             return _mapper.Map<List<FloorDto>>(_floorRepo.GetByBuildingId(buildingId));
         }

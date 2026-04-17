@@ -7,6 +7,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
 {
     public class HomePageViewModel : INotifyPropertyChanged
     {
+        private readonly IBuildingService _buildingService;
+
         private ObservableCollection<BuildingCardViewModel> _buildings;
         public ObservableCollection<BuildingCardViewModel> Buildings
         {
@@ -20,6 +22,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public HomePageViewModel(IBuildingService buildingService, long managerId)
         {
+            _buildingService = buildingService;
             var dtos = buildingService.GetAllByManagerId(managerId);
             Buildings = new ObservableCollection<BuildingCardViewModel>();
 

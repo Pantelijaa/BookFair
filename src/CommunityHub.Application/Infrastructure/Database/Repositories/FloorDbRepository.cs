@@ -7,8 +7,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class FloorDbRepository : BaseDbRepository, IFloorRepository
     {
-        
-        public FloorDbRepository(IUnitOfWork uow) : base(uow) {}
+
+        public FloorDbRepository(IUnitOfWork uow) : base(uow) { }
 
         public long Insert(Floor floor, long buildingId)
         {
@@ -16,7 +16,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 INSERT INTO floor (building_id, number)
                 VALUES (@building_id, @number)
                 RETURNING id;");
-            
+
             AddParameter(command, "@building_id", buildingId);
             AddParameter(command, "@number", floor.Number);
 
@@ -26,58 +26,52 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<Floor> GetByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT f.id, f.number, a.id, a.number
+                SELECT f.id as floor_id, f.number as floor_number, a.id as apartment_id, a.number as apartment_number
                 FROM floor f
                 LEFT JOIN apartment a ON f.id = a.floor_id
                 WHERE f.building_id = @building_id
                 ORDER BY f.number, a.number;");
-            
+
             AddParameter(command, "@building_id", buildingId);
 
-            var mappedData = ReadList(command, MapFloorWithApartment);
-
-            List<Floor> allFloors = new();
-            Floor? currentFloor = null;
-
-            foreach (var rowFloor in mappedData)
-            {
-                if (currentFloor == null || currentFloor.Id != rowFloor.Id)
+            // Group by floor since LEFT JOIN returns ungrouped rows for each apartment
+            return ReadList(command, MapReaderToFloorWithApartment)
+                .GroupBy(f => new { f.Id, f.Number })
+                .Select(g =>
                 {
-                    currentFloor = rowFloor;
-                    allFloors.Add(currentFloor);
-                }
-                else
-                {
-                    var apartment = rowFloor.Apartments.FirstOrDefault();
-                    if (apartment != null)
-                    {
-                        currentFloor.Apartments.Add(apartment);
-                    }
-                }
-            }
+                    var floor = new Floor(g.Key.Id, null!, g.Key.Number, new List<Apartment>());
 
-            return allFloors;
+                    var apartments = g.SelectMany(x => x.Apartments)
+                                      .Select(a => new Apartment(a.Id, floor, a.Number))
+                                      .ToList();
+
+                    floor.Apartments.AddRange(apartments);
+                    return floor;
+                })
+                .ToList();
         }
 
-        private Floor MapFloorWithApartment(IDataReader reader)
+        private Floor MapReaderToFloorWithApartment(IDataReader reader)
         {
-            long floorId = reader.GetInt64(0);
-            int floorNumber = reader.GetInt32(1);
+            long floorId = reader.GetInt64(reader.GetOrdinal("floor_id"));
+            int floorNumber = reader.GetInt32(reader.GetOrdinal("floor_number"));
 
             Floor floor = new Floor(floorId, null!, floorNumber, new List<Apartment>());
 
-            if (!reader.IsDBNull(2))
+            if (!reader.IsDBNull(reader.GetOrdinal("apartment_id")))
             {
-                long apartmentId = reader.GetInt64(2);
-                int apartmentNumber = reader.GetInt32(3);
-                Apartment apartment = new Apartment(apartmentId, floor, apartmentNumber);
+                Apartment apartment = MapReaderToApartment(reader, floor);
                 floor.Apartments.Add(apartment);
             }
 
             return floor;
         }
+
+        private Apartment MapReaderToApartment(IDataReader reader, Floor floor)
+        {
+            long apartmentId = reader.GetInt64(reader.GetOrdinal("apartment_id"));
+            int apartmentNumber = reader.GetInt32(reader.GetOrdinal("apartment_number"));
+            return new Apartment(apartmentId, null!, apartmentNumber);
+        }
     }
 }
-
-
-

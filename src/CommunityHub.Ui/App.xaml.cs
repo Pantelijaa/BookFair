@@ -24,34 +24,57 @@ namespace CommunityHub.Ui
 
             services.AddTransient<LogInForm>();
 
-            services.AddTransient<Views.Citizen.ProfileWindow>();
-            services.AddTransient<Views.Citizen.Pages.DistrictSearchPage>();
-            services.AddTransient<Views.Citizen.Pages.MyRequestsPage>();
+            RegisterManagerModules(services);
+            RegisterResidentModules(services);
+            RegisterCoordinatorModules(services);
+            RegisterCitizenModules(services);
+            RegisterServicerModules(services);
 
-            services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
-            services.AddTransient<Views.Coordinator.Pages.ProfilePage>();
-            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
+            services.ConfigureApplicationModule();
+        }
+        private void RegisterManagerModules(ServiceCollection services)
+        {
+            services.AddTransient<Views.Manager.HomeWindow>();
+            services.AddTransient<Views.Manager.Pages.HomePage>();
+            services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
+            services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
+            services.AddTransient<Views.Manager.Pages.InspectBuildingsPage>();
 
+            services.AddTransient<ViewModels.Manager.HomePageViewModel>();
+            services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
+            services.AddTransient<ViewModels.Manager.ManageAccessRequestsViewModel>();
+            services.AddTransient<ViewModels.Manager.InspectBuildingsViewModel>();
+        }
+
+        private void RegisterResidentModules(ServiceCollection services)
+        {
             services.AddTransient<Views.Resident.ProfileWindow>();
             services.AddTransient<Views.Resident.HomeWindow>();
             services.AddTransient<Views.Resident.Pages.BuildingSearchPage>();
             services.AddTransient<Views.Resident.Pages.MyRequestsPage>();
+        }
 
+        private void RegisterCoordinatorModules(ServiceCollection services)
+        {
+            services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
+            services.AddTransient<Views.Coordinator.Pages.ProfilePage>();
+            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>(); ;
+        }
+
+        private void RegisterCitizenModules(ServiceCollection services)
+        {
+            services.AddTransient<Views.Citizen.ProfileWindow>();
+            services.AddTransient<Views.Citizen.Pages.DistrictSearchPage>();
+            services.AddTransient<Views.Citizen.Pages.MyRequestsPage>();
+        }
+
+        private void RegisterServicerModules(ServiceCollection services)
+        {
             services.AddTransient<Views.Servicer.ProfileWindow>();
             services.AddTransient<Views.Servicer.ServiceRegistrationWindow>();
             services.AddTransient<Views.Servicer.ForumListWindow>();
             services.AddTransient<Views.Servicer.ForumDetailsWindow>();
             services.AddTransient<Views.Servicer.CreateForumWindow>();
-
-            services.AddTransient<Views.Manager.HomeWindow>();
-            services.AddTransient<Views.Manager.Pages.HomePage>();
-            services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
-            services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
-
-            services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
-            services.AddTransient<ViewModels.Manager.ManageAccessRequestsViewModel>();
-
-            services.ConfigureApplicationModule();
         }
 
         protected override void OnStartup(StartupEventArgs e)

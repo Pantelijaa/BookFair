@@ -6,9 +6,9 @@ using CommunityHub.Application.Core.Domain;
 
 namespace CommunityHub.Application.Core.Mappers
 {
-    public class RegisterBuildingProfile : Profile
+    public class BuildingProfile : Profile
     {
-        public RegisterBuildingProfile()
+        public BuildingProfile()
         {
             CreateMap<FloorDto, Floor>()
                 .ConstructUsing(src => new Floor(
