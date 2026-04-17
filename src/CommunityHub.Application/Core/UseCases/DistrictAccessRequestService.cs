@@ -35,9 +35,10 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
-        public List<DistrictAccessRequest> GetAll(long coordinatorId)
+        public List<DistrictAccessRequestDto> GetAll(long coordinatorId)
         {
-            return _requestRepo.GetByCoordinatorId(coordinatorId);
+            var requests = _requestRepo.GetByCoordinatorId(coordinatorId);
+            return _mapper.Map<List<DistrictAccessRequestDto>>(requests);
         }
 
        
