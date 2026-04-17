@@ -8,8 +8,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictDbRepository : BaseDbRepository, IDistrictRepository
     {
+        private readonly IUserRepository _userRepository;
+        private readonly ICityRepository _cityRepository;
 
-        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository) : base(uow) 
+        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository) : base(uow)
         {
             _userRepository = userRepository;
             _cityRepository = cityRepository;
@@ -53,7 +55,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public long Insert(District district, long coordinatorId)
         {
-            district.Id = InsertDistrict(district, coordinatorId) ?? throw new InvalidOperationException("Failed to insert district");
+            long? districtId = InsertDistrict(district, coordinatorId);
+            if (districtId == null)
+                throw new InvalidOperationException("Failed to insert district");
+
+            district.Id = districtId.Value;
             InsertStreets(district.Streets);
             InsertDistrictStreets(district.Streets, district.Id);
             InsertImages(district.Images, district.Id);

@@ -26,37 +26,16 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// </summary>
         public long Insert(DistrictAccessRequest request)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO district_access_request (citizen_id, district_id, created_at, status, rejection_reason)
                 VALUES (@citizenId, @districtId, @createdAt, @status::access_request_status, @rejectionReason)
-                RETURNING id";
+                RETURNING id");
 
-            var citizenIdParam = command.CreateParameter();
-            citizenIdParam.ParameterName = "@citizenId";
-            citizenIdParam.Value = request.Citizen.Id;
-            command.Parameters.Add(citizenIdParam);
-
-            var districtIdParam = command.CreateParameter();
-            districtIdParam.ParameterName = "@districtId";
-            districtIdParam.Value = request.District.Id;
-            command.Parameters.Add(districtIdParam);
-
-            var createdAtParam = command.CreateParameter();
-            createdAtParam.ParameterName = "@createdAt";
-            createdAtParam.Value = request.CreatedAt;
-            command.Parameters.Add(createdAtParam);
-
-            var statusParam = command.CreateParameter();
-            statusParam.ParameterName = "@status";
-            statusParam.Value = request.Status.ToString().ToLower();
-            command.Parameters.Add(statusParam);
-
-            var rejectionReasonParam = command.CreateParameter();
-            rejectionReasonParam.ParameterName = "@rejectionReason";
-            rejectionReasonParam.Value = (object?)request.RejectionReason ?? DBNull.Value;
-            command.Parameters.Add(rejectionReasonParam);
+            AddParameter(command, "@citizenId", request.Citizen.Id);
+            AddParameter(command, "@districtId", request.District.Id);
+            AddParameter(command, "@createdAt", request.CreatedAt);
+            AddParameter(command, "@status", request.Status.ToString().ToLower());
+            AddParameter(command, "@rejectionReason", request.RejectionReason);
 
             var result = command.ExecuteScalar();
             return Convert.ToInt64(result);
@@ -72,29 +51,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 FROM district_access_request
                 WHERE id = @requestId");
 
-            var param = command.CreateParameter();
-            param.ParameterName = "@requestId";
-            param.Value = requestId;
-            command.Parameters.Add(param);
+            AddParameter(command, "@requestId", requestId);
 
-            using var reader = command.ExecuteReader();
-            if (!reader.Read())
-                return null;
+            return ReadSingle<DistrictAccessRequest?>(command, reader =>
+            {
+                long id = reader.GetInt64(0);
+                long citizenId = reader.GetInt64(1);
+                long districtId = reader.GetInt64(2);
+                DateTime createdAt = reader.GetDateTime(3);
+                string statusString = reader.GetString(4);
+                string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-            long id = reader.GetInt64(0);
-            long citizenId = reader.GetInt64(1);
-            long districtId = reader.GetInt64(2);
-            DateTime createdAt = reader.GetDateTime(3);
-            string statusString = reader.GetString(4);
-            string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
-            
-            reader.Close();
+                var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
+                var district = _districtRepo.GetById(districtId);
+                var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
 
-            var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
-            var district = _districtRepo.GetById(districtId);
-            var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
-
-            return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
+                return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
+            });
         }
 
         public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId)
@@ -106,39 +79,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE d.coordinator_id = @coordinatorId
                 ORDER BY r.created_at DESC");
 
-            var param = command.CreateParameter();
-            param.ParameterName = "@coordinatorId";
-            param.Value = coordinatorId;
-            command.Parameters.Add(param);
+            AddParameter(command, "@coordinatorId", coordinatorId);
 
-            var requests = new List<DistrictAccessRequest>();
-            using var reader = command.ExecuteReader();
-            var requestData = new List<(long id, long citizenId, long districtId, DateTime createdAt, string status, string? rejectionReason)>();
-            
-            while (reader.Read())
+            return ReadList<DistrictAccessRequest>(command, reader =>
             {
-                requestData.Add((
-                    reader.GetInt64(0),
-                    reader.GetInt64(1),
-                    reader.GetInt64(2),
-                    reader.GetDateTime(3),
-                    reader.GetString(4),
-                    reader.IsDBNull(5) ? null : reader.GetString(5)
-                ));
-            }
-            reader.Close();
+                long id = reader.GetInt64(0);
+                long citizenId = reader.GetInt64(1);
+                long districtId = reader.GetInt64(2);
+                DateTime createdAt = reader.GetDateTime(3);
+                string statusString = reader.GetString(4);
+                string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-            foreach (var data in requestData)
-            {
-                var citizen = _citizenRepo.GetByIdWithAddress(data.citizenId);
-                var district = _districtRepo.GetById(data.districtId);
-                var status = Enum.Parse<DistrictAccessRequestStatus>(data.status, true);
-                var request = new DistrictAccessRequest(data.id, citizen, district, status, data.createdAt, data.rejectionReason);
-                requests.Add(request);
-            }
-            
-            return requests;
+                var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
+                var district = _districtRepo.GetById(districtId);
+                var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
 
+                return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
+            });
         }
 
         /// <summary>
@@ -146,15 +103,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// </summary>
         public bool Delete(long requestId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = "DELETE FROM district_access_request WHERE id = @requestId";
-
-            var param = command.CreateParameter();
-            param.ParameterName = "@requestId";
-            param.Value = requestId;
-            command.Parameters.Add(param);
-
+            IDbCommand command = CreateCommand("DELETE FROM district_access_request WHERE id = @requestId");
+            AddParameter(command, "@requestId", requestId);
             int rowsAffected = command.ExecuteNonQuery();
             return rowsAffected > 0;
         }
@@ -164,82 +114,43 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// </summary>
         public void UpdateStatus(long requestId, DistrictAccessRequestStatus status, string? rejectionReason = null)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 UPDATE district_access_request 
                 SET status = @status::access_request_status, 
                     rejection_reason = @rejectionReason
-                WHERE id = @requestId";
+                WHERE id = @requestId");
 
-            var requestIdParam = command.CreateParameter();
-            requestIdParam.ParameterName = "@requestId";
-            requestIdParam.Value = requestId;
-            command.Parameters.Add(requestIdParam);
-
-            var statusParam = command.CreateParameter();
-            statusParam.ParameterName = "@status";
-            statusParam.Value = status.ToString().ToLower();
-            command.Parameters.Add(statusParam);
-
-            var reasonParam = command.CreateParameter();
-            reasonParam.ParameterName = "@rejectionReason";
-            reasonParam.Value = (object?)rejectionReason ?? DBNull.Value;
-            command.Parameters.Add(reasonParam);
+            AddParameter(command, "@requestId", requestId);
+            AddParameter(command, "@status", status.ToString().ToLower());
+            AddParameter(command, "@rejectionReason", rejectionReason);
 
             command.ExecuteNonQuery();
         }
         public List<DistrictAccessRequest> GetByCitizenId(long citizenId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
+            IDbCommand command = CreateCommand(@"
+                SELECT id, citizen_id, district_id, created_at, status, rejection_reason
+                FROM district_access_request
+                WHERE citizen_id = @citizenId
+                ORDER BY created_at DESC");
+
+            AddParameter(command, "@citizenId", citizenId);
+
+            return ReadList<DistrictAccessRequest>(command, reader =>
             {
-                command.Transaction = _uow.Transaction;
-            }
+                long id = reader.GetInt64(0);
+                long cId = reader.GetInt64(1);
+                long districtId = reader.GetInt64(2);
+                DateTime createdAt = reader.GetDateTime(3);
+                string statusString = reader.GetString(4);
+                string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-            // SQL upit filtrira po citizen_id
-            command.CommandText = @"
-        SELECT id, citizen_id, district_id, created_at, status, rejection_reason
-        FROM district_access_request
-        WHERE citizen_id = @citizenId
-        ORDER BY created_at DESC";
+                var citizen = _citizenRepo.GetByIdWithAddress(cId);
+                var district = _districtRepo.GetById(districtId);
+                var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
 
-            var param = command.CreateParameter();
-            param.ParameterName = "@citizenId";
-            param.Value = citizenId;
-            command.Parameters.Add(param);
-
-            var requests = new List<DistrictAccessRequest>();
-            using var reader = command.ExecuteReader();
-
-            // Prvo kupimo sirove podatke da ne bismo držali Reader otvoren dok pozivamo druge repozitorijume
-            var requestData = new List<(long id, long citizenId, long districtId, DateTime createdAt, string status, string? rejectionReason)>();
-
-            while (reader.Read())
-            {
-                requestData.Add((
-                    reader.GetInt64(0),
-                    reader.GetInt64(1),
-                    reader.GetInt64(2),
-                    reader.GetDateTime(3),
-                    reader.GetString(4),
-                    reader.IsDBNull(5) ? null : reader.GetString(5)
-                ));
-            }
-            reader.Close();
-
-            // Sada "sklapamo" objekte (pozivamo citizen i district repo kao u tvom ostatku koda)
-            foreach (var data in requestData)
-            {
-                var citizen = _citizenRepo.GetByIdWithAddress(data.citizenId);
-                var district = _districtRepo.GetById(data.districtId);
-                var status = Enum.Parse<DistrictAccessRequestStatus>(data.status, true);
-
-                var request = new DistrictAccessRequest(data.id, citizen, district, status, data.createdAt, data.rejectionReason);
-                requests.Add(request);
-            }
-
-            return requests;
+                return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
+            });
         }
     }
 }

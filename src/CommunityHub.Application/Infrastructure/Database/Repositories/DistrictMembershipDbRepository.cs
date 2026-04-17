@@ -27,27 +27,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// </summary>
         public long Insert(DistrictMembership membership)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO district_membership (citizen_id, district_id, join_date)
                 VALUES (@citizenId, @districtId, @joinDate)
-                RETURNING id";
+                RETURNING id");
 
-            var citizenIdParam = command.CreateParameter();
-            citizenIdParam.ParameterName = "@citizenId";
-            citizenIdParam.Value = membership.Citizen.Id;
-            command.Parameters.Add(citizenIdParam);
-
-            var districtIdParam = command.CreateParameter();
-            districtIdParam.ParameterName = "@districtId";
-            districtIdParam.Value = membership.District.Id;
-            command.Parameters.Add(districtIdParam);
-
-            var joinDateParam = command.CreateParameter();
-            joinDateParam.ParameterName = "@joinDate";
-            joinDateParam.Value = membership.JoiningDate;
-            command.Parameters.Add(joinDateParam);
+            AddParameter(command, "@citizenId", membership.Citizen.Id);
+            AddParameter(command, "@districtId", membership.District.Id);
+            AddParameter(command, "@joinDate", membership.JoiningDate);
 
             var result = command.ExecuteScalar();
             return Convert.ToInt64(result);
@@ -58,82 +45,55 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// </summary>
         public DistrictMembership? GetByCitizenId(long citizenId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT id, citizen_id, district_id, join_date
                 FROM district_membership
-                WHERE citizen_id = @citizenId";
+                WHERE citizen_id = @citizenId");
 
-            var param = command.CreateParameter();
-            param.ParameterName = "@citizenId";
-            param.Value = citizenId;
-            command.Parameters.Add(param);
+            AddParameter(command, "@citizenId", citizenId);
 
-            using var reader = command.ExecuteReader();
-            if (!reader.Read())
-                return null;
+            return ReadSingle<DistrictMembership?>(command, reader =>
+            {
+                long id = reader.GetInt64(0);
+                long citizenIdFromDb = reader.GetInt64(1);
+                long districtIdFromDb = reader.GetInt64(2);
+                DateTime joinDate = reader.GetDateTime(3);
 
-            long id = reader.GetInt64(0);
-            long citizenIdFromDb = reader.GetInt64(1);
-            long districtIdFromDb = reader.GetInt64(2);
-            DateTime joinDate = reader.GetDateTime(3);
-            
-            reader.Close();
+                var citizen = _citizenRepo.GetByIdWithAddress(citizenIdFromDb);
+                var district = _districtRepo.GetById(districtIdFromDb);
 
-            var citizen = _citizenRepo.GetByIdWithAddress(citizenIdFromDb);
-            var district = _districtRepo.GetById(districtIdFromDb);
-            
-            if (citizen == null || district == null)
-                return null;
+                if (citizen == null || district == null)
+                    return null;
 
-            return new DistrictMembership(id, citizen, district, joinDate);
+                return new DistrictMembership(id, citizen, district, joinDate);
+            });
         }
 
         public List<DistrictMembership> GetByCoordinatorId(long coordinatorId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT dm.id, dm.citizen_id, dm.district_id, dm.join_date
                 FROM district_membership dm
                 JOIN district d ON dm.district_id = d.id
-                WHERE d.coordinator_id = @coordinatorId";
-            
-            var param = command.CreateParameter();
-            param.ParameterName = "@coordinatorId";
-            param.Value = coordinatorId;
-            command.Parameters.Add(param);
-            
-            var membershipData = new List<(long id, long citizenId, long districtId, DateTime joinDate)>();
-            
-            using (var reader = command.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    long id = reader.GetInt64(0);
-                    long citizenId = reader.GetInt64(1);
-                    long districtId = reader.GetInt64(2);
-                    DateTime joinDate = reader.GetDateTime(3);
-                    
-                    membershipData.Add((id, citizenId, districtId, joinDate));
-                }
-            }
+                WHERE d.coordinator_id = @coordinatorId");
 
-            var memberships = new List<DistrictMembership>();
-            
-            foreach (var data in membershipData)
+            AddParameter(command, "@coordinatorId", coordinatorId);
+
+            return ReadList<DistrictMembership>(command, reader =>
             {
-                var citizen = _citizenRepo.GetByIdWithAddress(data.citizenId);
-                var district = _districtRepo.GetById(data.districtId);
-                
+                long id = reader.GetInt64(0);
+                long citizenId = reader.GetInt64(1);
+                long districtId = reader.GetInt64(2);
+                DateTime joinDate = reader.GetDateTime(3);
+
+                var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
+                var district = _districtRepo.GetById(districtId);
+
                 if (citizen == null || district == null)
-                    continue;
+                    return null;
 
-                memberships.Add(new DistrictMembership(data.id, citizen, district, data.joinDate));
-            }
-            
-            return memberships;
+                return new DistrictMembership(id, citizen, district, joinDate);
+            });
         }
 
         /// <summary>
@@ -141,15 +101,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// </summary>
         public void Delete(long membershipId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = "DELETE FROM district_membership WHERE id = @membershipId";
-
-            var param = command.CreateParameter();
-            param.ParameterName = "@membershipId";
-            param.Value = membershipId;
-            command.Parameters.Add(param);
-
+            IDbCommand command = CreateCommand("DELETE FROM district_membership WHERE id = @membershipId");
+            AddParameter(command, "@membershipId", membershipId);
             command.ExecuteNonQuery();
         }
     }
