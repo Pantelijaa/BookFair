@@ -194,21 +194,37 @@ namespace CommunityHub.Ui.ViewModels.Manager
             return true;
         }
 
-        private bool IsLocationSelected() => SelectedNeighborhood != null && SelectedCity != null;
+        private bool IsLocationSelected()
+        {
+            return SelectedNeighborhood != null 
+                && SelectedCity != null;
+        }
 
-        private bool AreTextInputsFilled() => !string.IsNullOrWhiteSpace(StreetName) 
-                                           && !string.IsNullOrWhiteSpace(StreetNumber) 
-                                           && !string.IsNullOrWhiteSpace(NumberOfFloors);
+        private bool AreTextInputsFilled()
+        {
+            return !string.IsNullOrWhiteSpace(StreetName) 
+                && !string.IsNullOrWhiteSpace(StreetNumber) 
+                && !string.IsNullOrWhiteSpace(NumberOfFloors);
+        }
 
         private bool AreNumericInputsValid(out int streetNum, out int floorsNum)
         {
+            streetNum = 0;
             floorsNum = 0;
             return int.TryParse(StreetNumber, out streetNum) && int.TryParse(NumberOfFloors, out floorsNum);
         }
 
-        private bool AreImagesAvailable(List<string> images) => images != null && images.Count > 0;
+        private bool AreImagesAvailable(List<string> images)
+        {
+            return images != null 
+                && images.Count > 0;
+        }
 
-        private bool AreFloorsValid(List<FloorDto> floors) => floors == null || !floors.Exists(f => f.ApartmentNumbers == null || f.ApartmentNumbers.Count == 0);
+        private bool AreFloorsValid(List<FloorDto> floors)
+        {
+            return floors == null 
+                || !floors.Exists(f => f.ApartmentNumbers == null || f.ApartmentNumbers.Count == 0);
+        }
 
         private bool ShowError(string message, string title)
         {
