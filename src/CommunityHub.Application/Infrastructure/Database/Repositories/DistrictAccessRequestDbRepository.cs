@@ -9,16 +9,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictAccessRequestDbRepository : BaseDbRepository, IDistrictAccessRequestRepository
     {
-        private readonly IDistrictRepository _districtRepo;
-        private readonly ICitizenRepository _citizenRepo;
-
-        public DistrictAccessRequestDbRepository(
-            IUnitOfWork uow,
-            IDistrictRepository districtRepo,
-            ICitizenRepository citizenRepo) : base(uow)
+        public DistrictAccessRequestDbRepository(IUnitOfWork uow) : base(uow)
         {
-                        _districtRepo = districtRepo;
-            _citizenRepo = citizenRepo;
         }
 
         /// <summary>
@@ -37,8 +29,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@status", request.Status.ToString().ToLower());
             AddParameter(command, "@rejectionReason", request.RejectionReason);
 
-            var result = command.ExecuteScalar();
-            return Convert.ToInt64(result);
+            return Convert.ToInt64(command.ExecuteScalar());
         }
 
         /// <summary>
@@ -47,55 +38,69 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public DistrictAccessRequest? GetById(long requestId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT id, citizen_id, district_id, created_at, status, rejection_reason
-                FROM district_access_request
-                WHERE id = @requestId");
+                SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
+                       c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
+                       a.id, a.number, a.street,
+                       ci.id, ci.name, co.id, co.name, co.label,
+                       d.id, d.name, d.description, u2.id, u2.username, u2.password, u2.name, u2.surname, u2.birthday, u2.role
+                FROM district_access_request r
+                JOIN citizen c ON r.citizen_id = c.id
+                JOIN users u1 ON c.user_id = u1.id
+                JOIN address a ON c.address_id = a.id
+                JOIN district d ON r.district_id = d.id
+                JOIN city ci ON d.city_id = ci.id
+                JOIN country co ON ci.country_id = co.id
+                JOIN users u2 ON d.coordinator_id = u2.id
+                WHERE r.id = @requestId");
 
             AddParameter(command, "@requestId", requestId);
+            return ReadSingle(command, MapReaderToEntity);
+        }
 
-            return ReadSingle<DistrictAccessRequest?>(command, reader =>
-            {
-                long id = reader.GetInt64(0);
-                long citizenId = reader.GetInt64(1);
-                long districtId = reader.GetInt64(2);
-                DateTime createdAt = reader.GetDateTime(3);
-                string statusString = reader.GetString(4);
-                string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
+        public List<DistrictAccessRequest> GetByCitizenId(long citizenId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
+                       c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
+                       a.id, a.number, a.street,
+                       ci.id, ci.name, co.id, co.name, co.label,
+                       d.id, d.name, d.description, u2.id, u2.username, u2.password, u2.name, u2.surname, u2.birthday, u2.role
+                FROM district_access_request r
+                JOIN citizen c ON r.citizen_id = c.id
+                JOIN users u1 ON c.user_id = u1.id
+                JOIN address a ON c.address_id = a.id
+                JOIN district d ON r.district_id = d.id
+                JOIN city ci ON d.city_id = ci.id
+                JOIN country co ON ci.country_id = co.id
+                JOIN users u2 ON d.coordinator_id = u2.id
+                WHERE r.citizen_id = @citizenId
+                ORDER BY r.created_at DESC");
 
-                var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
-                var district = _districtRepo.GetById(districtId);
-                var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
-
-                return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
-            });
+            AddParameter(command, "@citizenId", citizenId);
+            return ReadList(command, MapReaderToEntity);
         }
 
         public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason
+                SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
+                       c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
+                       a.id, a.number, a.street,
+                       ci.id, ci.name, co.id, co.name, co.label,
+                       d.id, d.name, d.description, u2.id, u2.username, u2.password, u2.name, u2.surname, u2.birthday, u2.role
                 FROM district_access_request r
+                JOIN citizen c ON r.citizen_id = c.id
+                JOIN users u1 ON c.user_id = u1.id
+                JOIN address a ON c.address_id = a.id
                 JOIN district d ON r.district_id = d.id
+                JOIN city ci ON d.city_id = ci.id
+                JOIN country co ON ci.country_id = co.id
+                JOIN users u2 ON d.coordinator_id = u2.id
                 WHERE d.coordinator_id = @coordinatorId
                 ORDER BY r.created_at DESC");
 
             AddParameter(command, "@coordinatorId", coordinatorId);
-
-            return ReadList<DistrictAccessRequest>(command, reader =>
-            {
-                long id = reader.GetInt64(0);
-                long citizenId = reader.GetInt64(1);
-                long districtId = reader.GetInt64(2);
-                DateTime createdAt = reader.GetDateTime(3);
-                string statusString = reader.GetString(4);
-                string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
-
-                var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
-                var district = _districtRepo.GetById(districtId);
-                var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
-
-                return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
-            });
+            return ReadList(command, MapReaderToEntity);
         }
 
         /// <summary>
@@ -105,8 +110,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand("DELETE FROM district_access_request WHERE id = @requestId");
             AddParameter(command, "@requestId", requestId);
-            int rowsAffected = command.ExecuteNonQuery();
-            return rowsAffected > 0;
+            return command.ExecuteNonQuery() > 0;
         }
 
         /// <summary>
@@ -126,31 +130,58 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             command.ExecuteNonQuery();
         }
-        public List<DistrictAccessRequest> GetByCitizenId(long citizenId)
+
+        private DistrictAccessRequest MapReaderToEntity(IDataReader reader)
         {
-            IDbCommand command = CreateCommand(@"
-                SELECT id, citizen_id, district_id, created_at, status, rejection_reason
-                FROM district_access_request
-                WHERE citizen_id = @citizenId
-                ORDER BY created_at DESC");
+            var (requestId, createdAt, statusString, rejectionReason) = ExtractRequestData(reader);
+            var citizenUser = ExtractUser(reader, 7);
+            var address = ExtractAddress(reader, 14);
+            var city = ExtractCity(reader, 17);
+            var coordinatorUser = ExtractUser(reader, 25);
 
-            AddParameter(command, "@citizenId", citizenId);
+            // Build objects
+            var citizen = new Citizen(reader.GetInt64(6), citizenUser, address);
+            var district = new District(reader.GetInt64(22), coordinatorUser, reader.GetString(23), reader.GetString(24), null, city, new List<DistrictImage>());
 
-            return ReadList<DistrictAccessRequest>(command, reader =>
-            {
-                long id = reader.GetInt64(0);
-                long cId = reader.GetInt64(1);
-                long districtId = reader.GetInt64(2);
-                DateTime createdAt = reader.GetDateTime(3);
-                string statusString = reader.GetString(4);
-                string? rejectionReason = reader.IsDBNull(5) ? null : reader.GetString(5);
+            var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
+            return new DistrictAccessRequest(requestId, citizen, district, status, createdAt, rejectionReason);
+        }
 
-                var citizen = _citizenRepo.GetByIdWithAddress(cId);
-                var district = _districtRepo.GetById(districtId);
-                var status = Enum.Parse<DistrictAccessRequestStatus>(statusString, true);
+        private (long id, DateTime createdAt, string status, string? rejectionReason) ExtractRequestData(IDataReader reader)
+            => (reader.GetInt64(0), reader.GetDateTime(3), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5));
 
-                return new DistrictAccessRequest(id, citizen, district, status, createdAt, rejectionReason);
-            });
+        private User ExtractUser(IDataReader reader, int startIndex)
+        {
+            Enum.TryParse(reader.GetString(startIndex + 6), true, out Role role);
+            return new User(
+                reader.GetInt64(startIndex),
+                reader.GetString(startIndex + 1),
+                reader.GetString(startIndex + 2),
+                reader.GetString(startIndex + 3),
+                reader.GetString(startIndex + 4),
+                reader.GetDateTime(startIndex + 5),
+                role
+            );
+        }
+
+        private Address ExtractAddress(IDataReader reader, int startIndex)
+        {
+            long addressId = reader.GetInt64(startIndex);
+            int addressNumber = reader.GetInt32(startIndex + 1);
+            string streetName = reader.GetString(startIndex + 2);
+            return new Address(addressId, streetName, addressNumber);
+        }
+
+        private City ExtractCity(IDataReader reader, int startIndex)
+        {
+            long countryId = reader.GetInt64(startIndex + 2);
+            string countryName = reader.GetString(startIndex + 3);
+            string countryLabel = reader.GetString(startIndex + 4);
+            var country = new Country(countryId, countryName, countryLabel);
+            
+            long cityId = reader.GetInt64(startIndex);
+            string cityName = reader.GetString(startIndex + 1);
+            return new City(cityId, cityName, country);
         }
     }
 }

@@ -8,14 +8,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictDbRepository : BaseDbRepository, IDistrictRepository
     {
-        private readonly IUserRepository _userRepository;
-        private readonly ICityRepository _cityRepository;
-
-        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository) : base(uow)
-        {
-            _userRepository = userRepository;
-            _cityRepository = cityRepository;
-        }
+        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository) : base(uow){}
         
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
@@ -27,31 +20,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList<District>(command, MapReaderToEntity);
 
         }
-        /*
-        public District? GetById(long districtId)
-        {
-            IDbCommand command = CreateCommand(@"
-                SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
-                FROM district d
-                WHERE d.id = @districtId");
-            var param = command.CreateParameter();
-            param.ParameterName = "@districtId";
-            param.Value = districtId;
-            command.Parameters.Add(param);
-            using var reader = command.ExecuteReader();
-            if (!reader.Read())
-                throw new Exception("District not found");
-            long id = reader.GetInt64(0);
-            long coordinatorId = reader.GetInt64(1);
-            string name = reader.GetString(2);
-            string description = reader.GetString(3);
-            long cityId = reader.GetInt64(4);
-            decimal budget = reader.GetDecimal(5);
-            User? coordinator = _userRepository.GetById(coordinatorId);
-            City? city = _cityRepository.GetById(cityId);
-            District district = new District(id, coordinator, name, description, null, city, new List<DistrictImage>());
-            return district;
-        }*/
 
         public long Insert(District district, long coordinatorId)
         {
@@ -149,7 +117,21 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             if (baseDistrict == null)
                 return null;
 
-            // Load streets
+            List<Street> streets = LoadStreets(districtId);
+            List<DistrictImage> images = LoadImages(districtId);
+
+            var detailed = new District(baseDistrict.Id, baseDistrict.Coordinator, baseDistrict.Name, baseDistrict.Description, streets, baseDistrict.City, images);
+            
+            foreach (var img in images)
+            {
+                img.District = detailed;
+            }
+
+            return detailed;
+        }
+
+        private List<Street> LoadStreets(long districtId)
+        {
             IDbCommand streetCommand = CreateCommand(@"
                 SELECT s.id, s.name, s.start_number, s.end_number
                 FROM street s
@@ -158,41 +140,36 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 ORDER BY s.name");
             AddParameter(streetCommand, "@districtId", districtId);
 
-            List<Street> streets = ReadList<Street>(streetCommand, reader =>
-            {
-                long streetId = reader.GetInt64(0);
-                string streetName = reader.GetString(1);
-                int startNumber = reader.GetInt32(2);
-                int endNumber = reader.GetInt32(3);
-                return new Street(streetId, streetName, startNumber, endNumber);
-            });
+            return ReadList<Street>(streetCommand, MapReaderToStreet);
+        }
 
-            // Load images
+        private List<DistrictImage> LoadImages(long districtId)
+        {
             IDbCommand imageCommand = CreateCommand(@"
                 SELECT id, url
                 FROM district_image
                 WHERE district_id = @districtId");
             AddParameter(imageCommand, "@districtId", districtId);
 
-            List<DistrictImage> images = ReadList<DistrictImage>(imageCommand, reader =>
-            {
-                long imageId = reader.GetInt64(0);
-                string url = reader.GetString(1);
-                var img = new DistrictImage(url);
-                img.Id = imageId;
-                return img;
-            });
+            return ReadList<DistrictImage>(imageCommand, MapReaderToDistrictImage);
+        }
 
-            // Construct detailed district
-            var detailed = new District(baseDistrict.Id, baseDistrict.Coordinator, baseDistrict.Name, baseDistrict.Description, streets, baseDistrict.City, images);
-            
-            // Set back references for images
-            foreach (var img in images)
-            {
-                img.District = detailed;
-            }
+        private Street MapReaderToStreet(IDataReader reader)
+        {
+            long streetId = reader.GetInt64(0);
+            string streetName = reader.GetString(1);
+            int startNumber = reader.GetInt32(2);
+            int endNumber = reader.GetInt32(3);
+            return new Street(streetId, streetName, startNumber, endNumber);
+        }
 
-            return detailed;
+        private DistrictImage MapReaderToDistrictImage(IDataReader reader)
+        {
+            long imageId = reader.GetInt64(0);
+            string url = reader.GetString(1);
+            var img = new DistrictImage(url);
+            img.Id = imageId;
+            return img;
         }
 
         /// <summary>
@@ -255,10 +232,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// <summary>
         /// Fully implemented public method that returns district with streets and images
         /// </summary>
-        public District? GetByIdWithStreetsFull(long districtId)
-        {
-            return GetByIdWithStreets(districtId);
-        }
 
         private District MapReaderToEntity(IDataReader reader)
         {
