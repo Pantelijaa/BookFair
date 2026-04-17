@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -184,24 +185,25 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
 
         private List<StreetDto> GetStreetsFromInput()
         {
-            var streets = new List<StreetDto>();
-            for (int i = 0; i < StreetsPanel.Children.Count - 1; i++)
-            {
-                var child = StreetsPanel.Children[i];
-                if (child is StackPanel panel && panel.Children.Count >= 6)
+            return Enumerable.Range(0, StreetsPanel.Children.Count - 1)
+                .Select(i =>
                 {
-                    var streetNameBox = panel.Children[1] as TextBox;
-                    var startNumberBox = panel.Children[3] as TextBox;
-                    var endNumberBox = panel.Children[5] as TextBox;
-                    if (!string.IsNullOrWhiteSpace(streetNameBox?.Text) &&
-                        !string.IsNullOrWhiteSpace(startNumberBox?.Text) &&
-                        !string.IsNullOrWhiteSpace(endNumberBox?.Text))
+                    var (nameBox, startBox, endBox) = GetStreetTextBoxes(i);
+                    if (!string.IsNullOrWhiteSpace(nameBox?.Text) &&
+                        !string.IsNullOrWhiteSpace(startBox?.Text) &&
+                        !string.IsNullOrWhiteSpace(endBox?.Text))
                     {
-                        streets.Add(new StreetDto { Name = streetNameBox.Text.Trim(), StartNumber = int.Parse(startNumberBox.Text.Trim()), EndNumber = int.Parse(endNumberBox.Text.Trim())});
+                        return new StreetDto
+                        {
+                            Name = nameBox.Text.Trim(),
+                            StartNumber = int.Parse(startBox.Text.Trim()),
+                            EndNumber = int.Parse(endBox.Text.Trim())
+                        };
                     }
-                }
-            }
-            return streets;
+                    return null;
+                })
+                .Where(s => s != null)
+                .ToList();
         }
 
         private void DistrictNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -224,34 +226,75 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         /// </summary>
         private void AddStreetPanel()
         {
-            var streetPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+            var streetPanel = new StackPanel 
+            { 
+                Orientation = Orientation.Horizontal, 
+                Margin = new Thickness(0, 0, 0, 10) 
+            };
 
-            var streetNameLabel = new TextBlock { Text = "Street Name: ", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0) };
-            var streetNameTextBox = new TextBox { Width = 150, Margin = new Thickness(0, 0, 10, 0) };
-            streetNameTextBox.TextChanged += StreetTextBox_TextChanged;
+            // Street Name
+            streetPanel.Children.Add(CreateLabel("Street Name: "));
+            streetPanel.Children.Add(CreateStreetNameTextBox());
 
-            var startNumberLabel = new TextBlock { Text = "Start #: ", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0) };
-            var startNumberTextBox = new TextBox { Width = 50, Margin = new Thickness(0, 0, 10, 0) };
-            startNumberTextBox.PreviewTextInput += NumberTextInput_PreviewTextInput;
-            startNumberTextBox.PreviewKeyDown += NumberTextInput_PreviewKeyDown;
-            DataObject.AddPastingHandler(startNumberTextBox, NumberTextInput_Pasting);
-            startNumberTextBox.TextChanged += StreetTextBox_TextChanged;
+            // Start Number
+            streetPanel.Children.Add(CreateLabel("Start #: "));
+            streetPanel.Children.Add(CreateNumberTextBox(50, new Thickness(0, 0, 10, 0)));
 
-            var endNumberLabel = new TextBlock { Text = "End #: ", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0) };
-            var endNumberTextBox = new TextBox { Width = 50 };
-            endNumberTextBox.PreviewTextInput += NumberTextInput_PreviewTextInput;
-            endNumberTextBox.PreviewKeyDown += NumberTextInput_PreviewKeyDown;
-            DataObject.AddPastingHandler(endNumberTextBox, NumberTextInput_Pasting);
-            endNumberTextBox.TextChanged += StreetTextBox_TextChanged;
-
-            streetPanel.Children.Add(streetNameLabel);
-            streetPanel.Children.Add(streetNameTextBox);
-            streetPanel.Children.Add(startNumberLabel);
-            streetPanel.Children.Add(startNumberTextBox);
-            streetPanel.Children.Add(endNumberLabel);
-            streetPanel.Children.Add(endNumberTextBox);
+            // End Number
+            streetPanel.Children.Add(CreateLabel("End #: "));
+            streetPanel.Children.Add(CreateNumberTextBox(50));
 
             StreetsPanel.Children.Add(streetPanel);
+        }
+
+        private TextBlock CreateLabel(string text)
+        {
+            return new TextBlock 
+            { 
+                Text = text, 
+                VerticalAlignment = VerticalAlignment.Center, 
+                Margin = new Thickness(0, 0, 5, 0) 
+            };
+        }
+
+        private TextBox CreateStreetNameTextBox()
+        {
+            var textBox = new TextBox 
+            { 
+                Width = 150, 
+                Margin = new Thickness(0, 0, 10, 0) 
+            };
+            textBox.TextChanged += StreetTextBox_TextChanged;
+            return textBox;
+        }
+
+        private TextBox CreateNumberTextBox(double width = 50, Thickness? margin = null)
+        {
+            var textBox = new TextBox 
+            { 
+                Width = width,
+                Margin = margin ?? new Thickness(0, 0, 10, 0)
+            };
+            textBox.PreviewTextInput += NumberTextInput_PreviewTextInput;
+            textBox.PreviewKeyDown += NumberTextInput_PreviewKeyDown;
+            DataObject.AddPastingHandler(textBox, NumberTextInput_Pasting);
+            textBox.TextChanged += StreetTextBox_TextChanged;
+            return textBox;
+        }
+
+        private void DistrictNameTextBox_TextChanged_1(object sender, TextChangedEventArgs e)
+        {
+            if (DistrictNameTextBox.Text.ToString().IsWhiteSpace())
+            {
+                districtNameError.Visibility = Visibility.Visible;
+                isDistrictNameValid = false;
+            }
+            else
+            {
+                districtNameError.Visibility = Visibility.Hidden;
+                isDistrictNameValid = true;
+            }
+            UpdateRegisterButtonState();
         }
 
         /// <summary>

@@ -39,12 +39,6 @@ namespace CommunityHub.Application.Core.Domain
         }
       
 
-        public bool ContainsAddress(Address address)
-        {
-            if (address == null || Streets == null) return false;
-            return FindMatchingStreet(address) != null;
-        }
-
         public Street? FindMatchingStreet(Address address)
         {
             if (address == null || Streets == null || !Streets.Any())
@@ -68,7 +62,8 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool CanAutoJoin(Address address)
         {
-            return ContainsAddress(address);
+            if (address == null || Streets == null) return false;
+            return FindMatchingStreet(address) != null;
         }
     }
 }
