@@ -88,7 +88,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadSingle(command, MapReaderToEntity);
         }
 
-        public List<Building> GetByManagerId(long managerId)
+        public List<Building> GetAllByManagerId(long managerId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT
