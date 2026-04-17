@@ -15,7 +15,6 @@ namespace CommunityHub.Ui
             ServiceCollection services = new ServiceCollection();
             RegisterModules(services);
             ServiceProvider = services.BuildServiceProvider();
-
         }
 
         private void RegisterModules(ServiceCollection services)
