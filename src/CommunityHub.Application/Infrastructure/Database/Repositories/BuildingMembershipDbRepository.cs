@@ -40,7 +40,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             
             AddParameter(command, "@buildingId", buildingId);
 
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToBuildingMembership);
         }
 
         public bool IsApartmentOccupied(long buildingId, int apartmentNumber)
@@ -56,7 +56,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return count > 0;
         }
 
-        private BuildingMembership MapReaderToEntity(IDataReader reader)
+        private BuildingMembership MapReaderToBuildingMembership(IDataReader reader)
         {
             long id = reader.GetInt64(0);
             long userId = reader.GetInt64(1);

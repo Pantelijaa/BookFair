@@ -34,7 +34,7 @@ public class UserDbRepository : BaseDbRepository, IUserRepository
         IDbCommand command = CreateCommand("SELECT id, username, password, name, surname, birthday, role FROM users WHERE id = @userId");
         AddParameter(command, "@userId", userId);
         
-        return ReadSingle(command, MapReaderToEntity);
+        return ReadSingle(command, MapReaderToUser);
     }
 
     public Role? GetRoleById(long userId)
@@ -52,7 +52,7 @@ public class UserDbRepository : BaseDbRepository, IUserRepository
         return null;
     }
 
-    private User MapReaderToEntity(IDataReader reader)
+    private User MapReaderToUser(IDataReader reader)
     {
         long id = reader.GetInt64(0);
         string username = reader.GetString(1);

@@ -15,7 +15,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<Country> GetAll()
         {
             IDbCommand command = CreateCommand("SELECT id, name, label FROM country");
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToCountry);
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             IDbCommand command = CreateCommand("SELECT id, name, label FROM country WHERE id = @id");
             AddParameter(command, "@id", id);
             
-            return ReadSingle(command, MapReaderToEntity);
+            return ReadSingle(command, MapReaderToCountry);
         }
 
         /*
@@ -80,7 +80,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return new Country(id, country.Name, country.Label);
         }
 
-        private Country MapReaderToEntity(IDataReader reader)
+        private Country MapReaderToCountry(IDataReader reader)
         {
             return new Country(
                 reader.GetInt64(0),
@@ -91,7 +91,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private Country MapCountryWithCity(IDataReader reader)
         {
-            Country country = MapReaderToEntity(reader);
+            Country country = MapReaderToCountry(reader);
 
             if (!reader.IsDBNull(3))
             {

@@ -59,7 +59,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@city", cityFilter ?? string.Empty);
             AddParameter(command, "@country", countryFilter ?? string.Empty);
 
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToBuilding);
         }
 
         public Building? GetById(long buildingId)
@@ -85,7 +85,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@buildingId", buildingId);
 
-            return ReadSingle(command, MapReaderToEntity);
+            return ReadSingle(command, MapReaderToBuilding);
         }
 
         public List<Building> GetAllByManagerId(long managerId)
@@ -110,7 +110,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE b.manager_id = @managerId
                 ORDER BY a.street, a.number");
             AddParameter(command, "@managerId", managerId);
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToBuilding);
         }
 
         public long Insert(Building building, long managerId)
@@ -148,7 +148,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return buildingId;
         }
 
-        private Building MapReaderToEntity(IDataReader reader)
+        private Building MapReaderToBuilding(IDataReader reader)
         {
             long id = reader.GetInt64(0);
             int numberOfFloors = reader.GetInt32(1);
