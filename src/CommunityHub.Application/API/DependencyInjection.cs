@@ -5,6 +5,7 @@ using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Mappers;
+using CommunityHub.Application.Core.Domain;
 
 
 namespace CommunityHub.Application.API

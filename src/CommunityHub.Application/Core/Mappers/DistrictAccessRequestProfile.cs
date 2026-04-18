@@ -22,6 +22,5 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.CitizenLastName, opt => opt.MapFrom(src => src.Citizen != null ? src.Citizen.User.Surname : ""))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()));
         }
-
     }
 }

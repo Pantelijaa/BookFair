@@ -23,32 +23,52 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         /// <summary>
+        /// Maps data reader to Citizen entity with related User and Address
+        /// </summary>
+        private Citizen MapReaderToEntity(IDataReader reader)
+        {
+            // Citizen columns (0-3)
+            long citizenId = reader.GetInt64(0);
+            long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
+
+            // User columns (4-10)
+            long userId = reader.GetInt64(4);
+            string username = reader.GetString(5);
+            string password = reader.GetString(6);
+            string name = reader.GetString(7);
+            string surname = reader.GetString(8);
+            DateTime birthDay = reader.GetDateTime(9);
+            string roleString = reader.GetString(10);
+
+            // Address columns (11-13)
+            long addressId = reader.GetInt64(11);
+            string street = reader.GetString(12);
+            int number = reader.GetInt32(13);
+
+            var user = new User(userId, username, password, name, surname, birthDay, Enum.Parse<Role>(roleString));
+            var address = new Address(addressId, street, number);
+            var citizen = new Citizen(citizenId, user, address, currentDistrictId);
+
+            return citizen;
+        }
+
+        /// <summary>
         /// Vraca gradanina po ID-u sa ucitanom adresom
         /// </summary>
         public Citizen? GetByIdWithAddress(long citizenId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT c.id, c.user_id, c.address_id, c.current_district_id
+                SELECT c.id, c.user_id, c.address_id, c.current_district_id,
+                       u.id, u.username, u.password, u.name, u.surname, u.birthday, u.role,
+                       a.id, a.street, a.number
                 FROM citizen c
+                JOIN users u ON c.user_id = u.id
+                JOIN address a ON c.address_id = a.id
                 WHERE c.id = @citizenId");
 
             AddParameter(command, "@citizenId", citizenId);
 
-            return ReadSingle<Citizen?>(command, reader =>
-            {
-                long id = reader.GetInt64(0);
-                long userId = reader.GetInt64(1);
-                long addressId = reader.GetInt64(2);
-                long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
-
-                var user = _userRepo.GetById(userId);
-                var address = _addressRepo.GetById(addressId);
-
-                var citizen = new Citizen(id, user, address, currentDistrictId);
-                citizen.Address = address!;
-
-                return citizen;
-            });
+            return ReadSingle<Citizen?>(command, MapReaderToEntity);
         }
 
         /// <summary>

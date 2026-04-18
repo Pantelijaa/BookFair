@@ -6,7 +6,11 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-5, 'stefan', 'stefan123', 'Stefan', 'Stefanović', '2002-01-25', 'NeighborhoodCoordinator'),
 (-6, 'milica', 'milica123', 'Milica', 'Milić', '2000-07-08', 'NeighborhoodCoordinator'),
 (-7, 'nikola', 'nikola123', 'Nikola', 'Nikolić', '1997-12-18', 'Citizen'),
-(-8, 'ivana', 'ivana123', 'Ivana', 'Ivanović', '2001-09-05', 'Servicer');
+(-8, 'ivana', 'ivana123', 'Ivana', 'Ivanović', '2001-09-05', 'Servicer'),
+(-9, 'jovan', 'jovan123', 'Jovan', 'Jovanović', '1993-10-08', 'Citizen'),
+(-10, 'milan', 'milan123', 'Milan', 'Milanović', '1994-02-13', 'Citizen'),
+(-11, 'ivan', 'ivan123', 'Ivan', 'Ivanović', '1999-05-23', 'Citizen'),
+(-12, 'lazar', 'lazar123', 'Lazar', 'Lazarević', '1998-08-22', 'Citizen');
 
 INSERT INTO country (id, name, label) VALUES
 (-1, 'Srbija', 'SRB'),
@@ -114,14 +118,18 @@ INSERT INTO district_image(id, district_id, url) VALUES
 (-3, -3, 'path/to/district_image3.jpg');
 
 INSERT INTO citizen (id, user_id, address_id, current_district_id) VALUES
-(-1, -7, -1, NULL)
+(-1, -7, -1, -1),
+(-2, -9, -2, -2),
+(-3, -10, -3, -3),
+(-4, -11, -3, -1),
+(-5, -12, -4, -2)
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO district_access_request(id, citizen_id, district_id, created_at, status, rejection_reason) VALUES
-(-1, -1, -3, '2026-02-22', 'pending', NULL),
-(-2, -1, -3, '2026-02-23', 'pending', NULL),
-(-3, -1, -3, '2026-02-24', 'pending', NULL),
-(-4, -1, -3, '2026-02-25', 'pending', NULL);
+(-1, -1, -1, '2026-02-22', 'pending', NULL),
+(-2, -2, -2, '2026-02-23', 'pending', NULL),
+(-3, -3, -3, '2026-02-24', 'pending', NULL),
+(-4, -4, -3, '2026-02-25', 'pending', NULL);
 
 
 INSERT INTO servicer_service (id, provider_id, name, description, payment_type, city_id) VALUES
