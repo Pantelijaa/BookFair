@@ -23,22 +23,43 @@ public partial class CreateForumWindow : Window
     {
         ValidationTextBlock.Visibility = Visibility.Collapsed;
 
-        if (string.IsNullOrWhiteSpace(TitleTextBox.Text) || string.IsNullOrWhiteSpace(DescriptionTextBox.Text))
+        if (!TryBuildForumDto(out CreateForumDto? dto, out string errorMessage))
         {
-            ValidationTextBlock.Text = "Naslov i opis su obavezni.";
-            ValidationTextBlock.Visibility = Visibility.Visible;
+            ShowValidation(errorMessage);
             return;
         }
 
-        CreateForumDto dto = new()
-        {
-            Title = TitleTextBox.Text.Trim(),
-            Description = DescriptionTextBox.Text.Trim()
-        };
-
-        _forumService.CreateForum(dto, _serviceProviderId);
+        _forumService.CreateForum(dto!, _serviceProviderId);
         ForumCreated = true;
         DialogResult = true;
+    }
+
+    private bool TryBuildForumDto(out CreateForumDto? dto, out string errorMessage)
+    {
+        dto = null;
+        errorMessage = string.Empty;
+
+        string title = TitleTextBox.Text.Trim();
+        string description = DescriptionTextBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(description))
+        {
+            errorMessage = "Naslov i opis su obavezni.";
+            return false;
+        }
+
+        dto = new CreateForumDto
+        {
+            Title = title,
+            Description = description
+        };
+
+        return true;
+    }
+
+    private void ShowValidation(string message)
+    {
+        ValidationTextBlock.Text = message;
+        ValidationTextBlock.Visibility = Visibility.Visible;
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e)

@@ -10,9 +10,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private readonly IPriceRepository _priceRepository;
         private readonly IServiceImageRepository _serviceImageRepository;
 
-        public ServiceDbRepository(IUnitOfWork uow, IPriceRepository priceRepository, IServiceImageRepository serviceImageRepository) : base(uow) 
+        public ServiceDbRepository(IUnitOfWork uow, IPriceRepository priceRepository, IServiceImageRepository serviceImageRepository) : base(uow)
         {
-             _priceRepository = priceRepository;
+            _priceRepository = priceRepository;
             _serviceImageRepository = serviceImageRepository;
         }
 
@@ -30,17 +30,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@cityId", service.City.Id);
 
             long serviceId = Convert.ToInt64(command.ExecuteScalar());
-
-            foreach (Price price in service.Prices)
-            {
-                _priceRepository.Insert(price, serviceId);
-            }
-
-            foreach (ServiceImage image in service.Images)
-            {
-                _serviceImageRepository.Insert(image, serviceId);
-            }
-
+            InsertPrices(service, serviceId);
+            InsertImages(service, serviceId);
             return serviceId;
         }
 
@@ -59,19 +50,53 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 ORDER BY s.id DESC");
 
             AddParameter(command, "@providerId", providerId);
+            return ReadServices(command);
+        }
 
+        private void InsertPrices(Service service, long serviceId)
+        {
+            foreach (Price price in service.Prices)
+            {
+                _priceRepository.Insert(price, serviceId);
+            }
+        }
+
+        private void InsertImages(Service service, long serviceId)
+        {
+            foreach (ServiceImage image in service.Images)
+            {
+                _serviceImageRepository.Insert(image, serviceId);
+            }
+        }
+
+        private List<Service> ReadServices(IDbCommand command)
+        {
             using IDataReader reader = command.ExecuteReader();
             List<Service> services = new();
             while (reader.Read())
             {
-                ServiceProvider provider = new(reader.GetInt64(4), reader.GetString(5), reader.GetString(6), reader.GetString(7), reader.GetString(8), reader.GetDateTime(9));
-                Country country = new(reader.GetInt64(12), reader.GetString(13), reader.GetString(14));
-                City city = new(reader.GetInt64(10), reader.GetString(11), country);
-                Service service = new(reader.GetInt64(0), provider, reader.GetString(1), reader.GetString(2), (PaymentType)reader.GetInt32(3), city, new List<Price>(), new List<ServiceImage>());
-                services.Add(service);
+                services.Add(ReadService(reader));
             }
 
             return services;
-        }    
+        }
+
+        private Service ReadService(IDataReader reader)
+        {
+            ServiceProvider provider = ReadProvider(reader);
+            City city = ReadCity(reader);
+            return new Service(reader.GetInt64(0), provider, reader.GetString(1), reader.GetString(2), (PaymentType)reader.GetInt32(3), city, new List<Price>(), new List<ServiceImage>());
+        }
+
+        private ServiceProvider ReadProvider(IDataReader reader)
+        {
+            return new ServiceProvider(reader.GetInt64(4), reader.GetString(5), reader.GetString(6), reader.GetString(7), reader.GetString(8), reader.GetDateTime(9));
+        }
+
+        private City ReadCity(IDataReader reader)
+        {
+            Country country = new(reader.GetInt64(12), reader.GetString(13), reader.GetString(14));
+            return new City(reader.GetInt64(10), reader.GetString(11), country);
+        }
     }
 }

@@ -1,11 +1,13 @@
+using CommunityHub.Application.Core.Domain;
+
 namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 {
     public interface IForumRepository
     {
+        List<Forum> GetVisibleForums(long serviceProviderId);
+        List<Forum> Search(string? titleQuery, string? descriptionQuery, long serviceProviderId);
+        Forum? GetById(long forumId, long serviceProviderId);
         long Insert(Forum forum);
-        List<Forum> GetVisibleForums(long currentServiceProviderId);
-        List<Forum> Search(string? titlePart, string? descriptionPart, long currentServiceProviderId);
-        Forum? GetById(long forumId, long currentServiceProviderId);
         void Update(Forum forum);
     }
 }
