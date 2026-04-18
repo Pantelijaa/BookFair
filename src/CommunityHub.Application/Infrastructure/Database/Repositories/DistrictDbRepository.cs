@@ -175,63 +175,63 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// <summary>
         /// Pretraga kvartova po kriterijumima
         /// </summary>
+        ///
         public List<District> Search(string? name, string? street, int? streetNumber, long? cityId)
         {
-            var sql = new StringBuilder(@"
-                SELECT DISTINCT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
-                       u.id, u.username, u.password, u.name, u.surname, u.birthday, u.role,
-                       c.id, c.name, c.country_id,
-                       co.name, co.label
-                FROM district d
-                LEFT JOIN users u ON d.coordinator_id = u.id
-                LEFT JOIN city c ON d.city_id = c.id
-                LEFT JOIN country co ON c.country_id = co.id");
+            var sql = BuildSearchQuery(name, street, streetNumber, cityId);
+            var command = CreateCommand(sql);
+            AddSearchParameters(command, name, street, streetNumber, cityId);
 
-            bool hasStreetFilter = !string.IsNullOrWhiteSpace(street);
-            if (hasStreetFilter)
+            return ReadList(command, MapReaderToEntity);
+        }
+
+        private string BuildSearchQuery(string? name, string? street, int? streetNumber, long? cityId)
+        {
+            var sql = new System.Text.StringBuilder(@"
+        SELECT DISTINCT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
+        FROM district d");
+
+            if (!string.IsNullOrWhiteSpace(street))
             {
                 sql.Append(@"
-                INNER JOIN district_street ds ON d.id = ds.district_id
-                INNER JOIN street s ON ds.street_id = s.id");
+            INNER JOIN district_street ds ON d.id = ds.district_id
+            INNER JOIN street s ON ds.street_id = s.id");
             }
 
             sql.Append(" WHERE 1=1");
 
-            IDbCommand command = CreateCommand("");
-
             if (!string.IsNullOrWhiteSpace(name))
-            {
                 sql.Append(" AND d.name ILIKE @name");
-                AddParameter(command, "@name", "%" + name + "%");
-            }
 
-            if (hasStreetFilter)
+            if (!string.IsNullOrWhiteSpace(street))
             {
                 sql.Append(" AND s.name ILIKE @street");
-                AddParameter(command, "@street", "%" + street + "%");
-
                 if (streetNumber.HasValue)
-                {
                     sql.Append(" AND s.start_number <= @streetNumber AND s.end_number >= @streetNumber");
-                    AddParameter(command, "@streetNumber", streetNumber.Value);
-                }
             }
 
             if (cityId.HasValue)
-            {
                 sql.Append(" AND d.city_id = @cityId");
-                AddParameter(command, "@cityId", cityId.Value);
-            }
 
             sql.Append(" ORDER BY d.name");
-            command.CommandText = sql.ToString();
-
-            return ReadList<District>(command, MapReaderToEntity);
+            return sql.ToString();
         }
 
-        /// <summary>
-        /// Fully implemented public method that returns district with streets and images
-        /// </summary>
+        private void AddSearchParameters(IDbCommand command, string? name, string? street, int? streetNumber, long? cityId)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+                AddParameter(command, "@name", "%" + name + "%");
+
+            if (!string.IsNullOrWhiteSpace(street))
+            {
+                AddParameter(command, "@street", "%" + street + "%");
+                if (streetNumber.HasValue)
+                    AddParameter(command, "@streetNumber", streetNumber.Value);
+            }
+
+            if (cityId.HasValue)
+                AddParameter(command, "@cityId", cityId.Value);
+        }
 
         private District MapReaderToEntity(IDataReader reader)
         {

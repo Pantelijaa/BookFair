@@ -21,16 +21,7 @@ namespace CommunityHub.Application.API
 
             return services;
         }
-        private static void RegisterMappers(IServiceCollection services)
-        {
-            services.AddAutoMapper(cfg =>
-            {
-                cfg.AddMaps(typeof(RegisterBuildingProfile).Assembly);
-                cfg.AddMaps(typeof(DistrictAccessRequestProfile).Assembly);
-                cfg.AddMaps(typeof(ForumProfile).Assembly);
-                cfg.AddMaps(typeof(RegisterDistrictProfile).Assembly);
-            });
-        }
+
         private static void RegisterServices(IServiceCollection services)
         {
             services.AddTransient<IUserService, UserService>();
