@@ -25,7 +25,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             _buildingImageRepo = buildingImageRepo;
         }
 
-        //vraca sve zgrade, mogu se opciono filtrirati
+           
         public List<Building> GetAll(string? addressFilter, string? neighborhoodFilter,
             string? cityFilter, string? countryFilter)
         {
@@ -40,7 +40,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     (SELECT COUNT(*) 
                     FROM floor f 
                     JOIN apartment ap ON ap.floor_id = f.id 
-                    WHERE f.building_id = b.id) AS total_apartments
+                    WHERE f.building_id = b.id) AS total_apartments,
+                    (SELECT STRING_AGG(bi.url, '|'  ORDER BY bi.id)
+                    FROM building_image bi
+                    WHERE bi.building_id = b.id)  AS  image_paths
                 FROM building b
                 JOIN address      a     ON b.address_id      = a.id
                 JOIN neighborhood n     ON b.neighborhood_id = n.id
@@ -53,7 +56,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 AND (@country      = '' OR cntry.name  ILIKE '%' || @country      || '%')
                 ORDER BY a.street, a.number");
 
-            // Parametri se direktno dodaju kao stringovi — null se pretvara u prazan string
+            
             AddParameter(command, "@address", addressFilter ?? string.Empty);
             AddParameter(command, "@neighborhood", neighborhoodFilter ?? string.Empty);
             AddParameter(command, "@city", cityFilter ?? string.Empty);
@@ -75,7 +78,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     (SELECT COUNT(*) 
                     FROM floor f 
                     JOIN apartment ap ON ap.floor_id = f.id 
-                    WHERE f.building_id = b.id) AS total_apartments
+                    WHERE f.building_id = b.id) AS total_apartments,
+                    (SELECT STRING_AGG(bi.url, '|'  ORDER BY bi.id)
+                    FROM building_image bi
+                    WHERE bi.building_id = b.id)  AS  image_paths
                 FROM building b
                 JOIN address      a     ON b.address_id      = a.id
                 JOIN neighborhood n     ON b.neighborhood_id = n.id
@@ -101,7 +107,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     (SELECT COUNT(*) 
                     FROM floor f 
                     JOIN apartment ap ON ap.floor_id = f.id 
-                    WHERE f.building_id = b.id) AS total_apartments
+                    WHERE f.building_id = b.id) AS total_apartments,
+                    (SELECT STRING_AGG(bi.url, '|'  ORDER BY bi.id)
+                    FROM building_image bi
+                    WHERE bi.building_id = b.id)  AS  image_paths
                 FROM building b
                 JOIN address      a     ON b.address_id      = a.id
                 JOIN neighborhood n     ON b.neighborhood_id = n.id
@@ -131,21 +140,25 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             long buildingId = Convert.ToInt64(command.ExecuteScalar());
 
-            foreach (var floor in building.Floors)
+            InsertFloorsAndApartments(building.Floors, buildingId);
+            InsertImages(building.Images, buildingId);
+            return buildingId;
+        }
+
+         private void InsertFloorsAndApartments(List<Floor> floors, long buildingId)
+        {
+            foreach (Floor floor in floors)
             {
                 long floorId = _floorRepo.Insert(floor, buildingId);
-                foreach (var apt in floor.Apartments)
-                {
+                foreach (Apartment apt in floor.Apartments)
                     _apartmentRepo.Insert(apt, floorId);
-                }
             }
-
-            foreach (var img in building.Images)
-            {
+        }
+ 
+        private void InsertImages(List<BuildingImage> images, long buildingId)
+        {
+            foreach (BuildingImage img in images)
                 _buildingImageRepo.Insert(img, buildingId);
-            }
-
-            return buildingId;
         }
 
         private Building MapReaderToBuilding(IDataReader reader)
@@ -168,6 +181,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string countryLabel = reader.GetString(11);
             int totalApartments = reader.GetInt32(12);
 
+            List<BuildingImage> images = new List<BuildingImage>();
+            if (!reader.IsDBNull(13))
+            {
+                string rawImages = reader.GetString(13);
+                images = rawImages.Split('|')
+                                  .Select(url => new BuildingImage(url))
+                                  .ToList();
+            }
+
             Country country = new(countryId, countryName, countryLabel);
             City city = new(cityId, cityName, country);
             Neighborhood neighborhood = new(neighborhoodId, neighborhoodName, city);
@@ -175,7 +197,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             return new Building(
                 id, address, neighborhood, city,
-                numberOfFloors, new List<BuildingImage>(), totalApartments);
+                numberOfFloors, images, totalApartments);
         }
     }
 }

@@ -99,7 +99,7 @@
                                             <ColumnDefinition Width="2*"/>
                                             <ColumnDefinition Width="110"/>
                                         </Grid.ColumnDefinitions>
->
+
                                         <TextBlock Grid.Column="0"
                                                    FontSize="13" Foreground="#2C3E50"
                                                    VerticalAlignment="Center">
