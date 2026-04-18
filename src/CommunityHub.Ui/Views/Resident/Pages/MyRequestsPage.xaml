@@ -4,12 +4,11 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       mc:Ignorable="d"
-      Title="Moji zahtevi">
+      Title="My Requests">
 
     <Page.Resources>
-
-        <CollectionViewSource x:Key="ZahteviViewSource"
-                              Filter="FilterZahteva"/>
+ 
+        <CollectionViewSource x:Key="RequestsViewSource" Filter="FilterRequests"/>
     </Page.Resources>
 
     <Grid Margin="30,25">
@@ -19,47 +18,34 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+  
+        <TextBlock Grid.Row="0" Text="Moji zahtevi za pristup zgradama"
+                   FontSize="22" FontWeight="Bold"
+                   Foreground="#2C3E50" Margin="0,0,0,20"/>
 
-        <TextBlock Grid.Row="0"
-                   Text="Moji zahtevi za pristup zgradama"
-                   FontSize="22"
-                   FontWeight="Bold"
-                   Foreground="#2C3E50"
-                   Margin="0,0,0,20"/>
-
-        <Border Grid.Row="1"
-                Background="White"
-                BorderBrush="#E0E0E0"
-                BorderThickness="1"
-                CornerRadius="6"
-                Padding="15,12"
-                Margin="0,0,0,20">
+ 
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0"
+                BorderThickness="1" CornerRadius="6" Padding="15,12" Margin="0,0,0,20">
             <StackPanel Orientation="Horizontal">
 
                 <TextBlock Text="Filter po statusu:"
-                           FontSize="13"
-                           Foreground="#555"
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,0"/>
-                <ComboBox x:Name="FilterComboBox"
-                          Width="160"
-                          FontSize="13"
-                          SelectionChanged="FilterComboBox_SelectionChanged"
+                           FontSize="13" Foreground="#555"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                <ComboBox x:Name="StatusFilterComboBox" Width="175" FontSize="13"
+                          SelectionChanged="StatusFilterComboBox_SelectionChanged"
                           Margin="0,0,30,0">
-                    <ComboBoxItem Content="Sve" IsSelected="True"/>
-                    <ComboBoxItem Content="Pending"/>
-                    <ComboBoxItem Content="Approved"/>
-                    <ComboBoxItem Content="Rejected"/>
+                    <ComboBoxItem Content="Sve"             Tag=""          IsSelected="True"/>
+                    <ComboBoxItem Content="Čeka odobrenje"  Tag="Pending"/>
+                    <ComboBoxItem Content="Prihvaćen"       Tag="Approved"/>
+                    <ComboBoxItem Content="Odbijen"         Tag="Rejected"/>
                 </ComboBox>
 
                 <TextBlock Text="Sortiranje:"
-                           FontSize="13"
-                           Foreground="#555"
-                           VerticalAlignment="Center"
-                           Margin="0,0,10,0"/>
-                <ComboBox x:Name="SortComboBox"
-                          Width="160"
-                          FontSize="13"
+                           FontSize="13" Foreground="#555"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                <ComboBox x:Name="SortComboBox" Width="160" FontSize="13"
                           SelectionChanged="SortComboBox_SelectionChanged">
                     <ComboBoxItem Content="Najnoviji prvo" IsSelected="True"/>
                     <ComboBoxItem Content="Najstariji prvo"/>
@@ -67,62 +53,55 @@
             </StackPanel>
         </Border>
 
-        <Border Grid.Row="2"
-                Background="White"
-                BorderBrush="#E0E0E0"
-                BorderThickness="1"
-                CornerRadius="6">
+        <Border Grid.Row="2" Background="White" BorderBrush="#E0E0E0"
+                BorderThickness="1" CornerRadius="6">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0"
-                        Background="#F7F9FC"
-                        Padding="15,10"
-                        BorderBrush="#E0E0E0"
-                        BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Background="#F7F9FC" Padding="15,10"
+                        BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
                     <Grid>
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*"/>
                             <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="100"/>
                             <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="80"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Adresa zgrade" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="1" Text="Naselje" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="2" Text="Lokacija" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="3" Text="Stan br." FontWeight="SemiBold" FontSize="12" Foreground="#555" HorizontalAlignment="Center"/>
-                        <TextBlock Grid.Column="4" Text="Datum" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="0" Text="Adresa zgrade"         FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="1" Text="Naselje"               FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="2" Text="Lokacija"              FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="3" Text="Stan br."              FontWeight="SemiBold" FontSize="12" Foreground="#555" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="Datum"                 FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
                         <TextBlock Grid.Column="5" Text="Status / Obrazloženje" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="6" Text="" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="6" Text=""                      FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
                     </Grid>
                 </Border>
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl x:Name="ListaZahteva"
-                                  ItemsSource="{Binding Source={StaticResource ZahteviViewSource}}">
+                    <ItemsControl x:Name="RequestList"
+                                  ItemsSource="{Binding Source={StaticResource RequestsViewSource}}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="15,12">
+                                <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="15,11">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="3*"/>
                                             <ColumnDefinition Width="2*"/>
-                                            <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="2*"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="60"/>
+                                            <ColumnDefinition Width="100"/>
                                             <ColumnDefinition Width="2*"/>
-                                            <ColumnDefinition Width="110"/>
+                                            <ColumnDefinition Width="80"/>
                                         </Grid.ColumnDefinitions>
 
                                         <TextBlock Grid.Column="0"
-                                                   FontSize="13"
-                                                   Foreground="#2C3E50"
+                                                   FontSize="13" Foreground="#2C3E50"
                                                    VerticalAlignment="Center">
                                             <Run Text="{Binding Street}"/>
                                             <Run Text=" "/>
@@ -131,45 +110,49 @@
 
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding NeighborhoodName}"
-                                                   FontSize="13"
-                                                   Foreground="#34495E"
+                                                   FontSize="13" Foreground="#34495E"
                                                    VerticalAlignment="Center"/>
 
                                         <TextBlock Grid.Column="2"
-                                                   FontSize="13"
-                                                   Foreground="#34495E"
+                                                   FontSize="13" Foreground="#34495E"
                                                    VerticalAlignment="Center">
                                             <Run Text="{Binding CityName}"/>
                                             <Run Text=", "/>
                                             <Run Text="{Binding CountryName}"/>
                                         </TextBlock>
 
+                                        
                                         <TextBlock Grid.Column="3"
                                                    Text="{Binding ApartmentNumber}"
-                                                   FontSize="13"
-                                                   Foreground="#34495E"
+                                                   FontSize="13" Foreground="#34495E"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center"/>
 
+                                        
                                         <TextBlock Grid.Column="4"
                                                    Text="{Binding CreatedAt, StringFormat=dd.MM.yyyy.}"
-                                                   FontSize="12"
-                                                   Foreground="#777"
+                                                   FontSize="12" Foreground="#777"
                                                    VerticalAlignment="Center"/>
 
+                                       
                                         <StackPanel Grid.Column="5" VerticalAlignment="Center">
                                             <TextBlock FontSize="12" FontWeight="SemiBold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Text" Value="{Binding Status}"/>
+                                                        
+                                                        <Setter Property="Text"       Value="{Binding Status}"/>
+                                                        <Setter Property="Foreground" Value="#555"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Status}" Value="Approved">
+                                                                <Setter Property="Text"       Value="Prihvaćen"/>
                                                                 <Setter Property="Foreground" Value="#27AE60"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Status}" Value="Rejected">
+                                                                <Setter Property="Text"       Value="Odbijen"/>
                                                                 <Setter Property="Foreground" Value="#E74C3C"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                                                <Setter Property="Text"       Value="Čeka odobrenje"/>
                                                                 <Setter Property="Foreground" Value="#F39C12"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -178,10 +161,8 @@
                                             </TextBlock>
 
                                             <TextBlock Text="{Binding RejectionReason}"
-                                                       FontSize="11"
-                                                       Foreground="#777"
-                                                       TextWrapping="Wrap"
-                                                       MaxWidth="200"
+                                                       FontSize="11" Foreground="#777"
+                                                       TextWrapping="Wrap" MaxWidth="200"
                                                        Margin="0,2,0,0">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
@@ -201,14 +182,12 @@
                                         <Button Grid.Column="6"
                                                 Content="Otkaži"
                                                 Tag="{Binding}"
-                                                Click="BtnOtkazi_Click"
-                                                Padding="10,6"
-                                                FontSize="12"
-                                                Background="#E74C3C"
-                                                Foreground="White"
-                                                BorderThickness="0"
-                                                Cursor="Hand"
-                                                HorizontalAlignment="Right">
+                                                Click="CancelRequestButton_Click"
+                                                Padding="10,6" FontSize="12"
+                                                Background="#E74C3C" Foreground="White"
+                                                BorderThickness="0" Cursor="Hand"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center">
                                             <Button.Style>
                                                 <Style TargetType="Button">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -227,14 +206,10 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <TextBlock x:Name="TxtNemaZahteva"
-                           Grid.Row="1"
+                <TextBlock x:Name="NoRequestsText" Grid.Row="1"
                            Text="Nemate zahteva za pristup zgradama."
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           FontSize="14"
-                           Foreground="#999"
-                           Visibility="Collapsed"/>
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontSize="14" Foreground="#999" Visibility="Collapsed"/>
             </Grid>
         </Border>
     </Grid>

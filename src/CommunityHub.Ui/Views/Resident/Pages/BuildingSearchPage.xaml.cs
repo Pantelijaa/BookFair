@@ -9,67 +9,80 @@ namespace CommunityHub.Ui.Views.Resident.Pages;
 public partial class BuildingSearchPage : Page
 {
     private readonly IBuildingService _buildingService;
-    private readonly IBuildingMembershipService _buildingMembershipService;
+    private readonly IBuildingMembershipService _membershipService;
     private readonly long _userId;
 
     public BuildingSearchPage()
     {
         InitializeComponent();
+        _userId = GetUserIdFromParentWindow();
+        _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
+        _membershipService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
+        LoadAllBuildings();
+    }
 
-        HomeWindow parentWindow = System.Windows.Application.Current.Windows
+    private static long GetUserIdFromParentWindow()
+    {
+        HomeWindow parent = System.Windows.Application.Current.Windows
             .OfType<HomeWindow>().FirstOrDefault()
             ?? throw new InvalidOperationException("HomeWindow nije otvoren.");
-
-        _userId = parentWindow._userId;
-        _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
-        _buildingMembershipService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
-
-        PrikaziZgrade(null, null, null, null);
+        return parent._userId;
     }
 
-    private void BtnPretrazi_Click(object sender, RoutedEventArgs e)
+    private void LoadAllBuildings()
+        => DisplayBuildings(null, null, null, null);
+
+
+    private void SearchButton_Click(object sender, RoutedEventArgs e)
     {
-        string? adresa = string.IsNullOrWhiteSpace(TxtAdresa.Text) ? null : TxtAdresa.Text.Trim();
-        string? naselje = string.IsNullOrWhiteSpace(TxtNaselje.Text) ? null : TxtNaselje.Text.Trim();
-        string? grad = string.IsNullOrWhiteSpace(TxtGrad.Text) ? null : TxtGrad.Text.Trim();
-        string? drzava = string.IsNullOrWhiteSpace(TxtDrzava.Text) ? null : TxtDrzava.Text.Trim();
-
-        PrikaziZgrade(adresa, naselje, grad, drzava);
+        string? address = ToNullIfEmpty(TxtAddress.Text);
+        string? neighborhood = ToNullIfEmpty(TxtNeighborhood.Text);
+        string? city = ToNullIfEmpty(TxtCity.Text);
+        string? country = ToNullIfEmpty(TxtCountry.Text);
+        DisplayBuildings(address, neighborhood, city, country);
     }
 
-    private void PrikaziZgrade(string? adresa, string? naselje, string? grad, string? drzava)
+    private void DisplayBuildings(string? address, string? neighborhood,
+                                  string? city, string? country)
     {
         try
         {
-            List<BuildingDto> zgrade = _buildingService.GetAll(adresa, naselje, grad, drzava);
-
-            ListaZgrada.ItemsSource = zgrade;
-
-            bool nemaRezultata = zgrade.Count == 0;
-            TxtNemaRezultata.Visibility = nemaRezultata ? Visibility.Visible : Visibility.Collapsed;
+            List<BuildingDto> buildings = _buildingService.GetAll(address, neighborhood, city, country);
+            BuildingList.ItemsSource = buildings;
+            UpdateNoResultsVisibility(buildings.Count == 0);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Greška pri učitavanju zgrada: {ex.Message}",
-                "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            ShowError($"Greška pri učitavanju zgrada: {ex.Message}");
         }
     }
 
-    private void BtnPodneziZahtev_Click(object sender, RoutedEventArgs e)
+    private void UpdateNoResultsVisibility(bool noResults)
+        => NoResultsText.Visibility = noResults ? Visibility.Visible : Visibility.Collapsed;
+
+    private void SubmitRequestButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is BuildingDto zgrada)
-        {
-            Windows.SubmitRequestWindow prozor = new Windows.SubmitRequestWindow(
-                _userId, zgrada.Id, zgrada, _buildingMembershipService);
-
-            bool? rezultat = prozor.ShowDialog();
-
-     
-            if (rezultat == true)
-            {
-                MessageBox.Show("Zahtev je uspešno podnet!", "Uspeh",
-                    MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-        }
+        if (sender is not Button btn || btn.Tag is not BuildingDto building) return;
+        OpenSubmitRequestDialog(building);
     }
+
+    private void OpenSubmitRequestDialog(BuildingDto building)
+    {
+        Windows.SubmitRequestWindow dialog = new(_userId, building.Id, building, _membershipService)
+        {
+            Owner = Window.GetWindow(this)
+        };
+        bool? result = dialog.ShowDialog();
+        if (result == true)
+            ShowInfo("Zahtev je uspešno podnet!");
+    }
+
+    private static string? ToNullIfEmpty(string text)
+        => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    private static void ShowError(string message)
+        => MessageBox.Show(message, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+
+    private static void ShowInfo(string message)
+        => MessageBox.Show(message, "Uspeh", MessageBoxButton.OK, MessageBoxImage.Information);
 }

@@ -15,5 +15,9 @@ namespace CommunityHub.Application.API.Dtos
         public int NumberOfFloors { get; set; }
         public int TotalApartments { get; set; }
         public List<string> ImagePaths { get; set; }
+
+        //ne cuva se i bazi samo cita iz ImagePaths
+
+        public string? FirstImagePath => ImagePaths?.FirstOrDefault();
     }
 }

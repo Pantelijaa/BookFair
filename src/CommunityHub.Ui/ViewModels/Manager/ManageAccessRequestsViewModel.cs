@@ -11,6 +11,7 @@ using CommunityHub.Ui.ViewModels.Base;
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Ui.Views.Manager;
 using System.Collections;
+using CommunityHub.Ui.Views.Manager.Pages;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
@@ -111,11 +112,16 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public void RejectRequest(BuildingAccessRequestItemViewModel request)
         {
-            MessageBoxResult dialog = MessageBox.Show($"Are you sure you want to reject the access request from {request.ResidentName} {request.ResidentSurname}?", 
-                "Confirm Rejection", MessageBoxButton.YesNo);
-            if (dialog == MessageBoxResult.Yes)
+            var dialog = new RejectionReasonWindow($"{request.ResidentName} {request.ResidentSurname}");
+            
+            if (System.Windows.Application.Current.MainWindow != null)
             {
-                string rejectionReason = "Your access request has been rejected.";
+                dialog.Owner = Window.GetWindow(System.Windows.Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? System.Windows.Application.Current.MainWindow);
+            }
+
+            if (dialog.ShowDialog() == true)
+            {
+                string rejectionReason = dialog.RejectionReason;
                 _buildingAccessRequestService.RejectRequest(request.Id, rejectionReason);
                 request.Status = "Rejected";
                 request.RejectionReason = rejectionReason;
