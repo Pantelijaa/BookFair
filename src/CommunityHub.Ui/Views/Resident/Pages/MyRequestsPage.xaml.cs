@@ -14,121 +14,115 @@ public partial class MyRequestsPage : Page, INotifyPropertyChanged
     private readonly IBuildingAccessRequestService _accessRequestService;
     private readonly long _userId;
 
-    private ObservableCollection<BuildingAccessRequestDto> _zahtevi;
-    public ObservableCollection<BuildingAccessRequestDto> Zahtevi
-    {
-        get => _zahtevi;
-        set
-        {
-            _zahtevi = value;
-            OnPropertyChanged(nameof(Zahtevi));
-        }
-    }
+
+    private ObservableCollection<BuildingAccessRequestDto> _requests = new();
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    protected virtual void OnPropertyChanged(string propertyName)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
     public MyRequestsPage()
     {
         InitializeComponent();
-
-        HomeWindow parentWindow = System.Windows.Application.Current.Windows
-            .OfType<HomeWindow>().FirstOrDefault()
-            ?? throw new InvalidOperationException("HomeWindow nije otvoren.");
-
-        _userId = parentWindow._userId;
+        _userId = GetUserIdFromParentWindow();
         _accessRequestService = App.ServiceProvider.GetRequiredService<IBuildingAccessRequestService>();
-
-        UcitajZahteve();
+        LoadRequests();
     }
 
-    private void UcitajZahteve()
+    private static long GetUserIdFromParentWindow()
+    {
+        HomeWindow parent = System.Windows.Application.Current.Windows
+            .OfType<HomeWindow>().FirstOrDefault()
+            ?? throw new InvalidOperationException("HomeWindow nije otvoren.");
+        return parent._userId;
+    }
+
+    private void LoadRequests()
     {
         try
         {
-            List<BuildingAccessRequestDto> zahtevi = _accessRequestService.GetRequestsForResident(_userId);
-            Zahtevi = new ObservableCollection<BuildingAccessRequestDto>(zahtevi);
-
-            // Povezi sa CollectionViewSource
-            if (this.Resources["ZahteviViewSource"] is CollectionViewSource cvs)
-            {
-                cvs.Source = Zahtevi;
-            }
-
-            TxtNemaZahteva.Visibility = Zahtevi.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            var requests = _accessRequestService.GetRequestsForResident(_userId);
+            _requests = new ObservableCollection<BuildingAccessRequestDto>(requests);
+            BindRequestsToViewSource();
+            UpdateEmptyPlaceholder();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Greška pri učitavanju zahteva: {ex.Message}",
-                "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            ShowError($"Greška pri učitavanju zahteva: {ex.Message}");
         }
     }
 
-    // Filter — poziva CollectionViewSource.Filter event
-    private void FilterZahteva(object sender, FilterEventArgs e)
+
+    private void BindRequestsToViewSource()
     {
-        if (e.Item is not BuildingAccessRequestDto zahtev)
-            return;
-
-        if (FilterComboBox?.SelectedItem is not ComboBoxItem selected)
-        {
-            e.Accepted = true;
-            return;
-        }
-
-        string filterStr = selected.Content?.ToString() ?? "Sve";
-        e.Accepted = filterStr == "Sve"
-                     || zahtev.Status.Equals(filterStr, StringComparison.OrdinalIgnoreCase);
+        if (this.Resources["RequestsViewSource"] is CollectionViewSource cvs)
+            cvs.Source = _requests;
     }
 
-    private void FilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void UpdateEmptyPlaceholder()
+        => NoRequestsText.Visibility = _requests.Count == 0
+            ? Visibility.Visible : Visibility.Collapsed;
+
+    private void FilterRequests(object sender, FilterEventArgs e)
     {
-        if (this.Resources["ZahteviViewSource"] is CollectionViewSource cvs)
+        if (e.Item is not BuildingAccessRequestDto request) return;
+        string filterTag = GetSelectedStatusTag();
+        e.Accepted = string.IsNullOrEmpty(filterTag)
+                     || request.Status.Equals(filterTag, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private string GetSelectedStatusTag()
+        => (StatusFilterComboBox?.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? string.Empty;
+
+    private void StatusFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        => RefreshView();
+
+    private void RefreshView()
+    {
+        if (this.Resources["RequestsViewSource"] is CollectionViewSource cvs)
             cvs.View?.Refresh();
     }
 
     private void SortComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (this.Resources["ZahteviViewSource"] is CollectionViewSource cvs && cvs.View != null)
-        {
-            string sortStr = (SortComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
-                             ?? "Najnoviji prvo";
+        if (this.Resources["RequestsViewSource"] is not CollectionViewSource cvs
+            || cvs.View == null) return;
 
-            cvs.View.SortDescriptions.Clear();
-            cvs.View.SortDescriptions.Add(new SortDescription("CreatedAt",
-                sortStr == "Najnoviji prvo"
-                    ? ListSortDirection.Descending
-                    : ListSortDirection.Ascending));
-        }
+        string selected = (SortComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                          ?? "Najnoviji prvo";
+        ListSortDirection direction = selected == "Najnoviji prvo"
+            ? ListSortDirection.Descending : ListSortDirection.Ascending;
+
+        cvs.View.SortDescriptions.Clear();
+        cvs.View.SortDescriptions.Add(new SortDescription("CreatedAt", direction));
     }
 
-    private void BtnOtkazi_Click(object sender, RoutedEventArgs e)
+    private void CancelRequestButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button btn || btn.Tag is not BuildingAccessRequestDto zahtev)
-            return;
+        if (sender is not Button btn || btn.Tag is not BuildingAccessRequestDto request) return;
+        if (!UserConfirmedCancellation(request)) return;
+        ExecuteCancellation(request);
+    }
 
-        MessageBoxResult potvrda = MessageBox.Show(
-            $"Da li sigurno želite da otkažete zahtev za zgradu na adresi {zahtev.Street} {zahtev.StreetNumber}?",
-            "Potvrda otkazivanja",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
+    private static bool UserConfirmedCancellation(BuildingAccessRequestDto request)
+    {
+        MessageBoxResult answer = MessageBox.Show(
+            $"Otkazati zahtev za zgradu {request.Street} {request.StreetNumber}?",
+            "Potvrda otkazivanja", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        return answer == MessageBoxResult.Yes;
+    }
 
-        if (potvrda != MessageBoxResult.Yes)
-            return;
-
+    private void ExecuteCancellation(BuildingAccessRequestDto request)
+    {
         try
         {
-            _accessRequestService.CancelRequest(zahtev.Id);
-
-            // Uklanjamo iz kolekcije (UI se osvezi automatski jer je ObservableCollection)
-            Zahtevi.Remove(zahtev);
-            TxtNemaZahteva.Visibility = Zahtevi.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            _accessRequestService.CancelRequest(request.Id);
+            _requests.Remove(request);
+            UpdateEmptyPlaceholder();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Greška pri otkazivanju zahteva: {ex.Message}",
-                "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            ShowError($"Greška pri otkazivanju: {ex.Message}");
         }
     }
+    private static void ShowError(string message)
+        => MessageBox.Show(message, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
 }
