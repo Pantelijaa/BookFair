@@ -46,7 +46,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             {
                 // Učitaj GRADOVE umesto država
                 var cities = _countryService.GetAllWithCities();
-                cmbCity.ItemsSource = cities;
+                cmbCountry.ItemsSource = cities;
 
                 // Učitaj ID građanina
                 var citizen = _citizenService.GetByUserId(_currentUserId);
@@ -84,7 +84,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             txtName.Clear();
             txtStreet.Clear();
             txtStreetNumber.Clear();
-            cmbCity.SelectedIndex = -1;
+            cmbCountry.SelectedIndex = -1;
             dgDistricts.ItemsSource = null;
             pnlDetails.Visibility = Visibility.Collapsed;
             _selectedDistrict = null;
@@ -169,7 +169,7 @@ private SearchCriteriaDto GatherSearchCriteria()
 
         private long? GetSelectedCityId()
         {
-            return cmbCity.SelectedItem is City selectedCity ? selectedCity.Id : null;
+            return cmbCountry.SelectedItem is City selectedCity ? selectedCity.Id : null;
         }
 
         private bool ValidateSearchCriteria(SearchCriteriaDto criteria)

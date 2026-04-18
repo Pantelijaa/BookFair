@@ -34,6 +34,8 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             {
                 // Pronađi ID građanina
                 var citizen = _citizenService.GetByUserId(_currentUserId);
+                MessageBox.Show($"Trenutni korisnik ID: {_currentUserId}\nPronađeni građanin ID: {citizen?.Id}",
+                    "Debug Info", MessageBoxButton.OK, MessageBoxImage.Information);
                 if (citizen != null)
                 {
                     _currentCitizenId = citizen.Id;
