@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Podnesi zahtev za pristup zgradi"
-        Height="420" Width="480"
+        Height="420" Width="490"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize">
 
@@ -20,96 +20,62 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0"
-                   Text="Zahtev za pristup zgradi"
-                   FontSize="18"
-                   FontWeight="Bold"
-                   Foreground="#2C3E50"
-                   Margin="0,0,0,20"/>
 
-        <Border Grid.Row="1"
-                Background="#EBF5FB"
-                BorderBrush="#AED6F1"
-                BorderThickness="1"
-                CornerRadius="5"
-                Padding="15,12"
-                Margin="0,0,0,20">
+        <TextBlock Grid.Row="0" Text="Zahtev za pristup zgradi"
+                   FontSize="18" FontWeight="Bold"
+                   Foreground="#2C3E50" Margin="0,0,0,20"/>
+
+        <Border Grid.Row="1" Background="#EBF5FB" BorderBrush="#AED6F1"
+                BorderThickness="1" CornerRadius="5" Padding="15,12" Margin="0,0,0,20">
             <StackPanel>
-                <TextBlock x:Name="TxtAdresaZgrade"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="#2C3E50"/>
-                <TextBlock x:Name="TxtLokacijaZgrade"
-                           FontSize="12"
-                           Foreground="#555"
-                           Margin="0,3,0,0"/>
-                <TextBlock x:Name="TxtDetaljiZgrade"
-                           FontSize="12"
-                           Foreground="#777"
-                           Margin="0,3,0,0"/>
+                <TextBlock x:Name="BuildingAddressText"
+                           FontSize="14" FontWeight="SemiBold" Foreground="#2C3E50"/>
+                <TextBlock x:Name="BuildingLocationText"
+                           FontSize="12" Foreground="#555" Margin="0,3,0,0"/>
+                <TextBlock x:Name="BuildingDetailsText"
+                           FontSize="12" Foreground="#777" Margin="0,3,0,0"/>
             </StackPanel>
         </Border>
 
         <StackPanel Grid.Row="2" Margin="0,0,0,10">
             <TextBlock Text="Broj stana:"
-                       FontSize="13"
-                       Foreground="#333"
-                       Margin="0,0,0,5"/>
-            <TextBox x:Name="TxtBrojStana"
-                     Padding="10,8"
-                     FontSize="14"
-                     BorderBrush="#CCC"
-                     TextChanged="TxtBrojStana_TextChanged"/>
+                       FontSize="13" Foreground="#333" Margin="0,0,0,5"/>
+            <TextBox x:Name="ApartmentNumberTextBox"
+                     Padding="10,8" FontSize="14" BorderBrush="#CCC"
+                     TextChanged="ApartmentNumberTextBox_TextChanged"/>
         </StackPanel>
 
-        <Border Grid.Row="3"
-                x:Name="PanelUpozorenje"
-                Background="#FEF9E7"
-                BorderBrush="#F9CA24"
-                BorderThickness="1"
-                CornerRadius="5"
-                Padding="12,10"
-                Margin="0,0,0,10"
+        <Border Grid.Row="3" x:Name="OccupiedWarningPanel"
+                Background="#FEF9E7" BorderBrush="#F9CA24"
+                BorderThickness="1" CornerRadius="5"
+                Padding="12,10" Margin="0,0,0,10"
                 Visibility="Collapsed">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="⚠️ " FontSize="14"/>
-                <TextBlock Text="Za ovaj stan je već učlanjen stanar. Proverite da li ste ispravno uneli broj stana. I dalje možete podneti zahtev."
-                           FontSize="12"
-                           Foreground="#7D6608"
-                           TextWrapping="Wrap"/>
+                <TextBlock FontSize="12" Foreground="#7D6608" TextWrapping="Wrap"
+                           Text="Za ovaj stan je već učlanjen stanar. Proverite unos. I dalje možete podneti zahtev."/>
             </StackPanel>
         </Border>
 
-        <TextBlock Grid.Row="4"
-                   x:Name="TxtGreska"
-                   Foreground="#E74C3C"
-                   FontSize="12"
-                   Margin="0,0,0,5"
-                   Visibility="Collapsed"/>
+
+        <TextBlock Grid.Row="4" x:Name="ValidationErrorText"
+                   Foreground="#E74C3C" FontSize="12"
+                   Margin="0,0,0,5" Visibility="Collapsed"/>
 
         <Grid Grid.Row="5"/>
 
-        <StackPanel Grid.Row="6"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right">
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Otkaži"
-                    Click="BtnOtkazi_Click"
-                    Padding="20,9"
-                    Margin="0,0,10,0"
-                    FontSize="13"
-                    Background="#ECF0F1"
-                    Foreground="#333"
-                    BorderThickness="0"
-                    Cursor="Hand"/>
-            <Button x:Name="BtnPotvrdi"
+                    Click="CancelButton_Click"
+                    Padding="20,9" Margin="0,0,10,0"
+                    FontSize="13" Background="#ECF0F1"
+                    Foreground="#333" BorderThickness="0" Cursor="Hand"/>
+            <Button x:Name="ConfirmButton"
                     Content="Podnesi zahtev"
-                    Click="BtnPotvrdi_Click"
-                    Padding="20,9"
-                    FontSize="13"
-                    Background="#27AE60"
-                    Foreground="White"
-                    BorderThickness="0"
-                    Cursor="Hand"
+                    Click="ConfirmButton_Click"
+                    Padding="20,9" FontSize="13"
+                    Background="#27AE60" Foreground="White"
+                    BorderThickness="0" Cursor="Hand"
                     IsEnabled="False"/>
         </StackPanel>
     </Grid>

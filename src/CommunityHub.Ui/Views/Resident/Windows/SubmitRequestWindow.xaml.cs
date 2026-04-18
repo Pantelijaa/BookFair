@@ -15,74 +15,85 @@ public partial class SubmitRequestWindow : Window
     public SubmitRequestWindow(
         long userId,
         long buildingId,
-        BuildingDto zgrada,
+        BuildingDto building,
         IBuildingMembershipService membershipService)
     {
         InitializeComponent();
-
         _userId = userId;
         _buildingId = buildingId;
         _membershipService = membershipService;
         _accessRequestService = App.ServiceProvider.GetRequiredService<IBuildingAccessRequestService>();
-
-        PrikaziInfoOZgradi(zgrada);
+        DisplayBuildingInfo(building);
     }
 
-    private void PrikaziInfoOZgradi(BuildingDto zgrada)
+    private void DisplayBuildingInfo(BuildingDto building)
     {
-        TxtAdresaZgrade.Text = $"{zgrada.Street} {zgrada.StreetNumber}";
-        TxtLokacijaZgrade.Text = $"{zgrada.NeighborhoodName} — {zgrada.CityName}, {zgrada.CountryName}";
-        TxtDetaljiZgrade.Text = $"Spratova: {zgrada.NumberOfFloors}  |  Stanova: {zgrada.TotalApartments}";
+        BuildingAddressText.Text = $"{building.Street} {building.StreetNumber}";
+        BuildingLocationText.Text = $"{building.NeighborhoodName} — {building.CityName}, {building.CountryName}";
+        BuildingDetailsText.Text = $"Spratova: {building.NumberOfFloors}  |  Stanova: {building.TotalApartments}";
     }
 
-    private void TxtBrojStana_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    private void ApartmentNumberTextBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
+        ResetValidationMessages();
+        ConfirmButton.IsEnabled = false;
 
-        PanelUpozorenje.Visibility = Visibility.Collapsed;
-        TxtGreska.Visibility = Visibility.Collapsed;
-        BtnPotvrdi.IsEnabled = false;
+        if (!TryParseApartmentNumber(out int apartmentNumber)) return;
 
-        string unos = TxtBrojStana.Text.Trim();
+        CheckApartmentOccupancy(apartmentNumber);
+        ConfirmButton.IsEnabled = true;
+    }
 
-        if (string.IsNullOrEmpty(unos))
-            return;
+    private void ResetValidationMessages()
+    {
+        OccupiedWarningPanel.Visibility = Visibility.Collapsed;
+        ValidationErrorText.Visibility = Visibility.Collapsed;
+    }
 
-        if (!int.TryParse(unos, out int brojStana) || brojStana <= 0)
-        {
-            TxtGreska.Text = "Unesite validan broj stana (pozitivan ceo broj).";
-            TxtGreska.Visibility = Visibility.Visible;
-            return;
-        }
+    private bool TryParseApartmentNumber(out int apartmentNumber)
+    {
+        apartmentNumber = 0;
+        string input = ApartmentNumberTextBox.Text.Trim();
+        bool valid = !string.IsNullOrEmpty(input)
+                       && int.TryParse(input, out apartmentNumber)
+                       && apartmentNumber > 0;
 
+        if (!valid && !string.IsNullOrEmpty(input))
+            ShowValidationError("Unesite validan broj stana (pozitivan ceo broj).");
+
+        if (!valid) apartmentNumber = 0;
+        return valid;
+    }
+
+    private void CheckApartmentOccupancy(int apartmentNumber)
+    {
         try
         {
-            bool zauzet = _membershipService.IsApartmentOccupied(_buildingId, brojStana);
-            if (zauzet)
-            {
-                PanelUpozorenje.Visibility = Visibility.Visible;
-            }
+            bool occupied = _membershipService.IsApartmentOccupied(_buildingId, apartmentNumber);
+            if (occupied)
+                OccupiedWarningPanel.Visibility = Visibility.Visible;
         }
-        catch
-        {
-
-        }
-
-
-        BtnPotvrdi.IsEnabled = true;
+        catch { /* Nastavljamo bez upozorenja ako provjera ne uspije */ }
     }
 
-    private void BtnPotvrdi_Click(object sender, RoutedEventArgs e)
+    private void ShowValidationError(string message)
     {
-        if (!int.TryParse(TxtBrojStana.Text.Trim(), out int brojStana) || brojStana <= 0)
-        {
-            MessageBox.Show("Unesite validan broj stana.", "Nevalidan unos",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+        ValidationErrorText.Text = message;
+        ValidationErrorText.Visibility = Visibility.Visible;
+    }
 
+
+    private void ConfirmButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!TryParseApartmentNumber(out int apartmentNumber)) return;
+        SubmitRequest(apartmentNumber);
+    }
+
+    private void SubmitRequest(int apartmentNumber)
+    {
         try
         {
-            _accessRequestService.CreateRequest(_userId, _buildingId, brojStana);
+            _accessRequestService.CreateRequest(_userId, _buildingId, apartmentNumber);
             DialogResult = true;
             Close();
         }
@@ -93,7 +104,7 @@ public partial class SubmitRequestWindow : Window
         }
     }
 
-    private void BtnOtkazi_Click(object sender, RoutedEventArgs e)
+    private void CancelButton_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = false;
         Close();
