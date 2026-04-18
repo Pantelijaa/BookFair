@@ -92,12 +92,12 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
         private void dgDistricts_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (dgDistricts.SelectedItem is District district)
+            if (dgDistricts.SelectedItem is RegisterDistrictDto selectedDistrict)
             {
                 try
                 {
                     // Učitaj kompletne podatke o kvartu sa ulicama
-                    _selectedDistrict = _districtService.GetByIdWithStreets(district.Id);
+                    _selectedDistrict = _districtService.GetByIdWithStreets(selectedDistrict.Id);
 
                     if (_selectedDistrict != null)
                     {
@@ -117,7 +117,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
             txtDistrictName.Text = district.Name;
             txtDistrictDescription.Text = district.Description;
-            txtLocation.Text = $"{district.CityName}";
+            txtLocation.Text = $"{district.CityName}, {district.CountryName}";
             lvStreets.ItemsSource = district.Streets;
 
             txtMembershipStatus.Text = string.Empty;

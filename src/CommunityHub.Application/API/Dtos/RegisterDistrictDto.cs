@@ -11,6 +11,8 @@ namespace CommunityHub.Application.API.Dtos
         public string Description { get; set; }
         public long CityId { get; set; }
         public string CityName { get; set; }
+        public long CountryId { get; set; }
+        public string CountryName { get; set; }
         public List<StreetDto> Streets { get; set; }
         public List<string> ImagePaths { get; set; }
         public decimal Budget { get; set; }

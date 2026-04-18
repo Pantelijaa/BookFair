@@ -41,6 +41,8 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
                 .ForMember(dest => dest.CityId, opt => opt.MapFrom(src => src.City.Id))
                 .ForMember(dest => dest.CityName, opt => opt.MapFrom(src => src.City.Name))
+                .ForMember(dest => dest.CountryId, opt => opt.MapFrom(src => src.City.Country.Id))
+                .ForMember(dest => dest.CountryName, opt => opt.MapFrom(src => src.City.Country.Name))
                 .ForMember(dest => dest.Streets, opt => opt.MapFrom(src => src.Streets))
                 .ForMember(dest => dest.ImagePaths, opt => opt.MapFrom(src => src.Images.Select(img => img.Url).ToList()))
                 .ForMember(dest => dest.Budget, opt => opt.MapFrom(src => src.Budget));

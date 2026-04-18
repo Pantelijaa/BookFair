@@ -182,7 +182,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             var command = CreateCommand(sql);
             AddSearchParameters(command, name, street, streetNumber, cityId);
 
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapSearchReaderToEntitySearch);
         }
 
         private string BuildSearchQuery(string? name, string? street, int? streetNumber, long? cityId)
@@ -231,6 +231,18 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             if (cityId.HasValue)
                 AddParameter(command, "@cityId", cityId.Value);
+        }
+
+        private District MapSearchReaderToEntitySearch(IDataReader reader)
+        {
+            long id = reader.GetInt64(0);
+            long coordinatorId = reader.GetInt64(1);
+            string name = reader.GetString(2);
+            string description = reader.GetString(3);
+            long cityId = reader.GetInt64(4);
+            decimal budget = reader.GetDecimal(5);
+
+            return new District(id, null, name, description, null, null, new List<DistrictImage>());
         }
 
         private District MapReaderToEntity(IDataReader reader)
