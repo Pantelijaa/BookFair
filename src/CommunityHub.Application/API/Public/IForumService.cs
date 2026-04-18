@@ -6,7 +6,7 @@ namespace CommunityHub.Application.API.Public
     {
         void CreateForum(CreateForumDto dto, long serviceProviderId);
         List<ForumListItemDto> GetVisibleForums(long serviceProviderId);
-        List<ForumListItemDto> Search(string? titlePart, string? descriptionPart, long serviceProviderId);
+        List<ForumListItemDto> Search(string? titleQuery, string? descriptionQuery, long serviceProviderId);
         ForumDetailsDto? GetDetails(long forumId, long serviceProviderId);
         void AddComment(long forumId, long serviceProviderId, string content);
         void ToggleReaction(long commentId, long serviceProviderId, bool isLike);
