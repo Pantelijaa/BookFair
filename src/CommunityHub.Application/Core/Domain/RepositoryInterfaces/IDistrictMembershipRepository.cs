@@ -8,6 +8,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
     {
         long Insert(DistrictMembership membership);
         DistrictMembership? GetByCitizenId(long citizenId);
+        List<DistrictMembership> GetByCoordinatorId(long coordinatorId);
         void Delete(long membershipId);
     }
 }

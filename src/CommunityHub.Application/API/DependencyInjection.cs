@@ -5,6 +5,7 @@ using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Mappers;
+using CommunityHub.Application.Core.Domain;
 
 
 namespace CommunityHub.Application.API
@@ -13,13 +14,16 @@ namespace CommunityHub.Application.API
     {
         public static IServiceCollection ConfigureApplicationModule(this IServiceCollection services)
         {
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterBuildingProfile).Assembly));
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(RegisterDistrictProfile).Assembly));
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(CitizenProfile).Assembly));
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(DistrictAccessRequestProfile).Assembly));
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ServiceProfile).Assembly));
-            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ForumProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(BuildingProfile).Assembly));
+            services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
+            RegisterServices(services);
+            RegisterRepositories(services);
 
+            return services;
+        }
+
+        private static void RegisterServices(IServiceCollection services)
+        {
             services.AddTransient<IUserService, UserService>();
             services.AddTransient<IServiceService, ServiceService>();
             services.AddTransient<IForumService, ForumService>();
@@ -29,10 +33,13 @@ namespace CommunityHub.Application.API
             services.AddTransient<ICountryService, CountryService>();
             services.AddTransient<INeighborhoodService, NeighborhoodService>();
             services.AddTransient<IDistrictService, DistrictService>();
-
+            services.AddTransient<IDistrictMembershipService, DistrictMembershipService>();
             services.AddTransient<ICitizenService, CitizenService>();
             services.AddTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
+        }
 
+        private static void RegisterRepositories(IServiceCollection services)
+        {
             services.AddTransient<IUserRepository, UserDbRepository>();
             services.AddTransient<IAddressRepository, AddressDbRepository>();
             services.AddTransient<IFloorRepository, FloorDbRepository>();
@@ -56,10 +63,6 @@ namespace CommunityHub.Application.API
             services.AddTransient<IForumRepository, ForumDbRepository>();
             services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
-
-            services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
-
-            return services;
         }
     }
 }

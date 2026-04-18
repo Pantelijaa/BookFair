@@ -34,6 +34,8 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             {
                 // Pronađi ID građanina
                 var citizen = _citizenService.GetByUserId(_currentUserId);
+                MessageBox.Show($"Trenutni korisnik ID: {_currentUserId}\nPronađeni građanin ID: {citizen?.Id}",
+                    "Debug Info", MessageBoxButton.OK, MessageBoxImage.Information);
                 if (citizen != null)
                 {
                     _currentCitizenId = citizen.Id;
@@ -92,44 +94,80 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
         private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
-            if (dgRequests.SelectedItem is DistrictAccessRequestDto request)
+            var request = GetSelectedRequest();
+            if (!ValidateDeleteRequest(request))
+                return;
+
+            if (!ConfirmDeletion(request!))
+                return;
+
+            ExecuteDelete(request!);
+        }
+
+        // ============================================================================
+        // HELPER METODI
+        // ============================================================================
+
+        private DistrictAccessRequestDto? GetSelectedRequest()
+        {
+            return dgRequests.SelectedItem as DistrictAccessRequestDto;
+        }
+
+        private bool ValidateDeleteRequest(DistrictAccessRequestDto? request)
+        {
+            if (request == null)
             {
-                if (request.Status != "Pending")
-                {
-                    MessageBox.Show("Možete obrisati samo zahteve koji su na čekanju!",
-                        "Upozorenje", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
-                var result = MessageBox.Show(
-                    $"Da li ste sigurni da želite da obrišete zahtev za kvart '{request.DistrictName}'?",
-                    "Potvrda brisanja",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-
-                if (result == MessageBoxResult.Yes)
-                {
-                    try
-                    {
-                        _requestService.Delete(request.Id, _currentCitizenId);
-
-                        MessageBox.Show("Zahtev je uspešno obrisan",
-                            "Uspeh", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                        LoadRequests();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Greška prilikom brisanja zahteva: {ex.Message}",
-                            "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                }
+                ShowWarning("Upozorenje", "Molimo izaberite zahtev koji želite da obrišete");
+                return false;
             }
-            else
+
+            if (request.Status != "Pending")
             {
-                MessageBox.Show("Molimo izaberite zahtev koji želite da obrišete",
-                    "Upozorenje", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ShowWarning("Upozorenje", "Možete obrisati samo zahteve koji su na čekanju!");
+                return false;
             }
+
+            return true;
+        }
+
+        private bool ConfirmDeletion(DistrictAccessRequestDto request)
+        {
+            var result = MessageBox.Show(
+                $"Da li ste sigurni da želite da obrišete zahtev za kvart '{request.DistrictName}'?",
+                "Potvrda brisanja",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            return result == MessageBoxResult.Yes;
+        }
+
+        private void ExecuteDelete(DistrictAccessRequestDto request)
+        {
+            try
+            {
+                _requestService.Delete(request.Id, _currentCitizenId);
+                ShowSuccess("Uspeh", "Zahtev je uspešno obrisan");
+                LoadRequests();
+            }
+            catch (Exception ex)
+            {
+                ShowError("Greška", $"Greška prilikom brisanja zahteva: {ex.Message}");
+            }
+        }
+
+        private void ShowWarning(string title, string message)
+        {
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        private void ShowSuccess(string title, string message)
+        {
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void ShowError(string title, string message)
+        {
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

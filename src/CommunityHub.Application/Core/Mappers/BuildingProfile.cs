@@ -6,9 +6,9 @@ using CommunityHub.Application.Core.Domain;
 
 namespace CommunityHub.Application.Core.Mappers
 {
-    public class RegisterBuildingProfile : Profile
+    public class BuildingProfile : Profile
     {
-        public RegisterBuildingProfile()
+        public BuildingProfile()
         {
             CreateMap<FloorDto, Floor>()
                 .ConstructUsing(src => new Floor(
@@ -17,6 +17,10 @@ namespace CommunityHub.Application.Core.Mappers
                         ? src.ApartmentNumbers.Select(num => new Apartment(num)).ToList() 
                         : new List<Apartment>()
                 ));
+
+            CreateMap<Floor, FloorDto>()
+                .ForMember(dest => dest.Number, opt => opt.MapFrom(src => src.Number))
+                .ForMember(dest => dest.ApartmentNumbers, opt => opt.MapFrom(src => src.Apartments != null ? src.Apartments.Select(a => a.Number).ToList() : new List<int>()));
 
             CreateMap<RegisterBuildingDto, Building>()
                 .ConstructUsing((src, context) => new Building(
@@ -31,6 +35,23 @@ namespace CommunityHub.Application.Core.Mappers
                         ? src.ImagePaths.Select(path => new BuildingImage(path)).ToList() 
                         : new List<BuildingImage>()
                 ));
+            CreateMap<Building, BuildingDto>()
+                .ConstructUsing(src => new BuildingDto
+                {
+                    Id = src.Id,
+                    Street = src.Address != null ? src.Address.Street : string.Empty,
+                    StreetNumber = src.Address != null ? src.Address.Number : 0,
+                    NeighborhoodName = src.Neighborhood != null ? src.Neighborhood.Name : string.Empty,
+                    CityName = src.City != null ? src.City.Name : string.Empty,
+                    CountryName = (src.City != null && src.City.Country != null)
+                        ? src.City.Country.Name
+                        : string.Empty,
+                    TotalApartments = src.TotalApartments,
+                    ImagePaths = src.Images != null
+                        ? src.Images.Select(img => img.Url).ToList()
+                        : new List<string>()
+                });
+
         }
     }
 }

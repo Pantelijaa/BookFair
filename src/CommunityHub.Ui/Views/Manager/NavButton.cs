@@ -48,12 +48,20 @@ namespace CommunityHub.Ui.Views.Manager
 
         public static readonly DependencyProperty NavigationLinkProperty = DependencyProperty.Register(nameof(NavigationLink), typeof(Uri), typeof(NavButton), new PropertyMetadata(null));
 
-        public Geometry Icon
+        public string Icon
         {
-            get { return (Geometry)GetValue(IconProperty); }
+            get { return (string)GetValue(IconProperty); }
             set { SetValue(IconProperty, value); }
         }
 
-        public static readonly DependencyProperty IconProperty = DependencyProperty.Register(nameof(Icon), typeof(Geometry), typeof(NavButton), new PropertyMetadata(null));
+        public static readonly DependencyProperty IconProperty = DependencyProperty.Register(nameof(Icon), typeof(string), typeof(NavButton), new PropertyMetadata(null));
+
+        public string Text
+        {
+            get { return (string)GetValue(TextProperty); }
+            set { SetValue(TextProperty, value); }
+        }
+
+        public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(NavButton), new PropertyMetadata(string.Empty));
     }
 }

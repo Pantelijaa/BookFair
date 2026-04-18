@@ -31,35 +31,66 @@ public partial class ForumDetailsWindow : Window
             return;
         }
 
+        ShowForum(forum);
+    }
+
+    private void ShowForum(ForumDetailsDto forum)
+    {
         TitleTextBlock.Text = forum.Title;
         DescriptionTextBlock.Text = forum.Description;
         InfoTextBlock.Text = $"{forum.CreatorName} | {forum.CreationTime:dd.MM.yyyy. HH:mm} | {forum.Status}";
-        CloseForumButton.Visibility = forum.CanClose && forum.Status == "Otvoren" ? Visibility.Visible : Visibility.Collapsed;
+        CloseForumButton.Visibility = GetCloseButtonVisibility(forum);
         CommentsItemsControl.ItemsSource = forum.Comments;
+    }
+
+    private Visibility GetCloseButtonVisibility(ForumDetailsDto forum)
+    {
+        return forum.CanClose && forum.Status == "Otvoren" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void AddCommentButton_Click(object sender, RoutedEventArgs e)
     {
         ValidationTextBlock.Visibility = Visibility.Collapsed;
-
-        if (string.IsNullOrWhiteSpace(CommentTextBox.Text))
+        string content = CommentTextBox.Text.Trim();
+        if (!TryValidateComment(content, out string errorMessage))
         {
-            ValidationTextBlock.Text = "Komentar ne sme biti prazan.";
-            ValidationTextBlock.Visibility = Visibility.Visible;
+            ShowValidation(errorMessage);
             return;
         }
 
+        TryAddComment(content);
+    }
+
+    private bool TryValidateComment(string content, out string errorMessage)
+    {
+        errorMessage = string.Empty;
+        if (!string.IsNullOrWhiteSpace(content))
+        {
+            return true;
+        }
+
+        errorMessage = "Komentar ne sme biti prazan.";
+        return false;
+    }
+
+    private void TryAddComment(string content)
+    {
         try
         {
-            _forumService.AddComment(_forumId, _serviceProviderId, CommentTextBox.Text.Trim());
+            _forumService.AddComment(_forumId, _serviceProviderId, content);
             CommentTextBox.Clear();
             LoadForum();
         }
         catch (Exception ex)
         {
-            ValidationTextBlock.Text = ex.Message;
-            ValidationTextBlock.Visibility = Visibility.Visible;
+            ShowValidation(ex.Message);
         }
+    }
+
+    private void ShowValidation(string message)
+    {
+        ValidationTextBlock.Text = message;
+        ValidationTextBlock.Visibility = Visibility.Visible;
     }
 
     private void LikeButton_Click(object sender, RoutedEventArgs e)
@@ -74,14 +105,25 @@ public partial class ForumDetailsWindow : Window
 
     private void ToggleReaction(object sender, bool isLike)
     {
-        if (sender is not Button button || button.Tag == null)
+        if (!TryReadCommentId(sender, out long commentId))
         {
             return;
         }
 
-        long commentId = Convert.ToInt64(button.Tag);
         _forumService.ToggleReaction(commentId, _serviceProviderId, isLike);
         LoadForum();
+    }
+
+    private bool TryReadCommentId(object sender, out long commentId)
+    {
+        commentId = 0;
+        if (sender is not Button button || button.Tag == null)
+        {
+            return false;
+        }
+
+        commentId = Convert.ToInt64(button.Tag);
+        return true;
     }
 
     private void CloseForumButton_Click(object sender, RoutedEventArgs e)

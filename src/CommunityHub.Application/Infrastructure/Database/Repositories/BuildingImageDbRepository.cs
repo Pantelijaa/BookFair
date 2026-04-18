@@ -5,38 +5,21 @@ using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class BuildingImageDbRepository : IBuildingImageRepository
+    public class BuildingImageDbRepository : BaseDbRepository, IBuildingImageRepository
     {
-        private readonly IUnitOfWork _uow;
-
-        public BuildingImageDbRepository(IUnitOfWork uow)
-        {
-            _uow = uow;
-        }
+        
+        public BuildingImageDbRepository(IUnitOfWork uow) : base(uow) {}
 
         public void Insert(BuildingImage img, long buildingId)
         {
-            IDbCommand imgCmd = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                imgCmd.Transaction = _uow.Transaction;
-            }
-            imgCmd.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO building_image (building_id, url)
-                VALUES (@building_id, @url);";
+                VALUES (@building_id, @url);");
             
-            IDbDataParameter buildingIdParam = imgCmd.CreateParameter();
-            buildingIdParam.ParameterName = "@building_id";
-            buildingIdParam.Value = buildingId;
-            imgCmd.Parameters.Add(buildingIdParam);
+            AddParameter(command, "@building_id", buildingId);
+            AddParameter(command, "@url", img.Url);
 
-            IDbDataParameter urlParam = imgCmd.CreateParameter();
-            urlParam.ParameterName = "@url";
-            urlParam.Value = img.Url;
-            imgCmd.Parameters.Add(urlParam);
-
-            imgCmd.ExecuteNonQuery();
+            command.ExecuteNonQuery();
         }
     }
 }
-

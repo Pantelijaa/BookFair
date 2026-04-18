@@ -5,109 +5,57 @@ using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
-    public class CountryDbRepository : ICountryRepository
+    public class CountryDbRepository : BaseDbRepository, ICountryRepository
     {
-        private readonly IUnitOfWork _uow;
-
-        public CountryDbRepository(IUnitOfWork uow)
-        {
-            _uow = uow;
-        }
+        public CountryDbRepository(IUnitOfWork uow) : base(uow) {}
 
         /*
          * Vraca sve pojave zemalja u bazi.
          */
         public List<Country> GetAll()
         {
-            List<Country> allCountries = new();
-
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = "SELECT id, name, label FROM country";
-
-            using IDataReader reader = command.ExecuteReader();
-
-            while (reader.Read())
-            {
-                long id = reader.GetInt64(0);
-                string name = reader.GetString(1);
-                string label = reader.GetString(2);
-
-                allCountries.Add(new Country(id, name, label));
-            }
-
-            return allCountries;
+            IDbCommand command = CreateCommand("SELECT id, name, label FROM country");
+            return ReadList(command, MapReaderToCountry);
         }
+
         /// <summary>
         /// Vraca sve pojave zemalja u bazi zajedno sa njihovim gradovima.
         /// </summary>
         /// <returns></returns>
         public List<Country> GetAllWithCities()
         {
-            List<Country> allCountries = new();
-
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 SELECT cntry.id, cntry.name, cntry.label, cty.id, cty.name
                 FROM country cntry 
                 LEFT JOIN city cty ON cntry.id = cty.country_id
-                ORDER BY cntry.id";
+                ORDER BY cntry.id");
 
-            using IDataReader reader = command.ExecuteReader();
-            Country? currentCountry = null;
-
-            while (reader.Read())
-            {
-                long countryId = reader.GetInt64(0);
-                string countryName = reader.GetString(1);
-                string countryLabel = reader.GetString(2);
-
-                if (currentCountry == null || currentCountry.Id != countryId)
+            return ReadList(command, MapCountryWithCity)
+                .GroupBy(c => new { c.Id, c.Name, c.Label })
+                .Select(g =>
                 {
-                    currentCountry = new Country(countryId, countryName, countryLabel);
-                    allCountries.Add(currentCountry);
-                }
+                    var country = new Country(g.Key.Id, g.Key.Name, g.Key.Label);
 
-                if (!reader.IsDBNull(3))
-                {
-                    long cityId = reader.GetInt64(3);
-                    string cityName = reader.GetString(4);
-                    City city = new(cityId, cityName, currentCountry);
-                    currentCountry.AddCity(city);
-                }
-            }
+                    var cities = g.SelectMany(x => x.Cities)
+                                  .Select(c => new City(c.Id, c.Name, country))
+                                  .ToList();
 
-            return allCountries;
+                    foreach (var city in cities)
+                    {
+                        country.AddCity(city);
+                    }
+
+                    return country;
+                })
+                .ToList();
         }
 
         public Country? GetById(long id)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = "SELECT id, name, label FROM country WHERE id = @id";
-            IDbDataParameter idParam = command.CreateParameter();
-            idParam.ParameterName = "@id";
-            idParam.Value = id;
-            command.Parameters.Add(idParam);
-            using IDataReader reader = command.ExecuteReader();
-            if (reader.Read())
-            {
-                long countryId = reader.GetInt64(0);
-                string name = reader.GetString(1);
-                string label = reader.GetString(2);
-                return new Country(countryId, name, label);
-            }
-            return null;
+            IDbCommand command = CreateCommand("SELECT id, name, label FROM country WHERE id = @id");
+            AddParameter(command, "@id", id);
+            
+            return ReadSingle(command, MapReaderToCountry);
         }
 
         /*
@@ -115,30 +63,38 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
          */
         public Country Create(Country country)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
-            command.CommandText = @"
+            IDbCommand command = CreateCommand(@"
                 INSERT INTO country (name, label)
                 VALUES (@name, @label)
-                RETURNING id";
-            IDbDataParameter nameParam = command.CreateParameter();
-            nameParam.ParameterName = "@name";
-            nameParam.Value = country.Name;
-            command.Parameters.Add(nameParam);
-            IDbDataParameter labelParam = command.CreateParameter();
-            labelParam.ParameterName = "@label";
-            labelParam.Value = country.Label;
-            command.Parameters.Add(labelParam);
+                RETURNING id");
+            AddParameter(command, "@name", country.Name);
+            AddParameter(command, "@label", country.Label);
 
             long id = Convert.ToInt64(command.ExecuteScalar());
 
             return new Country(id, country.Name, country.Label);
         }
+
+        private Country MapReaderToCountry(IDataReader reader)
+        {
+            return new Country(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.GetString(2)
+            );
+        }
+
+        private Country MapCountryWithCity(IDataReader reader)
+        {
+            Country country = MapReaderToCountry(reader);
+
+            if (!reader.IsDBNull(3))
+            {
+                City city = new City(reader.GetInt64(3), reader.GetString(4), country);
+                country.AddCity(city);
+            }
+
+            return country;
+        }
     }
 }
-
-
-

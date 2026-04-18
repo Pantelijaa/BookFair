@@ -155,7 +155,8 @@ CREATE TABLE district_access_request (
     status access_request_status NOT NULL,
     rejection_reason TEXT,
     FOREIGN KEY (citizen_id) REFERENCES citizen(id) ON DELETE CASCADE,
-    FOREIGN KEY (district_id) REFERENCES district(id) ON DELETE CASCADE
+    FOREIGN KEY (district_id) REFERENCES district(id) ON DELETE CASCADE,
+    UNIQUE (citizen_id, district_id)
 );
 
 CREATE INDEX idx_citizen_user ON citizen(user_id);

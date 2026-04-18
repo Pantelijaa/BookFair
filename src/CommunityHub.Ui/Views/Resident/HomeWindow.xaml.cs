@@ -5,12 +5,23 @@ namespace CommunityHub.Ui.Views.Resident;
 
 public partial class HomeWindow : Window
 {
-    private readonly long _userId;
+    public readonly long _userId;
 
     public HomeWindow(long userId)
     {
         InitializeComponent();
         _userId = userId;
+        navframe.Navigate(new Uri("/Views/Resident/Pages/BuildingSearchPage.xaml", UriKind.Relative));
+    }
+
+    private void BuildingButton_Click(object sender, RoutedEventArgs e)
+    {
+        navframe.Navigate(new Uri("/Views/Resident/Pages/BuildingSearchPage.xaml", UriKind.Relative));
+    }
+
+    private void RequestButton_Click(object sender, RoutedEventArgs e)
+    {
+        navframe.Navigate(new Uri("/Views/Resident/Pages/MyRequestsPage.xaml", UriKind.Relative));
     }
 
     private void ProfileButton_Click(object sender, RoutedEventArgs e)
@@ -22,7 +33,7 @@ public partial class HomeWindow : Window
 
     private void LogoutButton_Click(object sender, RoutedEventArgs e)
     {
-        LogInForm loginForm = ServiceProviderServiceExtensions.GetRequiredService<LogInForm>(App.ServiceProvider);
+        LogInForm loginForm = App.ServiceProvider.GetRequiredService<LogInForm>();
         loginForm.Show();
         this.Close();
     }

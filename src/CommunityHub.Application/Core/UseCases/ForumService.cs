@@ -9,7 +9,7 @@ namespace CommunityHub.Application.Core.UseCases
 {
     public class ForumService : IForumService
     {
-        private readonly IUnitOfWork _uow;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IForumRepository _forumRepository;
         private readonly IForumCommentRepository _commentRepository;
         private readonly ICommentReactionRepository _reactionRepository;
@@ -18,7 +18,7 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IMapper _mapper;
 
         public ForumService(
-            IUnitOfWork uow,
+            IUnitOfWork unitOfWork,
             IForumRepository forumRepository,
             IForumCommentRepository commentRepository,
             ICommentReactionRepository reactionRepository,
@@ -26,7 +26,7 @@ namespace CommunityHub.Application.Core.UseCases
             IServiceRepository serviceRepository,
             IMapper mapper)
         {
-            _uow = uow;
+            _unitOfWork = unitOfWork;
             _forumRepository = forumRepository;
             _commentRepository = commentRepository;
             _reactionRepository = reactionRepository;
@@ -47,9 +47,9 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<ForumListItemDto>>(_forumRepository.GetVisibleForums(serviceProviderId));
         }
 
-        public List<ForumListItemDto> Search(string? titlePart, string? descriptionPart, long serviceProviderId)
+        public List<ForumListItemDto> Search(string? titleQuery, string? descriptionQuery, long serviceProviderId)
         {
-            return _mapper.Map<List<ForumListItemDto>>(_forumRepository.Search(titlePart, descriptionPart, serviceProviderId));
+            return _mapper.Map<List<ForumListItemDto>>(_forumRepository.Search(titleQuery, descriptionQuery, serviceProviderId));
         }
 
         public ForumDetailsDto? GetDetails(long forumId, long serviceProviderId)
@@ -60,17 +60,7 @@ namespace CommunityHub.Application.Core.UseCases
                 return null;
             }
 
-            List<ForumComment> comments = _commentRepository.GetByForumId(forum);
-            foreach (ForumComment comment in comments)
-            {
-                List<CommentReaction> reactions = _reactionRepository.GetByCommentId(comment);
-                foreach (CommentReaction reaction in reactions)
-                {
-                    comment.AddReaction(reaction);
-                }
-                forum.AddComment(comment);
-            }
-
+            AddCommentsWithReactions(forum);
             return MapToDetailsDto(forum, serviceProviderId);
         }
 
@@ -91,25 +81,22 @@ namespace CommunityHub.Application.Core.UseCases
         public void ToggleReaction(long commentId, long serviceProviderId, bool isLike)
         {
             ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
-            ReactionType newType = isLike ? ReactionType.Like : ReactionType.Dislike;
+            ReactionType reactionType = isLike ? ReactionType.Like : ReactionType.Dislike;
             CommentReaction? existingReaction = _reactionRepository.GetReaction(commentId, serviceProviderId);
 
             if (existingReaction == null)
             {
-                ForumComment dummyComment = CreateDummyComment(commentId, serviceProvider);
-                CommentReaction reaction = new CommentReaction(dummyComment, serviceProvider, newType);
-                _reactionRepository.Insert(reaction);
+                AddReaction(commentId, serviceProvider, reactionType);
                 return;
             }
 
-            if (existingReaction.Type == newType)
+            if (existingReaction.Type == reactionType)
             {
-                _reactionRepository.Delete(existingReaction.Id);
+                RemoveReaction(existingReaction);
                 return;
             }
 
-            existingReaction.ChangeType(newType);
-            _reactionRepository.Update(existingReaction);
+            ChangeReaction(existingReaction, reactionType);
         }
 
         public bool CanCloseForum(long forumId, long serviceProviderId)
@@ -130,6 +117,42 @@ namespace CommunityHub.Application.Core.UseCases
             _forumRepository.Update(forum);
         }
 
+        private void AddCommentsWithReactions(Forum forum)
+        {
+            List<ForumComment> comments = _commentRepository.GetByForumId(forum);
+            foreach (ForumComment comment in comments)
+            {
+                AddReactions(comment);
+                forum.AddComment(comment);
+            }
+        }
+
+        private void AddReactions(ForumComment comment)
+        {
+            foreach (CommentReaction reaction in _reactionRepository.GetByCommentId(comment))
+            {
+                comment.AddReaction(reaction);
+            }
+        }
+
+        private void AddReaction(long commentId, ServiceProvider serviceProvider, ReactionType reactionType)
+        {
+            ForumComment reactionComment = CreateReactionComment(commentId, serviceProvider);
+            CommentReaction reaction = new CommentReaction(reactionComment, serviceProvider, reactionType);
+            _reactionRepository.Insert(reaction);
+        }
+
+        private void RemoveReaction(CommentReaction reaction)
+        {
+            _reactionRepository.Delete(reaction.Id);
+        }
+
+        private void ChangeReaction(CommentReaction reaction, ReactionType reactionType)
+        {
+            reaction.ChangeType(reactionType);
+            _reactionRepository.Update(reaction);
+        }
+
         private ForumDetailsDto MapToDetailsDto(Forum forum, long serviceProviderId)
         {
             return new ForumDetailsDto
@@ -137,23 +160,44 @@ namespace CommunityHub.Application.Core.UseCases
                 Id = forum.Id,
                 Title = forum.Title,
                 Description = forum.Description,
-                CreatorName = $"{forum.Creator.Name} {forum.Creator.Surname}",
+                CreatorName = GetCreatorName(forum),
                 CreationTime = forum.CreationTime,
-                Status = forum.Status == ForumStatus.Open ? "Otvoren" : "Zatvoren",
+                Status = GetForumStatusText(forum),
                 CanClose = forum.CanCloseForum(serviceProviderId),
-                Comments = forum.Comments.Select(comment => new ForumCommentDto
-                {
-                    Id = comment.Id,
-                    AuthorName = $"{comment.Author.Name} {comment.Author.Surname}",
-                    AuthorCityName = comment.AuthorCity?.Name,
-                    Content = comment.Content,
-                    CreationTime = comment.CreationTime,
-                    LikeCount = comment.GetLikeCount(),
-                    DislikeCount = comment.GetDislikeCount(),
-                    CurrentUserLiked = comment.Reactions.Any(r => r.Author.Id == serviceProviderId && r.Type == ReactionType.Like),
-                    CurrentUserDisliked = comment.Reactions.Any(r => r.Author.Id == serviceProviderId && r.Type == ReactionType.Dislike)
-                }).ToList()
+                Comments = forum.Comments.Select(comment => MapComment(comment, serviceProviderId)).ToList()
             };
+        }
+
+        private ForumCommentDto MapComment(ForumComment comment, long serviceProviderId)
+        {
+            return new ForumCommentDto
+            {
+                Id = comment.Id,
+                AuthorName = $"{comment.Author.Name} {comment.Author.Surname}",
+                AuthorCityName = comment.AuthorCity?.Name,
+                Content = comment.Content,
+                CreationTime = comment.CreationTime,
+                LikeCount = comment.GetLikeCount(),
+                DislikeCount = comment.GetDislikeCount(),
+                CurrentUserLiked = HasReaction(comment, serviceProviderId, ReactionType.Like),
+                CurrentUserDisliked = HasReaction(comment, serviceProviderId, ReactionType.Dislike)
+            };
+        }
+
+        private string GetCreatorName(Forum forum)
+        {
+            return $"{forum.Creator.Name} {forum.Creator.Surname}";
+        }
+
+        private string GetForumStatusText(Forum forum)
+        {
+            return forum.Status == ForumStatus.Open ? "Otvoren" : "Zatvoren";
+        }
+
+        private bool HasReaction(ForumComment comment, long serviceProviderId, ReactionType reactionType)
+        {
+            return comment.Reactions.Any(reaction =>
+                reaction.Author.Id == serviceProviderId && reaction.Type == reactionType);
         }
 
         private ServiceProvider GetServiceProvider(long serviceProviderId)
@@ -173,10 +217,10 @@ namespace CommunityHub.Application.Core.UseCases
             return service?.City;
         }
 
-        private ForumComment CreateDummyComment(long commentId, ServiceProvider serviceProvider)
+        private ForumComment CreateReactionComment(long commentId, ServiceProvider serviceProvider)
         {
-            Forum dummyForum = new Forum(0, serviceProvider, string.Empty, string.Empty, DateTime.Now, ForumStatus.Open);
-            return new ForumComment(commentId, dummyForum, serviceProvider, null, string.Empty, DateTime.Now);
+            Forum reactionForum = new Forum(0, serviceProvider, string.Empty, string.Empty, DateTime.Now, ForumStatus.Open);
+            return new ForumComment(commentId, reactionForum, serviceProvider, null, string.Empty, DateTime.Now);
         }
     }
 }

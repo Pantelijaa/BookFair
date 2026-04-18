@@ -8,9 +8,9 @@ namespace CommunityHub.Application.API.Public
 {
     public interface IDistrictService
     {
-        List<District> GetAllByCoordinatorId(long coordinatorId);
+        List<RegisterDistrictDto> GetAllByCoordinatorId(long coordinatorId);
         void Register(RegisterDistrictDto district, long coordinatorId);
-        District? GetByIdWithStreets(long districtId);
-        List<District> Search(string? name, string? street, int? streetNumber, long? cityId);
+        RegisterDistrictDto? GetByIdWithStreets(long districtId);
+        List<RegisterDistrictDto> Search(string? name, string? street, int? streetNumber, long? cityId);
     }
 }
