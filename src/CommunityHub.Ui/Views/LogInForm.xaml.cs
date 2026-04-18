@@ -16,51 +16,47 @@ public partial class LogInForm : Window
 
     private void LoginButton_Click(object sender, RoutedEventArgs e)
     {
-        string username = UsernameTextBox.Text;
-        string password = PasswordBox.Password;
-
-        long? userId = _userService.GetIdByCredentials(username, password);
-        Role? role = _userService.GetRoleById(userId ?? -1);
+        long? userId = _userService.GetIdByCredentials(UsernameTextBox.Text, PasswordBox.Password);
 
         if (userId != null)
         {
-            switch (role)
-            {
-                case Role.BuildingManager:
-                    MessageBox.Show("Dobrodošli, menadžeru!");
-                    Manager.HomeWindow managerHomeWindow = new Manager.HomeWindow(userId.Value);
-                    managerHomeWindow.Show();
-                    break;
-                case Role.Resident:
-                    MessageBox.Show("Dobrodošli, stanovnice!");
-                    Resident.HomeWindow residentHomeWindow = new Resident.HomeWindow(userId.Value);
-                    residentHomeWindow.Show();
-                    break;
-                case Role.NeighborhoodCoordinator:
-                    MessageBox.Show("Dobrodošli, koordinatoru!");
-                    Coordinator.HomeWindow coordinatorHomeWindow = new Coordinator.HomeWindow(userId.Value);
-                    coordinatorHomeWindow.Show();
-                    break;
-                case Role.Citizen:
-                    MessageBox.Show("Dobrodošli, gradanine!");
-                    Citizen.HomeWindow citizenHomeWindow = new Citizen.HomeWindow(userId.Value);
-                    citizenHomeWindow.Show();
-                    break;
-                case Role.Servicer:
-                    MessageBox.Show("Dobrodošli, serviseru!");
-                    Servicer.HomeWindow servicerHomeWindow = new Servicer.HomeWindow(userId.Value);
-                    servicerHomeWindow.Show();
-                    break;
-                default:
-                    MessageBox.Show("Dobrodošli!");
-                    break;
-            }
+            Role? role = _userService.GetRoleById(userId.Value);
+            OpenRoleWindow(role, userId.Value);
             this.Close();
         }
         else
         {
             ErrorMessageTextBlock.Text = "Neispravno korisničko ime ili lozinka.";
             ErrorMessageTextBlock.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void OpenRoleWindow(Role? role, long userId)
+    {
+        switch (role)
+        {
+            case Role.BuildingManager:
+                MessageBox.Show("Dobrodošli, menadžeru!");
+                new Manager.HomeWindow(userId).Show(); 
+                break;
+            case Role.Resident:
+                MessageBox.Show("Dobrodošli, stanovnice!");
+                new Resident.HomeWindow(userId).Show(); 
+                break;
+            case Role.NeighborhoodCoordinator:
+                MessageBox.Show("Dobrodošli, koordinatoru!");
+                new Coordinator.HomeWindow(userId).Show(); 
+                break;
+            case Role.Citizen:
+                MessageBox.Show("Dobrodošli, građanine!");
+                new Citizen.HomeWindow(userId).Show(); 
+                break;
+            case Role.Servicer:
+                MessageBox.Show("Dobrodošli, serviseru!");
+                new Servicer.HomeWindow(userId).Show(); 
+                break;
+            default:
+                break;
         }
     }
 }

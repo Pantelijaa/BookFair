@@ -22,7 +22,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             
             AddParameter(command, "@id", id);
             
-            return ReadSingle(command, MapReaderToEntity);
+            return ReadSingle(command, MapReaderToCIty);
         }
 
         public List<City> GetAllWithCountry()
@@ -32,10 +32,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 FROM city
                 JOIN country cntry ON cntry.id = city.country_id");
 
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToCIty);
         }
      
-        private City MapReaderToEntity(IDataReader reader)
+        private City MapReaderToCIty(IDataReader reader)
         {
             long id = reader.GetInt64(0);
             string name = reader.GetString(1);

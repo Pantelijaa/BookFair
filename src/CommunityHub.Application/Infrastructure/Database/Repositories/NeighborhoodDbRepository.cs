@@ -20,7 +20,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE n.id = @id");
             AddParameter(command, "@id", id);
             
-            return ReadSingle(command, MapReaderToEntity);
+            return ReadSingle(command, MapReaderToNeighborhood);
         }
         
         public List<Neighborhood> GetNeighborhoodsByCityId(long cityId)
@@ -33,10 +33,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE c.id = @cityId");
             AddParameter(command, "@cityId", cityId);
             
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToNeighborhood);
         }
 
-        private Neighborhood MapReaderToEntity(IDataReader reader)
+        private Neighborhood MapReaderToNeighborhood(IDataReader reader)
         {
             long neighborhoodId = reader.GetInt64(0);
             string neighborhoodName = reader.GetString(1);

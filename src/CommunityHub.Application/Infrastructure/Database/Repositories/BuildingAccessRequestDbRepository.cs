@@ -76,7 +76,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@ManagerId", managerId);
 
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToBuildingAccessRequest);
         }
 
 
@@ -104,7 +104,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@ResidentId", residentId);
 
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToBuildingAccessRequest);
         }
 
         public void Delete(long requestId)
@@ -139,7 +139,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@Id", id);
 
-            return ReadSingle(command, MapReaderToEntity);
+            return ReadSingle(command, MapReaderToBuildingAccessRequest);
         }
 
         // Mapiranje između stringa u bazi i C# enuma
@@ -161,7 +161,33 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             _ => throw new ArgumentException($"Nepoznat status: {status}")
         };
 
-        private BuildingAccessRequest MapReaderToEntity(IDataReader reader)
+        private BuildingAccessRequest MapReaderToBuildingAccessRequest(IDataReader reader)
+        {
+
+            User resident = new(
+                id: Convert.ToInt64(reader["user_id"]),
+                name: reader["user_name"].ToString()!,
+                surname: reader["user_surname"].ToString()!
+            );
+
+            Building building = MapReaderToBuilding(reader);
+
+            BuildingAccessRequestStatus status = ParseStatus(reader.GetString(3));
+            string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
+            DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
+
+            return new BuildingAccessRequest(
+                id: reader.GetInt64(0),
+                resident: resident,
+                building: building,
+                apartmentNumber: reader.GetInt32(1),
+                createdAt: createdAt,
+                status: status,
+                rejectionReason: rejectionReason
+            );
+        }
+
+        private Building MapReaderToBuilding(IDataReader reader)
         {
             Country country = new(
                 id: Convert.ToInt64(reader["country_id"]),
@@ -187,13 +213,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 number: Convert.ToInt32(reader["street_number"])
             );
 
-            User resident = new(
-                id: Convert.ToInt64(reader["user_id"]),
-                name: reader["user_name"].ToString()!,
-                surname: reader["user_surname"].ToString()!
-            );
-
-            Building building = new(
+            return new Building(
                 id: Convert.ToInt64(reader["building_id"]),
                 manager: null!,
                 address: address,
@@ -202,20 +222,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 numberOfFloors: Convert.ToInt32(reader["number_of_floors"]),
                 floors: null!,
                 pathToImages: null!
-            );
-
-            BuildingAccessRequestStatus status = ParseStatus(reader.GetString(3));
-            string rejectionReason = reader.IsDBNull(4) ? null! : reader.GetString(4);
-            DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(2));
-
-            return new BuildingAccessRequest(
-                id: reader.GetInt64(0),
-                resident: resident,
-                building: building,
-                apartmentNumber: reader.GetInt32(1),
-                createdAt: createdAt,
-                status: status,
-                rejectionReason: rejectionReason
             );
         }
     }
