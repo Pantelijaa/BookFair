@@ -1,9 +1,10 @@
 ﻿using AutoMapper;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using System.Xml.Linq;
 
 namespace CommunityHub.Application.Core.UseCases
 {
@@ -22,14 +23,14 @@ namespace CommunityHub.Application.Core.UseCases
             _districtRepo = districtRepo;
             _mapper = mapper;
         }
-        public List<District> GetAllByCoordinatorId(long coordinatorId)
+        public List<RegisterDistrictDto> GetAllByCoordinatorId(long coordinatorId)
         {
             _uow.BeginTransaction();
             try
             {
                 List<District> districts = _districtRepo.GetAllByCoordinatorId(coordinatorId);
                 _uow.Commit();
-                return districts;
+                return _mapper.Map<List<RegisterDistrictDto>>(districts);
             }
             catch
             {
@@ -56,17 +57,19 @@ namespace CommunityHub.Application.Core.UseCases
         /// <summary>
         /// Vraća kvart po ID-u sa učitanim ulicama i slikama
         /// </summary>
-        public District? GetByIdWithStreets(long districtId)
+        public RegisterDistrictDto? GetByIdWithStreets(long districtId)
         {
-            return _districtRepo.GetByIdWithStreets(districtId);
+            var district = _districtRepo.GetByIdWithStreets(districtId);
+            return _mapper.Map<RegisterDistrictDto>(district);
         }
 
         /// <summary>
         /// Pretraga kvartova po kriterijumima
         /// </summary>
-        public List<District> Search(string? name, string? street, int? streetNumber, long? cityId)
+        public List<RegisterDistrictDto> Search(string? name, string? street, int? streetNumber, long? cityId)
         {
-            return _districtRepo.Search(name, street, streetNumber, cityId);
+            var districts = _districtRepo.Search(name, street, streetNumber, cityId);
+            return _mapper.Map<List<RegisterDistrictDto>>(districts);
         }
 
         public void Dispose()

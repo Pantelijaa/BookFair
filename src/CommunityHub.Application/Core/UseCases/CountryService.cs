@@ -30,10 +30,7 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<CountryDto>>(_countryRepository.GetAllWithCities());
         }
 
-        public List<Country> GetAllCities()
-        {
-            return _countryRepository.GetAllWithCities();
-        }
+      
 
         public Country Create(Country country)
         {

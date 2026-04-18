@@ -6,6 +6,7 @@ namespace CommunityHub.Application.API.Dtos
 {
     public class RegisterDistrictDto
     {
+        public long Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public long CityId { get; set; }

@@ -20,7 +20,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         private readonly long _currentUserId;
         private long _currentCitizenId;
 
-        private District? _selectedDistrict;
+        private RegisterDistrictDto? _selectedDistrict;
 
         public DistrictSearchPage(
             IDistrictService districtService,
@@ -45,7 +45,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             try
             {
                 // Učitaj GRADOVE umesto država
-                var cities = _countryService.GetAllCities();
+                var cities = _countryService.GetAllWithCities();
                 cmbCity.ItemsSource = cities;
 
                 // Učitaj ID građanina
@@ -112,11 +112,12 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             }
         }
 
-        private void ShowDistrictDetails(District district)
+        private void ShowDistrictDetails(RegisterDistrictDto district)
         {
+
             txtDistrictName.Text = district.Name;
             txtDistrictDescription.Text = district.Description;
-            txtLocation.Text = $"{district.City.Name}, {district.City.Country.Name}";
+            txtLocation.Text = $"{district.CityName}";
             lvStreets.ItemsSource = district.Streets;
 
             txtMembershipStatus.Text = string.Empty;
@@ -181,7 +182,7 @@ private SearchCriteriaDto GatherSearchCriteria()
             return true;
         }
 
-        private List<District> ExecuteSearch(SearchCriteriaDto criteria)
+        private List<RegisterDistrictDto> ExecuteSearch(SearchCriteriaDto criteria)
         {
             return _districtService.Search(
                 criteria.Name,
@@ -191,7 +192,7 @@ private SearchCriteriaDto GatherSearchCriteria()
             );
         }
 
-        private void DisplaySearchResults(List<District> results)
+        private void DisplaySearchResults(List<RegisterDistrictDto> results)
         {
             dgDistricts.ItemsSource = results;
 
