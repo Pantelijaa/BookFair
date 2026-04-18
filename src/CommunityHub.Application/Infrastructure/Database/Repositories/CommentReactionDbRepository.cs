@@ -7,10 +7,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CommentReactionDbRepository : BaseDbRepository, ICommentReactionRepository
     {
-        
         public CommentReactionDbRepository(IUnitOfWork uow) : base(uow) {}
 
-        public CommentReaction? GetReaction(long commentId, long currentServiceProviderId)
+        public CommentReaction? GetReaction(long commentId, long serviceProviderId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT cr.id, cr.type,
@@ -20,7 +19,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE cr.comment_id = @commentId AND cr.author_id = @authorId");
 
             AddParameter(command, "@commentId", commentId);
-            AddParameter(command, "@authorId", currentServiceProviderId);
+            AddParameter(command, "@authorId", serviceProviderId);
 
             using IDataReader reader = command.ExecuteReader();
             if (!reader.Read())
@@ -29,9 +28,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
 
             ServiceProvider author = new(reader.GetInt64(2), reader.GetString(3), reader.GetString(4), reader.GetString(5), reader.GetString(6), reader.GetDateTime(7));
-            Forum dummyForum = new(0, author, string.Empty, string.Empty, DateTime.Now, ForumStatus.Open);
-            ForumComment dummyComment = new(commentId, dummyForum, author, null, string.Empty, DateTime.Now);
-            return new CommentReaction(reader.GetInt64(0), dummyComment, author, (ReactionType)reader.GetInt32(1));
+            Forum reactionForum = new(0, author, string.Empty, string.Empty, DateTime.Now, ForumStatus.Open);
+            ForumComment reactionComment = new(commentId, reactionForum, author, null, string.Empty, DateTime.Now);
+            return new CommentReaction(reader.GetInt64(0), reactionComment, author, (ReactionType)reader.GetInt32(1));
         }
 
         public long Insert(CommentReaction reaction)
@@ -82,6 +81,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
 
             return reactions;
-        }   
+        }
     }
 }
