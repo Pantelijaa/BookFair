@@ -28,33 +28,23 @@ namespace CommunityHub.Application.Core.UseCases
 
         public void AddResidentToBuilding(AddResidentToBuildingDto dto)
         {
-            _uow.BeginTransaction();
-            try
-            {
-                int? floorNumber = _buildingService.GetApartmentFloorNumber(dto.BuildingId, dto.ApartmentNumber);
+            int? floorNumber = _buildingService.GetApartmentFloorNumber(dto.BuildingId, dto.ApartmentNumber);
 
-                if (floorNumber == null)
-                {
-                    throw new InvalidOperationException($"Apartment {dto.ApartmentNumber} not found in building {dto.BuildingId}.");
-                }
-                if (IsApartmentOccupied(dto.BuildingId, dto.ApartmentNumber))
-                {
-                    throw new InvalidOperationException($"Apartment {dto.ApartmentNumber} in building {dto.BuildingId} is already occupied.");
-                }
-
-                var resident = new User(dto.ResidentId, string.Empty, string.Empty);
-                var building = new Building(dto.BuildingId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>());
-                
-                var membership = new BuildingMembership(resident, building, floorNumber.Value, dto.ApartmentNumber);
-                
-                _membershipRepo.Insert(membership);
-                _uow.Commit();
-            }
-            catch
+            if (floorNumber == null)
             {
-                _uow.Rollback();
-                throw;
+                throw new InvalidOperationException($"Apartment {dto.ApartmentNumber} not found in building {dto.BuildingId}.");
             }
+            if (IsApartmentOccupied(dto.BuildingId, dto.ApartmentNumber))
+            {
+                throw new InvalidOperationException($"Apartment {dto.ApartmentNumber} in building {dto.BuildingId} is already occupied.");
+            }
+
+            var resident = new User(dto.ResidentId, string.Empty, string.Empty);
+            var building = new Building(dto.BuildingId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>());
+            
+            var membership = new BuildingMembership(resident, building, floorNumber.Value, dto.ApartmentNumber);
+            
+            _membershipRepo.Insert(membership);
         }
 
         public List<BuildingMembershipDto> GetResidentsInBuilding(long buildingId)

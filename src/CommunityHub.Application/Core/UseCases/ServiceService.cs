@@ -31,18 +31,11 @@ namespace CommunityHub.Application.Core.UseCases
 
         public void Register(RegisterServiceDto dto, long serviceProviderId)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 Service service = CreateService(dto, serviceProviderId);
                 _serviceRepository.Insert(service, serviceProviderId);
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         public List<ServiceListItemDto> GetByProviderId(long serviceProviderId)

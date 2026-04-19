@@ -1,71 +1,49 @@
+using System;
 using System.Data;
+using System.Transactions;
 
 namespace CommunityHub.Application.Infrastructure.Database.UnitOfWork
 {
     public class BaseUnitOfWork : IUnitOfWork
     {
         private IDbConnection? _connection;
-        private IDbTransaction? _transaction;
 
         public IDbConnection Connection
         {
             get
             {
                 _connection ??= PostgresConnection.CreateConnection();
+                if (_connection.State != ConnectionState.Open)
+                {
+                    _connection.Open();
+                }
                 return _connection;
             }
         }
 
-        public IDbTransaction? Transaction
+        public void ExecuteInTransaction(Action action)
         {
-            get
+            using (var scope = new TransactionScope(TransactionScopeOption.Required))
             {
-                return _transaction;
+                action();
+                scope.Complete();
             }
         }
 
-        public void BeginTransaction()
+        public T ExecuteInTransaction<T>(Func<T> action)
         {
-            _transaction ??= Connection.BeginTransaction();
-        }
-
-        public void Commit()
-        {
-            try
+            using (var scope = new TransactionScope(TransactionScopeOption.Required))
             {
-                _transaction?.Commit();
-            }
-            catch 
-            {
-                Rollback();
-                throw;
-            }
-            finally
-            {
-                _transaction?.Dispose();
-                _transaction = null;
-            }
-        }
-
-        public void Rollback()
-        {
-            try
-            {
-                _transaction?.Rollback();
-            }
-            finally
-            {
-                _transaction?.Dispose();
-                _transaction = null;
+                T result = action();
+                scope.Complete();
+                return result;
             }
         }
 
         public void Dispose()
         {
-            _transaction?.Dispose();
             _connection?.Dispose();
         }
-
     }
 }
 

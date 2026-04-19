@@ -17,10 +17,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         protected IDbCommand CreateCommand(string commandText)
         {
             IDbCommand command = _uow.Connection.CreateCommand();
-            if (_uow.Transaction != null)
-            {
-                command.Transaction = _uow.Transaction;
-            }
             command.CommandText = commandText;
             return command;
         }

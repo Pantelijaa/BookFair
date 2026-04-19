@@ -52,8 +52,7 @@ namespace CommunityHub.Application.Core.UseCases
 
         public void ApproveRequest(long requestId)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
@@ -75,20 +74,12 @@ namespace CommunityHub.Application.Core.UseCases
                 _buildingMembershipService.AddResidentToBuilding(addResidentDto);
                 
                 _buildingAccessRequestRepo.Update(request);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         public void RejectRequest(long requestId, string reason)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
@@ -101,14 +92,7 @@ namespace CommunityHub.Application.Core.UseCases
                 request.Reject(reason);
 
                 _buildingAccessRequestRepo.Update(request);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         public bool IsPending(long requestId)

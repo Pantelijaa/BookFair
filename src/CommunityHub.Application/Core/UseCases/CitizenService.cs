@@ -57,20 +57,13 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public long Register(CitizenDto citizenDto)
         {
-            _uow.BeginTransaction();
-            try
+            return _uow.ExecuteInTransaction(() =>
             {
                 var citizen = _mapper.Map<Citizen>(citizenDto);
                 long citizenId = _citizenRepo.Insert(citizen);
 
-                _uow.Commit();
                 return citizenId;
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         public void Dispose()

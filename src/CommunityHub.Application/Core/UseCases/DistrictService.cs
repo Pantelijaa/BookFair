@@ -25,33 +25,19 @@ namespace CommunityHub.Application.Core.UseCases
         }
         public List<RegisterDistrictDto> GetAllByCoordinatorId(long coordinatorId)
         {
-            _uow.BeginTransaction();
-            try
+            return _uow.ExecuteInTransaction(() =>
             {
                 List<District> districts = _districtRepo.GetAllByCoordinatorId(coordinatorId);
-                _uow.Commit();
                 return _mapper.Map<List<RegisterDistrictDto>>(districts);
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
         public void Register(RegisterDistrictDto dto, long coordinatorId)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 District district = _mapper.Map<District>(dto);
                 long districtId = _districtRepo.Insert(district, coordinatorId);
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         /// <summary>

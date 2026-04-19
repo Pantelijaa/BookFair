@@ -62,33 +62,30 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public DistrictJoinResultDto SubmitJoinRequest(long citizenId, long districtId)
         {
-            _uow.BeginTransaction();
             try
             {
-                var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
-                var district = _districtRepo.GetByIdWithStreets(districtId);
-
-                var validationResult = ValidateJoinRequest(citizen, district, citizenId);
-                if (!validationResult.Success)
+                return _uow.ExecuteInTransaction(() =>
                 {
-                    _uow.Rollback();
-                    return validationResult;
-                }
+                    var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
+                    var district = _districtRepo.GetByIdWithStreets(districtId);
 
-                var hasPendingRequest = CheckPendingRequest(citizenId, districtId);
-                if (hasPendingRequest)
-                {
-                    _uow.Rollback();
-                    return CreateFailureResult("Već ste podneli zahtev za pristup ovom kvartu. Molimo sačekajte odluku koordinatora.");
-                }
+                    var validationResult = ValidateJoinRequest(citizen, district, citizenId);
+                    if (!validationResult.Success)
+                    {
+                        return validationResult;
+                    }
 
-                var result = ProcessJoinRequest(citizen!, district!, citizenId, districtId);
-                _uow.Commit();
-                return result;
+                    var hasPendingRequest = CheckPendingRequest(citizenId, districtId);
+                    if (hasPendingRequest)
+                    {
+                        return CreateFailureResult("Već ste podneli zahtev za pristup ovom kvartu. Molimo sačekajte odluku koordinatora.");
+                    }
+
+                    return ProcessJoinRequest(citizen!, district!, citizenId, districtId);
+                });
             }
             catch (Exception ex)
             {
-                _uow.Rollback();
                 return HandleJoinException(ex);
             }
         }
@@ -204,8 +201,7 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public void Approve(long requestId)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 var request = _requestRepo.GetById(requestId);
                 if (request == null)
@@ -224,14 +220,7 @@ namespace CommunityHub.Application.Core.UseCases
 
                 // Ažuriraj građanina
                 _citizenRepo.UpdateCurrentDistrict(request.Citizen.Id, request.District.Id);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         /// <summary>
