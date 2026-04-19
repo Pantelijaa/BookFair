@@ -57,7 +57,7 @@ namespace CommunityHub.Application.Core.UseCases
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
 
-                if (!IsPending(request.Id))
+                if (!IsPending(request.Status))
                 {
                     throw new InvalidOperationException("Request is not pending.");
                 }
@@ -84,7 +84,7 @@ namespace CommunityHub.Application.Core.UseCases
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
 
-            if (!IsPending(request.Id))
+            if (!IsPending(request.Status))
                 {
                     throw new InvalidOperationException("Request is not pending.");
                 }
@@ -93,14 +93,6 @@ namespace CommunityHub.Application.Core.UseCases
 
                 _buildingAccessRequestRepo.Update(request);
             });
-        }
-
-        public bool IsPending(long requestId)
-        {
-            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
-                ?? throw new InvalidOperationException("Request not found.");
-
-            return request.Status == BuildingAccessRequestStatus.Pending;
         }
 
         public void CreateRequest(long residentId, long buildingId, int apartmentNumber)
@@ -126,11 +118,17 @@ namespace CommunityHub.Application.Core.UseCases
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
 
-                if (request.Status != BuildingAccessRequestStatus.Pending)
+                if (!IsPending(request.Status))
                     throw new InvalidOperationException("Only requests pending approval can be canceled.");
 
                 _buildingAccessRequestRepo.Delete(requestId);
             });
+        }
+
+
+        private bool IsPending(BuildingAccessRequestStatus status)
+        {
+            return status == BuildingAccessRequestStatus.Pending;
         }
 
     }
