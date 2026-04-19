@@ -34,7 +34,10 @@ namespace CommunityHub.Application.Core.UseCases
 
         public Country Create(Country country)
         {
-            return _countryRepository.Create(country);
+            return _uow.ExecuteInTransaction(() =>
+            {
+                return _countryRepository.Create(country);
+            });
         }
     }
 }

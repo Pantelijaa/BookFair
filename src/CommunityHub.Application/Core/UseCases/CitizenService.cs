@@ -49,7 +49,10 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public void UpdateCurrentDistrict(long citizenId, long districtId)
         {
-            _citizenRepo.UpdateCurrentDistrict(citizenId, districtId);
+            _uow.ExecuteInTransaction(() =>
+            {
+                _citizenRepo.UpdateCurrentDistrict(citizenId, districtId);
+            });
         }
 
         /// <summary>
