@@ -23,7 +23,7 @@ namespace CommunityHub.Application.Infrastructure.Database.UnitOfWork
 
         public void ExecuteInTransaction(Action action)
         {
-            using (var scope = new TransactionScope(TransactionScopeOption.Required))
+            using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required))
             {
                 action();
                 scope.Complete();
@@ -32,7 +32,7 @@ namespace CommunityHub.Application.Infrastructure.Database.UnitOfWork
 
         public T ExecuteInTransaction<T>(Func<T> action)
         {
-            using (var scope = new TransactionScope(TransactionScopeOption.Required))
+            using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required))
             {
                 T result = action();
                 scope.Complete();
