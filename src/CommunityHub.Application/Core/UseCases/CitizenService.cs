@@ -4,11 +4,10 @@ using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using System;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class CitizenService : ICitizenService, IDisposable
+    public class CitizenService : ICitizenService
     {
         private readonly IUnitOfWork _uow;
         private readonly ICitizenRepository _citizenRepo;
@@ -67,11 +66,6 @@ namespace CommunityHub.Application.Core.UseCases
 
                 return citizenId;
             });
-        }
-
-        public void Dispose()
-        {
-            _uow.Dispose();
         }
     }
 }

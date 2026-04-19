@@ -5,7 +5,7 @@ using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class UserService : IUserService, IDisposable
+    public class UserService : IUserService
     {
         private readonly IUnitOfWork _uow;
         private readonly IUserRepository _userRepo;
@@ -38,11 +38,6 @@ namespace CommunityHub.Application.Core.UseCases
         public bool IsResident(long userId)
         {
             return _userRepo.GetRoleById(userId) == Role.Resident;
-        }
-
-        public void Dispose()
-        {
-            _uow.Dispose();
         }
     }
 }

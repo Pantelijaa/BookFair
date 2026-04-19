@@ -4,11 +4,10 @@ using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using System.Xml.Linq;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class DistrictService :IDistrictService, IDisposable
+    public class DistrictService :IDistrictService
     {
         private readonly IUnitOfWork _uow;
         private readonly IDistrictRepository _districtRepo;
@@ -56,11 +55,6 @@ namespace CommunityHub.Application.Core.UseCases
         {
             var districts = _districtRepo.Search(name, street, streetNumber, cityId);
             return _mapper.Map<List<RegisterDistrictDto>>(districts);
-        }
-
-        public void Dispose()
-        {
-            _uow.Dispose();
         }
     }
 }

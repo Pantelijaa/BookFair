@@ -1,16 +1,13 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using CommunityHub.Application.Infrastructure.Database.Repositories;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using System;
-using System.Collections.Generic;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class DistrictAccessRequestService : IDistrictAccessRequestService, IDisposable
+    public class DistrictAccessRequestService : IDistrictAccessRequestService
     {
         private readonly IUnitOfWork _uow;
         private readonly IDistrictAccessRequestRepository _requestRepo;
@@ -242,9 +239,5 @@ namespace CommunityHub.Application.Core.UseCases
             });
         }
 
-        public void Dispose()
-        {
-            _uow.Dispose();
-        }
     }
 }
