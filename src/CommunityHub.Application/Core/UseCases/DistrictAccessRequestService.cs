@@ -1,16 +1,13 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using CommunityHub.Application.Infrastructure.Database.Repositories;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using System;
-using System.Collections.Generic;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class DistrictAccessRequestService : IDistrictAccessRequestService, IDisposable
+    public class DistrictAccessRequestService : IDistrictAccessRequestService
     {
         private readonly IUnitOfWork _uow;
         private readonly IDistrictAccessRequestRepository _requestRepo;
@@ -62,33 +59,30 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public DistrictJoinResultDto SubmitJoinRequest(long citizenId, long districtId)
         {
-            _uow.BeginTransaction();
             try
             {
-                var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
-                var district = _districtRepo.GetByIdWithStreets(districtId);
-
-                var validationResult = ValidateJoinRequest(citizen, district, citizenId);
-                if (!validationResult.Success)
+                return _uow.ExecuteInTransaction(() =>
                 {
-                    _uow.Rollback();
-                    return validationResult;
-                }
+                    var citizen = _citizenRepo.GetByIdWithAddress(citizenId);
+                    var district = _districtRepo.GetByIdWithStreets(districtId);
 
-                var hasPendingRequest = CheckPendingRequest(citizenId, districtId);
-                if (hasPendingRequest)
-                {
-                    _uow.Rollback();
-                    return CreateFailureResult("Već ste podneli zahtev za pristup ovom kvartu. Molimo sačekajte odluku koordinatora.");
-                }
+                    var validationResult = ValidateJoinRequest(citizen, district, citizenId);
+                    if (!validationResult.Success)
+                    {
+                        return validationResult;
+                    }
 
-                var result = ProcessJoinRequest(citizen!, district!, citizenId, districtId);
-                _uow.Commit();
-                return result;
+                    var hasPendingRequest = CheckPendingRequest(citizenId, districtId);
+                    if (hasPendingRequest)
+                    {
+                        return CreateFailureResult("Već ste podneli zahtev za pristup ovom kvartu. Molimo sačekajte odluku koordinatora.");
+                    }
+
+                    return ProcessJoinRequest(citizen!, district!, citizenId, districtId);
+                });
             }
             catch (Exception ex)
             {
-                _uow.Rollback();
                 return HandleJoinException(ex);
             }
         }
@@ -185,18 +179,21 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public void Delete(long requestId, long citizenId)
         {
-            var request = _requestRepo.GetById(requestId);
+            _uow.ExecuteInTransaction(() =>
+            {
+                var request = _requestRepo.GetById(requestId);
 
-            if (request == null)
-                throw new Exception("Zahtev nije pronađen");
+                if (request == null)
+                    throw new Exception("Zahtev nije pronađen");
 
-            if (request.Citizen.Id != citizenId)
-                throw new Exception("Nemate dozvolu da obrišete ovaj zahtev");
+                if (request.Citizen.Id != citizenId)
+                    throw new Exception("Nemate dozvolu da obrišete ovaj zahtev");
 
-            if (!request.CanBeDeleted())
-                throw new Exception("Možete obrisati samo zahteve koji su na čekanju");
+                if (!request.CanBeDeleted())
+                    throw new Exception("Možete obrisati samo zahteve koji su na čekanju");
 
-            _requestRepo.Delete(requestId);
+                _requestRepo.Delete(requestId);
+            });
         }
 
         /// <summary>
@@ -204,8 +201,7 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public void Approve(long requestId)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 var request = _requestRepo.GetById(requestId);
                 if (request == null)
@@ -224,14 +220,7 @@ namespace CommunityHub.Application.Core.UseCases
 
                 // Ažuriraj građanina
                 _citizenRepo.UpdateCurrentDistrict(request.Citizen.Id, request.District.Id);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         /// <summary>
@@ -239,17 +228,16 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public void Reject(long requestId, string reason)
         {
-            var request = _requestRepo.GetById(requestId);
-            if (request == null)
-                throw new Exception("Zahtev nije pronađen");
+            _uow.ExecuteInTransaction(() =>
+            {
+                var request = _requestRepo.GetById(requestId);
+                if (request == null)
+                    throw new Exception("Zahtev nije pronađen");
 
-            request.Reject(reason);
-            _requestRepo.UpdateStatus(requestId, DistrictAccessRequestStatus.Rejected, reason);
+                request.Reject(reason);
+                _requestRepo.UpdateStatus(requestId, DistrictAccessRequestStatus.Rejected, reason);
+            });
         }
 
-        public void Dispose()
-        {
-            _uow.Dispose();
-        }
     }
 }

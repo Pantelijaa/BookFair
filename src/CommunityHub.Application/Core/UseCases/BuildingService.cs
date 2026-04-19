@@ -64,20 +64,12 @@ namespace CommunityHub.Application.Core.UseCases
 
         public void Register(RegisterBuildingDto dto, long managerId)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 Building building = _mapper.Map<Building>(dto);
 
                 long buildingId = _buildingRepo.Insert(building, managerId);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
     }
 }

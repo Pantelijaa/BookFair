@@ -4,11 +4,10 @@ using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using System;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class CitizenService : ICitizenService, IDisposable
+    public class CitizenService : ICitizenService
     {
         private readonly IUnitOfWork _uow;
         private readonly ICitizenRepository _citizenRepo;
@@ -49,7 +48,10 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public void UpdateCurrentDistrict(long citizenId, long districtId)
         {
-            _citizenRepo.UpdateCurrentDistrict(citizenId, districtId);
+            _uow.ExecuteInTransaction(() =>
+            {
+                _citizenRepo.UpdateCurrentDistrict(citizenId, districtId);
+            });
         }
 
         /// <summary>
@@ -57,25 +59,13 @@ namespace CommunityHub.Application.Core.UseCases
         /// </summary>
         public long Register(CitizenDto citizenDto)
         {
-            _uow.BeginTransaction();
-            try
+            return _uow.ExecuteInTransaction(() =>
             {
                 var citizen = _mapper.Map<Citizen>(citizenDto);
                 long citizenId = _citizenRepo.Insert(citizen);
 
-                _uow.Commit();
                 return citizenId;
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
-        }
-
-        public void Dispose()
-        {
-            _uow.Dispose();
+            });
         }
     }
 }

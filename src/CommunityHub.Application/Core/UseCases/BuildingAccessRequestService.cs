@@ -52,13 +52,12 @@ namespace CommunityHub.Application.Core.UseCases
 
         public void ApproveRequest(long requestId)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
 
-                if (!IsPending(request.Id))
+                if (!IsPending(request.Status))
                 {
                     throw new InvalidOperationException("Request is not pending.");
                 }
@@ -75,25 +74,17 @@ namespace CommunityHub.Application.Core.UseCases
                 _buildingMembershipService.AddResidentToBuilding(addResidentDto);
                 
                 _buildingAccessRequestRepo.Update(request);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         public void RejectRequest(long requestId, string reason)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
                     ?? throw new InvalidOperationException("Request not found.");
 
-                if (!IsPending(request.Id))
+            if (!IsPending(request.Status))
                 {
                     throw new InvalidOperationException("Request is not pending.");
                 }
@@ -101,48 +92,43 @@ namespace CommunityHub.Application.Core.UseCases
                 request.Reject(reason);
 
                 _buildingAccessRequestRepo.Update(request);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
-        }
-
-        public bool IsPending(long requestId)
-        {
-            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
-                ?? throw new InvalidOperationException("Request not found.");
-
-            return request.Status == BuildingAccessRequestStatus.Pending;
+            });
         }
 
         public void CreateRequest(long residentId, long buildingId, int apartmentNumber)
         {
+            _uow.ExecuteInTransaction(() =>
+            {
+                User resident = _userService.GetById(residentId)
+                    ?? throw new InvalidOperationException("Resident not found.");
 
-            User resident = _userService.GetById(residentId)
-                ?? throw new InvalidOperationException("Resident not found.");
+                Building building = _buildingService.GetById(buildingId)
+                    ?? throw new InvalidOperationException("Building not found.");
 
-            Building building = _buildingService.GetById(buildingId)
-                ?? throw new InvalidOperationException("Building not found.");
+                BuildingAccessRequest request = new(resident, building, apartmentNumber);
 
-            BuildingAccessRequest request = new(resident, building, apartmentNumber);
-
-            _buildingAccessRequestRepo.Insert(request);
-
+                _buildingAccessRequestRepo.Insert(request);
+            });
         }
 
         public void CancelRequest(long requestId)
         {
-            BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
-                ?? throw new InvalidOperationException("Request not found.");
+            _uow.ExecuteInTransaction(() =>
+            {
+                BuildingAccessRequest request = _buildingAccessRequestRepo.GetById(requestId)
+                    ?? throw new InvalidOperationException("Request not found.");
 
-            if (request.Status != BuildingAccessRequestStatus.Pending)
-                throw new InvalidOperationException("Only requests pending approval can be canceled.");
+                if (!IsPending(request.Status))
+                    throw new InvalidOperationException("Only requests pending approval can be canceled.");
 
-            _buildingAccessRequestRepo.Delete(requestId);
+                _buildingAccessRequestRepo.Delete(requestId);
+            });
+        }
+
+
+        private bool IsPending(BuildingAccessRequestStatus status)
+        {
+            return status == BuildingAccessRequestStatus.Pending;
         }
 
     }

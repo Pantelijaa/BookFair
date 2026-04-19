@@ -28,8 +28,7 @@ namespace CommunityHub.Application.Core.UseCases
 
         public void AddResidentToBuilding(AddResidentToBuildingDto dto)
         {
-            _uow.BeginTransaction();
-            try
+            _uow.ExecuteInTransaction(() =>
             {
                 int? floorNumber = _buildingService.GetApartmentFloorNumber(dto.BuildingId, dto.ApartmentNumber);
 
@@ -44,17 +43,11 @@ namespace CommunityHub.Application.Core.UseCases
 
                 var resident = new User(dto.ResidentId, string.Empty, string.Empty);
                 var building = new Building(dto.BuildingId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>());
-                
+
                 var membership = new BuildingMembership(resident, building, floorNumber.Value, dto.ApartmentNumber);
-                
+
                 _membershipRepo.Insert(membership);
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            });
         }
 
         public List<BuildingMembershipDto> GetResidentsInBuilding(long buildingId)
