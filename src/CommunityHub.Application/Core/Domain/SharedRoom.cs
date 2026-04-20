@@ -8,12 +8,13 @@
 
     public class SharedRoom
     {
-        public long Id { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public Floor Floor { get; set; }
-        public Building Building { get; set; }
-        public SharedRoomRentType RentType { get; set; }
+        public long Id { get; private set; }
+        public string Name { get; private set; }
+        public string Description { get; private set; }
+        public Floor Floor { get; private set; }
+        public Building Building { get; private set; }
+        public SharedRoomRentType RentType { get; private set; }
+        public List<SharedRoomBooking> Bookings { get; private set; }
 
         public SharedRoom(long id, string name, string description, Floor floor, Building building, SharedRoomRentType rentType)
         {
@@ -23,6 +24,7 @@
             Floor = floor;
             Building = building;
             RentType = rentType;
+            Bookings = new();
         }
 
         public SharedRoom(string name, string description, Floor floor, Building building, SharedRoomRentType rentType)
@@ -33,7 +35,7 @@
             Floor = floor;
             Building = building;
             RentType = rentType;
+            Bookings = new();
         }
-
     }
 }
