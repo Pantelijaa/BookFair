@@ -27,8 +27,7 @@ namespace CommunityHub.Application.Core.UseCases
             {
                 SharedRoom sharedRoom = _mapper.Map<SharedRoom>(dto);
 
-                // Wait, does Insert take managerId? If it does:
-                long newRoomId = _sharedRoomRepository.Insert(sharedRoom, managerId);
+                long newRoomId = _sharedRoomRepository.Insert(sharedRoom);
 
                 return newRoomId;
             });
