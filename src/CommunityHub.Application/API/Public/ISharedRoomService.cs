@@ -4,6 +4,6 @@ namespace CommunityHub.Application.API.Public
 {
     public interface ISharedRoomService
     {
-        void Register(RegisterSharedRoomDto dto, long managerId);
+        long Register(RegisterSharedRoomDto dto, long managerId);
     }
 }

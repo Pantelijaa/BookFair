@@ -9,17 +9,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     {
         public SharedRoomDbRepository(IUnitOfWork uow) : base(uow) { }
 
-        public void Insert(SharedRoom sharedRoom)
+        public long Insert(SharedRoom sharedRoom)
         {
             IDbCommand command = CreateCommand(@"
                 INSERT INTO shared_room (name, description, floor_id, building_id, rent_type)
-                VALUES (@name, @description, @floor_id, @building_id, @rent_type);");
+                VALUES (@name, @description, @floor_id, @building_id, @rent_type)
+                RETURNING id;");
             AddParameter(command, "@name", sharedRoom.Name);
             AddParameter(command, "@description", sharedRoom.Description);
             AddParameter(command, "@floor_id", sharedRoom.Floor.Id);
             AddParameter(command, "@building_id", sharedRoom.Building.Id);
             AddParameter(command, "@rent_type", sharedRoom.RentType.ToString());
-            command.ExecuteNonQuery();
+            object? result = command.ExecuteScalar();
+            if (result != null)
+            {
+                return Convert.ToInt64(result);
+            }
+            throw new Exception("Failed to insert Shared Room");
         }
     }
 }

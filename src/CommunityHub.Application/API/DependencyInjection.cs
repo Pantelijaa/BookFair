@@ -36,6 +36,7 @@ namespace CommunityHub.Application.API
             services.AddTransient<IDistrictMembershipService, DistrictMembershipService>();
             services.AddTransient<ICitizenService, CitizenService>();
             services.AddTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
+            services.AddTransient<ISharedRoomService, SharedRoomService>();
         }
 
         private static void RegisterRepositories(IServiceCollection services)
@@ -63,6 +64,7 @@ namespace CommunityHub.Application.API
             services.AddTransient<IForumRepository, ForumDbRepository>();
             services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
+            services.AddTransient<ISharedRoomRepository, SharedRoomDbRepository>();
         }
     }
 }

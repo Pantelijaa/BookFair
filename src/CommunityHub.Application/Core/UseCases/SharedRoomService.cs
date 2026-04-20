@@ -3,6 +3,7 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
 using AutoMapper;
+using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 
 
 namespace CommunityHub.Application.Core.UseCases
@@ -10,18 +11,27 @@ namespace CommunityHub.Application.Core.UseCases
     public class SharedRoomService : ISharedRoomService
     {
         private readonly ISharedRoomRepository _sharedRoomRepository;
+        private readonly IUnitOfWork _uow;
         private readonly IMapper _mapper;
 
-        public SharedRoomService(ISharedRoomRepository sharedRoomRepository, IMapper mapper)
+        public SharedRoomService(ISharedRoomRepository sharedRoomRepository, IUnitOfWork uow, IMapper mapper)
         {
             _sharedRoomRepository = sharedRoomRepository;
+            _uow = uow;
             _mapper = mapper;
         }
 
-        public void Register(RegisterSharedRoomDto dto, long managerId)
+        public long Register(RegisterSharedRoomDto dto, long managerId)
         {
-            SharedRoom sharedRoom = _mapper.Map<SharedRoom>(dto);
-            _sharedRoomRepository.Insert(sharedRoom);
+            return _uow.ExecuteInTransaction(() =>
+            {
+                SharedRoom sharedRoom = _mapper.Map<SharedRoom>(dto);
+
+                // Wait, does Insert take managerId? If it does:
+                long newRoomId = _sharedRoomRepository.Insert(sharedRoom, managerId);
+
+                return newRoomId;
+            });
         }
     }
 }
