@@ -1,4 +1,8 @@
-﻿using System;
+﻿using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Manager;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -10,9 +14,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using CommunityHub.Application.API.Public;
-using CommunityHub.Ui.ViewModels.Manager;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -21,28 +22,18 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     /// </summary>
     public partial class InspectBuildingsPage : Page
     {
-        private readonly IBuildingService _buildingService;
-        private readonly IBuildingMembershipService _membershipService;
+        private readonly InspectBuildingsViewModel _viewModel;
 
-        public InspectBuildingsPage()
+        public InspectBuildingsPage(InspectBuildingsViewModel viewModel)
         {
             InitializeComponent();
-            _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
-            _membershipService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
-            this.Loaded += InspectBuildingsPage_Loaded;
+            _viewModel = viewModel;
+            this.DataContext = _viewModel;
         }
 
-        private void InspectBuildingsPage_Loaded(object sender, RoutedEventArgs e)
+        public void InitializeData(long buildingId)
         {
-            if (this.DataContext != null)
-                return;
-
-            var parentWindow = (HomeWindow)Window.GetWindow(this);
-            if (parentWindow != null)
-            {
-                long managerId = parentWindow._userId;
-                this.DataContext = new InspectBuildingsViewModel(_buildingService, _membershipService, managerId);
-            }
+            _viewModel.SelectedBuilding = _viewModel.Buildings.FirstOrDefault(b => b.Id == buildingId) ?? _viewModel.Buildings.FirstOrDefault();
         }
     }
 }

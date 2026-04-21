@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Linq;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.Services.Interfaces;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
@@ -72,25 +73,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             ? $"{SelectedBuilding.Street} {SelectedBuilding.StreetNumber}, {SelectedBuilding.NeighborhoodName} · {SelectedBuilding.CityName}, {SelectedBuilding.CountryName}"
             : string.Empty;
 
-        public InspectBuildingsViewModel(IBuildingService buildingService, IBuildingMembershipService membershipService, long managerId, long? initialBuildingId = null)
+        public InspectBuildingsViewModel(IBuildingService buildingService, IBuildingMembershipService membershipService, ICurrentUserSession userSession)
         {
             _buildingService = buildingService;
             _membershipService = membershipService;
 
-            var buildingsList = _buildingService.GetAllByManagerId(managerId);
+            var buildingsList = _buildingService.GetAllByManagerId(userSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
-
-            if (Buildings.Any())
-            {
-                if (initialBuildingId.HasValue)
-                {
-                    SelectedBuilding = Buildings.FirstOrDefault(b => b.Id == initialBuildingId.Value) ?? Buildings.First();
-                }
-                else
-                {
-                    SelectedBuilding = Buildings.First();
-                }
-            }
         }
 
         private void LoadBuildingDetails(long buildingId)

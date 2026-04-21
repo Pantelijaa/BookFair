@@ -10,6 +10,7 @@ using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Ui.Views.Manager;
+using CommunityHub.Ui.Services.Interfaces;
 using System.Collections;
 using CommunityHub.Ui.Views.Manager.Pages;
 
@@ -49,15 +50,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
-        public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService)
+        public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService, ICurrentUserSession userSession)
         {
             if (DesignerProperties.GetIsInDesignMode(new DependencyObject())) return;
 
             _buildingAccessRequestService = buildingAccessRequestService;
+            _managerId = userSession.UserId;
 
-            HomeWindow parentWindow = System.Windows.Application.Current.Windows.OfType<HomeWindow>().FirstOrDefault() 
-                                      ?? throw new InvalidOperationException("HomeWindow is not currently open.");
-            _managerId = parentWindow._userId;
             List<BuildingAccessRequestDto> dtos = _buildingAccessRequestService.GetRequestsForManager(_managerId);
             IEnumerable<BuildingAccessRequestItemViewModel> viewModels = dtos.Select(dto => new BuildingAccessRequestItemViewModel(dto, this));
             

@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Ui.Views;
 using CommunityHub.Application.API;
 using Microsoft.Extensions.Logging;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.Services;
 
 namespace CommunityHub.Ui
 {
@@ -20,6 +22,10 @@ namespace CommunityHub.Ui
         private void RegisterModules(ServiceCollection services)
         {
             services.AddLogging();
+
+            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IWindowService, WindowService>();
+            services.AddSingleton<ICurrentUserSession, CurrentUserSession>();
 
             services.AddTransient<LogInForm>();
 
@@ -43,6 +49,7 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
             services.AddTransient<ViewModels.Manager.ManageAccessRequestsViewModel>();
             services.AddTransient<ViewModels.Manager.InspectBuildingsViewModel>();
+
         }
 
         private void RegisterResidentModules(ServiceCollection services)
@@ -79,7 +86,7 @@ namespace CommunityHub.Ui
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            var loginForm = ServiceProviderServiceExtensions.GetRequiredService<LogInForm>(ServiceProvider);
+            var loginForm = ServiceProvider.GetRequiredService<LogInForm>();
             loginForm.Show();
         }
     }

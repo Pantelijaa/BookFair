@@ -2,12 +2,14 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.Services.Interfaces;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
     public class HomePageViewModel : INotifyPropertyChanged
     {
         private readonly IBuildingService _buildingService;
+        private readonly ICurrentUserSession _userSession;
 
         private ObservableCollection<BuildingCardViewModel> _buildings;
         public ObservableCollection<BuildingCardViewModel> Buildings
@@ -20,10 +22,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
-        public HomePageViewModel(IBuildingService buildingService, long managerId)
+        public HomePageViewModel(IBuildingService buildingService, ICurrentUserSession userSession)
         {
             _buildingService = buildingService;
-            var dtos = buildingService.GetAllByManagerId(managerId);
+            _userSession = userSession;
+            var dtos = buildingService.GetAllByManagerId(_userSession.UserId);
             Buildings = new ObservableCollection<BuildingCardViewModel>();
 
             foreach (var dto in dtos)

@@ -1,3 +1,4 @@
+using CommunityHub.Ui.Services.Interfaces;
 using System;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,26 +7,21 @@ namespace CommunityHub.Ui.Views.Manager;
 
 public partial class HomeWindow : Window
 {
-    public readonly long _userId;
+    private readonly INavigationService _navigationService;
 
-    public HomeWindow(long userId)
+    public HomeWindow(INavigationService navigationService)
     {
         InitializeComponent();
-        _userId = userId;
-        
+        _navigationService = navigationService;
+        _navigationService.SetFrame(navframe);
         BottomBar.SelectedIndex = 0;
     }
 
     private void BottomBar_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var selected = BottomBar.SelectedItem as NavButton;
-        if (selected != null)
+        if (BottomBar.SelectedItem is NavButton selected)
         {
-            if (PageTitleTextBlock != null)
-            {
-                PageTitleTextBlock.Text = selected.Text;
-            }
-            navframe.Navigate(selected.NavigationLink);
+            _navigationService.NavigateTo(selected.TargetPageType);
         }
     }
 }

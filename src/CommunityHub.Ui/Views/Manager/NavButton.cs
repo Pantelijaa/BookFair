@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -40,13 +41,14 @@ namespace CommunityHub.Ui.Views.Manager
             DefaultStyleKeyProperty.OverrideMetadata(typeof(NavButton), new FrameworkPropertyMetadata(typeof(NavButton)));
         }
 
-        public Uri NavigationLink
+        // Change Uri to Type
+        public Type TargetPageType
         {
-            get { return (Uri)GetValue(NavigationLinkProperty); }
-            set { SetValue(NavigationLinkProperty, value); }
+            get { return (Type)GetValue(TargetPageTypeProperty); }
+            set { SetValue(TargetPageTypeProperty, value); }
         }
 
-        public static readonly DependencyProperty NavigationLinkProperty = DependencyProperty.Register(nameof(NavigationLink), typeof(Uri), typeof(NavButton), new PropertyMetadata(null));
+        public static readonly DependencyProperty TargetPageTypeProperty = DependencyProperty.Register(nameof(TargetPageType), typeof(Type), typeof(NavButton), new PropertyMetadata(null));
 
         public string Icon
         {

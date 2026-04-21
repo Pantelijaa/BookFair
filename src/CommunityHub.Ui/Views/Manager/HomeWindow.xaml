@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager"
+        xmlns:pages="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
         mc:Ignorable="d"
         Title="Upravljanje Zgradama" Height="750" Width="430"
         WindowStartupLocation="CenterScreen">
@@ -43,11 +44,11 @@
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
                 
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="Početna"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/ManageAccessRequestsPage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Requests.png" Text="Zahtevi"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="Skupštine"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="Oglasi"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Problems.png" Text="Problemi"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="Početna"/>
+                <local:NavButton TargetPageType="{x:Type pages:ManageAccessRequestsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Requests.png" Text="Zahtevi"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="Skupštine"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="Oglasi"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Problems.png" Text="Problemi"/>
             </ListBox>
         </Border>
     </Grid>
