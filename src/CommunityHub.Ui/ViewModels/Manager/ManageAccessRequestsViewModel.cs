@@ -1,17 +1,12 @@
-using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
-using Microsoft.Extensions.DependencyInjection;
-using CommunityHub.Ui.Views.Manager;
 using CommunityHub.Ui.Services.Interfaces;
-using System.Collections;
 using CommunityHub.Ui.Views.Manager.Pages;
 
 namespace CommunityHub.Ui.ViewModels.Manager

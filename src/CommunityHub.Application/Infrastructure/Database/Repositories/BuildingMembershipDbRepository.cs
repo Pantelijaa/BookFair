@@ -56,6 +56,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return count > 0;
         }
 
+        public int CountByBuildingId(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+            SELECT COUNT(*) FROM building_membership 
+            WHERE building_id = @buildingId");
+            AddParameter(command, "@buildingId", buildingId);
+            return Convert.ToInt32(command.ExecuteScalar());
+        }
+
         private BuildingMembership MapReaderToBuildingMembership(IDataReader reader)
         {
             long id = reader.GetInt64(0);

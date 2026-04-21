@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.Services.Interfaces;
 
@@ -9,6 +8,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
     public class HomePageViewModel : INotifyPropertyChanged
     {
         private readonly IBuildingService _buildingService;
+        private readonly IBuildingMembershipService _buildingMembershipService;
         private readonly ICurrentUserSession _userSession;
 
         private ObservableCollection<BuildingCardViewModel> _buildings;
@@ -22,15 +22,17 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
-        public HomePageViewModel(IBuildingService buildingService, ICurrentUserSession userSession)
+        public HomePageViewModel(IBuildingService buildingService, IBuildingMembershipService buildingMembershipService, ICurrentUserSession userSession)
         {
             _buildingService = buildingService;
+            _buildingMembershipService = buildingMembershipService;
             _userSession = userSession;
-            var dtos = buildingService.GetAllByManagerId(_userSession.UserId);
+            var dtos = _buildingService.GetAllByManagerId(_userSession.UserId);
             Buildings = new ObservableCollection<BuildingCardViewModel>();
 
             foreach (var dto in dtos)
             {
+                int residentsCount = _buildingMembershipService.GetResidentCount(dto.Id);
                 Buildings.Add(new BuildingCardViewModel
                 {
                     BuildingId = dto.Id,
@@ -38,7 +40,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                     NeighborhoodAndCity = $"{dto.NeighborhoodName}, {dto.CityName}",
                     TotalApartments = dto.TotalApartments,
                     Floors = dto.NumberOfFloors,
-                    TotalResidents = 0, // Placeholder
+                    TotalResidents = residentsCount,
                     RequestsCount = 0, // Placeholder
                     ProblemsCount = 0  // Placeholder
                 });

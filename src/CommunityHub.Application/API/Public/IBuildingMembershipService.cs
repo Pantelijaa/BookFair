@@ -11,5 +11,7 @@ namespace CommunityHub.Application.API.Public
         List<BuildingMembershipDto> GetResidentsInBuilding(long buildingId);
 
         bool IsApartmentOccupied(long buildingId, int apartmentNumber);
+
+        int GetResidentCount(long buildingId);
     }
 }
