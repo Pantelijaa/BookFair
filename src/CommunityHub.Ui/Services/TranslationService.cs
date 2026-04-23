@@ -8,11 +8,12 @@ namespace CommunityHub.Ui.Services
 {
     public class TranslationService : ITranslationService
     {
-        private static ITranslationService _instance;
-        public static ITranslationService Instance => _instance ??= App.ServiceProvider.GetRequiredService<ITranslationService>();
         public event PropertyChangedEventHandler PropertyChanged;
 
         public CultureInfo CurrentLanguage { get; private set; }
+
+        private readonly string[] _supportedLanguages = { "sr-RS", "en-US" };
+        private const string DefaultFallbackLanguage = "en-US";
 
         public string this[string key]
         {
@@ -25,9 +26,24 @@ namespace CommunityHub.Ui.Services
 
         public TranslationService()
         {
-            ChangeLanguage("sr-RS");
+            SetInitialLanguage();
         }
 
+        private void SetInitialLanguage()
+        {
+            string systemCultureName = CultureInfo.CurrentUICulture.Name;
+
+            string? targetLanguage = _supportedLanguages.FirstOrDefault(lang =>
+                lang.Equals(systemCultureName, StringComparison.OrdinalIgnoreCase) ||
+                lang.StartsWith(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase));
+
+            if (string.IsNullOrEmpty(targetLanguage))
+            {
+                targetLanguage = DefaultFallbackLanguage;
+            }
+
+            ChangeLanguage(targetLanguage);
+        }
         public void ChangeLanguage(string cultureCode)
         {
             CurrentLanguage = new CultureInfo(cultureCode);

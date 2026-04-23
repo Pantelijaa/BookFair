@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager"
         xmlns:pages="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
+        xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
         mc:Ignorable="d"
         Title="Upravljanje Zgradama" Height="750" Width="430"
         WindowStartupLocation="CenterScreen">
@@ -44,7 +45,7 @@
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
                 
-                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="Početna"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="{loc:Translate Home}"/>
                 <local:NavButton TargetPageType="{x:Type pages:ManageAccessRequestsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Requests.png" Text="Zahtevi"/>
                 <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="Skupštine"/>
                 <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="Oglasi"/>
