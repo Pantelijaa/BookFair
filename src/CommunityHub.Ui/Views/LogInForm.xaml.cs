@@ -72,6 +72,6 @@ public partial class LogInForm : Window
 
         _currentUserSession.Login(userId, fullName);
         _windowService.ShowWindow<Manager.HomeWindow>();
-        _windowService.CloseWindow(this);
+        _windowService.CloseWindow(App.Current.MainWindow);
     }
 }

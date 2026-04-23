@@ -20,7 +20,7 @@ namespace CommunityHub.Ui.Services
             window.Show();
         }
 
-        public void CloseWindow(Window window)
+        public void CloseWindow(Window? window)
         {
             window?.Close();
         }

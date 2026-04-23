@@ -69,7 +69,7 @@
             </Grid>
         </StackPanel>
 
-        <Button Grid.Row="3" Content="Odjava" Height="45" Width="120" HorizontalAlignment="Center" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="2" BorderBrush="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="16" Style="{StaticResource RoundedButtonStyle}" Margin="0,0,0,20"/>
+        <Button Grid.Row="3" Content="Odjava" Command="{Binding LogoutCommand}" Height="45" Width="120" HorizontalAlignment="Center" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="2" BorderBrush="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="16" Style="{StaticResource RoundedButtonStyle}" Margin="0,0,0,20"/>
 
         <Border Grid.Row="4" BorderBrush="{DynamicResource TextBrush}" BorderThickness="1" CornerRadius="15" Padding="15">
             <StackPanel>

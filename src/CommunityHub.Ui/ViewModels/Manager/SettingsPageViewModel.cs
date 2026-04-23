@@ -1,13 +1,16 @@
 using System.Windows.Input;
 using CommunityHub.Ui.Services.Interfaces;
-using CommunityHub.Ui.ViewModels.Base; 
+using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views;
+using CommunityHub.Ui.Views.Manager;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
     public class SettingsPageViewModel : ViewModelBase
     {
-        private readonly ICurrentUserSession _userSession;
+        private readonly ICurrentUserSession _currentUserSession;
         private readonly IThemeService _themeService;
+        private readonly IWindowService _windowService;
 
         private string _managerName;
         public string ManagerName
@@ -18,16 +21,33 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ICommand SetLightThemeCommand { get; }
         public ICommand SetDarkThemeCommand { get; }
+        public ICommand LogoutCommand { get; }
 
-        public SettingsPageViewModel(ICurrentUserSession userSession , IThemeService themeService)
+        public SettingsPageViewModel(ICurrentUserSession currentUserSession , IThemeService themeService, IWindowService windowService)
         {
-            _userSession = userSession;
+            _currentUserSession = currentUserSession;
             _themeService = themeService;
+            _windowService = windowService;
 
-            ManagerName = _userSession.FullName;
+            ManagerName = _currentUserSession.FullName;
 
             SetLightThemeCommand = new RelayCommand(_ => _themeService.SetTheme("Light"));
             SetDarkThemeCommand = new RelayCommand(_ => _themeService.SetTheme("Dark"));
+            LogoutCommand = new RelayCommand(_ => LogoutUser());
+        }
+
+        private void LogoutUser()
+        {
+            _currentUserSession.Logout();
+
+            HomeWindow? currentWindow = System.Windows.Application.Current.Windows.OfType<HomeWindow>().FirstOrDefault();
+
+            _windowService.ShowWindow<LogInForm>();
+
+            if (currentWindow != null)
+            {
+                _windowService.CloseWindow(currentWindow);
+            }
         }
     }
 }

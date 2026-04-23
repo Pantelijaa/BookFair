@@ -88,8 +88,9 @@ namespace CommunityHub.Ui
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            var loginForm = ServiceProvider.GetRequiredService<LogInForm>();
-            loginForm.Show();
+
+            MainWindow = ServiceProvider.GetRequiredService<LogInForm>();
+            MainWindow.Show();
         }
     }
 }
