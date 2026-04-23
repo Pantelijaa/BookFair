@@ -24,4 +24,9 @@ public partial class HomeWindow : Window
             _navigationService.NavigateTo(selected.TargetPageType);
         }
     }
+
+    private void SettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(typeof(Pages.SettingsPage));
+    }
 }

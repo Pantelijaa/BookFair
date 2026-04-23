@@ -26,6 +26,7 @@ namespace CommunityHub.Ui
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IWindowService, WindowService>();
             services.AddSingleton<ICurrentUserSession, CurrentUserSession>();
+            services.AddSingleton<IThemeService, ThemeService>();
 
             services.AddTransient<LogInForm>();
 
@@ -44,12 +45,13 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
             services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
             services.AddTransient<Views.Manager.Pages.InspectBuildingsPage>();
+            services.AddTransient<Views.Manager.Pages.SettingsPage>();
 
             services.AddTransient<ViewModels.Manager.HomePageViewModel>();
             services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
             services.AddTransient<ViewModels.Manager.ManageAccessRequestsViewModel>();
             services.AddTransient<ViewModels.Manager.InspectBuildingsViewModel>();
-
+            services.AddTransient<ViewModels.Manager.SettingsPageViewModel>();
         }
 
         private void RegisterResidentModules(ServiceCollection services)

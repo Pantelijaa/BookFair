@@ -67,7 +67,10 @@ public partial class LogInForm : Window
 
     private void OpenManagerWindow(long userId)
     {
-        _currentUserSession.Login(userId);
+        var userDto = _userService.GetById(userId);
+        string fullName = userDto != null ? $"{userDto.Name} {userDto.Surname}" : "Unknown User";
+
+        _currentUserSession.Login(userId, fullName);
         _windowService.ShowWindow<Manager.HomeWindow>();
         _windowService.CloseWindow(this);
     }

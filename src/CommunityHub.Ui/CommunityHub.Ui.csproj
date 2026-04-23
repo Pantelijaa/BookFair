@@ -15,6 +15,7 @@
     <None Remove="Images\BuildingManager\Problems.png" />
     <None Remove="Images\BuildingManager\Requests.png" />
     <None Remove="Images\BuildingManager\Settings.png" />
+    <None Remove="Images\BuildingManager\User.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,6 +25,7 @@
     <Resource Include="Images\BuildingManager\Problems.png" />
     <Resource Include="Images\BuildingManager\Requests.png" />
     <Resource Include="Images\BuildingManager\Settings.png" />
+    <Resource Include="Images\BuildingManager\User.png" />
   </ItemGroup>
 
   <ItemGroup>
