@@ -10,7 +10,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         private readonly ICurrentUserSession _currentUserSession;
         private readonly IThemeService _themeService;
+        private readonly ITranslationService _translationService;
         private readonly IWindowService _windowService;
+
 
         private string _managerName;
         public string ManagerName
@@ -19,18 +21,23 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set => SetProperty(ref _managerName, value);
         }
 
+        public ICommand SerbianLanguageCommand { get; }
+        public ICommand EnglishLanguageCommand { get; }
         public ICommand SetLightThemeCommand { get; }
         public ICommand SetDarkThemeCommand { get; }
         public ICommand LogoutCommand { get; }
 
-        public SettingsPageViewModel(ICurrentUserSession currentUserSession , IThemeService themeService, IWindowService windowService)
+        public SettingsPageViewModel(ICurrentUserSession currentUserSession , IThemeService themeService, ITranslationService translationService, IWindowService windowService)
         {
             _currentUserSession = currentUserSession;
             _themeService = themeService;
+            _translationService = translationService;
             _windowService = windowService;
 
             ManagerName = _currentUserSession.FullName;
 
+            SerbianLanguageCommand = new RelayCommand(_ => _translationService.ChangeLanguage("sr-RS"));
+            EnglishLanguageCommand = new RelayCommand(_ => _translationService.ChangeLanguage("en-US"));
             SetLightThemeCommand = new RelayCommand(_ => _themeService.SetTheme("Light"));
             SetDarkThemeCommand = new RelayCommand(_ => _themeService.SetTheme("Dark"));
             LogoutCommand = new RelayCommand(_ => LogoutUser());

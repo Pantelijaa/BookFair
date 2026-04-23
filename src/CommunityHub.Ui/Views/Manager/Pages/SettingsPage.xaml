@@ -2,7 +2,8 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	  xmlns:services="clr-namespace:CommunityHub.Ui.Services"
       mc:Ignorable="d" 
       d:DesignHeight="750" d:DesignWidth="430"
       Title="Podešavanja">
@@ -50,8 +51,8 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0" Content="RS Srpski" Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
-                <Button Grid.Column="2" Content="GB English" Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
+                <Button Grid.Column="0" Content="RS Srpski" Command="{Binding SerbianLanguageCommand}"  Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
+                <Button Grid.Column="2" Content="GB English" Command="{Binding EnglishLanguageCommand}"  Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
             </Grid>
         </StackPanel>
 
@@ -69,7 +70,7 @@
             </Grid>
         </StackPanel>
 
-        <Button Grid.Row="3" Content="Odjava" Command="{Binding LogoutCommand}" Height="45" Width="120" HorizontalAlignment="Center" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="2" BorderBrush="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="16" Style="{StaticResource RoundedButtonStyle}" Margin="0,0,0,20"/>
+        <Button Grid.Row="3" Content="{Binding Source={x:Static services:TranslationService.Instance}, Path=[Logout]}" Command="{Binding LogoutCommand}" Height="45" Width="120" HorizontalAlignment="Center" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="2" BorderBrush="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="16" Style="{StaticResource RoundedButtonStyle}" Margin="0,0,0,20"/>
 
         <Border Grid.Row="4" BorderBrush="{DynamicResource TextBrush}" BorderThickness="1" CornerRadius="15" Padding="15">
             <StackPanel>

@@ -27,6 +27,7 @@ namespace CommunityHub.Ui
             services.AddSingleton<IWindowService, WindowService>();
             services.AddSingleton<ICurrentUserSession, CurrentUserSession>();
             services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<ITranslationService, TranslationService>();
 
             services.AddTransient<LogInForm>();
 
