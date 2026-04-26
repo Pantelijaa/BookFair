@@ -117,10 +117,91 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Ads" xml:space="preserve">
+    <value>Ads</value>
+  </data>
+  <data name="BuldingCardApartments" xml:space="preserve">
+    <value> apartments</value>
+  </data>
+  <data name="BuldingCardFloors" xml:space="preserve">
+    <value> floors</value>
+  </data>
+  <data name="BuldingCardProblems" xml:space="preserve">
+    <value> problems</value>
+  </data>
+  <data name="BuldingCardRequests" xml:space="preserve">
+    <value> requests</value>
+  </data>
+  <data name="BuldingCardResidents" xml:space="preserve">
+    <value> residents</value>
+  </data>
   <data name="Home" xml:space="preserve">
     <value>Home</value>
   </data>
+  <data name="InspectBuildingsPageInformations" xml:space="preserve">
+    <value>Informations</value>
+  </data>
+  <data name="InspectBuildingsPageViewedBuilding" xml:space="preserve">
+    <value>Viewed Building</value>
+  </data>
+  <data name="InspectBuildingsPageRequests" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="InspectBuildingsPageResidents" xml:space="preserve">
+    <value>Residents</value>
+  </data>
+  <data name="InspectBuildingsPageRooms" xml:space="preserve">
+    <value>Rooms</value>
+  </data>
   <data name="Logout" xml:space="preserve">
     <value>Logout</value>
+  </data>
+  <data name="Meetings" xml:space="preserve">
+    <value>Meetings</value>
+  </data>
+  <data name="MyBuildings" xml:space="preserve">
+    <value>My Buildings</value>
+  </data>
+  <data name="Problems" xml:space="preserve">
+    <value>Problems</value>
+  </data>
+  <data name="RegisterNewBuilding" xml:space="preserve">
+    <value>+ Register new building</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="InspectBuildingsPageFloors" xml:space="preserve">
+    <value>Floors</value>
+  </data>
+  <data name="InspectBuildingsPageTotalApartments" xml:space="preserve">
+    <value>Total Apartments</value>
+  </data>
+  <data name="InspectBuildingsPageOccupiedApartments" xml:space="preserve">
+    <value>Occupied Apartments</value>
+  </data>
+  <data name="InspectBuildingsPageSharedRooms" xml:space="preserve">
+    <value>Shared Rooms</value>
+  </data>
+  <data name="InspectBuildingsPageApartmentDistribution" xml:space="preserve">
+    <value>Apartments on Floors</value>
+  </data>
+  <data name="InspectBuildingsPageFloor" xml:space="preserve">
+    <value>floor</value>
+  </data>
+  <data name="InspectBuildingsPageGallery" xml:space="preserve">
+    <value>Gallery</value>
+  </data>
+  <data name="InspectBuildingsPageOccupiedApartment" xml:space="preserve">
+    <value>Occupied apartment</value>
+  </data>
+  <data name="InspectBuildingsPageAvailableApartment" xml:space="preserve">
+    <value>Available apartment</value>
+  </data>
+  <data name="InspectBuildingsPageApartment" xml:space="preserve">
+    <value>apartment</value>
+  </data>
+  <data name="InspectBuildingsPageResidentSince" xml:space="preserve">
+    <value>Resident since:</value>
   </data>
 </root>

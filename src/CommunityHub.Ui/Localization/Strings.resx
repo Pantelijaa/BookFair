@@ -117,10 +117,91 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Ads" xml:space="preserve">
+    <value>Oglasi</value>
+  </data>
+  <data name="BuldingCardApartments" xml:space="preserve">
+    <value> stanova</value>
+  </data>
+  <data name="BuldingCardFloors" xml:space="preserve">
+    <value> sprata</value>
+  </data>
+  <data name="BuldingCardProblems" xml:space="preserve">
+    <value> problema</value>
+  </data>
+  <data name="BuldingCardRequests" xml:space="preserve">
+    <value> zahteva</value>
+  </data>
+  <data name="BuldingCardResidents" xml:space="preserve">
+    <value> stanara</value>
+  </data>
   <data name="Home" xml:space="preserve">
     <value>Početna</value>
   </data>
+  <data name="InspectBuildingsPageInformations" xml:space="preserve">
+    <value>Informacije</value>
+  </data>
+  <data name="InspectBuildingsPageViewedBuilding" xml:space="preserve">
+    <value>PREGLEDANA ZGRADA</value>
+  </data>
+  <data name="InspectBuildingsPageRequests" xml:space="preserve">
+    <value>Zahtevi</value>
+  </data>
+  <data name="InspectBuildingsPageResidents" xml:space="preserve">
+    <value>Stranari</value>
+  </data>
+  <data name="InspectBuildingsPageRooms" xml:space="preserve">
+    <value>Prostorije</value>
+  </data>
   <data name="Logout" xml:space="preserve">
     <value>Odjava</value>
+  </data>
+  <data name="Meetings" xml:space="preserve">
+    <value>Skupštine</value>
+  </data>
+  <data name="MyBuildings" xml:space="preserve">
+    <value>MOJE ZGRADE</value>
+  </data>
+  <data name="Problems" xml:space="preserve">
+    <value>Problemi</value>
+  </data>
+  <data name="RegisterNewBuilding" xml:space="preserve">
+    <value>+ Registruj novu zgradu</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>Zahtevi</value>
+  </data>
+  <data name="InspectBuildingsPageFloors" xml:space="preserve">
+    <value>Spratova</value>
+  </data>
+  <data name="InspectBuildingsPageTotalApartments" xml:space="preserve">
+    <value>Ukupno Stanova</value>
+  </data>
+  <data name="InspectBuildingsPageOccupiedApartments" xml:space="preserve">
+    <value>Zauzetih stanova</value>
+  </data>
+  <data name="InspectBuildingsPageSharedRooms" xml:space="preserve">
+    <value>Zajedničkih Prostorija</value>
+  </data>
+  <data name="InspectBuildingsPageApartmentDistribution" xml:space="preserve">
+    <value>RASPORED STANOVA PO SPRATOVIM</value>
+  </data>
+  <data name="InspectBuildingsPageFloor" xml:space="preserve">
+    <value>sprat</value>
+  </data>
+  <data name="InspectBuildingsPageGallery" xml:space="preserve">
+    <value>Galerija</value>
+  </data>
+  <data name="InspectBuildingsPageOccupiedApartment" xml:space="preserve">
+    <value>Zauzet stan</value>
+  </data>
+  <data name="InspectBuildingsPageAvailableApartment" xml:space="preserve">
+    <value>Slobodan stan</value>
+  </data>
+  <data name="InspectBuildingsPageApartment" xml:space="preserve">
+    <value>stan</value>
+  </data>
+  <data name="InspectBuildingsPageResidentSince" xml:space="preserve">
+    <value>Stanar od:</value>
   </data>
 </root>

@@ -61,6 +61,60 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Oglasi.
+        /// </summary>
+        public static string Ads {
+            get {
+                return ResourceManager.GetString("Ads", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  stanova.
+        /// </summary>
+        public static string BuldingCardApartments {
+            get {
+                return ResourceManager.GetString("BuldingCardApartments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  sprata.
+        /// </summary>
+        public static string BuldingCardFloors {
+            get {
+                return ResourceManager.GetString("BuldingCardFloors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  problema.
+        /// </summary>
+        public static string BuldingCardProblems {
+            get {
+                return ResourceManager.GetString("BuldingCardProblems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  zahteva.
+        /// </summary>
+        public static string BuldingCardRequests {
+            get {
+                return ResourceManager.GetString("BuldingCardRequests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to  stanara.
+        /// </summary>
+        public static string BuldingCardResidents {
+            get {
+                return ResourceManager.GetString("BuldingCardResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Početna.
         /// </summary>
         public static string Home {
@@ -70,11 +124,200 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to stan.
+        /// </summary>
+        public static string InspectBuildingsPageApartment {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageApartment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to RASPORED STANOVA PO SPRATOVIM.
+        /// </summary>
+        public static string InspectBuildingsPageApartmentDistribution {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageApartmentDistribution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slobodan stan.
+        /// </summary>
+        public static string InspectBuildingsPageAvailableApartment {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageAvailableApartment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to sprat.
+        /// </summary>
+        public static string InspectBuildingsPageFloor {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageFloor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spratova.
+        /// </summary>
+        public static string InspectBuildingsPageFloors {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageFloors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Galerija.
+        /// </summary>
+        public static string InspectBuildingsPageGallery {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageGallery", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Informacije.
+        /// </summary>
+        public static string InspectBuildingsPageInformations {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageInformations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zauzet stan.
+        /// </summary>
+        public static string InspectBuildingsPageOccupiedApartment {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageOccupiedApartment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zauzetih stanova.
+        /// </summary>
+        public static string InspectBuildingsPageOccupiedApartments {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageOccupiedApartments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zahtevi.
+        /// </summary>
+        public static string InspectBuildingsPageRequests {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageRequests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stranari.
+        /// </summary>
+        public static string InspectBuildingsPageResidents {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageResidents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stanar od:.
+        /// </summary>
+        public static string InspectBuildingsPageResidentSince {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageResidentSince", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prostorije.
+        /// </summary>
+        public static string InspectBuildingsPageRooms {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageRooms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zajedničkih Prostorija.
+        /// </summary>
+        public static string InspectBuildingsPageSharedRooms {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageSharedRooms", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ukupno Stanova.
+        /// </summary>
+        public static string InspectBuildingsPageTotalApartments {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageTotalApartments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PREGLEDANA ZGRADA.
+        /// </summary>
+        public static string InspectBuildingsPageViewedBuilding {
+            get {
+                return ResourceManager.GetString("InspectBuildingsPageViewedBuilding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Odjava.
         /// </summary>
         public static string Logout {
             get {
                 return ResourceManager.GetString("Logout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skupštine.
+        /// </summary>
+        public static string Meetings {
+            get {
+                return ResourceManager.GetString("Meetings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MOJE ZGRADE.
+        /// </summary>
+        public static string MyBuildings {
+            get {
+                return ResourceManager.GetString("MyBuildings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Problemi.
+        /// </summary>
+        public static string Problems {
+            get {
+                return ResourceManager.GetString("Problems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to + Registruj novu zgradu.
+        /// </summary>
+        public static string RegisterNewBuilding {
+            get {
+                return ResourceManager.GetString("RegisterNewBuilding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zahtevi.
+        /// </summary>
+        public static string Requests {
+            get {
+                return ResourceManager.GetString("Requests", resourceCulture);
             }
         }
     }
