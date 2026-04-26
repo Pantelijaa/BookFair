@@ -30,14 +30,16 @@ namespace CommunityHub.Application.Core.UseCases
             _buildingService = buildingService;
         }
 
-        public List<BuildingAccessRequestDto> GetRequestsForManager(long managerId)
+        public List<BuildingAccessRequestDto> GetRequestsForManager(long managerId, BuildingAccessRequestQueryDto queryDto)
         {
             if (!_userService.IsManager(managerId))
             {
                 throw new UnauthorizedAccessException("User is not a Building Manager.");
             }
 
-            return _mapper.Map<List<BuildingAccessRequestDto>>(_buildingAccessRequestRepo.GetAllByManagerId(managerId));
+            BuildingAccessRequestQuery query = _mapper.Map<BuildingAccessRequestQuery>(queryDto);
+
+            return _mapper.Map<List<BuildingAccessRequestDto>>(_buildingAccessRequestRepo.GetAllByManagerId(managerId, query));
         }
 
         public List<BuildingAccessRequestDto> GetRequestsForResident(long residentId)
