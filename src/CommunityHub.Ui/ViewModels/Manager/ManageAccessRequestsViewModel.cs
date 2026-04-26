@@ -46,8 +46,6 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService, ICurrentUserSession userSession)
         {
-            if (DesignerProperties.GetIsInDesignMode(new DependencyObject())) return;
-
             _buildingAccessRequestService = buildingAccessRequestService;
             _managerId = userSession.UserId;
 

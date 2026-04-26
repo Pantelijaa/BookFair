@@ -56,9 +56,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<BuildingAccessRequest> GetAllByManagerId(long managerId, BuildingAccessRequestQuery query)
         {
             string sortOrder = query.SortAscending ? "ASC" : "DESC";
-            string filterCondition = string.IsNullOrEmpty(query.StatusFilter) || query.StatusFilter == "All" 
-                ? "" 
-                : " AND bar.status = @statusFilter::access_request_status";
+            string filterCondition = string.IsNullOrEmpty(query.StatusFilter) || query.StatusFilter == "All" ? "" : " AND bar.status = @statusFilter::access_request_status";
 
             IDbCommand command = CreateCommand($@"
                 SELECT 
@@ -81,9 +79,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@ManagerId", managerId);
             if (!string.IsNullOrEmpty(query.StatusFilter) && query.StatusFilter != "All")
-            {
                 AddParameter(command, "@statusFilter", query.StatusFilter.ToLowerInvariant());
-            }
 
             return ReadList(command, MapReaderToBuildingAccessRequest);
         }

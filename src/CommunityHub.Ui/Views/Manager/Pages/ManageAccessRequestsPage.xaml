@@ -17,17 +17,17 @@
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,10,10,5">
             <TextBlock Text="Filter by:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
-            <ComboBox x:Name="FilterComboBox" Width="100" Margin="0,0,20,0" SelectedValue="{Binding SelectedFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content">
-                <ComboBoxItem Content="All"/>
-                <ComboBoxItem Content="Pending"/>
-                <ComboBoxItem Content="Approved"/>
-                <ComboBoxItem Content="Rejected"/>
+            <ComboBox x:Name="FilterComboBox" Width="100" Margin="0,0,20,0" SelectedValue="{Binding SelectedFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag">
+                <ComboBoxItem Content="All" Tag="All"/>
+                <ComboBoxItem Content="Pending" Tag="Pending"/>
+                <ComboBoxItem Content="Approved" Tag="Approved"/>
+                <ComboBoxItem Content="Rejected" Tag="Rejected"/>
             </ComboBox>
 
             <TextBlock Text="Sort by:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
-            <ComboBox x:Name="SortComboBox" Width="120" SelectedValue="{Binding SelectedSort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Content">
-                <ComboBoxItem Content="Newest First"/>
-                <ComboBoxItem Content="Oldest First"/>
+            <ComboBox x:Name="SortComboBox" Width="120" SelectedValue="{Binding SelectedSort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" SelectedValuePath="Tag">
+                <ComboBoxItem Content="Newest First" Tag="Newest First"/>
+                <ComboBoxItem Content="Oldest First" Tag="Oldest First"/>
             </ComboBox>
         </StackPanel>
 
