@@ -21,7 +21,7 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
-        public long Register(RegisterSharedRoomDto dto, long managerId)
+        public long Register(RegisterSharedRoomDto dto)
         {
             return _uow.ExecuteInTransaction(() =>
             {
