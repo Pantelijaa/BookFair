@@ -10,7 +10,7 @@ namespace CommunityHub.Application.Infrastructure
         public static IServiceCollection ConfigureInfrastructure(this IServiceCollection services)
         {
             // Unit of Work
-            services.AddTransient<IUnitOfWork, BaseUnitOfWork>();
+            services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
 
             // Repositories
             services.AddTransient<IUserRepository, UserDbRepository>();
