@@ -204,4 +204,7 @@
   <data name="InspectBuildingsPageResidentSince" xml:space="preserve">
     <value>Stanar od:</value>
   </data>
+  <data name="AddSharedRoomButton" xml:space="preserve">
+    <value>+ Dodaj zajedničku prostoriju</value>
+  </data>
 </root>

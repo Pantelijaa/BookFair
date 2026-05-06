@@ -10,6 +10,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         private readonly IBuildingService _buildingService;
         private readonly IBuildingMembershipService _membershipService;
+        private readonly ISharedRoomService _sharedRoomService;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -54,6 +55,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { _floorsDisplay = value; OnPropertyChanged(nameof(FloorsDisplay)); }
         }
 
+        private ObservableCollection<SharedRoomDto> _sharedRooms;
+        public ObservableCollection<SharedRoomDto> SharedRooms
+        {
+            get => _sharedRooms;
+            set { _sharedRooms = value; OnPropertyChanged(nameof(SharedRooms)); }
+        }
+
         private int _totalApartmentsCount;
         public int TotalApartmentsCount
         {
@@ -72,10 +80,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
             ? $"{SelectedBuilding.Street} {SelectedBuilding.StreetNumber}, {SelectedBuilding.NeighborhoodName} · {SelectedBuilding.CityName}, {SelectedBuilding.CountryName}"
             : string.Empty;
 
-        public InspectBuildingsViewModel(IBuildingService buildingService, IBuildingMembershipService membershipService, ICurrentUserSession userSession)
+        public InspectBuildingsViewModel(IBuildingService buildingService, IBuildingMembershipService membershipService,ISharedRoomService sharedRoomService, ICurrentUserSession userSession)
         {
             _buildingService = buildingService;
             _membershipService = membershipService;
+            _sharedRoomService = sharedRoomService;
 
             var buildingsList = _buildingService.GetAllByManagerId(userSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
@@ -87,6 +96,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             var residents = _membershipService.GetResidentsInBuilding(buildingId);
             Memberships = new ObservableCollection<BuildingMembershipDto>(residents);
+
+            var sharedRooms = _sharedRoomService.GetAllInBuilding(buildingId);
+            SharedRooms = new ObservableCollection<SharedRoomDto>(sharedRooms);
 
             var floors = _buildingService.GetAllFloorsInBuilding(buildingId);
 

@@ -204,4 +204,7 @@
   <data name="InspectBuildingsPageResidentSince" xml:space="preserve">
     <value>Resident since:</value>
   </data>
+  <data name="AddSharedRoomButton" xml:space="preserve">
+    <value>+ Add shared room</value>
+  </data>
 </root>

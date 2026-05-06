@@ -61,6 +61,15 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to + Dodaj zajedničku prostoriju.
+        /// </summary>
+        public static string AddSharedRoomButton {
+            get {
+                return ResourceManager.GetString("AddSharedRoomButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Oglasi.
         /// </summary>
         public static string Ads {
