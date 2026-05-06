@@ -27,5 +27,11 @@ namespace CommunityHub.Application.Core.UseCases
 
             return newRoomId;
         }
+
+        public List<SharedRoomDto> GetAllInBuilding(long buildingId)
+        {
+            List<SharedRoom> sharedRooms = _sharedRoomRepository.GetAllByBuildingId(buildingId);
+            return _mapper.Map<List<SharedRoomDto>>(sharedRooms);
+        }
     }
 }

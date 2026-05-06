@@ -1,8 +1,6 @@
 using AutoMapper;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.Core.Domain;
-using System;
-using System.Collections.Generic;
 
 namespace CommunityHub.Application.Core.Mappers
 {
@@ -18,6 +16,14 @@ namespace CommunityHub.Application.Core.Mappers
                     new Building(src.BuildingId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>()),
                     Enum.Parse<SharedRoomRentType>(src.RentType)
                 ));
+
+            CreateMap<SharedRoom, SharedRoomDto>()
+                .ForMember(dest => dest.RentType, opt => opt.MapFrom(src => src.RentType.ToString()))
+                .ForMember(dest => dest.Bookings, opt => opt.MapFrom(src => src.Bookings));
+
+            CreateMap<SharedRoomBooking, SharedRoomBookingDto>()
+                .ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate.ToString("yyyy-MM-dd")))
+                .ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToString("yyyy-MM-dd")));
         }
     }
 }

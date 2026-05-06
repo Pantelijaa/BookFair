@@ -16,7 +16,7 @@
         public SharedRoomRentType RentType { get; private set; }
         public List<SharedRoomBooking> Bookings { get; private set; }
 
-        public SharedRoom(long id, string name, string description, Floor floor, Building building, SharedRoomRentType rentType)
+        public SharedRoom(long id, string name, string description, Floor floor, Building building, SharedRoomRentType rentType, List<SharedRoomBooking> bookings)
         {
             Id = id;
             Name = name;
@@ -24,7 +24,7 @@
             Floor = floor;
             Building = building;
             RentType = rentType;
-            Bookings = new();
+            Bookings = bookings;
         }
 
         public SharedRoom(string name, string description, Floor floor, Building building, SharedRoomRentType rentType)
@@ -36,6 +36,11 @@
             Building = building;
             RentType = rentType;
             Bookings = new();
+        }
+
+        public void AddBooking(SharedRoomBooking booking)
+        {
+            Bookings.Add(booking);
         }
     }
 }
