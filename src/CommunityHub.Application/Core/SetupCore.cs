@@ -31,6 +31,7 @@ namespace CommunityHub.Application.Core
             services.AddProxiedTransient<IDistrictMembershipService, DistrictMembershipService>();
             services.AddProxiedTransient<ICitizenService, CitizenService>();
             services.AddProxiedTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
+            services.AddProxiedTransient<ISharedRoomService, SharedRoomService>();
 
             return services;
         }
