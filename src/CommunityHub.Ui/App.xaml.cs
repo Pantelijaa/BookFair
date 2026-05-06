@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Ui.Views;
 using CommunityHub.Application.API;
 using Microsoft.Extensions.Logging;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.Services;
 
 namespace CommunityHub.Ui
 {
@@ -21,6 +23,12 @@ namespace CommunityHub.Ui
         {
             services.AddLogging();
 
+            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IWindowService, WindowService>();
+            services.AddSingleton<ICurrentUserSession, CurrentUserSession>();
+            services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<ITranslationService, TranslationService>();
+
             services.AddTransient<LogInForm>();
 
             RegisterManagerModules(services);
@@ -38,11 +46,13 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.AddBuildingPage>();
             services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
             services.AddTransient<Views.Manager.Pages.InspectBuildingsPage>();
+            services.AddTransient<Views.Manager.Pages.SettingsPage>();
 
             services.AddTransient<ViewModels.Manager.HomePageViewModel>();
             services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
             services.AddTransient<ViewModels.Manager.ManageAccessRequestsViewModel>();
             services.AddTransient<ViewModels.Manager.InspectBuildingsViewModel>();
+            services.AddTransient<ViewModels.Manager.SettingsPageViewModel>();
         }
 
         private void RegisterResidentModules(ServiceCollection services)
@@ -79,8 +89,9 @@ namespace CommunityHub.Ui
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            var loginForm = ServiceProviderServiceExtensions.GetRequiredService<LogInForm>(ServiceProvider);
-            loginForm.Show();
+
+            MainWindow = ServiceProvider.GetRequiredService<LogInForm>();
+            MainWindow.Show();
         }
     }
 }

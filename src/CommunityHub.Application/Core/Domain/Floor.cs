@@ -7,6 +7,14 @@ namespace CommunityHub.Application.Core.Domain
         public int Number { get; private set; }
         public List<Apartment> Apartments { get; private set; }
 
+        public Floor(long id, int number)
+        {
+            Id = id;
+            Number = number;
+            Building = null!;
+            Apartments = null!;
+        }
+
         public Floor(int number, List<Apartment> apartments) 
         {
             Id = 0;

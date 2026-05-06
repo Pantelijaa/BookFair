@@ -36,6 +36,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IForumRepository, ForumDbRepository>();
             services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
+            services.AddTransient<ISharedRoomRepository, SharedRoomDbRepository>();
 
             return services;
         }

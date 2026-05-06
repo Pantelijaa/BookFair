@@ -54,5 +54,10 @@ namespace CommunityHub.Application.Core.UseCases
         {
             return _membershipRepo.IsApartmentOccupied(buildingId, apartmentNumber);
         }
+
+        public int GetResidentCount(long buildingId)
+        {
+            return _membershipRepo.CountByBuildingId(buildingId);
+        }
     }
 }

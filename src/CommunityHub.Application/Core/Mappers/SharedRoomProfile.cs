@@ -1,0 +1,29 @@
+using AutoMapper;
+using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.Core.Domain;
+
+namespace CommunityHub.Application.Core.Mappers
+{
+    public class SharedRoomProfile : Profile
+    {
+        public SharedRoomProfile()
+        {
+            CreateMap<RegisterSharedRoomDto, SharedRoom>()
+                .ConstructUsing((src, context) => new SharedRoom(
+                    src.Name,
+                    src.Description,
+                    new Floor(src.FloorNumber, new List<Apartment>()),
+                    new Building(src.BuildingId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>()),
+                    Enum.Parse<SharedRoomRentType>(src.RentType)
+                ));
+
+            CreateMap<SharedRoom, SharedRoomDto>()
+                .ForMember(dest => dest.RentType, opt => opt.MapFrom(src => src.RentType.ToString()))
+                .ForMember(dest => dest.Bookings, opt => opt.MapFrom(src => src.Bookings));
+
+            CreateMap<SharedRoomBooking, SharedRoomBookingDto>()
+                .ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate.ToString("yyyy-MM-dd")))
+                .ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToString("yyyy-MM-dd")));
+        }
+    }
+}
