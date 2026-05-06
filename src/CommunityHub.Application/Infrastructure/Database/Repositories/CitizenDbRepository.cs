@@ -1,10 +1,7 @@
 using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Core.UseCases;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Connections;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {

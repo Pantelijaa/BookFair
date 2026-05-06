@@ -4,7 +4,7 @@ using System.Data;
 using System.Diagnostics.Metrics;
 using System.Text.Json;
 
-namespace CommunityHub.Application.Infrastructure.Connections
+namespace CommunityHub.Application.Infrastructure.Session
 {
     public class PostgresSession : IDbSession
     {
