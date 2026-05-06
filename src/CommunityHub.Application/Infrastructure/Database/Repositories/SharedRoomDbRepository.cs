@@ -74,7 +74,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return new SharedRoomBooking(
                 sharedRoom: sharedRoom,
                 startDate: range.LowerBound,
-                endDate: range.UpperBound
+                endDate: range.UpperBoundIsInclusive ? range.UpperBound : range.UpperBound.AddDays(-1)
             );
         }
     }
