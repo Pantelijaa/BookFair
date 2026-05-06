@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
-using CommunityHub.Application.Infrastructure.Connections;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure
 {
