@@ -1,14 +1,14 @@
 using System.Data;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Connections;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class PriceDbRepository : BaseDbRepository, IPriceRepository
     {
 
-        public PriceDbRepository(IUnitOfWork uow) : base(uow) {}
+        public PriceDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public void Insert(Price price, long serviceId)
         {

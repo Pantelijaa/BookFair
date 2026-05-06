@@ -1,13 +1,13 @@
 using System.Data;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Connections;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories;
 
 public class UserDbRepository : BaseDbRepository, IUserRepository
 {
-    public UserDbRepository(IUnitOfWork uow) : base(uow) {}
+    public UserDbRepository(IDbSession dbSession) : base(dbSession) {}
 
     public long? GetIdByCredentials(string username, string password)
     {

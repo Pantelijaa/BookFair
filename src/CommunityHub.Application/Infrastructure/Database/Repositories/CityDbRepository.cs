@@ -1,13 +1,13 @@
 using System.Data;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Infrastructure.Connections;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CityDbRepository : BaseDbRepository, ICityRepository
     {
-        public CityDbRepository(IUnitOfWork uow, ICountryRepository countryRepo) : base(uow) {}
+        public CityDbRepository(IDbSession dbSession, ICountryRepository countryRepo) : base(dbSession) {}
 
         /*
          * Vraca sve pojave gradova u bazi.

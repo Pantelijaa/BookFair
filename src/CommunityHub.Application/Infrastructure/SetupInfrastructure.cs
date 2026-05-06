@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Connections;
 
 namespace CommunityHub.Application.Infrastructure
 {
@@ -9,8 +9,8 @@ namespace CommunityHub.Application.Infrastructure
     {
         public static IServiceCollection ConfigureInfrastructure(this IServiceCollection services)
         {
-            // Unit of Work
-            services.AddScoped<IUnitOfWork, BaseUnitOfWork>();
+            // DbSession
+            services.AddTransient<IDbSession, PostgresSession>();
 
             // Repositories
             services.AddTransient<IUserRepository, UserDbRepository>();

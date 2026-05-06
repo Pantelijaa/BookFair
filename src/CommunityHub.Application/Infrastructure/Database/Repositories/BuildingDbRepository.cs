@@ -1,6 +1,6 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Connections;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
@@ -13,11 +13,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private readonly IBuildingImageRepository _buildingImageRepo;
 
         public BuildingDbRepository(
-            IUnitOfWork uow,
+            IDbSession dbSession,
             IAddressRepository addressRepo,
             IFloorRepository floorRepo,
             IApartmentRepository apartmentRepo,
-            IBuildingImageRepository buildingImageRepo) : base(uow)
+            IBuildingImageRepository buildingImageRepo) : base(dbSession)
         {
             _addressRepo = addressRepo;
             _floorRepo = floorRepo;

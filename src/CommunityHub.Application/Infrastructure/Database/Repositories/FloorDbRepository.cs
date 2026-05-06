@@ -1,14 +1,14 @@
 using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using System.Data;
+using CommunityHub.Application.Infrastructure.Connections;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class FloorDbRepository : BaseDbRepository, IFloorRepository
     {
 
-        public FloorDbRepository(IUnitOfWork uow) : base(uow) { }
+        public FloorDbRepository(IDbSession dbSession) : base(dbSession) { }
 
         public long Insert(Floor floor, long buildingId)
         {

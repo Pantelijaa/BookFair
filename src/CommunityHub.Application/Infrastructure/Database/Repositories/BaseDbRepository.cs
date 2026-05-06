@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Connections;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public abstract class BaseDbRepository
     {
-        protected readonly IUnitOfWork _uow;
+        protected readonly IDbSession _dbSession;
 
-        protected BaseDbRepository(IUnitOfWork uow)
+        protected BaseDbRepository(IDbSession dbSession)
         {
-            _uow = uow;
+            _dbSession = dbSession;
         }
 
         protected IDbCommand CreateCommand(string commandText)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
+            IDbCommand command = _dbSession.Connection.CreateCommand();
             command.CommandText = commandText;
             return command;
         }

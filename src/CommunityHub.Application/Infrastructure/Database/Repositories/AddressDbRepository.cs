@@ -1,13 +1,13 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Connections;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class AddressDbRepository : BaseDbRepository, IAddressRepository
     {
-        public AddressDbRepository(IUnitOfWork uow) : base(uow) {}
+        public AddressDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public long Insert(Address address)
         {
