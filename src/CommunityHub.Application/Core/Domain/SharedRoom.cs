@@ -40,6 +40,11 @@
 
         public void AddBooking(SharedRoomBooking booking)
         {
+            if (Bookings == null)
+            {
+                Bookings = new List<SharedRoomBooking>();
+            }
+
             Bookings.Add(booking);
         }
     }
