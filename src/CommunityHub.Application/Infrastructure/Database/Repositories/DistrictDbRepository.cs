@@ -1,14 +1,14 @@
 using System.Data;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System.Text;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictDbRepository : BaseDbRepository, IDistrictRepository
     {
-        public DistrictDbRepository(IUnitOfWork uow, IUserRepository userRepository, ICityRepository cityRepository) : base(uow){}
+        public DistrictDbRepository(IDbSession dbSession, IUserRepository userRepository, ICityRepository cityRepository) : base(dbSession) {}
         
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
@@ -56,7 +56,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public void InsertImages(List<DistrictImage> images, long districtId)
         {
-            DistrictImageDbRepository districtImageDbRepository = new DistrictImageDbRepository(_uow);
+            DistrictImageDbRepository districtImageDbRepository = new DistrictImageDbRepository(_dbSession);
             foreach (var img in images)
             {
                 districtImageDbRepository.Insert(img, districtId);
@@ -67,7 +67,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             if (streets == null) return;
             
-            StreetDbRepository streetDbRepository = new StreetDbRepository(_uow);
+            StreetDbRepository streetDbRepository = new StreetDbRepository(_dbSession);
             foreach (var street in streets)
             {
                 street.Id = streetDbRepository.Insert(street);

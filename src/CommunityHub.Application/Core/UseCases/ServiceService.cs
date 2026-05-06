@@ -3,39 +3,34 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class ServiceService : IServiceService
     {
-        private readonly IUnitOfWork _uow;
         private readonly IServiceRepository _serviceRepository;
         private readonly IUserRepository _userRepository;
         private readonly ICityRepository _cityRepository;
         private readonly IMapper _mapper;
 
         public ServiceService(
-            IUnitOfWork uow,
             IServiceRepository serviceRepository,
             IUserRepository userRepository,
             ICityRepository cityRepository,
             IMapper mapper)
         {
-            _uow = uow;
             _serviceRepository = serviceRepository;
             _userRepository = userRepository;
             _cityRepository = cityRepository;
             _mapper = mapper;
         }
 
+        [Transactional]
         public void Register(RegisterServiceDto dto, long serviceProviderId)
         {
-            _uow.ExecuteInTransaction(() =>
-            {
-                Service service = CreateService(dto, serviceProviderId);
-                _serviceRepository.Insert(service, serviceProviderId);
-            });
+            Service service = CreateService(dto, serviceProviderId);
+            _serviceRepository.Insert(service, serviceProviderId);
         }
 
         public List<ServiceListItemDto> GetByProviderId(long serviceProviderId)

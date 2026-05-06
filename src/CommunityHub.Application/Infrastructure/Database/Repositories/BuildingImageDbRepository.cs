@@ -1,6 +1,6 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
@@ -8,7 +8,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class BuildingImageDbRepository : BaseDbRepository, IBuildingImageRepository
     {
         
-        public BuildingImageDbRepository(IUnitOfWork uow) : base(uow) {}
+        public BuildingImageDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public void Insert(BuildingImage img, long buildingId)
         {

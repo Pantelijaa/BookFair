@@ -1,21 +1,19 @@
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.API.Dtos;
 using AutoMapper;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class CountryService : ICountryService
     {
-        private readonly IUnitOfWork _uow;
         private readonly ICountryRepository _countryRepository;
         private readonly IMapper _mapper;
 
-        public CountryService(IUnitOfWork uow, ICountryRepository countryRepository, IMapper mapper)
+        public CountryService(ICountryRepository countryRepository, IMapper mapper)
         {
-            _uow = uow;
             _countryRepository = countryRepository;
             _mapper = mapper;
         }
@@ -30,14 +28,10 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<CountryDto>>(_countryRepository.GetAllWithCities());
         }
 
-      
-
+        [Transactional]
         public Country Create(Country country)
         {
-            return _uow.ExecuteInTransaction(() =>
-            {
-                return _countryRepository.Create(country);
-            });
+            return _countryRepository.Create(country);
         }
     }
 }
