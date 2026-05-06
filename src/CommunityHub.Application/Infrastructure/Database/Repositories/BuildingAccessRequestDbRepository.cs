@@ -1,13 +1,13 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class BuildingAccessRequestDbRepository : BaseDbRepository, IBuildingAccessRequestRepository
     {
-        public BuildingAccessRequestDbRepository(IUnitOfWork uow) : base(uow) {}
+        public BuildingAccessRequestDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         // Upisuje novi zahtev u bazu i vraća dodijeljeni ID
         public long Insert(BuildingAccessRequest request)

@@ -1,10 +1,7 @@
 using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Core.UseCases;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
@@ -14,9 +11,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private readonly IAddressRepository _addressRepo;
 
         public CitizenDbRepository(
-            IUnitOfWork uow,
+            IDbSession dbSession,
             IUserRepository userRepo,
-            IAddressRepository addressRepo) : base(uow)
+            IAddressRepository addressRepo) : base(dbSession)
         {
             _addressRepo = addressRepo;
             _userRepo = userRepo;
@@ -89,8 +86,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         /*public Citizen? GetById(long citizenId)
         {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
+            IDbCommand command = _dbSession.Connection.CreateCommand();
+            command.Transaction = _dbSession.Transaction;
             command.CommandText = "SELECT id, user_id, address_id, current_district_id FROM citizen WHERE id = @citizenId";
             var param = command.CreateParameter();
             param.ParameterName = "@citizenId";

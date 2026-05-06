@@ -1,13 +1,13 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class ApartmentDbRepository : BaseDbRepository, IApartmentRepository
     {
-        public ApartmentDbRepository(IUnitOfWork uow) : base(uow) {}
+        public ApartmentDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public void Insert(Apartment apt, long floorId)
         {

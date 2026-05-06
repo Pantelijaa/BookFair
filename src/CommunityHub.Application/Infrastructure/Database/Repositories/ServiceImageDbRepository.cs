@@ -1,14 +1,14 @@
 using System.Data;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class ServiceImageDbRepository : BaseDbRepository, IServiceImageRepository
     {
         
-        public ServiceImageDbRepository(IUnitOfWork uow) : base(uow) {}
+        public ServiceImageDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public void Insert(ServiceImage image, long serviceId)
         {

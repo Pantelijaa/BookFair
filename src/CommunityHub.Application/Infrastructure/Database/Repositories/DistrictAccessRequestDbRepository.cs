@@ -1,15 +1,15 @@
 using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictAccessRequestDbRepository : BaseDbRepository, IDistrictAccessRequestRepository
     {
-        public DistrictAccessRequestDbRepository(IUnitOfWork uow) : base(uow)
+        public DistrictAccessRequestDbRepository(IDbSession dbSession) : base(dbSession)
         {
         }
 
