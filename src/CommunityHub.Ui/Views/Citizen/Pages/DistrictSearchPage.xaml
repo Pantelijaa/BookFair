@@ -32,10 +32,10 @@
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Naziv kvarta:" VerticalAlignment="Center" Margin="0,0,10,10"/>
                 <TextBox x:Name="txtName" Grid.Row="0" Grid.Column="1" Margin="0,0,20,10" Padding="5"/>
 
-                <!-- Država -->
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="Država:" VerticalAlignment="Center" Margin="0,0,10,10"/>
-                <ComboBox x:Name="cmbCountry" Grid.Row="0" Grid.Column="3" Margin="0,0,0,10" Padding="5"
-                          DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <!-- Grad -->
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Grad:" VerticalAlignment="Center" Margin="0,0,10,10"/>
+                <ComboBox x:Name="cmbCity" Grid.Row="0" Grid.Column="3" Margin="0,0,0,10" Padding="5"
+                DisplayMemberPath="Name" SelectedValuePath="Id"/>
 
                 <!-- Ulica -->
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="Ulica:" VerticalAlignment="Center" Margin="0,0,10,10"/>

@@ -44,21 +44,22 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             try
             {
-                // Učitaj GRADOVE umesto država
-                var cities = _countryService.GetAllWithCities();
-                cmbCountry.ItemsSource = cities;
+          
+                var countries = _countryService.GetAllWithCities();
 
-                // Učitaj ID građanina
+                var allCities = countries
+                    .Where(c => c.Cities != null)
+                    .SelectMany(c => c.Cities!)
+                    .ToList();
+
+                cmbCity.ItemsSource = allCities;
+
                 var citizen = _citizenService.GetByUserId(_currentUserId);
-                if (citizen != null)
-                {
-                    _currentCitizenId = citizen.Id;
-                }
+                if (citizen != null) _currentCitizenId = citizen.Id;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Greška prilikom učitavanja podataka: {ex.Message}",
-                    "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowError("Greška", ex.Message);
             }
         }
 
@@ -84,7 +85,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             txtName.Clear();
             txtStreet.Clear();
             txtStreetNumber.Clear();
-            cmbCountry.SelectedIndex = -1;
+            cmbCity.SelectedIndex = -1;
             dgDistricts.ItemsSource = null;
             pnlDetails.Visibility = Visibility.Collapsed;
             _selectedDistrict = null;
@@ -169,7 +170,7 @@ private SearchCriteriaDto GatherSearchCriteria()
 
         private long? GetSelectedCityId()
         {
-            return cmbCountry.SelectedItem is City selectedCity ? selectedCity.Id : null;
+            return cmbCity.SelectedItem is City selectedCity ? selectedCity.Id : null;
         }
 
         private bool ValidateSearchCriteria(SearchCriteriaDto criteria)
