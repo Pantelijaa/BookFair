@@ -1,6 +1,5 @@
 using System;
 using System.Data;
-using System.Transactions;
 
 namespace CommunityHub.Application.Infrastructure.Database.UnitOfWork
 {
@@ -18,25 +17,6 @@ namespace CommunityHub.Application.Infrastructure.Database.UnitOfWork
                     _connection.Open();
                 }
                 return _connection;
-            }
-        }
-
-        public void ExecuteInTransaction(Action action)
-        {
-            using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required))
-            {
-                action();
-                scope.Complete();
-            }
-        }
-
-        public T ExecuteInTransaction<T>(Func<T> action)
-        {
-            using (TransactionScope scope = new TransactionScope(TransactionScopeOption.Required))
-            {
-                T result = action();
-                scope.Complete();
-                return result;
             }
         }
 
