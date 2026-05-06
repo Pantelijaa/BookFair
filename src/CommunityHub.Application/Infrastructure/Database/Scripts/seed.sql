@@ -154,3 +154,14 @@ INSERT INTO servicer_forum_comment (id, forum_id, author_id, author_city_id, con
 
 INSERT INTO servicer_comment_reaction (id, comment_id, author_id, type) VALUES
 (-1, -1, -8, 0);
+
+INSERT INTO shared_room (id, name, description, floor_id, building_id, rent_type) VALUES
+(-1, 'Soba za sastanke', 'Prostrana soba sa stolom i stolicama, idealna za sastanke stanara.', -1, -1, 'OneDay'),
+(-2, 'Teretana', 'Opremljena teretana sa spravama za vežbanje i prostorom za kardio trening.', -3, -1, 'MultipleDays');
+
+INSERT INTO shared_room_booking(id, shared_room_id, booking_period) VALUES
+(-1, -1, '[2026-06-06, 2026-06-06]'),
+(-2, -1, '[2026-06-07, 2026-06-07]'),
+(-3, -2, '[2026-06-05, 2026-06-07]'),
+(-4, -2, '[2026-06-08, 2026-06-09]');
+

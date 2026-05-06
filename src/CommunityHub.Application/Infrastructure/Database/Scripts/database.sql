@@ -1,3 +1,5 @@
+CREATE EXTENSION btree_gist;
+
 CREATE TYPE user_role AS ENUM ('BuildingManager', 'Resident', 'NeighborhoodCoordinator', 'Citizen', 'Servicer');
 CREATE TYPE access_request_status AS ENUM ('pending', 'approved', 'rejected');
 CREATE TYPE rent_type AS ENUM ('OneDay', 'MultipleDays');
@@ -240,3 +242,5 @@ CREATE TABLE shared_room_booking (
     booking_period daterange,
     EXCLUDE USING gist (shared_room_id WITH =, booking_period WITH &&)
 );
+
+CREATE INDEX idx_shared_room_booking ON shared_room_booking USING gist (shared_room_id, booking_period);
