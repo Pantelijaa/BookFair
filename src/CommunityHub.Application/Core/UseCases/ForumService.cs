@@ -3,13 +3,12 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class ForumService : IForumService
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IForumRepository _forumRepository;
         private readonly IForumCommentRepository _commentRepository;
         private readonly ICommentReactionRepository _reactionRepository;
@@ -18,7 +17,6 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IMapper _mapper;
 
         public ForumService(
-            IUnitOfWork unitOfWork,
             IForumRepository forumRepository,
             IForumCommentRepository commentRepository,
             ICommentReactionRepository reactionRepository,
@@ -26,7 +24,6 @@ namespace CommunityHub.Application.Core.UseCases
             IServiceRepository serviceRepository,
             IMapper mapper)
         {
-            _unitOfWork = unitOfWork;
             _forumRepository = forumRepository;
             _commentRepository = commentRepository;
             _reactionRepository = reactionRepository;
@@ -35,14 +32,12 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
+        [Transactional]
         public void CreateForum(CreateForumDto dto, long serviceProviderId)
         {
-            _unitOfWork.ExecuteInTransaction(() =>
-            {
-                ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
-                Forum forum = new Forum(serviceProvider, dto.Title.Trim(), dto.Description.Trim());
-                _forumRepository.Insert(forum);
-            });
+            ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
+            Forum forum = new Forum(serviceProvider, dto.Title.Trim(), dto.Description.Trim());
+            _forumRepository.Insert(forum);
         }
 
         public List<ForumListItemDto> GetVisibleForums(long serviceProviderId)
@@ -67,45 +62,41 @@ namespace CommunityHub.Application.Core.UseCases
             return MapToDetailsDto(forum, serviceProviderId);
         }
 
+        [Transactional]
         public void AddComment(long forumId, long serviceProviderId, string content)
         {
-            _unitOfWork.ExecuteInTransaction(() =>
+            Forum forum = _forumRepository.GetById(forumId, serviceProviderId) ?? throw new InvalidOperationException("Forum nije pronađen.");
+            if (forum.Status == ForumStatus.Closed)
             {
-                Forum forum = _forumRepository.GetById(forumId, serviceProviderId) ?? throw new InvalidOperationException("Forum nije pronađen.");
-                if (forum.Status == ForumStatus.Closed)
-                {
-                    throw new InvalidOperationException("Na zatvorenom forumu nije moguće dodati komentar.");
-                }
+                throw new InvalidOperationException("Na zatvorenom forumu nije moguće dodati komentar.");
+            }
 
-                ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
-                City? authorCity = GetPrimaryServiceCity(serviceProviderId);
-                ForumComment comment = new ForumComment(forum, serviceProvider, authorCity, content.Trim());
-                _commentRepository.Insert(comment);
-            });
+            ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
+            City? authorCity = GetPrimaryServiceCity(serviceProviderId);
+            ForumComment comment = new ForumComment(forum, serviceProvider, authorCity, content.Trim());
+            _commentRepository.Insert(comment);
         }
 
+        [Transactional]
         public void ToggleReaction(long commentId, long serviceProviderId, bool isLike)
         {
-            _unitOfWork.ExecuteInTransaction(() =>
+            ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
+            ReactionType reactionType = isLike ? ReactionType.Like : ReactionType.Dislike;
+            CommentReaction? existingReaction = _reactionRepository.GetReaction(commentId, serviceProviderId);
+
+            if (existingReaction == null)
             {
-                ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
-                ReactionType reactionType = isLike ? ReactionType.Like : ReactionType.Dislike;
-                CommentReaction? existingReaction = _reactionRepository.GetReaction(commentId, serviceProviderId);
+                AddReaction(commentId, serviceProvider, reactionType);
+                return;
+            }
 
-                if (existingReaction == null)
-                {
-                    AddReaction(commentId, serviceProvider, reactionType);
-                    return;
-                }
+            if (existingReaction.Type == reactionType)
+            {
+                RemoveReaction(existingReaction);
+                return;
+            }
 
-                if (existingReaction.Type == reactionType)
-                {
-                    RemoveReaction(existingReaction);
-                    return;
-                }
-
-                ChangeReaction(existingReaction, reactionType);
-            });
+            ChangeReaction(existingReaction, reactionType);
         }
 
         public bool CanCloseForum(long forumId, long serviceProviderId)
@@ -114,19 +105,17 @@ namespace CommunityHub.Application.Core.UseCases
             return forum.CanCloseForum(serviceProviderId);
         }
 
+        [Transactional]
         public void CloseForum(long forumId, long serviceProviderId)
         {
-            _unitOfWork.ExecuteInTransaction(() =>
+            Forum forum = _forumRepository.GetById(forumId, serviceProviderId) ?? throw new InvalidOperationException("Forum nije pronađen.");
+            if (!forum.CanCloseForum(serviceProviderId))
             {
-                Forum forum = _forumRepository.GetById(forumId, serviceProviderId) ?? throw new InvalidOperationException("Forum nije pronađen.");
-                if (!forum.CanCloseForum(serviceProviderId))
-                {
-                    throw new InvalidOperationException("Samo kreator može da zatvori forum.");
-                }
+                throw new InvalidOperationException("Samo kreator može da zatvori forum.");
+            }
 
-                forum.Close();
-                _forumRepository.Update(forum);
-            });
+            forum.Close();
+            _forumRepository.Update(forum);
         }
 
         private void AddCommentsWithReactions(Forum forum)

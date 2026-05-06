@@ -1,6 +1,5 @@
 using Castle.DynamicProxy;
 using CommunityHub.Application.Core.Attributes;
-using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System.Reflection;
 
