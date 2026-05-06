@@ -38,7 +38,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 FROM shared_room AS sr
                 LEFT JOIN shared_room_booking AS srb ON sr.id = srb.shared_room_id
                 LEFT JOIN floor AS f ON sr.floor_id = f.id
-                WHERE sr.building_id = @buildingId;");
+                WHERE sr.building_id = @buildingId
+                ORDER BY f.number;");
             AddParameter(command, "@buildingId", buildingId);
             return ReadListGrouped(
                 command,
