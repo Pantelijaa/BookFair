@@ -69,12 +69,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// <summary>
         /// Dobavlja listu entiteta iz baze.<br/>
         /// Koristi se kada postoji One-Many veza izmedju entiteta i zelimo dobaviti lista roditeljskih entiteta sa njihovim povezanim entitetima.<br/>
-        /// <example>
         /// <strong>Primer koriscenja:</strong><br/>
         /// Dobavljanje liste zajednickih prostorija sa njihovim rezervacijama.<br/>
         /// SQL upit bi vratio rezultat koji sadrzi podatke o zajednickoj prostoriji i njihovim rezervacijama, gde bi se zajednicke prostorije ponavljale za svaku rezervaciju.<br/>
-        /// Funkcija ReadListGrouped omogućava da se ti rezultati grupišu po zajednickoj prostoriji i da se rezervacije dodaju u odgovarajucu listu unutar objekta zajednicke prostorije.<br/>
-        /// </example>
+        /// Funkcija ReadListGrouped omogućava da se ti rezultati grupišu po zajednickoj prostoriji i da se rezervacije dodaju u odgovarajucu listu unutar objekta zajednicke prostorije.
         /// </summary>
         /// <typeparam name="TParent">Klasa roditeljskog entiteta.</typeparam>
         /// <typeparam name="TChild">Klasa povezanog entiteta.</typeparam>
