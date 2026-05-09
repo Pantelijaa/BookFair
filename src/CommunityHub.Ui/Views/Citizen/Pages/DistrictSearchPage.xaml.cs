@@ -80,6 +80,30 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             }
         }
 
+        private void cmbCity_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            try
+            {
+                // When city is selected, load districts for that city only
+                if (cmbCity.SelectedItem is CityDto selectedCity)
+                {
+                    var districts = _districtService.GetByCityId(selectedCity.Id);
+                    dgDistricts.ItemsSource = districts;
+                    pnlDetails.Visibility = Visibility.Collapsed;
+                    _selectedDistrict = null;
+                }
+                else
+                {
+                    dgDistricts.ItemsSource = null;
+                    pnlDetails.Visibility = Visibility.Collapsed;
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowError("Greška", ex.Message);
+            }
+        }
+
         private void btnReset_Click(object sender, RoutedEventArgs e)
         {
             txtName.Clear();
@@ -115,11 +139,20 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
         private void ShowDistrictDetails(RegisterDistrictDto district)
         {
-
             txtDistrictName.Text = district.Name;
             txtDistrictDescription.Text = district.Description;
             txtLocation.Text = $"{district.CityName}, {district.CountryName}";
             lvStreets.ItemsSource = district.Streets;
+
+            // Prikaz slika
+            if (district.ImagePaths != null && district.ImagePaths.Any())
+            {
+                icImages.ItemsSource = district.ImagePaths;
+            }
+            else
+            {
+                icImages.ItemsSource = null;
+            }
 
             txtMembershipStatus.Text = string.Empty;
             pnlDetails.Visibility = Visibility.Visible;
@@ -170,7 +203,7 @@ private SearchCriteriaDto GatherSearchCriteria()
 
         private long? GetSelectedCityId()
         {
-            return cmbCity.SelectedItem is City selectedCity ? selectedCity.Id : null;
+            return cmbCity.SelectedItem is CityDto selectedCity ? selectedCity.Id : null;
         }
 
         private bool ValidateSearchCriteria(SearchCriteriaDto criteria)

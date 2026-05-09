@@ -35,7 +35,7 @@
                 <!-- Grad -->
                 <TextBlock Grid.Row="0" Grid.Column="2" Text="Grad:" VerticalAlignment="Center" Margin="0,0,10,10"/>
                 <ComboBox x:Name="cmbCity" Grid.Row="0" Grid.Column="3" Margin="0,0,0,10" Padding="5"
-                DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                DisplayMemberPath="Name" SelectedValuePath="Id" SelectionChanged="cmbCity_SelectionChanged"/>
 
                 <!-- Ulica -->
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="Ulica:" VerticalAlignment="Center" Margin="0,0,10,10"/>
@@ -99,6 +99,25 @@
                                 </GridView>
                             </ListView.View>
                         </ListView>
+
+                        <!-- Slike kvarta -->
+                        <Label Content="Slike:" FontWeight="Bold" FontSize="14" Foreground="#34495e"/>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Height="200" Margin="0,5,0,20">
+                            <ItemsControl x:Name="icImages">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#bdc3c7" BorderThickness="1" Margin="5">
+                                            <Image Source="{Binding}" Width="150" Height="150" Stretch="UniformToFill"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
 
                         <Button x:Name="btnJoinDistrict" Content="Podnesi zahtev za pristup" 
                                 Margin="0,20,0,10" Height="40" Click="btnJoinDistrict_Click"

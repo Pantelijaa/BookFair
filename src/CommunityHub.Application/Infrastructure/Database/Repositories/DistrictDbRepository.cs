@@ -8,8 +8,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictDbRepository : BaseDbRepository, IDistrictRepository
     {
-        public DistrictDbRepository(IDbSession dbSession, IUserRepository userRepository, ICityRepository cityRepository) : base(dbSession) {}
-        
+        public DistrictDbRepository(IDbSession dbSession, IUserRepository userRepository, ICityRepository cityRepository) : base(dbSession) { }
+
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
             IDbCommand command = CreateCommand(@"
@@ -40,7 +40,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 INSERT INTO district (coordinator_id, name, description, city_id, budget)
                 VALUES (@coordinatorId, @name, @description, @cityId, @budget)
                 RETURNING id");
-            AddParameter(command, "@coordinatorId", coordinatorId); 
+            AddParameter(command, "@coordinatorId", coordinatorId);
             AddParameter(command, "@name", district.Name);
             AddParameter(command, "@description", district.Description);
             AddParameter(command, "@cityId", district.City.Id);
@@ -66,7 +66,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public void InsertStreets(List<Street>? streets)
         {
             if (streets == null) return;
-            
+
             StreetDbRepository streetDbRepository = new StreetDbRepository(_dbSession);
             foreach (var street in streets)
             {
@@ -77,7 +77,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public void InsertDistrictStreets(List<Street>? streets, long districtId)
         {
             if (streets == null) return;
-            
+
             IDbCommand command = CreateCommand(@"
                 INSERT INTO district_street (district_id, street_id)
                 VALUES (@districtId, @streetId)");
@@ -121,7 +121,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             List<DistrictImage> images = LoadImages(districtId);
 
             var detailed = new District(baseDistrict.Id, baseDistrict.Coordinator, baseDistrict.Name, baseDistrict.Description, streets, baseDistrict.City, images);
-            
+
             foreach (var img in images)
             {
                 img.District = detailed;
@@ -188,8 +188,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private string BuildSearchQuery(string? name, string? street, int? streetNumber, long? cityId)
         {
             var sql = new System.Text.StringBuilder(@"
-        SELECT DISTINCT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
-        FROM district d");
+        SELECT DISTINCT 
+            d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
+            c.id as city_id_2, c.name as city_name, c.country_id,
+            co.id as country_id_2, co.name as country_name, co.label as country_label
+        FROM district d
+        LEFT JOIN city c ON d.city_id = c.id
+        LEFT JOIN country co ON c.country_id = co.id");
 
             if (!string.IsNullOrWhiteSpace(street))
             {
@@ -242,7 +247,28 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             long cityId = reader.GetInt64(4);
             decimal budget = reader.GetDecimal(5);
 
-            return new District(id, null, name, description, null, null, new List<DistrictImage>());
+            // Map City
+            City? city = null;
+            if (!reader.IsDBNull(6))
+            {
+                long cityIdFromDb = reader.GetInt64(6);
+                string cityName = reader.GetString(7);
+                long countryId = reader.GetInt64(8);
+
+                // Map Country
+                Country? country = null;
+                if (!reader.IsDBNull(9))
+                {
+                    long countryIdFromDb = reader.GetInt64(9);
+                    string countryName = reader.GetString(10);
+                    string countryLabel = reader.GetString(11);
+                    country = new Country(countryIdFromDb, countryName, countryLabel);
+                }
+
+                city = new City(cityIdFromDb, cityName, country);
+            }
+
+            return new District(id, null, name, description, null, city, new List<DistrictImage>());
         }
 
         private District MapReaderToEntity(IDataReader reader)
@@ -256,7 +282,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             // Map coordinator (user)
             User? coordinator = null;
-            if (!reader.IsDBNull(6))    
+            if (!reader.IsDBNull(6))
             {
                 long userId = reader.GetInt64(6);
                 string username = reader.GetString(7);

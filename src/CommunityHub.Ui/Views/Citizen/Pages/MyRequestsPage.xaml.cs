@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using CommunityHub.Application.API.Public;
@@ -14,6 +15,10 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         private readonly long _currentUserId;
         private long _currentCitizenId;
 
+        private List<DistrictAccessRequestDto> _allRequests;
+        private string _currentStatusFilter = "Svi statusi";
+        private bool _sortDescending = true; // Najnoviji prvi
+
         public MyRequestsPage(
             IDistrictAccessRequestService requestService,
             ICitizenService citizenService,
@@ -24,6 +29,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             _requestService = requestService;
             _citizenService = citizenService;
             _currentUserId = userId;
+            _allRequests = new List<DistrictAccessRequestDto>();
 
             LoadCitizenAndRequests();
         }
@@ -32,10 +38,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             try
             {
-                // Pronađi ID građanina
                 var citizen = _citizenService.GetByUserId(_currentUserId);
-                MessageBox.Show($"Trenutni korisnik ID: {_currentUserId}\nPronađeni građanin ID: {citizen?.Id}",
-                    "Debug Info", MessageBoxButton.OK, MessageBoxImage.Information);
                 if (citizen != null)
                 {
                     _currentCitizenId = citizen.Id;
@@ -58,10 +61,14 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             try
             {
-                var requests = _requestService.GetByCitizenId(_currentCitizenId);
-                dgRequests.ItemsSource = requests;
+                _allRequests = _requestService.GetByCitizenId(_currentCitizenId);
 
-                if (requests == null || requests.Count == 0)
+                if (_allRequests == null)
+                    _allRequests = new List<DistrictAccessRequestDto>();
+
+                ApplyFiltersAndSorting();
+
+                if (_allRequests.Count == 0)
                 {
                     MessageBox.Show("Nemate nijedan zahtev za pristup kvartu",
                         "Informacija", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -74,11 +81,64 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             }
         }
 
+        private void ApplyFiltersAndSorting()
+        {
+            if (_allRequests == null || dgRequests == null)
+            {
+                if (dgRequests != null)
+                    dgRequests.ItemsSource = null;
+                return;
+            }
+
+            var filtered = FilterByStatus(_allRequests);
+            var sorted = SortByDate(filtered);
+            dgRequests.ItemsSource = sorted;
+        }
+
+        private List<DistrictAccessRequestDto> FilterByStatus(List<DistrictAccessRequestDto> requests)
+        {
+            if (requests == null)
+                return new List<DistrictAccessRequestDto>();
+
+            if (_currentStatusFilter == "Svi statusi")
+                return requests;
+
+            return requests.Where(r => r.Status == _currentStatusFilter).ToList();
+        }
+
+        private List<DistrictAccessRequestDto> SortByDate(List<DistrictAccessRequestDto> requests)
+        {
+            if (requests == null || requests.Count == 0)
+                return new List<DistrictAccessRequestDto>();
+
+            if (_sortDescending)
+                return requests.OrderByDescending(r => r.CreatedAt).ToList();
+            else
+                return requests.OrderBy(r => r.CreatedAt).ToList();
+        }
+
+        private void cmbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (cmbStatusFilter.SelectedItem is ComboBoxItem selected)
+            {
+                _currentStatusFilter = selected.Content.ToString();
+                ApplyFiltersAndSorting();
+            }
+        }
+
+        private void cmbDateSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (cmbDateSort.SelectedItem is ComboBoxItem selected)
+            {
+                _sortDescending = selected.Content.ToString() == "Najnoviji prvi";
+                ApplyFiltersAndSorting();
+            }
+        }
+
         private void dgRequests_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (dgRequests.SelectedItem is DistrictAccessRequestDto request)
             {
-                // Omogući brisanje samo za Pending zahteve
                 btnDelete.IsEnabled = request.Status == "Pending";
             }
             else

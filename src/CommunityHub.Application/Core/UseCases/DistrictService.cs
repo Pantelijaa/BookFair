@@ -51,5 +51,14 @@ namespace CommunityHub.Application.Core.UseCases
             var districts = _districtRepo.Search(name, street, streetNumber, cityId);
             return _mapper.Map<List<RegisterDistrictDto>>(districts);
         }
+
+        /// <summary>
+        /// Pretraga kvartova po gradu
+        /// </summary>
+        public List<RegisterDistrictDto> GetByCityId(long cityId)
+        {
+            var districts = _districtRepo.Search(null, null, null, cityId);
+            return _mapper.Map<List<RegisterDistrictDto>>(districts);
+        }
     }
 }

@@ -7,16 +7,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CitizenDbRepository : BaseDbRepository, ICitizenRepository
     {
-        private readonly IUserRepository _userRepo;
-        private readonly IAddressRepository _addressRepo;
+  
 
         public CitizenDbRepository(
-            IDbSession dbSession,
-            IUserRepository userRepo,
-            IAddressRepository addressRepo) : base(dbSession)
+            IDbSession dbSession) : base(dbSession)
         {
-            _addressRepo = addressRepo;
-            _userRepo = userRepo;
+           
         }
 
         /// <summary>
@@ -84,25 +80,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return GetByIdWithAddress(citizenId);
         }
 
-        /*public Citizen? GetById(long citizenId)
-        {
-            IDbCommand command = _dbSession.Connection.CreateCommand();
-            command.Transaction = _dbSession.Transaction;
-            command.CommandText = "SELECT id, user_id, address_id, current_district_id FROM citizen WHERE id = @citizenId";
-            var param = command.CreateParameter();
-            param.ParameterName = "@citizenId";
-            param.Value = citizenId;
-            command.Parameters.Add(param);
-            using var reader = command.ExecuteReader();
-            if (!reader.Read())
-                return null;
-            long id = reader.GetInt64(0);
-            var user = _userRepo.GetById(reader.GetInt64(1));
-            var address = _addressRepo.GetById(reader.GetInt64(2));
-            long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
-            return new Citizen(id, user, address, currentDistrictId);
-        }*/
-
+        
         /// <summary>
         /// Ažurira CurrentDistrictId gradanina
         /// </summary>
