@@ -18,7 +18,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using System.Linq;
+
 namespace CommunityHub.Ui.Views.Coordinator.Pages
 {
     /// <summary>
@@ -30,7 +30,6 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         private readonly IDistrictAccessRequestService _requestService;
         private readonly IMapper _mapper;
         private ObservableCollection<DistrictAccessRequestDto> _requests;
-        private List<DistrictAccessRequestDto> _allRequests; // Store original data for filtering
 
         public ObservableCollection<DistrictAccessRequestDto> Requests
         {
@@ -51,6 +50,7 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
+
         public RequestManagmentPage(long coordinatorId)
         {
             InitializeComponent();
@@ -64,36 +64,18 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
 
         private void LoadRequests()
         {
-            var domainRequests = _requestService.GetAll(_coordinatorId);
-            _allRequests = domainRequests.ToList();
-            Requests = new ObservableCollection<DistrictAccessRequestDto>(_allRequests);
+            var selectedStatus = (StatusFilterComboBox.SelectedItem as ComboBoxItem)?.Content.ToString();
+            var selectedSort = (SortOrderComboBox.SelectedItem as ComboBoxItem)?.Content.ToString();
+
+            var sortOrder = selectedSort == "Oldest First" ? "asc" : "desc";
+
+            var requests = _requestService.GetAll(_coordinatorId, selectedStatus, sortOrder);
+            Requests = new ObservableCollection<DistrictAccessRequestDto>(requests);
         }
 
         private void ApplyFiltersButton_Click(object sender, RoutedEventArgs e)
         {
-            var selectedStatus = (StatusFilterComboBox.SelectedItem as ComboBoxItem)?.Content.ToString();
-            var selectedSort = (SortOrderComboBox.SelectedItem as ComboBoxItem)?.Content.ToString();
-
-            var filtered = _allRequests;
-
-            // Apply status filter
-            if (selectedStatus != "All")
-            {
-                filtered = filtered.Where(r => r.Status == selectedStatus).ToList();
-            }
-
-            // Apply sorting
-            if (selectedSort == "Newest First")
-            {
-                filtered = filtered.OrderByDescending(r => r.CreatedAt).ToList();
-            }
-            else // Oldest First
-            {
-                filtered = filtered.OrderBy(r => r.CreatedAt).ToList();
-            }
-
-            // Update the collection
-            Requests = new ObservableCollection<DistrictAccessRequestDto>(filtered);
+            LoadRequests();
         }
 
         private void RejectButton_Click(object sender, RoutedEventArgs e)

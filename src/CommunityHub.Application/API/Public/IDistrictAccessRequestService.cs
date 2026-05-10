@@ -9,7 +9,7 @@ namespace CommunityHub.Application.API.Public
         DistrictJoinResultDto SubmitJoinRequest(long citizenId, long districtId);
         List<DistrictAccessRequestDto> GetByCitizenId(long citizenId);
       //  List<DistrictAccessRequestDto> GetByCitizenId(long citizenId);
-        List<DistrictAccessRequestDto> GetAll(long coordinatorId);
+        List<DistrictAccessRequestDto> GetAll(long coordinatorId, string? statusFilter = null, string sortOrder = "desc");
         void Delete(long requestId, long citizenId);
         void Approve(long requestId);
         void Reject(long requestId, string reason);

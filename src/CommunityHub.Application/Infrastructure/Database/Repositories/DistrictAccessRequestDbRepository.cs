@@ -80,27 +80,47 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToEntity);
         }
 
-        public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId)
+        public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId, string? statusFilter = null, string sortOrder = "desc")
         {
-            IDbCommand command = CreateCommand(@"
-                SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
-                       c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
-                       a.id, a.number, a.street,
-                       ci.id, ci.name, co.id, co.name, co.label,
-                       d.id, d.name, d.description, u2.id, u2.username, u2.password, u2.name, u2.surname, u2.birthday, u2.role
-                FROM district_access_request r
-                JOIN citizen c ON r.citizen_id = c.id
-                JOIN users u1 ON c.user_id = u1.id
-                JOIN address a ON c.address_id = a.id
-                JOIN district d ON r.district_id = d.id
-                JOIN city ci ON d.city_id = ci.id
-                JOIN country co ON ci.country_id = co.id
-                JOIN users u2 ON d.coordinator_id = u2.id
-                WHERE d.coordinator_id = @coordinatorId
-                ORDER BY r.created_at DESC");
+            var baseQuery = @"
+        SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
+               c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
+               a.id, a.number, a.street,
+               ci.id, ci.name, co.id, co.name, co.label,
+               d.id, d.name, d.description, u2.id, u2.username, u2.password, u2.name, u2.surname, u2.birthday, u2.role
+        FROM district_access_request r
+        JOIN citizen c ON r.citizen_id = c.id
+        JOIN users u1 ON c.user_id = u1.id
+        JOIN address a ON c.address_id = a.id
+        JOIN district d ON r.district_id = d.id
+        JOIN city ci ON d.city_id = ci.id
+        JOIN country co ON ci.country_id = co.id
+        JOIN users u2 ON d.coordinator_id = u2.id
+        WHERE d.coordinator_id = @coordinatorId";
 
+            var command = CreateCommand(baseQuery + BuildWhereClause(statusFilter) + BuildOrderBy(sortOrder));
             AddParameter(command, "@coordinatorId", coordinatorId);
+            
+            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
+            {
+                AddParameter(command, "@status", statusFilter.ToLower());
+            }
+
             return ReadList(command, MapReaderToEntity);
+        }
+
+        private string BuildWhereClause(string? statusFilter)
+        {
+            return !string.IsNullOrEmpty(statusFilter) && statusFilter != "All" 
+                ? " AND r.status = @status::access_request_status" 
+                : string.Empty;
+        }
+
+        private string BuildOrderBy(string sortOrder)
+        {
+            return sortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase) 
+                ? " ORDER BY r.created_at ASC" 
+                : " ORDER BY r.created_at DESC";
         }
 
         /// <summary>
