@@ -1,0 +1,110 @@
+<Page x:Class="CommunityHub.Ui.Views.Manager.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	  xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
+      mc:Ignorable="d" 
+      d:DesignHeight="750" d:DesignWidth="430"
+      Title="Podešavanja">
+
+    <Page.Resources>
+        <Style x:Key="RoundedButtonStyle" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="20">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+	<ScrollViewer>
+    <Grid Background="{DynamicResource BackgroundBrush}" Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,30,0,30">
+            <Ellipse Width="80" Height="80" Stroke="{DynamicResource TextBrush}" StrokeThickness="2" Margin="0,0,0,15">
+                <Ellipse.Fill>
+                    <ImageBrush ImageSource="/Images/BuildingManager/User.png" Stretch="Uniform"/>
+                </Ellipse.Fill>
+            </Ellipse>
+            <TextBlock Text="{Binding ManagerName}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="Upravnik zgrade" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}" Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,25">
+            <TextBlock Text="JEZIK APLIKACIJE" FontSize="12" Foreground="{DynamicResource TextBrush}" FontWeight="Bold" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Content="RS Srpski" Command="{Binding SerbianLanguageCommand}"  Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
+                <Button Grid.Column="2" Content="GB English" Command="{Binding EnglishLanguageCommand}"  Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Margin="0,0,0,30">
+            <TextBlock Text="TEMA" FontSize="12" Foreground="{DynamicResource TextBrush}" FontWeight="Bold" Margin="0,0,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Content="Svetla" Command="{Binding SetLightThemeCommand}" Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
+                <Button Grid.Column="2" Content="Tamna" Command="{Binding SetDarkThemeCommand}" Height="40" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="1.5" BorderBrush="{DynamicResource TextBrush}" Style="{StaticResource RoundedButtonStyle}"/>
+            </Grid>
+        </StackPanel>
+
+        <Button Grid.Row="3" Content="{loc:Translate Logout}" Command="{Binding LogoutCommand}" Height="45" Width="120" HorizontalAlignment="Center" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="2" BorderBrush="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="16" Style="{StaticResource RoundedButtonStyle}" Margin="0,0,0,20"/>
+
+        <Border Grid.Row="4" BorderBrush="{DynamicResource TextBrush}" BorderThickness="1" CornerRadius="15" Padding="15">
+            <StackPanel>
+                <TextBlock Text="Prečice" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Zahtevi za pristup -> Alt + Z" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Skupštine             -> Alt + S" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Oglasna tabla       -> Alt + O" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Pregled problema -> Alt + P" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Početna               -> Alt + Q" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Pregled zgrada  -> Alt + I" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="Podešavanja       -> Alt + H" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="Štampa izveštaja -> Alt + R" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                </Grid>
+
+                <TextBlock Text="Zakazivanje skupštine -> Alt + Shift + S" Margin="0,10,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                <TextBlock Text="Registracija nove zgrade -> Alt + Shift + I" Margin="0,0,0,5" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+                <TextBlock Text="Dodavanje zajedničke prostorije -> Alt + Shift + P" Margin="0,0,0,0" FontSize="11" Foreground="{DynamicResource TextBrush}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+	</ScrollViewer>
+</Page>

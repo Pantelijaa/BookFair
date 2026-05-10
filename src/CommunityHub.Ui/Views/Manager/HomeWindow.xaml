@@ -4,6 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager"
+        xmlns:pages="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
+        xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
         mc:Ignorable="d"
         Title="Upravljanje Zgradama" Height="750" Width="430"
         WindowStartupLocation="CenterScreen">
@@ -14,15 +16,15 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         
-        <Border Grid.Row="0" BorderBrush="Black" BorderThickness="0,0,0,1" Background="White" Padding="15,10">
-            <Grid>
+        <Border Grid.Row="0" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,0,0,1" Background="{DynamicResource BackgroundBrush}" Padding="15,10">
+            <Grid >
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="PageTitleTextBlock" Text="Upravnik zgrade" FontWeight="Bold" FontSize="18" VerticalAlignment="Center" />
-                
-                <Button Grid.Column="1" Width="30" Height="30" Background="#dddddd" BorderThickness="0" Cursor="Hand">
+                <TextBlock x:Name="PageTitleTextBlock" Text="Upravnik zgrade" Foreground="{DynamicResource TextBrush}"  FontWeight="Bold" FontSize="18" VerticalAlignment="Center" />
+
+                <Button Grid.Column="1" Width="30" Height="30" BorderThickness="0" Cursor="Hand" Click="SettingsButton_Click">
                     <Button.Resources>
                         <Style TargetType="Border">
                             <Setter Property="CornerRadius" Value="15"/>
@@ -33,9 +35,9 @@
             </Grid>
         </Border>
 
-        <Frame Grid.Row="1" x:Name="navframe" NavigationUIVisibility="Hidden" Background="#e9ecef"/>
+        <Frame Grid.Row="1" x:Name="navframe" NavigationUIVisibility="Hidden" Background="{DynamicResource BackgroundBrush}"/>
 
-        <Border Grid.Row="2" BorderBrush="Black" BorderThickness="0,1,0,0" Background="White">
+        <Border Grid.Row="2" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource BackgroundBrush}">
             <ListBox x:Name="BottomBar" SelectionChanged="BottomBar_SelectionChanged" SelectionMode="Single" BorderThickness="0" Background="Transparent" HorizontalAlignment="Center" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -43,11 +45,11 @@
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
                 
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="Početna"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/ManageAccessRequestsPage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Requests.png" Text="Zahtevi"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="Skupštine"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="Oglasi"/>
-                <local:NavButton NavigationLink="/Views/Manager/Pages/HomePage.xaml" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Problems.png" Text="Problemi"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="{loc:Translate Home}"/>
+                <local:NavButton TargetPageType="{x:Type pages:ManageAccessRequestsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Requests.png" Text="{loc:Translate Requests}"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="{loc:Translate Meetings}"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="{loc:Translate Ads}"/>
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Problems.png" Text="{loc:Translate Problems}"/>
             </ListBox>
         </Border>
     </Grid>

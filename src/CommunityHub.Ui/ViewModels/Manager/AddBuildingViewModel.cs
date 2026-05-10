@@ -1,12 +1,10 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using System.Windows;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
-using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Ui.Services.Interfaces;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
@@ -15,8 +13,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly ICountryService _countryService;
         private readonly INeighborhoodService _neighborhoodService;
         private readonly IBuildingService _buildingService;
-        
-        public long ManagerId { get; set; }
+        private readonly ICurrentUserSession _userSession;
 
         private string _streetName = string.Empty;
         public string StreetName
@@ -128,11 +125,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public AddBuildingViewModel(
             ICountryService countryService,
             INeighborhoodService neighborhoodService,
-            IBuildingService buildingService)
+            IBuildingService buildingService,
+            ICurrentUserSession userSession)
         {
             _countryService = countryService;
             _neighborhoodService = neighborhoodService;
             _buildingService = buildingService;
+            _userSession = userSession;
 
             _countries = new ObservableCollection<CountryDto>(_countryService.GetAllWithCities());
             _cities = new ObservableCollection<CityDto>();
@@ -163,7 +162,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             try 
             {
-                _buildingService.Register(dto, ManagerId);
+                _buildingService.Register(dto, _userSession.UserId);
                 MessageBox.Show("Building successfully registered!", "Success", MessageBoxButton.OK);
             }
             catch (Exception ex)

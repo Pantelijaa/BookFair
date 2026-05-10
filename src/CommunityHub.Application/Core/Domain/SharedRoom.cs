@@ -1,0 +1,51 @@
+﻿namespace CommunityHub.Application.Core.Domain
+{
+    public enum SharedRoomRentType
+    {
+        OneDay,
+        MultipleDays
+    }
+
+    public class SharedRoom
+    {
+        public long Id { get; private set; }
+        public string Name { get; private set; }
+        public string Description { get; private set; }
+        public Floor Floor { get; private set; }
+        public Building Building { get; private set; }
+        public SharedRoomRentType RentType { get; private set; }
+        public List<SharedRoomBooking> Bookings { get; private set; }
+
+        public SharedRoom(long id, string name, string description, Floor floor, Building building, SharedRoomRentType rentType, List<SharedRoomBooking> bookings)
+        {
+            Id = id;
+            Name = name;
+            Description = description;
+            Floor = floor;
+            Building = building;
+            RentType = rentType;
+            Bookings = bookings;
+        }
+
+        public SharedRoom(string name, string description, Floor floor, Building building, SharedRoomRentType rentType)
+        {
+            Id = 0;
+            Name = name;
+            Description = description;
+            Floor = floor;
+            Building = building;
+            RentType = rentType;
+            Bookings = new();
+        }
+
+        public void AddBooking(SharedRoomBooking booking)
+        {
+            if (Bookings == null)
+            {
+                Bookings = new List<SharedRoomBooking>();
+            }
+
+            Bookings.Add(booking);
+        }
+    }
+}

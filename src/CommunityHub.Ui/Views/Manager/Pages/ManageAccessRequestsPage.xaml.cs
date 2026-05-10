@@ -11,10 +11,10 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     /// </summary>
     public partial class ManageAccessRequestsPage : Page
     {
-        public ManageAccessRequestsPage()
+        public ManageAccessRequestsPage(ManageAccessRequestsViewModel viewModel)
         {
             InitializeComponent();
-            this.DataContext = App.ServiceProvider.GetRequiredService<ManageAccessRequestsViewModel>();
+            this.DataContext = viewModel;
         }
     }
 }

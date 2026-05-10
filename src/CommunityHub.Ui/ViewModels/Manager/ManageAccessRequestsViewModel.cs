@@ -1,16 +1,12 @@
-using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
-using Microsoft.Extensions.DependencyInjection;
-using CommunityHub.Ui.Views.Manager;
-using System.Collections;
+using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.Views.Manager.Pages;
 
 namespace CommunityHub.Ui.ViewModels.Manager
@@ -20,8 +16,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IBuildingAccessRequestService _buildingAccessRequestService;
         private readonly long _managerId;
 
-        public ObservableCollection<BuildingAccessRequestItemViewModel> AccessRequests { get; }
-        public CollectionViewSource RequestsViewSource { get; }
+        public ObservableCollection<BuildingAccessRequestItemViewModel> AccessRequests { get; } = new ObservableCollection<BuildingAccessRequestItemViewModel>();
 
         private string _selectedFilter = "All";
         public string SelectedFilter
@@ -31,7 +26,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             {
                 if (SetProperty(ref _selectedFilter, value))
                 {
-                    RequestsViewSource.View?.Refresh();
+                    LoadData();
                 }
             }
         }
@@ -44,57 +39,34 @@ namespace CommunityHub.Ui.ViewModels.Manager
             {
                 if (SetProperty(ref _selectedSort, value))
                 {
-                    ApplySorting();
+                    LoadData();
                 }
             }
         }
 
-        public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService)
+        public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService, ICurrentUserSession userSession)
         {
-            if (DesignerProperties.GetIsInDesignMode(new DependencyObject())) return;
-
             _buildingAccessRequestService = buildingAccessRequestService;
+            _managerId = userSession.UserId;
 
-            HomeWindow parentWindow = System.Windows.Application.Current.Windows.OfType<HomeWindow>().FirstOrDefault() 
-                                      ?? throw new InvalidOperationException("HomeWindow is not currently open.");
-            _managerId = parentWindow._userId;
-            List<BuildingAccessRequestDto> dtos = _buildingAccessRequestService.GetRequestsForManager(_managerId);
-            IEnumerable<BuildingAccessRequestItemViewModel> viewModels = dtos.Select(dto => new BuildingAccessRequestItemViewModel(dto, this));
-            
-            AccessRequests = new ObservableCollection<BuildingAccessRequestItemViewModel>(viewModels);
-
-            RequestsViewSource = new CollectionViewSource { Source = AccessRequests };
-            RequestsViewSource.Filter += FilterRequests;
-            ApplySorting();
+            LoadData();
         }
 
-        private void FilterRequests(object sender, FilterEventArgs e)
+        private void LoadData()
         {
-            if (e.Item is BuildingAccessRequestItemViewModel request)
+            bool sortAscending = SelectedSort != "Newest First";
+            BuildingAccessRequestQueryDto query = new BuildingAccessRequestQueryDto
             {
-                if (string.IsNullOrEmpty(SelectedFilter) || SelectedFilter == "All")
-                {
-                    e.Accepted = true;
-                }
-                else
-                {
-                    e.Accepted = request.Status.Equals(SelectedFilter, StringComparison.OrdinalIgnoreCase);
-                }
-            }
-        }
+                StatusFilter = SelectedFilter,
+                SortAscending = sortAscending
+            };
 
-        private void ApplySorting()
-        {
-            if (RequestsViewSource.View == null) return;
-            
-            RequestsViewSource.View.SortDescriptions.Clear();
-            if (SelectedSort == "Newest First")
+            List<BuildingAccessRequestDto> dtos = _buildingAccessRequestService.GetRequestsForManager(_managerId, query);
+
+            AccessRequests.Clear();
+            foreach (var dto in dtos)
             {
-                RequestsViewSource.View.SortDescriptions.Add(new SortDescription(nameof(BuildingAccessRequestItemViewModel.CreatedAt), ListSortDirection.Descending));
-            }
-            else
-            {
-                RequestsViewSource.View.SortDescriptions.Add(new SortDescription(nameof(BuildingAccessRequestItemViewModel.CreatedAt), ListSortDirection.Ascending));
+                AccessRequests.Add(new BuildingAccessRequestItemViewModel(dto, this));
             }
         }
 
@@ -106,7 +78,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             {
                 _buildingAccessRequestService.ApproveRequest(request.Id);
                 request.Status = "Approved";
-                RequestsViewSource.View?.Refresh();
+                LoadData();
             }
         }
 
@@ -125,7 +97,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _buildingAccessRequestService.RejectRequest(request.Id, rejectionReason);
                 request.Status = "Rejected";
                 request.RejectionReason = rejectionReason;
-                RequestsViewSource.View?.Refresh();
+                LoadData();
             }
         }
     }

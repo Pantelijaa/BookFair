@@ -53,9 +53,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
-        public List<BuildingAccessRequest> GetAllByManagerId(long managerId)
+        public List<BuildingAccessRequest> GetAllByManagerId(long managerId, BuildingAccessRequestQuery query)
         {
-            IDbCommand command = CreateCommand(@"
+            string sortOrder = query.SortAscending ? "ASC" : "DESC";
+            string filterCondition = string.IsNullOrEmpty(query.StatusFilter) || query.StatusFilter == "All" ? "" : " AND bar.status = @statusFilter::access_request_status";
+
+            IDbCommand command = CreateCommand($@"
                 SELECT 
                     bar.id, bar.apartment_number, bar.created_at, bar.status, bar.rejection_reason,
                     u.id as user_id, u.name as user_name, u.surname as user_surname,
@@ -71,10 +74,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 JOIN neighborhood n ON b.neighborhood_id = n.id
                 JOIN city c ON b.city_id = c.id
                 JOIN country cntry ON c.country_id = cntry.id
-                WHERE b.manager_id = @ManagerId
-                ORDER BY bar.created_at DESC");
+                WHERE b.manager_id = @ManagerId {filterCondition}
+                ORDER BY bar.created_at {sortOrder}");
 
             AddParameter(command, "@ManagerId", managerId);
+            if (!string.IsNullOrEmpty(query.StatusFilter) && query.StatusFilter != "All")
+                AddParameter(command, "@statusFilter", query.StatusFilter.ToLowerInvariant());
 
             return ReadList(command, MapReaderToBuildingAccessRequest);
         }
