@@ -1,16 +1,21 @@
-using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Core.Mappers;
+using CommunityHub.Application.Core.UseCases;
 using CommunityHub.Application.Infrastructure.Database.Repositories;
+using CommunityHub.Application.Infrastructure.Interceptor;
 using CommunityHub.Application.Infrastructure.Session;
+using Microsoft.Extensions.DependencyInjection;
+using Castle.DynamicProxy;
 
 namespace CommunityHub.Application.Infrastructure
 {
-    public static class SetupInfrastructure
+    public static class ConfigureModules
     {
         public static IServiceCollection ConfigureInfrastructure(this IServiceCollection services)
         {
             // DbSession
-            services.AddTransient<IDbSession, PostgresSession>();
+            services.AddScoped<IDbSession, PostgresSession>();
 
             // Repositories
             services.AddTransient<IUserRepository, UserDbRepository>();
@@ -37,6 +42,33 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
             services.AddTransient<ISharedRoomRepository, SharedRoomDbRepository>();
+
+            return services;
+        }
+
+        public static IServiceCollection ConfigureCore(this IServiceCollection services)
+        {
+            // AutoMapper
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(BuildingProfile).Assembly));
+
+            // Interceptors
+            services.AddSingleton<ProxyGenerator>();
+            services.AddTransient<TransactionInterceptor>();
+
+            // Services
+            services.AddProxiedTransient<IUserService, UserService>();
+            services.AddProxiedTransient<IServiceService, ServiceService>();
+            services.AddProxiedTransient<IForumService, ForumService>();
+            services.AddProxiedTransient<IBuildingService, BuildingService>();
+            services.AddProxiedTransient<IBuildingAccessRequestService, BuildingAccessRequestService>();
+            services.AddProxiedTransient<IBuildingMembershipService, BuildingMembershipService>();
+            services.AddProxiedTransient<ICountryService, CountryService>();
+            services.AddProxiedTransient<INeighborhoodService, NeighborhoodService>();
+            services.AddProxiedTransient<IDistrictService, DistrictService>();
+            services.AddProxiedTransient<IDistrictMembershipService, DistrictMembershipService>();
+            services.AddProxiedTransient<ICitizenService, CitizenService>();
+            services.AddProxiedTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
+            services.AddProxiedTransient<ISharedRoomService, SharedRoomService>();
 
             return services;
         }
