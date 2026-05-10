@@ -46,14 +46,12 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                 }
                 else
                 {
-                    MessageBox.Show("Podaci o građaninu nisu pronađeni",
-                        "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+                    ShowMessage("Greška", "Podaci o građaninu nisu pronađeni", MessageBoxImage.Error);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Greška prilikom učitavanja podataka: {ex.Message}",
-                    "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowMessage("Greška", $"Greška prilikom učitavanja podataka: {ex.Message}", MessageBoxImage.Error);
             }
         }
 
@@ -61,23 +59,15 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             try
             {
-                _allRequests = _requestService.GetByCitizenId(_currentCitizenId);
-
-                if (_allRequests == null)
-                    _allRequests = new List<DistrictAccessRequestDto>();
-
+                _allRequests = _requestService.GetByCitizenId(_currentCitizenId) ?? new List<DistrictAccessRequestDto>();
                 ApplyFiltersAndSorting();
 
                 if (_allRequests.Count == 0)
-                {
-                    MessageBox.Show("Nemate nijedan zahtev za pristup kvartu",
-                        "Informacija", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
+                    ShowMessage("Informacija", "Nemate nijedan zahtev za pristup kvartu", MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Greška prilikom učitavanja zahteva: {ex.Message}",
-                    "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowMessage("Greška", $"Greška prilikom učitavanja zahteva: {ex.Message}", MessageBoxImage.Error);
             }
         }
 
@@ -85,36 +75,27 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             if (_allRequests == null || dgRequests == null)
             {
-                if (dgRequests != null)
-                    dgRequests.ItemsSource = null;
+                if (dgRequests != null) dgRequests.ItemsSource = null;
                 return;
             }
 
             var filtered = FilterByStatus(_allRequests);
-            var sorted = SortByDate(filtered);
-            dgRequests.ItemsSource = sorted;
+            dgRequests.ItemsSource = SortByDate(filtered);
         }
 
         private List<DistrictAccessRequestDto> FilterByStatus(List<DistrictAccessRequestDto> requests)
         {
-            if (requests == null)
-                return new List<DistrictAccessRequestDto>();
-
-            if (_currentStatusFilter == "Svi statusi")
-                return requests;
-
+            if (requests == null) return new List<DistrictAccessRequestDto>();
+            if (_currentStatusFilter == "Svi statusi") return requests;
             return requests.Where(r => r.Status == _currentStatusFilter).ToList();
         }
 
         private List<DistrictAccessRequestDto> SortByDate(List<DistrictAccessRequestDto> requests)
         {
-            if (requests == null || requests.Count == 0)
-                return new List<DistrictAccessRequestDto>();
-
-            if (_sortDescending)
-                return requests.OrderByDescending(r => r.CreatedAt).ToList();
-            else
-                return requests.OrderBy(r => r.CreatedAt).ToList();
+            if (requests == null || requests.Count == 0) return new List<DistrictAccessRequestDto>();
+            return _sortDescending
+                ? requests.OrderByDescending(r => r.CreatedAt).ToList()
+                : requests.OrderBy(r => r.CreatedAt).ToList();
         }
 
         private void cmbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -137,14 +118,8 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
         private void dgRequests_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (dgRequests.SelectedItem is DistrictAccessRequestDto request)
-            {
-                btnDelete.IsEnabled = request.Status == "Pending";
-            }
-            else
-            {
-                btnDelete.IsEnabled = false;
-            }
+            btnDelete.IsEnabled = dgRequests.SelectedItem is DistrictAccessRequestDto request
+                && request.Status == "Pending";
         }
 
         private void btnRefresh_Click(object sender, RoutedEventArgs e)
@@ -154,13 +129,9 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
         private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
-            var request = GetSelectedRequest();
-            if (!ValidateDeleteRequest(request))
-                return;
-
-            if (!ConfirmDeletion(request!))
-                return;
-
+            var request = dgRequests.SelectedItem as DistrictAccessRequestDto;
+            if (!ValidateDeleteRequest(request)) return;
+            if (!ConfirmDeletion(request!)) return;
             ExecuteDelete(request!);
         }
 
@@ -168,25 +139,18 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         // HELPER METODI
         // ============================================================================
 
-        private DistrictAccessRequestDto? GetSelectedRequest()
-        {
-            return dgRequests.SelectedItem as DistrictAccessRequestDto;
-        }
-
         private bool ValidateDeleteRequest(DistrictAccessRequestDto? request)
         {
             if (request == null)
             {
-                ShowWarning("Upozorenje", "Molimo izaberite zahtev koji želite da obrišete");
+                ShowMessage("Upozorenje", "Molimo izaberite zahtev koji želite da obrišete", MessageBoxImage.Warning);
                 return false;
             }
-
             if (request.Status != "Pending")
             {
-                ShowWarning("Upozorenje", "Možete obrisati samo zahteve koji su na čekanju!");
+                ShowMessage("Upozorenje", "Možete obrisati samo zahteve koji su na čekanju!", MessageBoxImage.Warning);
                 return false;
             }
-
             return true;
         }
 
@@ -194,10 +158,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             var result = MessageBox.Show(
                 $"Da li ste sigurni da želite da obrišete zahtev za kvart '{request.DistrictName}'?",
-                "Potvrda brisanja",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
+                "Potvrda brisanja", MessageBoxButton.YesNo, MessageBoxImage.Question);
             return result == MessageBoxResult.Yes;
         }
 
@@ -206,28 +167,18 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             try
             {
                 _requestService.Delete(request.Id, _currentCitizenId);
-                ShowSuccess("Uspeh", "Zahtev je uspešno obrisan");
+                ShowMessage("Uspeh", "Zahtev je uspešno obrisan", MessageBoxImage.Information);
                 LoadRequests();
             }
             catch (Exception ex)
             {
-                ShowError("Greška", $"Greška prilikom brisanja zahteva: {ex.Message}");
+                ShowMessage("Greška", $"Greška prilikom brisanja zahteva: {ex.Message}", MessageBoxImage.Error);
             }
         }
 
-        private void ShowWarning(string title, string message)
+        private void ShowMessage(string title, string message, MessageBoxImage icon)
         {
-            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-
-        private void ShowSuccess(string title, string message)
-        {
-            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        private void ShowError(string title, string message)
-        {
-            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(message, title, MessageBoxButton.OK, icon);
         }
     }
 }
