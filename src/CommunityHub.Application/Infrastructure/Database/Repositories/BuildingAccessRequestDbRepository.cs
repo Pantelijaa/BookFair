@@ -197,26 +197,22 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             Country country = new(
                 id: Convert.ToInt64(reader["country_id"]),
                 name: reader["country_name"].ToString()!,
-                label: reader["country_label"].ToString()!
-            );
+                label: reader["country_label"].ToString()!);
 
             City city = new(
                 id: Convert.ToInt64(reader["city_id"]),
                 name: reader["city_name"].ToString()!,
-                country: country
-            );
+                country: country);
 
             Neighborhood neighborhood = new(
                 id: Convert.ToInt64(reader["neighborhood_id"]),
                 name: reader["neighborhood_name"].ToString()!,
-                city: city
-            );
+                city: city);
 
             Address address = new(
                 id: Convert.ToInt64(reader["address_id"]),
                 street: reader["street_name"].ToString()!,
-                number: Convert.ToInt32(reader["street_number"])
-            );
+                number: Convert.ToInt32(reader["street_number"]));
 
             return new Building(
                 id: Convert.ToInt64(reader["building_id"]),
@@ -226,8 +222,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 city: city,
                 numberOfFloors: Convert.ToInt32(reader["number_of_floors"]),
                 floors: null!,
-                pathToImages: null!
-            );
+                pathToImages: null!);
         }
     }
 }
