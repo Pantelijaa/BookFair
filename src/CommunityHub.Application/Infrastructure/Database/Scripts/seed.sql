@@ -10,7 +10,17 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-9, 'jovan', 'jovan123', 'Jovan', 'Jovanović', '1993-10-08', 'Citizen'),
 (-10, 'milan', 'milan123', 'Milan', 'Milanović', '1994-02-13', 'Citizen'),
 (-11, 'ivan', 'ivan123', 'Ivan', 'Ivanović', '1999-05-23', 'Citizen'),
-(-12, 'lazar', 'lazar123', 'Lazar', 'Lazarević', '1998-08-22', 'Citizen');
+(-12, 'lazar', 'lazar123', 'Lazar', 'Lazarević', '1998-08-22', 'Citizen'),
+(-13, 'marija', 'marija123', 'Marija', 'Marjović', '1996-03-20', 'Citizen'),
+(-14, 'aleksandar', 'aleksandar123', 'Aleksandar', 'Aleksandrović', '1995-07-14', 'Citizen'),
+(-15, 'dragana', 'dragana123', 'Dragana', 'Dragić', '1992-11-09', 'Citizen'),
+(-16, 'nemanja', 'nemanja123', 'Nemanja', 'Nemanjić', '1998-06-25', 'Citizen'),
+(-17, 'vesna', 'vesna123', 'Vesna', 'Vesić', '1991-09-03', 'Citizen'),
+(-18, 'bojan', 'bojan123', 'Bojan', 'Bojić', '1997-02-17', 'Citizen'),
+(-19, 'jelena', 'jelena123', 'Jelena', 'Jelenić', '1999-04-12', 'Citizen'),
+(-20, 'dejan', 'dejan123', 'Dejan', 'Dejanović', '1994-10-28', 'Citizen'),
+(-21, 'snežana', 'snezana123', 'Snežana', 'Snežanić', '1993-05-15', 'Citizen'),
+(-22, 'vladimir', 'vladimir123', 'Vladimir', 'Vladimirović', '1990-12-01', 'Citizen');
 
 INSERT INTO country (id, name, label) VALUES
 (-1, 'Srbija', 'SRB'),
@@ -122,15 +132,34 @@ INSERT INTO citizen (id, user_id, address_id, current_district_id) VALUES
 (-2, -9, -2, -2),
 (-3, -10, -3, -3),
 (-4, -11, -3, -1),
-(-5, -12, -4, -2)
+(-5, -12, -4, -2),
+(-6, -13, -1, -1),
+(-7, -14, -2, -2),
+(-8, -15, -3, -3),
+(-9, -16, -1, -1),
+(-10, -17, -2, -2),
+(-11, -18, -3, -3),
+(-12, -19, -1, -1),
+(-13, -20, -2, -2),
+(-14, -21, -3, -3),
+(-15, -22, -1, -1)
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO district_access_request(id, citizen_id, district_id, created_at, status, rejection_reason) VALUES
 (-1, -1, -1, '2026-02-22', 'pending', NULL),
 (-2, -2, -2, '2026-02-23', 'pending', NULL),
 (-3, -3, -3, '2026-02-24', 'pending', NULL),
-(-4, -4, -3, '2026-02-25', 'pending', NULL);
-
+(-4, -4, -3, '2026-02-25', 'pending', NULL),
+(-6, -6, -1, '2026-03-01', 'approved', NULL),
+(-7, -7, -2, '2026-03-02', 'approved', NULL),
+(-8, -8, -3, '2026-03-03', 'approved', NULL),
+(-9, -9, -1, '2026-03-04', 'approved', NULL),
+(-10, -10, -2, '2026-03-05', 'approved', NULL),
+(-11, -11, -3, '2026-03-06', 'approved', NULL),
+(-12, -12, -1, '2026-03-07', 'approved', NULL),
+(-13, -13, -2, '2026-03-08', 'approved', NULL),
+(-14, -14, -3, '2026-03-09', 'approved', NULL),
+(-15, -15, -1, '2026-03-10', 'approved', NULL);
 
 INSERT INTO servicer_service (id, provider_id, name, description, payment_type, city_id) VALUES
 (-1, -8, 'Popravka bojlera', 'Dijagnostika i popravka kvarova na bojlerima.', 0, -2),
@@ -165,4 +194,16 @@ INSERT INTO shared_room_booking(id, shared_room_id, booking_period) VALUES
 (-2, -1, '[2026-06-07, 2026-06-07]'),
 (-3, -2, '[2026-06-05, 2026-06-07]'),
 (-4, -2, '[2026-06-08, 2026-06-09]');
+
+INSERT INTO district_membership(id, citizen_id, district_id, join_date, last_activity_date, is_prominent, is_trusted) VALUES
+(-6, -6, -1, '2026-03-01', '2026-05-06', true, false),
+(-7, -7, -2, '2026-03-02', '2026-05-04', false, true),
+(-8, -8, -3, '2026-03-03', '2026-04-20', false, false),
+(-9, -9, -1, '2026-03-04', NULL, true, true),
+(-10, -10, -2, '2026-03-05', '2026-04-28', false, false),
+(-11, -11, -3, '2026-03-06', '2026-05-01', true, false),
+(-12, -12, -1, '2026-03-07', '2026-04-15', false, true),
+(-13, -13, -2, '2026-03-08', NULL, false, false),
+(-14, -14, -3, '2026-03-09', '2026-04-25', true, true),
+(-15, -15, -1, '2026-03-10', '2026-05-07', false, false);
 
