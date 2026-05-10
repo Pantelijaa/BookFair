@@ -10,6 +10,7 @@
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -22,14 +23,46 @@
                        FontSize="13" Foreground="#7f8c8d" Margin="0,5,0,0"/>
         </StackPanel>
 
+        <!-- Filteri i sortiranje -->
+        <GroupBox Header="Filteri i sortiranje" Grid.Row="1" Padding="15" Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Filter po statusu -->
+                <TextBlock Grid.Column="0" Text="Status:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox x:Name="cmbStatusFilter" Grid.Column="1" 
+                          SelectionChanged="cmbStatusFilter_SelectionChanged">
+                    <ComboBoxItem Content="Svi statusi" IsSelected="True"/>
+                    <ComboBoxItem Content="Pending"/>
+                    <ComboBoxItem Content="Accepted"/>
+                    <ComboBoxItem Content="Rejected"/>
+                </ComboBox>
+
+                <!-- Sortiranje po datumu -->
+                <TextBlock Grid.Column="3" Text="Sortiraj po datumu:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox x:Name="cmbDateSort" Grid.Column="4" 
+                          SelectionChanged="cmbDateSort_SelectionChanged">
+                    <ComboBoxItem Content="Najnoviji prvi" IsSelected="True"/>
+                    <ComboBoxItem Content="Najstariji prvi"/>
+                </ComboBox>
+            </Grid>
+        </GroupBox>
+
         <!-- Lista zahteva -->
-        <Border Grid.Row="1" BorderBrush="#bdc3c7" BorderThickness="1">
+        <Border Grid.Row="2" BorderBrush="#bdc3c7" BorderThickness="1">
             <DataGrid x:Name="dgRequests" AutoGenerateColumns="False"
                       IsReadOnly="True" SelectionMode="Single"
                       SelectionChanged="dgRequests_SelectionChanged">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
-                    <DataGridTextColumn Header="Datum" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy}" Width="120"/>
+                    <DataGridTextColumn Header="Datum" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="150"/>
                     <DataGridTemplateColumn Header="Status" Width="120">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -62,7 +95,7 @@
         </Border>
 
         <!-- Dugmad -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" 
+        <StackPanel Grid.Row="3" Orientation="Horizontal" 
                     HorizontalAlignment="Right" Margin="0,20,0,0">
             <Button x:Name="btnRefresh" Content="Osveži" Width="120" Height="35"
                     Click="btnRefresh_Click" Margin="0,0,10,0"/>

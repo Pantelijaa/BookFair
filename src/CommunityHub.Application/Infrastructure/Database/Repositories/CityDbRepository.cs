@@ -7,7 +7,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CityDbRepository : BaseDbRepository, ICityRepository
     {
-        public CityDbRepository(IDbSession dbSession, ICountryRepository countryRepo) : base(dbSession) {}
+        public CityDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         /*
          * Vraca sve pojave gradova u bazi.

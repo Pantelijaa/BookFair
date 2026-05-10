@@ -8,11 +8,12 @@ using CommunityHub.Application.Core.Domain;
 namespace CommunityHub.Application.Core.Mappers
 {
     public class RegisterDistrictProfile : Profile
+    {
+        public RegisterDistrictProfile()
         {
-            public RegisterDistrictProfile() {
             CreateMap<StreetDto, Street>()
                 .ConstructUsing(src => new Street(
-                    src.Name,src.StartNumber,src.EndNumber
+                    src.Name, src.StartNumber, src.EndNumber
                 ));
 
             CreateMap<Street, StreetDto>()
@@ -29,9 +30,9 @@ namespace CommunityHub.Application.Core.Mappers
                     src.Streets != null
                         ? context.Mapper.Map<List<Street>>(src.Streets)
                         : new List<Street>(),
-                    new City(src.CityId, src.CityName, null!),                    
-                    src.ImagePaths != null 
-                        ? src.ImagePaths.Select(path => new DistrictImage(path)).ToList() 
+                    new City(src.CityId, src.CityName, null!),
+                    src.ImagePaths != null
+                        ? src.ImagePaths.Select(path => new DistrictImage(path)).ToList()
                         : new List<DistrictImage>()
                 ));
 
@@ -39,12 +40,12 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-                .ForMember(dest => dest.CityId, opt => opt.MapFrom(src => src.City.Id))
-                .ForMember(dest => dest.CityName, opt => opt.MapFrom(src => src.City.Name))
-                .ForMember(dest => dest.CountryId, opt => opt.MapFrom(src => src.City.Country.Id))
-                .ForMember(dest => dest.CountryName, opt => opt.MapFrom(src => src.City.Country.Name))
-                .ForMember(dest => dest.Streets, opt => opt.MapFrom(src => src.Streets))
-                .ForMember(dest => dest.ImagePaths, opt => opt.MapFrom(src => src.Images.Select(img => img.Url).ToList()))
+                .ForMember(dest => dest.CityId, opt => opt.MapFrom(src => src.City != null ? src.City.Id : 0))
+                .ForMember(dest => dest.CityName, opt => opt.MapFrom(src => src.City != null ? src.City.Name : ""))
+                .ForMember(dest => dest.CountryId, opt => opt.MapFrom(src => src.City != null && src.City.Country != null ? src.City.Country.Id : 0))
+                .ForMember(dest => dest.CountryName, opt => opt.MapFrom(src => src.City != null && src.City.Country != null ? src.City.Country.Name : ""))
+                .ForMember(dest => dest.Streets, opt => opt.MapFrom(src => src.Streets ?? new List<Street>()))
+                .ForMember(dest => dest.ImagePaths, opt => opt.MapFrom(src => src.Images != null ? src.Images.Select(img => img.Url).ToList() : new List<string>()))
                 .ForMember(dest => dest.Budget, opt => opt.MapFrom(src => src.Budget));
         }
     }
