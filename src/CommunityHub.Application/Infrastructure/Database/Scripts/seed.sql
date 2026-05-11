@@ -76,10 +76,10 @@ INSERT INTO apartment(id, floor_id, number) VALUES
 (-14, -7, 401);
 
 INSERT INTO building_image(id, building_id, url) VALUES
-(-1, -1, 'path/to/image1.jpg'),
-(-2, -1, 'path/to/image2.jpg'),
-(-3, -2, 'path/to/image3.jpg'),
-(-4, -2, 'path/to/image4.jpg');
+(-1, -1, 'Images/Buildings/building1.jpg'),
+(-2, -1, 'Images/Buildingso/building2.jpg'),
+(-3, -2, 'Images/Buildingso/building1.jpg'),
+(-4, -2, 'Images/Buildings/building2.jpg');
 
 INSERT INTO building_access_request(id, user_id, building_id, apartment_number, created_at, status) VALUES
 (-1, -3, -1, 101, '2026-01-15', 'pending'),
