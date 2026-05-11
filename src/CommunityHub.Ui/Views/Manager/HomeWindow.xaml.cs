@@ -17,6 +17,7 @@ public partial class HomeWindow : Window
     private Point _LastMovePoint;
     private bool _isSwiping;
     private ScrollViewer? _currentScrollViewer;
+    private bool _isSyncingBottomBar = false;
 
     public HomeWindow(INavigationService navigationService)
     {
@@ -42,8 +43,7 @@ public partial class HomeWindow : Window
 
     private void NavFrame_PreviewMouseMove(object sender, MouseEventArgs e)
     {
-        if (!_isSwiping || e.LeftButton != MouseButtonState.Pressed) 
-            return;
+        if (!_isSwiping || e.LeftButton != MouseButtonState.Pressed) return;
         
         Point currentPoint = e.GetPosition(this);
 
@@ -65,8 +65,7 @@ public partial class HomeWindow : Window
 
     private void NavFrame_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (!_isSwiping) 
-            return;
+        if (!_isSwiping) return;
         _isSwiping = false;
 
         Point endPoint = e.GetPosition(this);
@@ -89,6 +88,8 @@ public partial class HomeWindow : Window
 
     private void NavigateRelative(int direction)
     {
+        if (BottomBar.SelectedIndex == -1) return;
+
         int totalItems = BottomBar.Items.Count;
         if (totalItems == 0) return;
     
@@ -101,9 +102,35 @@ public partial class HomeWindow : Window
 
     private void NavFrame_Navigated(object sender, System.Windows.Navigation.NavigationEventArgs e)
     {
+        if (e.Content == null) return;
+
         if (e.Content is DependencyObject content)
         {
             _currentScrollViewer = FindVisualChild<ScrollViewer>(content);
+        }
+
+        Type currentLoadedPageType = e.Content.GetType();
+
+        _isSyncingBottomBar = true;
+        MatchBottomBar(currentLoadedPageType);
+        _isSyncingBottomBar = false;
+    }
+
+    private void MatchBottomBar(Type currentLoadedPageType)
+    {
+        bool foundMatch = false;
+        foreach (var item in BottomBar.Items)
+        {
+            if (item is NavButton navButton && navButton.TargetPageType == currentLoadedPageType)
+            {
+                BottomBar.SelectedItem = item;
+                foundMatch = true;
+                break;
+            }
+        }
+        if (!foundMatch)
+        {
+            BottomBar.SelectedIndex = -1;
         }
     }
 
@@ -124,6 +151,7 @@ public partial class HomeWindow : Window
 
     private void BottomBar_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_isSyncingBottomBar) return;
         if (BottomBar.SelectedItem is NavButton selected)
         {
             _navigationService.NavigateTo(selected.TargetPageType);
