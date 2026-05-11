@@ -2,12 +2,21 @@ using CommunityHub.Ui.Services.Interfaces;
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace CommunityHub.Ui.Views.Manager;
 
 public partial class HomeWindow : Window
 {
     private readonly INavigationService _navigationService;
+    private const double SCROLL_SPEED_FACTOR = 0.01;
+    private const double SCROLL_MINIMUM_VERTICAL_THRESHOLD = 10;
+    private const double SCROLL_MINIMUM_HORIZONTAL_THRESHOLD = 50;
+    private Point _swipeStartPoint;
+    private Point _LastMovePoint;
+    private bool _isSwiping;
+    private ScrollViewer? _currentScrollViewer;
 
     public HomeWindow(INavigationService navigationService)
     {
@@ -15,6 +24,102 @@ public partial class HomeWindow : Window
         _navigationService = navigationService;
         _navigationService.SetFrame(navframe);
         BottomBar.SelectedIndex = 0;
+
+        navframe.PreviewMouseLeftButtonDown += NavFrame_PreviewMouseLeftButtonDown;
+        navframe.PreviewMouseMove += NavFrame_PreviewMouseMove;
+        navframe.PreviewMouseLeftButtonUp += NavFrame_PreviewMouseLeftButtonUp;
+        navframe.Navigated += NavFrame_Navigated;
+    }
+
+    private void NavFrame_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _isSwiping = true;
+        _swipeStartPoint = e.GetPosition(this);
+        _LastMovePoint = _swipeStartPoint;
+        _currentScrollViewer = null;
+
+    }
+
+    private void NavFrame_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_isSwiping || e.LeftButton != MouseButtonState.Pressed) 
+            return;
+        
+        Point currentPoint = e.GetPosition(this);
+
+        if(_currentScrollViewer == null)
+        {
+            _currentScrollViewer = FindVisualChild<ScrollViewer>(navframe);
+        }
+
+        double deltaY = _LastMovePoint.Y - currentPoint.Y;
+
+        if (Math.Abs(deltaY) > SCROLL_MINIMUM_VERTICAL_THRESHOLD && _currentScrollViewer != null)
+        { 
+            double amountToSctroll = deltaY * SCROLL_SPEED_FACTOR;
+            _currentScrollViewer.ScrollToVerticalOffset(_currentScrollViewer.VerticalOffset + amountToSctroll);
+            _swipeStartPoint = currentPoint;
+        }
+
+    }
+
+    private void NavFrame_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isSwiping) 
+            return;
+        _isSwiping = false;
+
+        Point endPoint = e.GetPosition(this);
+
+        double deltaX = _swipeStartPoint.X - endPoint.X;
+        double deltaY = _swipeStartPoint.Y - endPoint.Y;
+
+        if (Math.Abs(deltaX) > SCROLL_MINIMUM_HORIZONTAL_THRESHOLD && Math.Abs(deltaX) > Math.Abs(deltaY))
+        {
+            if (deltaX > 0)
+            {
+                NavigateRelative(1);
+            }
+            else
+            {
+                NavigateRelative(-1);
+            }
+        }
+    }
+
+    private void NavigateRelative(int direction)
+    {
+        int totalItems = BottomBar.Items.Count;
+        if (totalItems == 0) return;
+    
+        int currentIndex = BottomBar.SelectedIndex;
+
+        int newIndex = (currentIndex + direction + totalItems) % totalItems;
+
+        BottomBar.SelectedIndex = newIndex;
+    }
+
+    private void NavFrame_Navigated(object sender, System.Windows.Navigation.NavigationEventArgs e)
+    {
+        if (e.Content is DependencyObject content)
+        {
+            _currentScrollViewer = FindVisualChild<ScrollViewer>(content);
+        }
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T typedChild)
+                return typedChild;
+
+            var result = FindVisualChild<T>(child);
+            if (result != null)
+                return result;
+        }
+        return null;
     }
 
     private void BottomBar_SelectionChanged(object sender, SelectionChangedEventArgs e)
