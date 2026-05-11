@@ -4,7 +4,7 @@ using System.Text;
 
 namespace CommunityHub.Application.API.Dtos
 {
-    public class DistrictCitizenStatisticsDto
+    public class DistrictStatisticsDto
     {
         public long DistrictId { get; set; }
         public string DistrictName { get; set; }

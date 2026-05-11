@@ -11,7 +11,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
         }
 
-        public List<DistrictCitizenStatistics> GetCitizenStatisticsByCoordinatorId(long coordinatorId)
+        public List<DistrictStatistics> GetCitizenStatisticsByCoordinatorId(long coordinatorId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT 
@@ -38,14 +38,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToEntity);
         }
 
-        private DistrictCitizenStatistics MapReaderToEntity(IDataReader reader)
+        private DistrictStatistics MapReaderToEntity(IDataReader reader)
         {
             var coordinator = ExtractCoordinator(reader, 6);
             var city = ExtractCity(reader, 13);
             var district = ExtractDistrict(reader, 0, coordinator, city);
             var statistics = ExtractStatistics(reader, 18);
 
-            return new DistrictCitizenStatistics(
+            return new DistrictStatistics(
                 district,
                 coordinator,
                 statistics.NewCitizens,

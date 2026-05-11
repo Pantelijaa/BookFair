@@ -4,7 +4,7 @@ using System.Text;
 
 namespace CommunityHub.Application.Core.Domain
 {
-    public class DistrictCitizenStatistics
+    public class DistrictStatistics
     {
         public District District { get; set; }
         public User Coordinator { get; set; }
@@ -14,7 +14,7 @@ namespace CommunityHub.Application.Core.Domain
         public int ProminentCitizens { get; set; }
         public int TrustedCitizens { get; set; }
 
-        public DistrictCitizenStatistics(District district, User coordinator, int newCitizens, int activeCitizens, int inactiveCitizens, int prominentCitizens, int trustedCitizens)
+        public DistrictStatistics(District district, User coordinator, int newCitizens, int activeCitizens, int inactiveCitizens, int prominentCitizens, int trustedCitizens)
         {
             District = district;
             Coordinator = coordinator;
@@ -24,7 +24,7 @@ namespace CommunityHub.Application.Core.Domain
             ProminentCitizens = prominentCitizens;
             TrustedCitizens = trustedCitizens;
         }
-        public DistrictCitizenStatistics(int newCitizens, int activeCitizens, int inactiveCitizens, int prominentCitizens, int trustedCitizens)
+        public DistrictStatistics(int newCitizens, int activeCitizens, int inactiveCitizens, int prominentCitizens, int trustedCitizens)
         {
             District = null!;
             Coordinator = null!;

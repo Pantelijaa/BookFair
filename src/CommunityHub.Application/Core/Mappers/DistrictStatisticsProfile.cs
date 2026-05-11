@@ -4,11 +4,11 @@ using CommunityHub.Application.API.Dtos;
 
 namespace CommunityHub.Application.Core.Mappers
 {
-    public class DistrictCitizenStatisticsProfile : Profile
+    public class DistrictStatisticsProfile : Profile
     {
-        public DistrictCitizenStatisticsProfile()
+        public DistrictStatisticsProfile()
         {
-            CreateMap<DistrictCitizenStatistics, DistrictCitizenStatisticsDto>()
+            CreateMap<DistrictStatistics, DistrictStatisticsDto>()
                 .ForMember(dest => dest.DistrictId, opt => opt.MapFrom(src => src.District.Id))
                 .ForMember(dest => dest.DistrictName, opt => opt.MapFrom(src => src.District.Name))
                 .ForMember(dest => dest.CoordinatorId, opt => opt.MapFrom(src => src.Coordinator.Id))
