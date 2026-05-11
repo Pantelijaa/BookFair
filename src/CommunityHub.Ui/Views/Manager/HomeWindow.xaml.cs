@@ -10,14 +10,15 @@ namespace CommunityHub.Ui.Views.Manager;
 public partial class HomeWindow : Window
 {
     private readonly INavigationService _navigationService;
-    private const double SCROLL_SPEED_FACTOR = 0.01;
+    private const double SCROLL_SPEED_FACTOR = 0.005;
     private const double SCROLL_MINIMUM_VERTICAL_THRESHOLD = 10;
     private const double SCROLL_MINIMUM_HORIZONTAL_THRESHOLD = 50;
-    private Point _swipeStartPoint;
+    private Point _dragStartPoint;
     private Point _LastMovePoint;
     private bool _isSwiping;
-    private ScrollViewer? _currentScrollViewer;
+    private bool _hasDragged;
     private bool _isSyncingBottomBar = false;
+    private ScrollViewer? _currentScrollViewer;
 
     public HomeWindow(INavigationService navigationService)
     {
@@ -35,8 +36,9 @@ public partial class HomeWindow : Window
     private void NavFrame_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _isSwiping = true;
-        _swipeStartPoint = e.GetPosition(this);
-        _LastMovePoint = _swipeStartPoint;
+        _hasDragged = false;
+        _dragStartPoint = e.GetPosition(this);
+        _LastMovePoint = _dragStartPoint;
         _currentScrollViewer = null;
 
     }
@@ -46,6 +48,12 @@ public partial class HomeWindow : Window
         if (!_isSwiping || e.LeftButton != MouseButtonState.Pressed) return;
         
         Point currentPoint = e.GetPosition(this);
+
+        if (Math.Abs(currentPoint.X - _dragStartPoint.X) > SCROLL_MINIMUM_HORIZONTAL_THRESHOLD ||
+            Math.Abs(currentPoint.Y - _dragStartPoint.Y) > SCROLL_MINIMUM_VERTICAL_THRESHOLD)
+        {
+            _hasDragged = true;
+        }
 
         if(_currentScrollViewer == null)
         {
@@ -58,7 +66,7 @@ public partial class HomeWindow : Window
         { 
             double amountToSctroll = deltaY * SCROLL_SPEED_FACTOR;
             _currentScrollViewer.ScrollToVerticalOffset(_currentScrollViewer.VerticalOffset + amountToSctroll);
-            _swipeStartPoint = currentPoint;
+            _dragStartPoint = currentPoint;
         }
 
     }
@@ -70,8 +78,8 @@ public partial class HomeWindow : Window
 
         Point endPoint = e.GetPosition(this);
 
-        double deltaX = _swipeStartPoint.X - endPoint.X;
-        double deltaY = _swipeStartPoint.Y - endPoint.Y;
+        double deltaX = _dragStartPoint.X - endPoint.X;
+        double deltaY = _dragStartPoint.Y - endPoint.Y;
 
         if (Math.Abs(deltaX) > SCROLL_MINIMUM_HORIZONTAL_THRESHOLD && Math.Abs(deltaX) > Math.Abs(deltaY))
         {
@@ -83,6 +91,10 @@ public partial class HomeWindow : Window
             {
                 NavigateRelative(-1);
             }
+        }
+        if (_hasDragged)
+        {
+            e.Handled = true;
         }
     }
 
