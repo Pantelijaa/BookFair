@@ -11,7 +11,7 @@ namespace CommunityHub.Ui.Services
         private Frame? _frame;
         private Action<int>? _onSwipeHorizontal;
 
-        private const double SCROLL_SPEED_FACTOR = 0.005;
+        private const double SCROLL_SPEED_FACTOR = 0.4;
         private const double SCROLL_MINIMUM_VERTICAL_THRESHOLD = 10;
         private const double SCROLL_MINIMUM_HORIZONTAL_THRESHOLD = 50;
 
