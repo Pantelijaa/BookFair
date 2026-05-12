@@ -6,6 +6,6 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 {
     public interface IDistrictStatisticsRepository
     {
-        public List<DistrictStatistics> GetCitizenStatisticsByCoordinatorId(long coordinatorId);
+        public List<DistrictStatistics> GetStatisticsForCoordinator(long coordinatorId);
     }
 }

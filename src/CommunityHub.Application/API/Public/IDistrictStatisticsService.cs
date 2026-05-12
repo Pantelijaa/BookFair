@@ -4,6 +4,6 @@ namespace CommunityHub.Application.API.Public
 {
     public interface IDistrictStatisticsService
     {
-        List<DistrictStatisticsDto> GetCitizenStatisticsByCoordinatorId(long coordinatorId);
+        List<DistrictStatisticsDto> GetStatisticsForCoordinator(long coordinatorId);
     }
 }
