@@ -26,5 +26,10 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             Statistics = new ObservableCollection<DistrictStatisticsDto>(statistics);
             DataContext = this;
         }
+
+        private void Button_Click(object sender, System.Windows.RoutedEventArgs e)
+        {
+
+        }
     }
 }
