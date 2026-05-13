@@ -66,7 +66,6 @@ namespace CommunityHub.Ui
         private void RegisterCoordinatorModules(ServiceCollection services)
         {
             services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
-            services.AddTransient<Views.Coordinator.Pages.ProfilePage>();
             services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>(); ;
         }
 

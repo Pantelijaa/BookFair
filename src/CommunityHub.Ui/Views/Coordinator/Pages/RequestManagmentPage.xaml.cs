@@ -1,76 +1,59 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using CommunityHub.Application.Core.Domain;
-using AutoMapper;
+using CommunityHub.Ui.ViewModels.Coordinator;
 using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace CommunityHub.Ui.Views.Coordinator.Pages
 {
     /// <summary>
     /// Interaction logic for RequestManagmentPage.xaml
     /// </summary>
-    public partial class RequestManagmentPage : Page, INotifyPropertyChanged
+    public partial class RequestManagmentPage : Page
     {
-        private readonly long _coordinatorId;
-        private readonly IDistrictAccessRequestService _requestService;
-        private readonly IMapper _mapper;
-        private ObservableCollection<DistrictAccessRequestDto> _requests;
-
-        public ObservableCollection<DistrictAccessRequestDto> Requests
-        {
-            get { return _requests; }
-            set
-            {
-                if (_requests != value)
-                {
-                    _requests = value;
-                    OnPropertyChanged(nameof(Requests));
-                }
-            }
-        }
-
-        virtual protected void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
         public RequestManagmentPage(long coordinatorId)
         {
             InitializeComponent();
-            _coordinatorId = coordinatorId;
-            _requestService = ServiceProviderServiceExtensions.GetRequiredService<IDistrictAccessRequestService>(App.ServiceProvider);
-            _mapper = ServiceProviderServiceExtensions.GetRequiredService<IMapper>(App.ServiceProvider);
+            var requestService = App.ServiceProvider.GetRequiredService<IDistrictAccessRequestService>();
+            this.DataContext = new RequestManagmentViewModel(requestService, coordinatorId);
             
-            DataContext = this;
+            InitializeFilters();
             LoadRequests();
+        }
+
+        private void InitializeFilters()
+        {
+            if (StatusFilterComboBox.Items.Count == 0)
+            {
+                StatusFilterComboBox.Items.Add(new ComboBoxItem { Content = "All" });
+                StatusFilterComboBox.Items.Add(new ComboBoxItem { Content = "Pending" });
+                StatusFilterComboBox.Items.Add(new ComboBoxItem { Content = "Approved" });
+                StatusFilterComboBox.Items.Add(new ComboBoxItem { Content = "Rejected" });
+                StatusFilterComboBox.SelectedIndex = 0;
+            }
+
+            if (SortOrderComboBox.Items.Count == 0)
+            {
+                SortOrderComboBox.Items.Add(new ComboBoxItem { Content = "Newest First" });
+                SortOrderComboBox.Items.Add(new ComboBoxItem { Content = "Oldest First" });
+                SortOrderComboBox.SelectedIndex = 0;
+            }
         }
 
         private void LoadRequests()
         {
+            if (this.DataContext is not RequestManagmentViewModel viewModel)
+                return;
+
             var selectedStatus = (StatusFilterComboBox.SelectedItem as ComboBoxItem)?.Content.ToString();
             var selectedSort = (SortOrderComboBox.SelectedItem as ComboBoxItem)?.Content.ToString();
 
+            var status = selectedStatus == "All" ? null : selectedStatus;
             var sortOrder = selectedSort == "Oldest First" ? "asc" : "desc";
 
-            var requests = _requestService.GetAll(_coordinatorId, selectedStatus, sortOrder);
-            Requests = new ObservableCollection<DistrictAccessRequestDto>(requests);
+            viewModel.LoadRequests(status, sortOrder);
         }
 
         private void ApplyFiltersButton_Click(object sender, RoutedEventArgs e)
@@ -78,37 +61,58 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             LoadRequests();
         }
 
-        private void RejectButton_Click(object sender, RoutedEventArgs e)
+        private void ApproveButton_Click(object sender, RoutedEventArgs e)
         {
-            if(RequestsDataGrid.SelectedItem is DistrictAccessRequestDto selectedRequest)
+            if (RequestsDataGrid.SelectedItem is not DistrictAccessRequestDto selectedRequest)
+                return;
+
+            if (selectedRequest.Status != "Pending")
             {
-                if(selectedRequest.Status == "Approved")
+                MessageBox.Show("Only pending requests can be approved.", "Invalid Action", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (this.DataContext is RequestManagmentViewModel viewModel)
+            {
+                try
                 {
-                    MessageBox.Show("Once approved a request cant be rejected.", "Invalid Action", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-                var reasonDialog = new RejectionReasonDialog();
-                if (reasonDialog.ShowDialog() == true)
-                {
-                    var reason = reasonDialog.RejectionReason;
-                    _requestService.Reject(selectedRequest.Id, reason);
+                    viewModel.Approve(selectedRequest.Id);
                     LoadRequests();
                 }
-                LoadRequests();
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
 
-        private void ApproveButton_Click(object sender, RoutedEventArgs e)
+        private void RejectButton_Click(object sender, RoutedEventArgs e)
         {
-            if(RequestsDataGrid.SelectedItem is DistrictAccessRequestDto selectedRequest)
+            if (RequestsDataGrid.SelectedItem is not DistrictAccessRequestDto selectedRequest)
+                return;
+
+            if (selectedRequest.Status == "Approved")
             {
-                if(selectedRequest.Status != "Pending")
+                MessageBox.Show("Once approved a request can't be rejected.", "Invalid Action", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var reasonDialog = new RejectionReasonDialog();
+            if (reasonDialog.ShowDialog() == true)
+            {
+                var reason = reasonDialog.RejectionReason;
+                if (this.DataContext is RequestManagmentViewModel viewModel)
                 {
-                    MessageBox.Show("Only pending requests can be approved.", "Invalid Action", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
+                    try
+                    {
+                        viewModel.Reject(selectedRequest.Id, reason);
+                        LoadRequests();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
                 }
-                _requestService.Approve(selectedRequest.Id);
-                LoadRequests();
             }
         }
     }
