@@ -18,7 +18,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// <summary>
         /// Maps data reader to Citizen entity with related User and Address
         /// </summary>
-        private Citizen MapReaderToEntity(IDataReader reader)
+        private Citizen MapReaderToCitizen(IDataReader reader)
         {
             // Citizen columns (0-3)
             long citizenId = reader.GetInt64(0);
@@ -61,7 +61,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@citizenId", citizenId);
 
-            return ReadSingle<Citizen?>(command, MapReaderToEntity);
+            return ReadSingle<Citizen?>(command, MapReaderToCitizen);
         }
 
         /// <summary>

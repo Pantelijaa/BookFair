@@ -50,7 +50,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE dm.citizen_id = @citizenId");
 
             AddParameter(command, "@citizenId", citizenId);
-            return ReadSingle(command, MapReaderToEntity);
+            return ReadSingle(command, MapReaderToDistrictMembership);
         }
 
         public List<DistrictMembership> GetByCoordinatorId(long coordinatorId)
@@ -72,7 +72,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE d.coordinator_id = @coordinatorId");
 
             AddParameter(command, "@coordinatorId", coordinatorId);
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToDistrictMembership);
         }
 
         /// <summary>
@@ -85,7 +85,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
-        private DistrictMembership MapReaderToEntity(IDataReader reader)
+        private DistrictMembership MapReaderToDistrictMembership(IDataReader reader)
         {
             long membershipId = reader.GetInt64(0);
             long citizenId = reader.GetInt64(1);

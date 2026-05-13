@@ -73,20 +73,20 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             }
         }
 
-        private void cmbCity_SelectionChanged(object sender, SelectionChangedEventArgs e)
+     /*   private void cmbCity_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             try
             {
                 if (cmbCity.SelectedItem is CityDto selectedCity)
                 {
                     dgDistricts.ItemsSource = _districtService.GetByCityId(selectedCity.Id);
-                    pnlDetails.Visibility = Visibility.Collapsed;
+                  //  pnlDetails.Visibility = Visibility.Collapsed;
                     _selectedDistrict = null;
                 }
                 else
                 {
                     dgDistricts.ItemsSource = null;
-                    pnlDetails.Visibility = Visibility.Collapsed;
+                   // pnlDetails.Visibility = Visibility.Collapsed;
                 }
             }
             catch (Exception ex)
@@ -94,6 +94,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                 ShowMessage("Greška", ex.Message, MessageBoxImage.Error);
             }
         }
+     */
 
         private void btnReset_Click(object sender, RoutedEventArgs e)
         {
