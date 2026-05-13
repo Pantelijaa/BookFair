@@ -12,7 +12,7 @@ public partial class BuildingSearchPage : Page
     private readonly IBuildingMembershipService _membershipService;
     private readonly long _userId;
 
-    public BuildingSearchPage()
+    public  BuildingSearchPage()
     {
         InitializeComponent();
         _userId = GetUserIdFromParentWindow();
