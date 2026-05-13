@@ -34,5 +34,9 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             var statistics = _districtStatisticsService.GetStatisticsForCoordinator(_coordinatorId);
             Statistics = new ObservableCollection<DistrictStatisticsDto>(statistics);
         }
+        private void Schedule()
+        {
+
+        }
     }
 }

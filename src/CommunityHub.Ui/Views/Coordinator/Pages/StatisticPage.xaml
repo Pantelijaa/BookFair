@@ -27,7 +27,7 @@
             </DataGrid.Columns>
         </DataGrid>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0">
-            <Button Content="Zakaži sastanak" Click="Button_Click" Grid.Row="2"/>
+            <Button Content="Zakaži sastanak" Click="Schedule_Click" Grid.Row="2"/>
         </StackPanel>
     </Grid>
 </Page>

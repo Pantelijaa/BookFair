@@ -19,7 +19,7 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             this.DataContext = new StatisticViewModel(districtStatisticsService, coordinatorId);
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private void Schedule_Click(object sender, RoutedEventArgs e)
         {
             // TODO: Implement button functionality
         }

@@ -43,6 +43,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
             services.AddTransient<ISharedRoomRepository, SharedRoomDbRepository>();
+            services.AddTransient<IDistrictMeetingRepository, DistrictMeetingDbRepository>();
 
             return services;
         }
@@ -71,6 +72,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
             services.AddProxiedTransient<IDistrictStatisticsService, DistrictStatisticsService>();
             services.AddProxiedTransient<ISharedRoomService, SharedRoomService>();
+            services.AddProxiedTransient<IDistrictMeetingService, DistrictMeetingService>();
 
             return services;
         }
