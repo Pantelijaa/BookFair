@@ -56,7 +56,13 @@ namespace CommunityHub.Application.Infrastructure.Session
 
         public void Dispose()
         {
-            _connection?.Dispose();
+            if (_connection != null)
+            {
+                if (_connection.State == ConnectionState.Open)
+                    _connection.Close();
+                _connection.Dispose();
+                _connection = null;
+            }
         }
 
     }
