@@ -100,5 +100,8 @@ namespace CommunityHub.Application.Core.Domain
             Status = MeetingStatus.Canceled;
             ScheduledDate = null;
         }
+        public bool isMeetingVotingEndSoon() {
+            return DateRangeStart.ToDateTime(MeetingTime) <= DateTime.Now.AddHours(24);
+        }
     }
 }
