@@ -11,16 +11,18 @@ namespace CommunityHub.Application.Core.Domain
         public DateOnly Date {  get; private set; }
         public TimeOnly StartTime { get; private set; }
         public TimeOnly EndTime { get; private set; }
+        public bool IsAvailable { get; private set; }
 
 
         //konstrkt za citanje iz baze
-        public Timeslot(long id, Advertisement advertisement, DateOnly date, TimeOnly startTime, TimeOnly endTime)
+        public Timeslot(long id, Advertisement advertisement, DateOnly date, TimeOnly startTime, TimeOnly endTime, bool isAvailable)
         {
             Id = id;
             Advertisement = advertisement;
             Date = date;
             StartTime = startTime;
             EndTime = endTime;
+            IsAvailable = isAvailable;
         }
 
         //konstrkt za kreiranje novog termina
@@ -31,6 +33,7 @@ namespace CommunityHub.Application.Core.Domain
             Date = date;
             StartTime = startTime;
             EndTime = endTime;
+            IsAvailable = true;
         }
 
 
