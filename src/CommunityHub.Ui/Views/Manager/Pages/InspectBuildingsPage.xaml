@@ -207,7 +207,7 @@
 
             <TabItem Header="{loc:Translate InspectBuildingsPageRooms}">
                     <StackPanel Margin="0,15,0,0">
-                        <Button x:Name="AddSharedRoomButton" Content="{loc:Translate AddSharedRoomButton}" Height="35" Background="Transparent" BorderBrush="Black" BorderThickness="1.5" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,15" Cursor="Hand"/>
+                        <Button x:Name="AddSharedRoomButton" Content="{loc:Translate AddSharedRoomButton}" Height="35" Background="Transparent" BorderBrush="Black" BorderThickness="1.5" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,15" Cursor="Hand" Command="{Binding OpenAddSharedRoomPageCommand}"/>
 
                         <ItemsControl ItemsSource="{Binding SharedRooms}">
                             <ItemsControl.ItemTemplate>

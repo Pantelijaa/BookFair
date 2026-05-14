@@ -48,12 +48,14 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.ManageAccessRequestsPage>();
             services.AddTransient<Views.Manager.Pages.InspectBuildingsPage>();
             services.AddTransient<Views.Manager.Pages.SettingsPage>();
+            services.AddTransient<Views.Manager.Pages.AddSharedRoomPage>();
 
             services.AddTransient<ViewModels.Manager.HomePageViewModel>();
             services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
             services.AddTransient<ViewModels.Manager.ManageAccessRequestsViewModel>();
             services.AddTransient<ViewModels.Manager.InspectBuildingsViewModel>();
             services.AddTransient<ViewModels.Manager.SettingsPageViewModel>();
+            services.AddTransient<ViewModels.Manager.AddSharedRoomViewModel>();
         }
 
         private void RegisterResidentModules(ServiceCollection services)
