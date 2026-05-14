@@ -129,7 +129,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 category: Enum.Parse<AdvertisementCategory>(reader["category"].ToString()!),
                 type: Enum.Parse<AdvertisementType>(reader["type"].ToString()!),
                 status: Enum.Parse<AdvertisementStatus>(reader["status"].ToString()!),
-                Timeslot: new List<Timeslot>()
+                timeSlots: new List<Timeslot>()
             );
 
         private User MapCreatorFromReader(IDataReader reader) =>

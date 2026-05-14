@@ -24,7 +24,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 AddParameter(command, "@start_time", slot.StartTime);
                 AddParameter(command, "@end_time", slot.EndTime);
                 AddParameter(command, "@is_available", slot.IsAvailable);
-                command.ExecuteNonQuery();
+                command.ExecuteNonQuery();  
             }
         }
 

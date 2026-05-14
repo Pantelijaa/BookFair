@@ -38,12 +38,13 @@ namespace CommunityHub.Application.Core.Domain
 
         public AdvertisementCategory Category { get; private set; }
         public AdvertisementType Type { get; private set; }
-        public AdvertisementStatus Status { get; private set; } 
+        public AdvertisementStatus Status { get; private set; }
+        public List<Timeslot> TimeSlots { get; private set; }
 
         //konstr za citanje iz baze
 
         public Advertisement(long id, User resident, Building building, string description, DateOnly startDate,
-            DateOnly endDate, AdvertisementCategory category, AdvertisementType type, AdvertisementStatus status) 
+            DateOnly endDate, AdvertisementCategory category, AdvertisementType type, AdvertisementStatus status, List<Timeslot> timeSlots) 
         {
             Id = id;
             Resident = resident;
@@ -54,6 +55,7 @@ namespace CommunityHub.Application.Core.Domain
             Category = category;
             Type = type;
             Status = status;
+            TimeSlots = timeSlots;
         
         }
 
@@ -77,6 +79,7 @@ namespace CommunityHub.Application.Core.Domain
             Category = category;
             Type = type;
             Status = AdvertisementStatus.Active;
+            TimeSlots = new List<Timeslot>();
         }
 
         //stanar moze arhivirati svoj oglas u bilo kom trebutku
@@ -95,6 +98,10 @@ namespace CommunityHub.Application.Core.Domain
         public bool OverlapsWith(DateOnly otherStart, DateOnly otherEnd)
         {
             return StartDate <= otherEnd && EndDate >= otherStart;
+        }
+        public void SetTimeSlots(List<Timeslot> slots)
+        {
+            TimeSlots = slots;
         }
 
     }   
