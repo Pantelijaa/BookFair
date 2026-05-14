@@ -1,55 +1,138 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Attributes;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using System;
+using System.Collections.Generic;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class DistrictMeetingService : IDistrictMeetingService
     {
-        private readonly IDistrictMeetingRepository _districtMeetingRepo;
+        private readonly IDistrictMeetingRepository _meetingRepo;
+        private readonly IDistrictMeetingVoteRepository _voteRepo;
         private readonly IMapper _mapper;
 
-        public DistrictMeetingService(IDistrictMeetingRepository districtMeetingRepo, IMapper mapper)
+        public DistrictMeetingService(
+            IDistrictMeetingRepository meetingRepo,
+            IDistrictMeetingVoteRepository voteRepo,
+            IMapper mapper)
         {
-            _districtMeetingRepo = districtMeetingRepo;
+            _meetingRepo = meetingRepo;
+            _voteRepo = voteRepo;
             _mapper = mapper;
         }
-        public void CreateDistrictMeeting(DistrictMeetingDto districtMeetingDto)
+
+        // --- Coordinator use cases (3.3) ---
+
+        public void CreateDistrictMeeting(DistrictMeetingDto dto)
         {
-            DistrictMeeting districtMeeting = _mapper.Map<DistrictMeeting>(districtMeetingDto);
-            _districtMeetingRepo.Insert(districtMeeting);
+            DistrictMeeting meeting = _mapper.Map<DistrictMeeting>(dto);
+            _meetingRepo.Insert(meeting);
         }
-        public void ScheduleDistrictMeeting(DistrictMeetingDto districtMeetingDto)
+
+        [Transactional]
+        public void ScheduleDistrictMeeting(DistrictMeetingDto dto)
         {
-            DistrictMeeting districtMeeting = _mapper.Map<DistrictMeeting>(districtMeetingDto);
-            districtMeeting.ScheduleMeeting(districtMeetingDto.ScheduledDate.Value);
-            _districtMeetingRepo.Update(districtMeeting);
+            DistrictMeeting meeting = GetExistingMeeting(dto.Id);
+            meeting.ScheduleMeeting(dto.ScheduledDate!.Value);
+            _meetingRepo.Update(meeting);
         }
-        public void CancelDistrictMeeting(DistrictMeetingDto districtMeetingDto)
+
+        [Transactional]
+        public void CancelDistrictMeeting(DistrictMeetingDto dto)
         {
-            DistrictMeeting districtMeeting = _mapper.Map<DistrictMeeting>(districtMeetingDto);
-            districtMeeting.CancelMeeting();
-            _districtMeetingRepo.Update(districtMeeting);
+            DistrictMeeting meeting = GetExistingMeeting(dto.Id);
+            meeting.CancelMeeting();
+            _meetingRepo.Update(meeting);
         }
-        public List<DistrictMeetingDto> GetAllDistrictMeetingsForCoordinator(long coordinatorId)
+
+        public List<DistrictMeetingDto> GetAllMeetingsForCoordinator(long coordinatorId)
         {
-            List<DistrictMeeting> meetings = _districtMeetingRepo.GetByCoordinatorId(coordinatorId);
+            List<DistrictMeeting> meetings = _meetingRepo.GetByCoordinatorId(coordinatorId);
             return _mapper.Map<List<DistrictMeetingDto>>(meetings);
         }
-        public List<DistrictMeetingDto> GetAllDistrictMeetingsForDistrict(long districtId)
+
+        // --- Citizen use cases (4.5) ---
+
+        public List<DistrictMeetingDto> GetAllMeetingsForDistrict(long districtId)
         {
-            List<DistrictMeeting> meetings = _districtMeetingRepo.GetByDistrictId(districtId);
+            List<DistrictMeeting> meetings = _meetingRepo.GetByDistrictId(districtId);
             return _mapper.Map<List<DistrictMeetingDto>>(meetings);
         }
-        public DistrictMeetingDto? GetDistrictMeeting(long meetingId)
+
+        public DistrictMeetingDto? GetMeeting(long meetingId)
         {
-            DistrictMeeting? meeting = _districtMeetingRepo.GetById(meetingId);
-            if (meeting == null)
-                return null;
-            return _mapper.Map<DistrictMeetingDto>(meeting);
+            DistrictMeeting? meeting = _meetingRepo.GetById(meetingId);
+            return meeting == null ? null : _mapper.Map<DistrictMeetingDto>(meeting);
+        }
+
+        /// <summary>
+        /// Citizen casts a vote for a preferred date within the meeting range.
+        /// Allowed only if more than 24h remain before the range start.
+        /// </summary>
+        [Transactional]
+        public void CastVote(CastVoteDto dto)
+        {
+            DistrictMeeting meeting = GetExistingMeeting(dto.MeetingId);
+            EnsureVotingOpen(meeting);
+            EnsureDateInRange(dto.PreferredDate, meeting);
+            EnsureNotAlreadyVoted(dto.CitizenId, dto.MeetingId);
+
+            _voteRepo.Insert(new DistrictMeetingVote(dto.CitizenId, dto.MeetingId, dto.PreferredDate));
+        }
+
+        /// <summary>
+        /// Citizen changes a previously cast vote to a new preferred date.
+        /// Allowed only if more than 24h remain before the range start.
+        /// </summary>
+        [Transactional]
+        public void ChangeVote(ChangeVoteDto dto)
+        {
+            DistrictMeeting meeting = GetExistingMeeting(dto.MeetingId);
+            EnsureVotingOpen(meeting);
+            EnsureDateInRange(dto.NewPreferredDate, meeting);
+
+            DistrictMeetingVote vote = GetExistingVote(dto.CitizenId, dto.MeetingId);
+            vote.ChangePreference(dto.NewPreferredDate);
+            _voteRepo.Update(vote);
+        }
+
+        // --- Private helpers ---
+
+        private DistrictMeeting GetExistingMeeting(long meetingId)
+        {
+            return _meetingRepo.GetById(meetingId)
+                ?? throw new InvalidOperationException("Sastanak nije pronađen.");
+        }
+
+        private DistrictMeetingVote GetExistingVote(long citizenId, long meetingId)
+        {
+            return _voteRepo.GetByCitizenAndMeeting(citizenId, meetingId)
+                ?? throw new InvalidOperationException("Nije pronađen postojeći glas koji bi se izmenio.");
+        }
+
+        private static void EnsureVotingOpen(DistrictMeeting meeting)
+        {
+            if (meeting.IsVotingDeadlineReached())
+                throw new InvalidOperationException(
+                    "Glasanje nije moguće manje od 24h pre početka opsega datuma.");
+        }
+
+        private static void EnsureDateInRange(DateOnly date, DistrictMeeting meeting)
+        {
+            if (date < meeting.DateRangeStart || date > meeting.DateRangeEnd)
+                throw new ArgumentException(
+                    "Odabrani datum mora biti unutar opsega datuma sastanka.");
+        }
+
+        private void EnsureNotAlreadyVoted(long citizenId, long meetingId)
+        {
+            if (_voteRepo.GetByCitizenAndMeeting(citizenId, meetingId) != null)
+                throw new InvalidOperationException(
+                    "Već ste glasali za ovaj sastanak. Koristite izmenu glasa.");
         }
     }
-
 }

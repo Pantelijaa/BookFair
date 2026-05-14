@@ -1,5 +1,5 @@
 ﻿using CommunityHub.Application.API.Dtos;
-
+using System.Collections.Generic;
 
 namespace CommunityHub.Application.API.Public
 {
@@ -8,9 +8,10 @@ namespace CommunityHub.Application.API.Public
         void CreateDistrictMeeting(DistrictMeetingDto districtMeetingDto);
         void ScheduleDistrictMeeting(DistrictMeetingDto districtMeetingDto);
         void CancelDistrictMeeting(DistrictMeetingDto districtMeetingDto);
-        List<DistrictMeetingDto> GetAllDistrictMeetingsForCoordinator(long coordinatorId);
-        List<DistrictMeetingDto> GetAllDistrictMeetingsForDistrict(long districtId);
-        DistrictMeetingDto? GetDistrictMeeting(long districtId);
-
+        List<DistrictMeetingDto> GetAllMeetingsForCoordinator(long coordinatorId);
+        List<DistrictMeetingDto> GetAllMeetingsForDistrict(long districtId);
+        DistrictMeetingDto? GetMeeting(long meetingId);
+        void CastVote(CastVoteDto dto);
+        void ChangeVote(ChangeVoteDto dto);
     }
 }

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace CommunityHub.Application.API.Dtos
 {
@@ -14,6 +12,20 @@ namespace CommunityHub.Application.API.Dtos
         public string Status { get; set; }
         public DateOnly DateRangeStart { get; set; }
         public DateOnly DateRangeEnd { get; set; }
-        public DateOnly? ScheduledDate {get; set;}
+        public DateOnly? ScheduledDate { get; set; }
+    }
+
+    public class CastVoteDto
+    {
+        public long CitizenId { get; set; }
+        public long MeetingId { get; set; }
+        public DateOnly PreferredDate { get; set; }
+    }
+
+    public class ChangeVoteDto
+    {
+        public long CitizenId { get; set; }
+        public long MeetingId { get; set; }
+        public DateOnly NewPreferredDate { get; set; }
     }
 }
