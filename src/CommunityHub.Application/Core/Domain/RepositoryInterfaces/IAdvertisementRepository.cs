@@ -15,6 +15,8 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 
         List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate,  DateOnly endDate, long buildingId, long excludeId);
 
+        MostActiveResident GetMostActiveResidentByBuildingId(long buildingId);
+
         void UpdateStatus(long Id, AdvertisementStatus status); //arhiviranje jednog oglasa
 
         void ArchiveExpiredAds(); //poziva se pri svakom ucitavanju oglasne table

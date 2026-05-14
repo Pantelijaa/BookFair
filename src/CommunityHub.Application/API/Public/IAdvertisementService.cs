@@ -11,6 +11,7 @@ namespace CommunityHub.Application.API.Public
         List<AdvertisementDto> GetMatchingForAd(long advertisementId);
         List<AdvertisementDto> GetActiveByBuildingId(long buildingId);  //Stanar može pregledati sve aktivne oglase na oglasnoj tabli
         List<AdvertisementDto> GetAllArchivedInBuilding(long buildingId);
+        MostActiveResidentDto GetMostActiveResidentInBuilding(long buildingId);
         void Archive(long advertisementId);
     }
 }

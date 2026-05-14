@@ -1,5 +1,6 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Domain;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
 using System.Collections.ObjectModel;
@@ -30,6 +31,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 {
                     LoadActiveAdvertisement(_selectedBuilding.Id);
                     LoadArchivedAdvertisement(_selectedBuilding.Id);
+                    LoadMostActiveResident(_selectedBuilding.Id);
                 }
             }
         }
@@ -48,6 +50,27 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { SetProperty(ref _archivedAdvertisements, value); }
         }
 
+        private int _activeCount;
+        public int ActiveCount
+        {
+            get => _activeCount;
+            set { SetProperty(ref _activeCount, value); }
+        }
+
+        private int _archivedCount;
+        public int ArchivedCount
+        {
+            get => _archivedCount;
+            set { SetProperty(ref _archivedCount, value); }
+        }
+
+        private MostActiveResidentDto _mostActiveResident;
+        public MostActiveResidentDto MostActiveResident
+        {
+            get => _mostActiveResident;
+            set { SetProperty(ref _mostActiveResident, value); }
+        }
+
         public AdvertisementsViewModel(
             IBuildingService buildingService,
             IAdvertisementService advertisementService,
@@ -64,11 +87,18 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private void LoadActiveAdvertisement(long buildingId)
         {
             ActiveAdvertisements = _advertisementService.GetActiveByBuildingId(buildingId);
+            ActiveCount = ActiveAdvertisements.Count;
         }
 
         private void LoadArchivedAdvertisement(long buildingId)
         {
             ArchivedAdvertisements = _advertisementService.GetAllArchivedInBuilding(buildingId);
+            ArchivedCount = ArchivedAdvertisements.Count;
         }
+
+        private void LoadMostActiveResident(long buildingId)
+        {
+            MostActiveResident = _advertisementService.GetMostActiveResidentInBuilding(buildingId);
+        }   
     }
 }

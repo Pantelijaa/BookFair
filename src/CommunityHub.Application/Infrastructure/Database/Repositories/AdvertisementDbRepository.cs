@@ -4,6 +4,7 @@ using CommunityHub.Application.Infrastructure.Session;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Reflection.Metadata.Ecma335;
 using System.Text;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
@@ -112,6 +113,22 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToAdvertisement);
         }
 
+        public MostActiveResident GetMostActiveResidentByBuildingId(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT u.id, u.name, u.surname, COUNT(ts.id) AS activity_count
+                FROM users u
+                JOIN advertisement a ON a.resident_id = u.id
+                JOIN time_slot ts ON ts.advertisement_id = a.id
+                WHERE a.building_id = @building_id AND a.type = 'Offering'
+                GROUP BY u.id, u.name, u.surname
+                ORDER BY activity_count DESC
+                LIMIT 1;");
+            AddParameter(command, "@building_id", buildingId);
+
+            return ReadSingle(command, MapMostActiveResidentFromReader) ?? new MostActiveResident(0, "", "", 0);
+        }
+
         private void AddMatchingAdsParameters(IDbCommand cmd, AdvertisementCategory category,
             AdvertisementType oppositeType, DateOnly startDate, DateOnly endDate, long buildingId, long excludeId)
         {
@@ -145,6 +162,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 type: Enum.Parse<AdvertisementType>(reader["type"].ToString()!),
                 status: Enum.Parse<AdvertisementStatus>(reader["status"].ToString()!),
                 timeSlots: new List<Timeslot>()
+            );
+
+        private MostActiveResident MapMostActiveResidentFromReader(IDataReader reader) =>
+            new(
+                id: Convert.ToInt64(reader["id"]),
+                firstName: reader["name"].ToString()!,
+                lastName: reader["surname"].ToString()!,
+                activityCount: Convert.ToInt32(reader["activity_count"])
             );
 
         private User MapCreatorFromReader(IDataReader reader) =>
