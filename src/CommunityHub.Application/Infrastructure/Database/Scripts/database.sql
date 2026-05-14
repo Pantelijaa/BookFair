@@ -1,5 +1,4 @@
-CREATE EXTENSION btree_gist;
-
+CREATE EXTENSION IF NOT EXISTS btree_gist;
 -- ENUM tipovi (spojeno)
 CREATE TYPE user_role AS ENUM ('BuildingManager', 'Resident', 'NeighborhoodCoordinator', 'Citizen', 'Servicer');
 CREATE TYPE access_request_status AS ENUM ('pending', 'approved', 'rejected');
@@ -295,6 +294,14 @@ CREATE TABLE district_event_application (
     UNIQUE (citizen_id, event_id),
     FOREIGN KEY (citizen_id) REFERENCES citizen(id) ON DELETE CASCADE,
     FOREIGN KEY (event_id) REFERENCES district_event(id) ON DELETE CASCADE
+);
+
+CREATE TABLE district_event_application_item (
+    application_id BIGINT NOT NULL,
+    event_item_id BIGINT NOT NULL,
+    PRIMARY KEY (application_id, event_item_id),
+    FOREIGN KEY (application_id) REFERENCES district_event_application(id) ON DELETE CASCADE,
+    FOREIGN KEY (event_item_id) REFERENCES district_event_item(id) ON DELETE CASCADE
 );
 
 CREATE TABLE district_meeting (
