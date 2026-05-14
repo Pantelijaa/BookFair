@@ -19,5 +19,9 @@ namespace CommunityHub.Application.Core.UseCases
         {
             return _mapper.Map<List<DistrictStatisticsDto>>(_districtStatisticsRepo.GetStatisticsForCoordinator(coordinatorId));
         }
+        public List<DistrictNeedsMeetingDto> GetDistrictIdsNeedingMeeting(long coordinatorId)
+        {
+            return _mapper.Map<List<DistrictNeedsMeetingDto>>(_districtStatisticsRepo.GetStatisticsForCoordinator(coordinatorId).Where(s => s.isMeetingNecessary() != null));
+        }
     }
 }

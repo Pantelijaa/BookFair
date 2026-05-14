@@ -8,6 +8,7 @@ namespace CommunityHub.Application.Core.Domain
     {
         public District District { get; set; }
         public User Coordinator { get; set; }
+        public int TotalCitizens     {  get; set; }
         public int NewCitizens { get; set; }
         public int ActiveCitizens { get; set; }
         public int InactiveCitizens { get; set; }
@@ -33,6 +34,18 @@ namespace CommunityHub.Application.Core.Domain
             InactiveCitizens = inactiveCitizens;
             ProminentCitizens = prominentCitizens;
             TrustedCitizens = trustedCitizens;
+        }
+        public MeetingSubject? isMeetingNecessary()
+        {
+            if ((float)NewCitizens / (float)TotalCitizens > 0.5)
+            {
+                return MeetingSubject.WelcomingNewCitizens;
+            }
+            if ((float)InactiveCitizens/(float)TotalCitizens>0.5)
+            {
+                return MeetingSubject.MotivatingInactiveCitizens;
+            }
+            return null;
         }
     }
 }
