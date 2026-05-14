@@ -1,4 +1,4 @@
-INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
+-INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-1, 'marko', 'marko123', 'Marko', 'Marković', '2000-05-15', 'BuildingManager'),
 (-2, 'ana', 'ana123', 'Ana', 'Anić', '1998-08-22', 'BuildingManager'),
 (-3, 'petar', 'petar123', 'Petar', 'Petrović', '2001-03-10', 'Resident'),
@@ -10,7 +10,18 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-9, 'jovan', 'jovan123', 'Jovan', 'Jovanović', '1993-10-08', 'Citizen'),
 (-10, 'milan', 'milan123', 'Milan', 'Milanović', '1994-02-13', 'Citizen'),
 (-11, 'ivan', 'ivan123', 'Ivan', 'Ivanović', '1999-05-23', 'Citizen'),
-(-12, 'lazar', 'lazar123', 'Lazar', 'Lazarević', '1998-08-22', 'Citizen');
+(-12, 'lazar', 'lazar123', 'Lazar', 'Lazarević', '1998-08-22', 'Citizen'),
+(-13, 'marija', 'marija123', 'Marija', 'Marjović', '1996-03-20', 'Citizen'),
+(-14, 'aleksandar', 'aleksandar123', 'Aleksandar', 'Aleksandrović', '1995-07-14', 'Citizen'),
+(-15, 'dragana', 'dragana123', 'Dragana', 'Dragić', '1992-11-09', 'Citizen'),
+(-16, 'nemanja', 'nemanja123', 'Nemanja', 'Nemanjić', '1998-06-25', 'Citizen'),
+(-17, 'vesna', 'vesna123', 'Vesna', 'Vesić', '1991-09-03', 'Citizen'),
+(-18, 'bojan', 'bojan123', 'Bojan', 'Bojić', '1997-02-17', 'Citizen'),
+(-19, 'jelena', 'jelena123', 'Jelena', 'Jelenić', '1999-04-12', 'Citizen'),
+(-20, 'dejan', 'dejan123', 'Dejan', 'Dejanović', '1994-10-28', 'Citizen'),
+(-21, 'snežana', 'snezana123', 'Snežana', 'Snežanić', '1993-05-15', 'Citizen'),
+(-22, 'vladimir', 'vladimir123', 'Vladimir', 'Vladimirović', '1990-12-01', 'Citizen'),
+(-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer');
 
 INSERT INTO country (id, name, label) VALUES
 (-1, 'Srbija', 'SRB'),
@@ -122,15 +133,34 @@ INSERT INTO citizen (id, user_id, address_id, current_district_id) VALUES
 (-2, -9, -2, -2),
 (-3, -10, -3, -3),
 (-4, -11, -3, -1),
-(-5, -12, -4, -2)
+(-5, -12, -4, -2),
+(-6, -13, -1, -1),
+(-7, -14, -2, -2),
+(-8, -15, -3, -3),
+(-9, -16, -1, -1),
+(-10, -17, -2, -2),
+(-11, -18, -3, -3),
+(-12, -19, -1, -1),
+(-13, -20, -2, -2),
+(-14, -21, -3, -3),
+(-15, -22, -1, -1)
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO district_access_request(id, citizen_id, district_id, created_at, status, rejection_reason) VALUES
 (-1, -1, -1, '2026-02-22', 'pending', NULL),
 (-2, -2, -2, '2026-02-23', 'pending', NULL),
 (-3, -3, -3, '2026-02-24', 'pending', NULL),
-(-4, -4, -3, '2026-02-25', 'pending', NULL);
-
+(-4, -4, -3, '2026-02-25', 'pending', NULL),
+(-6, -6, -1, '2026-03-01', 'approved', NULL),
+(-7, -7, -2, '2026-03-02', 'approved', NULL),
+(-8, -8, -3, '2026-03-03', 'approved', NULL),
+(-9, -9, -1, '2026-03-04', 'approved', NULL),
+(-10, -10, -2, '2026-03-05', 'approved', NULL),
+(-11, -11, -3, '2026-03-06', 'approved', NULL),
+(-12, -12, -1, '2026-03-07', 'approved', NULL),
+(-13, -13, -2, '2026-03-08', 'approved', NULL),
+(-14, -14, -3, '2026-03-09', 'approved', NULL),
+(-15, -15, -1, '2026-03-10', 'approved', NULL);
 
 INSERT INTO servicer_service (id, provider_id, name, description, payment_type, city_id) VALUES
 (-1, -8, 'Popravka bojlera', 'Dijagnostika i popravka kvarova na bojlerima.', 0, -2),
@@ -166,90 +196,3 @@ INSERT INTO shared_room_booking(id, shared_room_id, booking_period) VALUES
 (-3, -2, '[2026-06-05, 2026-06-07]'),
 (-4, -2, '[2026-06-08, 2026-06-09]');
 
--- Membership se mora dodati da bi gradani bili clanovi kvarova za evente i sastanke
-INSERT INTO district_membership (id, citizen_id, district_id, join_date) VALUES
-(-1, -1, -1, '2024-03-01'),
-(-2, -2, -2, '2024-04-15'),
-(-3, -3, -3, '2025-06-10'),
-(-4, -4, -1, '2026-01-20'),
-(-5, -5, -2, '2023-11-05');
-
--- Dogadjaji u kvartu -1 (Vracar)
-INSERT INTO district_event (id, organizer_citizen_id, district_id, title, description, date, start_time, duration, min_volunteers, status) VALUES
-(-1, -1, -1, 'Čišćenje parka Tašmajdan', 'Zajednička akcija čišćenja i uređenja parka Tašmajdan.', '2026-07-15', '09:00', '03:00:00', 3, 'Scheduled'),
-(-2, -4, -1, 'Sadnja drveća u ulici', 'Sadnja novih sadnica duž Ulice knez Mihailove.', '2026-08-10', '10:00', '02:00:00', 2, 'Preparation'),
-(-3, -1, -1, 'Uređenje dečijeg igrališta', 'Farbanje i popravka opreme na dečijem igralištu u kvartu.', '2026-04-01', '08:00', '04:00:00', 4, 'Finished');
-
--- Dogadjaji u kvartu -2 (Stari Grad)
-INSERT INTO district_event (id, organizer_citizen_id, district_id, title, description, date, start_time, duration, min_volunteers, status) VALUES
-(-4, -2, -2, 'Čišćenje obalnog pojasa', 'Akcija čišćenja obalnog pojasa uz Savu.', '2026-07-20', '08:00', '03:00:00', 5, 'Preparation'),
-(-5, -5, -2, 'Noć muzeja u kvartu', 'Organizacija pratećeg programa za Noć muzeja.', '2026-05-17', '18:00', '05:00:00', 6, 'Cancelled');
-
--- Stavke za dogadjaj -1
-INSERT INTO district_event_item (id, event_id, name, assigned_citizen_id) VALUES
-(-1, -1, 'Kese za smeće (10 komada)', -1),
-(-2, -1, 'Rukavice', -4),
-(-3, -1, 'Metla', -1);
-
--- Stavke za dogadjaj -2 (nijedna nije preuzeta)
-INSERT INTO district_event_item (id, event_id, name, assigned_citizen_id) VALUES
-(-4, -2, 'Lopate (2 komada)', NULL),
-(-5, -2, 'Sadnice (5 komada)', NULL);
-
--- Stavke za dogadjaj -3 (zavrseni, sve preuzeto)
-INSERT INTO district_event_item (id, event_id, name, assigned_citizen_id) VALUES
-(-6, -3, 'Farba (crvena)', -1),
-(-7, -3, 'Farba (plava)', -4),
-(-8, -3, 'Četkice', -1),
-(-9, -3, 'Alat za popravku', -4);
-
--- Stavke za dogadjaj -4
-INSERT INTO district_event_item (id, event_id, name, assigned_citizen_id) VALUES
-(-10, -4, 'Kese za smeće (20 komada)', NULL),
-(-11, -4, 'Rukavice (10 pari)', NULL),
-(-12, -4, 'Grablje', NULL);
-
--- Prijave za dogadjaj -1 (zakazan, ima min volontera)
-INSERT INTO district_event_application (id, citizen_id, event_id, was_present) VALUES
-(-1, -1, -1, NULL),
-(-2, -4, -1, NULL),
-(-3, -2, -1, NULL);
-
--- Prijave za dogadjaj -3 (zavrsen, prisustvo zabeleZeno)
-INSERT INTO district_event_application (id, citizen_id, event_id, was_present) VALUES
-(-4, -1, -3, TRUE),
-(-5, -4, -3, TRUE),
-(-6, -2, -3, FALSE),
-(-7, -5, -3, TRUE);
-
--- Veze prijava i stavki za dogadjaj -1
-INSERT INTO district_event_application_item (application_id, event_item_id) VALUES
-(-1, -1),
-(-1, -3),
-(-2, -2);
-
--- Veze prijava i stavki za dogadjaj -3
-INSERT INTO district_event_application_item (application_id, event_item_id) VALUES
-(-4, -6),
-(-4, -8),
-(-5, -7),
-(-5, -9);
-
--- Sastanci kvarta -1
-INSERT INTO district_meeting (id, district_id, topic, hold_time, date_range_start, date_range_end, final_date, status) VALUES
-(-1, -1, 'Godišnji budžet kvarta za 2026.', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled'),
-(-2, -1, 'Plan uređenja javnih površina', '17:30', '2026-07-01', '2026-07-20', NULL, 'InPreparation');
-
--- Sastanci kvarta -2
-INSERT INTO district_meeting (id, district_id, topic, hold_time, date_range_start, date_range_end, final_date, status) VALUES
-(-3, -2, 'Bezbednost u kvartu – predlog mera', '19:00', '2026-06-10', '2026-06-25', NULL, 'InPreparation');
-
--- Glasovi za sastanak -2 (u pripremi)
-INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
-(-1, -1, -2, '2026-07-05'),
-(-2, -4, -2, '2026-07-10');
-
--- Glasovi za sastanak -3 (u pripremi)
-INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
-(-3, -2, -3, '2026-06-15'),
-(-4, -5, -3, '2026-06-20');

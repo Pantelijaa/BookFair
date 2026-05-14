@@ -30,9 +30,9 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
-        public List<DistrictAccessRequestDto> GetAll(long coordinatorId)
+        public List<DistrictAccessRequestDto> GetAll(long coordinatorId, string? statusFilter = null, string sortOrder = "desc")
         {
-            var requests = _requestRepo.GetByCoordinatorId(coordinatorId);
+            var requests = _requestRepo.GetByCoordinatorId(coordinatorId, statusFilter, sortOrder);
             return _mapper.Map<List<DistrictAccessRequestDto>>(requests);
         }
 

@@ -65,9 +65,17 @@ namespace CommunityHub.Ui
 
         private void RegisterCoordinatorModules(ServiceCollection services)
         {
+            services.AddTransient<Views.Coordinator.HomeWindow>();
             services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
-            services.AddTransient<Views.Coordinator.Pages.ProfilePage>();
-            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>(); ;
+            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
+            services.AddTransient<Views.Coordinator.Pages.DistrictMembershipPage>();
+            services.AddTransient<Views.Coordinator.Pages.RejectionReasonDialog>();
+            services.AddTransient<Views.Coordinator.Pages.StatisticPage>();
+
+            services.AddTransient<ViewModels.Coordinator.AddDistrictViewModel>();
+            services.AddTransient<ViewModels.Coordinator.DistrictMembershipViewModel>();
+            services.AddTransient<ViewModels.Coordinator.RequestManagmentViewModel>();
+            services.AddTransient<ViewModels.Coordinator.StatisticViewModel>();
         }
 
         private void RegisterCitizenModules(ServiceCollection services)
