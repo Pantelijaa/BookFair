@@ -1,0 +1,154 @@
+﻿using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Infrastructure.Session;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Text;
+
+namespace CommunityHub.Application.Infrastructure.Database.Repositories
+{
+    public class AdvertisementDbRepository : BaseDbRepository, IAdvertisementRepository
+    {
+        public AdvertisementDbRepository(IDbSession dbSession) : base(dbSession){}
+
+        public long Insert(Advertisement advertisement)
+        {
+            IDbCommand command = CreateCommand(@" 
+                INSERT INTO advertisement (resident_id, building_id, description, start_date, end_date, category, type, status)
+                VALUES (@resident_id, @building_id, @description, @start_date, @end_date, @category, @type, @status)
+                RETURNING id;");
+
+            AddParameter(command, "@resident_id", advertisement.Resident.Id);
+            AddParameter(command, "@building_id", advertisement.Building.Id);
+            AddParameter(command, "@description", advertisement.Description);
+            AddParameter(command, "@start_date", advertisement.StartDate);
+            AddParameter(command, "@end_date", advertisement.EndDate);
+            AddParameter(command, "@category", advertisement.Category.ToString());
+            AddParameter(command, "@type", advertisement.Type.ToString());
+            AddParameter(command, "@status", advertisement.Status.ToString());
+
+            object? result = command.ExecuteScalar();
+            if(result != null)
+            {
+                return Convert.ToInt64(result);
+                
+            }
+            throw new Exception("Failed to insert ad");
+
+        }
+        public Advertisement? GetById(long id)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT a.id, a.resident_id, a.building_id, a.description,
+                       a.start_date, a.end_date, a.category, a.type, a.status,
+                       u.name AS resident_name, u.surname AS resident_surname
+                FROM advertisement a
+                JOIN ""user"" u ON u.id = a.resident_id
+                WHERE a.id = @id;");
+
+            AddParameter(command, "@id", id);
+            return ReadSingle(command, MapReaderToAdvertisement);   //****
+        }
+        public List<Advertisement> GetActiveByBuildingId(long buildingId)       //****
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT a.id, a.resident_id, a.building_id, a.description,
+                       a.start_date, a.end_date, a.category, a.type, a.status,
+                       u.name AS resident_name, u.surname AS resident_surname
+                FROM advertisement a
+                JOIN ""user"" u ON u.id = a.resident_id
+                WHERE a.building_id = @building_id
+                  AND a.status = 'Active'
+                ORDER BY a.start_date;");
+
+
+            AddParameter(command, "@building_id", buildingId);
+        
+            return ReadList(command, MapReaderToAdvertisement);
+        }
+
+        public void ArchiveExpiredAds()
+        {
+            IDbCommand command = CreateCommand(@"
+                UPDATE advertisement
+                SET status = 'Archived'
+                WHERE status = 'Active'
+                  AND end_date < @today;");
+
+            AddParameter(command, "@today", DateOnly.FromDateTime(DateTime.Today));
+            command.ExecuteNonQuery();
+        }
+
+        public List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate, DateOnly endDate, long buildingId, long excludeId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT a.id, a.creator_id, a.building_id, a.description,
+                       a.start_date, a.end_date, a.category, a.type, a.status,
+                       u.name AS resident_name, u.surname AS resident_surname
+                FROM advertisement a
+                JOIN ""user"" u ON u.id = a.resident_id
+                WHERE a.building_id = @building_id AND a.status = 'Active'
+                  AND a.category = @category AND a.type = @opposite_type
+                  AND a.start_date <= @end_date AND a.end_date >= @start_date
+                  AND a.id != @exclude_id;");
+
+            AddMatchingAdsParameters(command, category, oppositeType, startDate, endDate, buildingId, excludeId);
+            return ReadList(command, MapReaderToAdvertisement);
+        }
+
+        private void AddMatchingAdsParameters(IDbCommand cmd, AdvertisementCategory category,
+            AdvertisementType oppositeType, DateOnly startDate, DateOnly endDate, long buildingId, long excludeId)
+        {
+            AddParameter(cmd, "@building_id", buildingId);
+            AddParameter(cmd, "@category", category.ToString());
+            AddParameter(cmd, "@opposite_type", oppositeType.ToString());
+            AddParameter(cmd, "@start_date", startDate);
+            AddParameter(cmd, "@end_date", endDate);
+            AddParameter(cmd, "@exclude_id", excludeId);
+        }
+
+        public void UpdateStatus(long Id, AdvertisementStatus status)
+        {
+            IDbCommand command = CreateCommand(@"
+                UPDATE advertisement SET status = @status WHERE id = @id;");
+
+            AddParameter(command, "@status", status.ToString());
+            AddParameter(command, "@id", Id);
+            command.ExecuteNonQuery();
+        }
+
+        private Advertisement MapReaderToAdvertisement(IDataReader reader) =>
+            new(
+                id: Convert.ToInt64(reader["id"]),
+                resident: MapCreatorFromReader(reader),
+                building: MapBuildingShellFromReader(reader),
+                description: reader["description"].ToString()!,
+                startDate: DateOnly.FromDateTime(Convert.ToDateTime(reader["start_date"])),
+                endDate: DateOnly.FromDateTime(Convert.ToDateTime(reader["end_date"])),
+                category: Enum.Parse<AdvertisementCategory>(reader["category"].ToString()!),
+                type: Enum.Parse<AdvertisementType>(reader["type"].ToString()!),
+                status: Enum.Parse<AdvertisementStatus>(reader["status"].ToString()!),
+                timeSlots: new List<Timeslot>()
+            );
+
+        private User MapCreatorFromReader(IDataReader reader) =>
+            new(
+                id: Convert.ToInt64(reader["resident_id"]),
+                name: reader["resident_name"].ToString()!,
+                surname: reader["resident_surname"].ToString()!
+            );
+
+        private Building MapBuildingShellFromReader(IDataReader reader) =>
+            new(
+                id: Convert.ToInt64(reader["building_id"]),
+                manager: null!,
+                address: null!,
+                neighborhood: null!,
+                city: null!,
+                numberOfFloors: 0,
+                floors: new List<Floor>(),
+                pathToImages: new List<BuildingImage>()
+            );
+    }
+}
