@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
-    public class AdvertisementViewModel : ViewModelBase
+    public class AdvertisementsViewModel : ViewModelBase
     {
         private readonly IBuildingService _buildingService;
         private readonly ICurrentUserSession _currentUserSession;
@@ -28,7 +28,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
-        public AdvertisementViewModel(
+        public AdvertisementsViewModel(
             IBuildingService buildingService,
             ICurrentUserSession currentUserSession)
         {

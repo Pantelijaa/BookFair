@@ -49,7 +49,8 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.InspectBuildingsPage>();
             services.AddTransient<Views.Manager.Pages.SettingsPage>();
             services.AddTransient<Views.Manager.Pages.AddSharedRoomPage>();
-            services.AddTransient<Views.Manager.Pages.AdvertisementPage>();
+            services.AddTransient<Views.Manager.Pages.AdvertisementsPage>();
+            services.AddTransient<Views.Manager.Pages.MeetingsPage>();
 
             services.AddTransient<ViewModels.Manager.HomePageViewModel>();
             services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
@@ -57,7 +58,8 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Manager.InspectBuildingsViewModel>();
             services.AddTransient<ViewModels.Manager.SettingsPageViewModel>();
             services.AddTransient<ViewModels.Manager.AddSharedRoomViewModel>();
-            services.AddTransient<ViewModels.Manager.AdvertisementViewModel>();
+            services.AddTransient<ViewModels.Manager.AdvertisementsViewModel>();
+            services.AddTransient<ViewModels.Manager.MeetingsViewModel>();
         }
 
         private void RegisterResidentModules(ServiceCollection services)

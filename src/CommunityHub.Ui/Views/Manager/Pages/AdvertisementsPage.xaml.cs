@@ -4,14 +4,14 @@ using CommunityHub.Ui.ViewModels.Manager;
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
     /// <summary>
-    /// Interaction logic for AdvertisementPage.xaml
+    /// Interaction logic for AdvertisementsPage.xaml
     /// </summary>
-    public partial class AdvertisementPage : Page
+    public partial class AdvertisementsPage : Page
     {
 
-        private readonly AdvertisementViewModel _viewModel;
+        private readonly AdvertisementsViewModel _viewModel;
 
-        public AdvertisementPage(AdvertisementViewModel viewModel)
+        public AdvertisementsPage(AdvertisementsViewModel viewModel)
         {
             InitializeComponent();
             _viewModel = viewModel;
