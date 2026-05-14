@@ -85,9 +85,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             IDbCommand command = CreateCommand(@"
                 SELECT a.id, a.creator_id, a.building_id, a.description,
                        a.start_date, a.end_date, a.category, a.type, a.status,
-                       u.name AS creator_name, u.surname AS creator_surname
+                       u.name AS resident_name, u.surname AS resident_surname
                 FROM advertisement a
-                JOIN ""user"" u ON u.id = a.creator_id
+                JOIN ""user"" u ON u.id = a.resident_id
                 WHERE a.building_id = @building_id AND a.status = 'Active'
                   AND a.category = @category AND a.type = @opposite_type
                   AND a.start_date <= @end_date AND a.end_date >= @start_date
@@ -129,14 +129,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 category: Enum.Parse<AdvertisementCategory>(reader["category"].ToString()!),
                 type: Enum.Parse<AdvertisementType>(reader["type"].ToString()!),
                 status: Enum.Parse<AdvertisementStatus>(reader["status"].ToString()!),
-                timeslots: new List<Timeslot>()
+                Timeslot: new List<Timeslot>()
             );
 
         private User MapCreatorFromReader(IDataReader reader) =>
             new(
-                id: Convert.ToInt64(reader["creator_id"]),
-                name: reader["creator_name"].ToString()!,
-                surname: reader["creator_surname"].ToString()!
+                id: Convert.ToInt64(reader["resident_id"]),
+                name: reader["resident_name"].ToString()!,
+                surname: reader["resident_surname"].ToString()!
             );
 
         private Building MapBuildingShellFromReader(IDataReader reader) =>
