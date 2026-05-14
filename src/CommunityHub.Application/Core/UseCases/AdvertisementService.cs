@@ -71,6 +71,14 @@ namespace CommunityHub.Application.Core.UseCases
         }
 
         [Transactional]
+        public List<AdvertisementDto> GetAllArchivedInBuilding(long buildingId)
+        {
+            _advertisementRepository.ArchiveExpiredAds();
+            List<Advertisement> archivedAdvertisements = _advertisementRepository.GetArchivedByBuildingId(buildingId);
+            return _mapper.Map<List<AdvertisementDto>>(archivedAdvertisements);
+        }
+
+        [Transactional]
         public void Archive(long advertisementId)
         {
             // stanar moze arhivirati svoj oglas u bilo kom trenutku

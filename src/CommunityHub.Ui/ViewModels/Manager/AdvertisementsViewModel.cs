@@ -10,6 +10,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         private readonly IBuildingService _buildingService;
         private readonly ICurrentUserSession _currentUserSession;
+        private readonly IAdvertisementService _advertisementService;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -25,18 +26,49 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set
             {
                 SetProperty(ref _selectedBuilding, value);
+                if (value != null)
+                {
+                    LoadActiveAdvertisement(_selectedBuilding.Id);
+                    LoadArchivedAdvertisement(_selectedBuilding.Id);
+                }
             }
+        }
+
+        private List<AdvertisementDto> _activeAdvertisements;
+        public List<AdvertisementDto> ActiveAdvertisements
+        {
+            get => _activeAdvertisements;
+            set { SetProperty(ref _activeAdvertisements, value); }
+        }
+
+        private List<AdvertisementDto> _archivedAdvertisements;
+        public List<AdvertisementDto> ArchivedAdvertisements
+        {
+            get => _archivedAdvertisements;
+            set { SetProperty(ref _archivedAdvertisements, value); }
         }
 
         public AdvertisementsViewModel(
             IBuildingService buildingService,
+            IAdvertisementService advertisementService,
             ICurrentUserSession currentUserSession)
         {
             _buildingService = buildingService;
+            _advertisementService = advertisementService;
             _currentUserSession = currentUserSession;
             var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
             SelectedBuilding = Buildings.Count > 0 ? Buildings[0] : null!;
+        }
+
+        private void LoadActiveAdvertisement(long buildingId)
+        {
+            ActiveAdvertisements = _advertisementService.GetActiveByBuildingId(buildingId);
+        }
+
+        private void LoadArchivedAdvertisement(long buildingId)
+        {
+            ArchivedAdvertisements = _advertisementService.GetAllArchivedInBuilding(buildingId);
         }
     }
 }

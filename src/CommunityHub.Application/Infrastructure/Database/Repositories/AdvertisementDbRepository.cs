@@ -57,7 +57,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                        a.start_date, a.end_date, a.category, a.type, a.status,
                        u.name AS resident_name, u.surname AS resident_surname
                 FROM advertisement a
-                JOIN ""user"" u ON u.id = a.resident_id
+                JOIN users u ON u.id = a.resident_id
                 WHERE a.building_id = @building_id
                   AND a.status = 'Active'
                 ORDER BY a.start_date;");
@@ -65,6 +65,21 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@building_id", buildingId);
         
+            return ReadList(command, MapReaderToAdvertisement);
+        }
+
+        public List<Advertisement> GetArchivedByBuildingId(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT a.id, a.resident_id, a.building_id, a.description,
+                       a.start_date, a.end_date, a.category, a.type, a.status,
+                       u.name AS resident_name, u.surname AS resident_surname
+                FROM advertisement a
+                JOIN users u ON u.id = a.resident_id
+                WHERE a.building_id = @building_id
+                  AND a.status = 'Archived'
+                ORDER BY a.start_date;");
+            AddParameter(command, "@building_id", buildingId);
             return ReadList(command, MapReaderToAdvertisement);
         }
 
@@ -124,8 +139,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 resident: MapCreatorFromReader(reader),
                 building: MapBuildingShellFromReader(reader),
                 description: reader["description"].ToString()!,
-                startDate: DateOnly.FromDateTime(Convert.ToDateTime(reader["start_date"])),
-                endDate: DateOnly.FromDateTime(Convert.ToDateTime(reader["end_date"])),
+                startDate: DateOnly.Parse(reader["start_date"].ToString()!),
+                endDate: DateOnly.Parse(reader["end_date"].ToString()!),
                 category: Enum.Parse<AdvertisementCategory>(reader["category"].ToString()!),
                 type: Enum.Parse<AdvertisementType>(reader["type"].ToString()!),
                 status: Enum.Parse<AdvertisementStatus>(reader["status"].ToString()!),

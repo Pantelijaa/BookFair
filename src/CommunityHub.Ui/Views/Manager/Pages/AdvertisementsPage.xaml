@@ -63,10 +63,12 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                                        <TextBlock Text="{Binding OwnerName}" FontSize="12" Margin="0,2,0,0"/>
+                                                        <TextBlock Text="{Binding Category}" FontWeight="SemiBold"/>
                                                         <TextBlock FontSize="12" Margin="0,2,0,0">
-                                                            <Run Text="{Binding DateRange}"/> · <Run Text="{Binding Category}"/>
+                                                            <Run Text="{Binding ResidentName}"/> <Run Text="{Binding ResidentSurname}"/>
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                            <Run Text="{Binding StartDate}"/> - <Run Text="{Binding EndDate}"/>
                                                         </TextBlock>
                                                     </StackPanel>
                                                     <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
@@ -94,10 +96,12 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                                        <TextBlock Text="{Binding OwnerName}" FontSize="12" Margin="0,2,0,0"/>
+                                                        <TextBlock Text="{Binding Category}" FontWeight="SemiBold"/>
                                                         <TextBlock FontSize="12" Margin="0,2,0,0">
-                                                            <Run Text="{Binding DateRange}"/> · <Run Text="{Binding Category}"/>
+                                                            <Run Text="{Binding ResidentName}"/> <Run Text="{Binding ResidentSurname}"/>
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                            <Run Text="{Binding StartDate}"/> - <Run Text="{Binding EndDate}"/>
                                                         </TextBlock>
                                                     </StackPanel>
                                                     <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
