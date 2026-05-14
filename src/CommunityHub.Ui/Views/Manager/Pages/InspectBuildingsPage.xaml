@@ -207,31 +207,79 @@
 
             <TabItem Header="{loc:Translate InspectBuildingsPageRooms}">
                     <StackPanel Margin="0,15,0,0">
-                        <Button x:Name="AddSharedRoomButton" Content="{loc:Translate AddSharedRoomButton}" Height="35" Background="Transparent" BorderBrush="Black" BorderThickness="1.5" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,15" Cursor="Hand"/>
+                        <Button x:Name="AddSharedRoomButton" Content="{loc:Translate AddSharedRoomButton}" Height="35" Background="Transparent" BorderBrush="Black" BorderThickness="1.5" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,15" Cursor="Hand" Command="{Binding OpenAddSharedRoomPageCommand}"/>
 
                         <ItemsControl ItemsSource="{Binding SharedRooms}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Background="White" Padding="10" Margin="0,10,0,0">
-                                        <Grid Margin="0,5,0,5">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
+                                    <Expander Margin="0,10,0,0">
+                                        <Expander.Template>
+                                            <ControlTemplate TargetType="Expander">
+                                                <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Background="White" Padding="10">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
 
-                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                <TextBlock FontWeight="SemiBold">
-                                                    <Run Text="{Binding Name}"/>
-                                                </TextBlock>
-                                                <TextBlock FontSize="12" Margin="0,2,0,0">
-                                                    <Run Text="{Binding FloorNumber}"/>.
-                                                    <Run Text="{loc:Translate InspectBuildingsPageFloor}"/>
-                                                    <Run Text="·"/>
-                                                    <Run Text="{Binding RentType}"/>
-                                                </TextBlock>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
+                                                        <ToggleButton Grid.Row="0" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                                            <ToggleButton.Template>
+                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                    <Grid Background="Transparent">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Content="{TemplateBinding Content}"/>
+                                                                        <Image x:Name="ToggleIcon" Grid.Column="1" VerticalAlignment="Center" Width="20" Height="20" Margin="10,0,0,0" Source="/Images/BuildingManager/retracted.png" />
+                                                                    </Grid>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsChecked" Value="True">
+                                                                            <Setter TargetName="ToggleIcon" Property="Source" Value="/Images/BuildingManager/expanded.png" />
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </ToggleButton.Template>
+
+                                                            <StackPanel VerticalAlignment="Center">
+                                                                <TextBlock FontWeight="SemiBold">
+                                                                    <Run Text="{Binding Name}"/>
+                                                                </TextBlock>
+                                                                <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                                    <Run Text="{Binding FloorNumber}"/>.
+                                                                    <Run Text="{loc:Translate InspectBuildingsPageFloor}"/>
+                                                                    <Run Text="·"/>
+                                                                    <Run Text="{Binding RentType}"/>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </ToggleButton>
+
+                                                        <ContentPresenter x:Name="ExpandSite" Grid.Row="1" Visibility="Collapsed" Content="{TemplateBinding Content}" Margin="0,10,0,0"/>
+                                                    </Grid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsExpanded" Value="True">
+                                                        <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Expander.Template>
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="Opis" FontSize="12" Grid.Column="0" />
+                                                <TextBlock Text="{Binding Description}" FontSize="12" Grid.Column="1" HorizontalAlignment="Right" />
+                                            </Grid>
+
+                                            <Separator Background="Black" Margin="0,0,0,10"/>
+                                            <Viewbox Stretch="Uniform">
+                                                <Calendar Loaded="RoomCalendar_Loaded" HorizontalAlignment="Center" x:Name="RoomCalendar" />
+                                            </Viewbox>
+                                        </StackPanel>
+                                    </Expander>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
