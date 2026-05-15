@@ -72,7 +72,7 @@
                     <DataGridTextColumn Header="Nivo" Binding="{Binding Level}" Width="160"/>
                     <DataGridTextColumn Header="Organizovao" Binding="{Binding OrganizedEventsCount}" Width="90"/>
                     <DataGridTextColumn Header="Volontirao" Binding="{Binding VolunteeredEventsCount}" Width="90"/>
-                    <DataGridTextColumn Header="Datum priključenja" Binding="{Binding MemberSince, StringFormat=dd.MM.yyyy}" Width="130"/>
+                    <DataGridTextColumn Header="Datum priključenja" Binding="{Binding MemberSince, StringFormat=\{0:dd.MM.yyyy\}}" Width="130"/>
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>

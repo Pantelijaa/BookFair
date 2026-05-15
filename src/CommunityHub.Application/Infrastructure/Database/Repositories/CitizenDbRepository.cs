@@ -7,12 +7,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CitizenDbRepository : BaseDbRepository, ICitizenRepository
     {
-  
+
 
         public CitizenDbRepository(
             IDbSession dbSession) : base(dbSession)
         {
-           
+
         }
 
         /// <summary>
@@ -30,7 +30,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string password = reader.GetString(6);
             string name = reader.GetString(7);
             string surname = reader.GetString(8);
-            DateTime birthDay = reader.GetDateTime(9);
+            // Npgsql 10: birthday DATE column returns DateOnly
+            var bdRaw = reader.GetValue(9);
+            DateTime birthDay = bdRaw is DateOnly bd ? bd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(bdRaw);
             string roleString = reader.GetString(10);
 
             // Address columns (11-13)
@@ -80,7 +82,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return GetByIdWithAddress(citizenId);
         }
 
-        
+
         /// <summary>
         /// Ažurira CurrentDistrictId gradanina
         /// </summary>

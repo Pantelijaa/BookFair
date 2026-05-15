@@ -100,7 +100,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             var command = CreateCommand(baseQuery + BuildWhereClause(statusFilter) + BuildOrderBy(sortOrder));
             AddParameter(command, "@coordinatorId", coordinatorId);
-            
+
             if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
             {
                 AddParameter(command, "@status", statusFilter.ToLower());
@@ -111,15 +111,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private string BuildWhereClause(string? statusFilter)
         {
-            return !string.IsNullOrEmpty(statusFilter) && statusFilter != "All" 
-                ? " AND r.status = @status::access_request_status" 
+            return !string.IsNullOrEmpty(statusFilter) && statusFilter != "All"
+                ? " AND r.status = @status::access_request_status"
                 : string.Empty;
         }
 
         private string BuildOrderBy(string sortOrder)
         {
-            return sortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase) 
-                ? " ORDER BY r.created_at ASC" 
+            return sortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase)
+                ? " ORDER BY r.created_at ASC"
                 : " ORDER BY r.created_at DESC";
         }
 
@@ -168,7 +168,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         private (long id, DateTime createdAt, string status, string? rejectionReason) ExtractRequestData(IDataReader reader)
-            => (reader.GetInt64(0), reader.GetDateTime(3), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5));
+            => (reader.GetInt64(0), (reader.GetValue(3) is DateOnly dca ? dca.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(3))), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5));
 
         private User ExtractUser(IDataReader reader, int startIndex)
         {
@@ -179,7 +179,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 reader.GetString(startIndex + 2),
                 reader.GetString(startIndex + 3),
                 reader.GetString(startIndex + 4),
-                reader.GetDateTime(startIndex + 5),
+                (reader.GetValue(startIndex + 5) is DateOnly bdr ? bdr.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(startIndex + 5))),
                 role
             );
         }
@@ -198,7 +198,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string countryName = reader.GetString(startIndex + 3);
             string countryLabel = reader.GetString(startIndex + 4);
             var country = new Country(countryId, countryName, countryLabel);
-            
+
             long cityId = reader.GetInt64(startIndex);
             string cityName = reader.GetString(startIndex + 1);
             return new City(cityId, cityName, country);
