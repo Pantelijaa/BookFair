@@ -14,7 +14,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 INSERT INTO shared_room (name, description, floor_id, building_id, rent_type)
-                VALUES (@name, @description, @floor_id, @building_id, @rent_type)
+                VALUES (@name, @description, @floor_id, @building_id, @rent_type::rent_type)
                 RETURNING id;");
             AddParameter(command, "@name", sharedRoom.Name);
             AddParameter(command, "@description", sharedRoom.Description);

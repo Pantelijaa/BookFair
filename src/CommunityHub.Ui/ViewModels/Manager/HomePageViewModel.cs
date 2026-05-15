@@ -2,10 +2,11 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Base;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
-    public class HomePageViewModel : INotifyPropertyChanged
+    public class HomePageViewModel : ViewModelBase
     {
         private readonly IBuildingService _buildingService;
         private readonly IBuildingMembershipService _buildingMembershipService;
@@ -15,11 +16,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public ObservableCollection<BuildingCardViewModel> Buildings
         {
             get => _buildings;
-            set
-            {
-                _buildings = value;
-                OnPropertyChanged(nameof(Buildings));
-            }
+            set => SetProperty(ref _buildings, value);
         }
 
         public HomePageViewModel(IBuildingService buildingService, IBuildingMembershipService buildingMembershipService, ICurrentUserSession userSession)
@@ -46,14 +43,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 });
             }
         }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-        protected void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
     }
-
     public class BuildingCardViewModel
     {
         public long BuildingId { get; set; }

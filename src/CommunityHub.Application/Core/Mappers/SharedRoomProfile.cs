@@ -12,7 +12,7 @@ namespace CommunityHub.Application.Core.Mappers
                 .ConstructUsing((src, context) => new SharedRoom(
                     src.Name,
                     src.Description,
-                    new Floor(src.FloorNumber, new List<Apartment>()),
+                    new Floor(src.FloorId, src.FloorNumber),
                     new Building(src.BuildingId, null!, null!, null!, null!, 0, new List<Floor>(), new List<BuildingImage>()),
                     Enum.Parse<SharedRoomRentType>(src.RentType)
                 ));

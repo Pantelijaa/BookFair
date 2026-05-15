@@ -1,19 +1,8 @@
-﻿using CommunityHub.Application.API.Public;
-using CommunityHub.Application.Core.Domain;
-using CommunityHub.Ui.Services.Interfaces;
-using CommunityHub.Ui.ViewModels.Manager;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using CommunityHub.Ui.ViewModels.Manager;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using CommunityHub.Application.API.Dtos;
+
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -29,6 +18,21 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             InitializeComponent();
             _viewModel = viewModel;
             this.DataContext = _viewModel;
+        }
+
+        private void RoomCalendar_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Calendar calendar && calendar.DataContext is SharedRoomDto sharedRoom)
+            {
+                calendar.BlackoutDates.Clear();
+                foreach (var booking in sharedRoom.Bookings)
+                {
+                    if (DateTime.TryParse(booking.StartDate, out DateTime start) && DateTime.TryParse(booking.EndDate, out DateTime end))
+                    {
+                        calendar.BlackoutDates.Add(new CalendarDateRange(start, end));
+                    }
+                }
+            }
         }
 
         public void InitializeData(long buildingId)
