@@ -39,7 +39,7 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="District Name: " VerticalAlignment="Center" Margin="0 0 0 10"/>
-                <TextBox x:Name="DistrictNameTextBox" Grid.Row="0" Grid.Column="1" Margin="0 0 0 10" TextChanged="DistrictNameTextBox_TextChanged"/>
+                <TextBox x:Name="DistrictNameTextBox" Grid.Row="0" Grid.Column="1" Margin="0 0 0 10" Text="{Binding DistrictName}" TextChanged="DistrictNameTextBox_TextChanged"/>
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" x:Name="districtNameError"
                            Margin="0 0 0 10"
@@ -56,7 +56,8 @@
                              AcceptsReturn="True"
                              VerticalScrollBarVisibility="Auto"
                              Padding="5"
-                             Margin="0 0 0 10"/>
+                             Margin="0 0 0 10"
+                             Text="{Binding Description}"/>
 
                 <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="6" x:Name="StreetsPanel" Orientation="Vertical" Margin="0 0 0 10"/>
 
@@ -64,7 +65,7 @@
                 <ComboBox x:Name="CountryComboBox" Grid.Row="4" Grid.Column="1" ItemsSource="{Binding Countries}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCountry}" IsTextSearchEnabled="True" Height="20" Width="200" Margin="0,0,0,10" SelectionChanged="CountryComboBox_SelectionChanged"/>
 
                 <TextBlock Grid.Row="5" Grid.Column="0" TextWrapping="Wrap" Text="City: " Margin="0 0 0 10"/>
-                <ComboBox x:Name="CityComboBox" Grid.Row="5" Grid.Column="1" IsEnabled="False" ItemsSource="{Binding Cities}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCity}" IsTextSearchEnabled="True" Width="200" Height="20" Margin="0,0,0,10" SelectionChanged="CityComboBox_SelectionChanged"/>
+                <ComboBox x:Name="CityComboBox" Grid.Row="5" Grid.Column="1" IsEnabled="{Binding IsCityEnabled}" ItemsSource="{Binding Cities}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCity}" IsTextSearchEnabled="True" Width="200" Height="20" Margin="0,0,0,10" SelectionChanged="CityComboBox_SelectionChanged"/>
 
             
                 </Grid>
@@ -81,7 +82,7 @@
                         Padding="5"
                         Margin="0,10,0,0"
                         Visibility="Hidden">
-                        <ItemsControl x:Name="ImageGalleryItemsControl" Margin="0">
+                        <ItemsControl x:Name="ImageGalleryControl" Margin="0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel IsItemsHost="True" Orientation="Horizontal"/>

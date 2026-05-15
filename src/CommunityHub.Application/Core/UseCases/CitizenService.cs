@@ -1,25 +1,21 @@
 ﻿using AutoMapper;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using System;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class CitizenService : ICitizenService, IDisposable
+    public class CitizenService : ICitizenService
     {
-        private readonly IUnitOfWork _uow;
         private readonly ICitizenRepository _citizenRepo;
         private readonly IMapper _mapper;
 
         public CitizenService(
-            IUnitOfWork uow,
             ICitizenRepository citizenRepo,
             IMapper mapper)
         {
-            _uow = uow;
             _citizenRepo = citizenRepo;
             _mapper = mapper;
         }
@@ -47,6 +43,7 @@ namespace CommunityHub.Application.Core.UseCases
         /// <summary>
         /// Ažurira trenutni kvart građanina
         /// </summary>
+        [Transactional]
         public void UpdateCurrentDistrict(long citizenId, long districtId)
         {
             _citizenRepo.UpdateCurrentDistrict(citizenId, districtId);
@@ -55,27 +52,13 @@ namespace CommunityHub.Application.Core.UseCases
         /// <summary>
         /// Kreira novog građanina (registracija)
         /// </summary>
+        [Transactional]
         public long Register(CitizenDto citizenDto)
         {
-            _uow.BeginTransaction();
-            try
-            {
-                var citizen = _mapper.Map<Citizen>(citizenDto);
-                long citizenId = _citizenRepo.Insert(citizen);
+            var citizen = _mapper.Map<Citizen>(citizenDto);
+            long citizenId = _citizenRepo.Insert(citizen);
 
-                _uow.Commit();
-                return citizenId;
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
-        }
-
-        public void Dispose()
-        {
-            _uow.Dispose();
+            return citizenId;
         }
     }
 }

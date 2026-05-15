@@ -1,18 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using CommunityHub.Ui.ViewModels.Manager;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using CommunityHub.Application.API.Public;
-using CommunityHub.Ui.ViewModels.Manager;
-using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Application.API.Dtos;
+
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -21,28 +11,33 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     /// </summary>
     public partial class InspectBuildingsPage : Page
     {
-        private readonly IBuildingService _buildingService;
-        private readonly IBuildingMembershipService _membershipService;
+        private readonly InspectBuildingsViewModel _viewModel;
 
-        public InspectBuildingsPage()
+        public InspectBuildingsPage(InspectBuildingsViewModel viewModel)
         {
             InitializeComponent();
-            _buildingService = App.ServiceProvider.GetRequiredService<IBuildingService>();
-            _membershipService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
-            this.Loaded += InspectBuildingsPage_Loaded;
+            _viewModel = viewModel;
+            this.DataContext = _viewModel;
         }
 
-        private void InspectBuildingsPage_Loaded(object sender, RoutedEventArgs e)
+        private void RoomCalendar_Loaded(object sender, RoutedEventArgs e)
         {
-            if (this.DataContext != null)
-                return;
-
-            var parentWindow = (HomeWindow)Window.GetWindow(this);
-            if (parentWindow != null)
+            if (sender is Calendar calendar && calendar.DataContext is SharedRoomDto sharedRoom)
             {
-                long managerId = parentWindow._userId;
-                this.DataContext = new InspectBuildingsViewModel(_buildingService, _membershipService, managerId);
+                calendar.BlackoutDates.Clear();
+                foreach (var booking in sharedRoom.Bookings)
+                {
+                    if (DateTime.TryParse(booking.StartDate, out DateTime start) && DateTime.TryParse(booking.EndDate, out DateTime end))
+                    {
+                        calendar.BlackoutDates.Add(new CalendarDateRange(start, end));
+                    }
+                }
             }
+        }
+
+        public void InitializeData(long buildingId)
+        {
+            _viewModel.SelectedBuilding = _viewModel.Buildings.FirstOrDefault(b => b.Id == buildingId) ?? _viewModel.Buildings.FirstOrDefault();
         }
     }
 }

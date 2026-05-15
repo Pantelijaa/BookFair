@@ -1,22 +1,24 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Linq;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views.Manager.Pages;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
-    public class InspectBuildingsViewModel : INotifyPropertyChanged
+    public class InspectBuildingsViewModel : ViewModelBase
     {
         private readonly IBuildingService _buildingService;
         private readonly IBuildingMembershipService _membershipService;
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        private void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
+        private readonly ISharedRoomService _sharedRoomService;
+        private readonly INavigationService _navigationService;
+        private readonly ICurrentUserSession _currentUserSession;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -54,6 +56,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { _floorsDisplay = value; OnPropertyChanged(nameof(FloorsDisplay)); }
         }
 
+        private ObservableCollection<SharedRoomDto> _sharedRooms;
+        public ObservableCollection<SharedRoomDto> SharedRooms
+        {
+            get => _sharedRooms;
+            set { _sharedRooms = value; OnPropertyChanged(nameof(SharedRooms)); }
+        }
+
         private int _totalApartmentsCount;
         public int TotalApartmentsCount
         {
@@ -72,25 +81,25 @@ namespace CommunityHub.Ui.ViewModels.Manager
             ? $"{SelectedBuilding.Street} {SelectedBuilding.StreetNumber}, {SelectedBuilding.NeighborhoodName} · {SelectedBuilding.CityName}, {SelectedBuilding.CountryName}"
             : string.Empty;
 
-        public InspectBuildingsViewModel(IBuildingService buildingService, IBuildingMembershipService membershipService, long managerId, long? initialBuildingId = null)
+        public ICommand OpenAddSharedRoomPageCommand { get; }
+
+        public InspectBuildingsViewModel(
+            IBuildingService buildingService,
+            IBuildingMembershipService membershipService, 
+            ISharedRoomService sharedRoomService,
+            ICurrentUserSession userSession,
+            INavigationService navigationService)
         {
             _buildingService = buildingService;
             _membershipService = membershipService;
+            _sharedRoomService = sharedRoomService;
+            _currentUserSession = userSession;
+            _navigationService = navigationService;
 
-            var buildingsList = _buildingService.GetAllByManagerId(managerId);
+            var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
 
-            if (Buildings.Any())
-            {
-                if (initialBuildingId.HasValue)
-                {
-                    SelectedBuilding = Buildings.FirstOrDefault(b => b.Id == initialBuildingId.Value) ?? Buildings.First();
-                }
-                else
-                {
-                    SelectedBuilding = Buildings.First();
-                }
-            }
+            OpenAddSharedRoomPageCommand = new RelayCommand(_ => NavigateToAddSharedRoom());
         }
 
         private void LoadBuildingDetails(long buildingId)
@@ -99,6 +108,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             var residents = _membershipService.GetResidentsInBuilding(buildingId);
             Memberships = new ObservableCollection<BuildingMembershipDto>(residents);
+
+            var sharedRooms = _sharedRoomService.GetAllInBuilding(buildingId);
+            SharedRooms = new ObservableCollection<SharedRoomDto>(sharedRooms);
 
             var floors = _buildingService.GetAllFloorsInBuilding(buildingId);
 
@@ -129,6 +141,14 @@ namespace CommunityHub.Ui.ViewModels.Manager
             TotalApartmentsCount = totalApartments;
             OccupiedApartmentsCount = occupiedApartments;
         }
+
+        public void NavigateToAddSharedRoom()
+        {
+            _navigationService.NavigateToWithData<AddSharedRoomPage, long>(
+                    (page, id) => page.InitializeData(id),
+                    _selectedBuilding.Id
+                );
+        }
     }
 
     public class FloorDisplayItem
@@ -142,4 +162,6 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public int Number { get; set; }
         public bool IsOccupied { get; set; }
     }
+
+
 }

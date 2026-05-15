@@ -1,13 +1,13 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class BuildingAccessRequestDbRepository : BaseDbRepository, IBuildingAccessRequestRepository
     {
-        public BuildingAccessRequestDbRepository(IUnitOfWork uow) : base(uow) {}
+        public BuildingAccessRequestDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         // Upisuje novi zahtev u bazu i vraća dodijeljeni ID
         public long Insert(BuildingAccessRequest request)
@@ -53,9 +53,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
-        public List<BuildingAccessRequest> GetAllByManagerId(long managerId)
+        public List<BuildingAccessRequest> GetAllByManagerId(long managerId, string? statusFilter, bool sortAscending)
         {
-            IDbCommand command = CreateCommand(@"
+            string sortOrder = sortAscending ? "ASC" : "DESC";
+            string filterCondition = string.IsNullOrEmpty(statusFilter) || statusFilter == "All" ? "" : " AND bar.status = @statusFilter::access_request_status";
+
+            IDbCommand command = CreateCommand($@"
                 SELECT 
                     bar.id, bar.apartment_number, bar.created_at, bar.status, bar.rejection_reason,
                     u.id as user_id, u.name as user_name, u.surname as user_surname,
@@ -71,10 +74,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 JOIN neighborhood n ON b.neighborhood_id = n.id
                 JOIN city c ON b.city_id = c.id
                 JOIN country cntry ON c.country_id = cntry.id
-                WHERE b.manager_id = @ManagerId
-                ORDER BY bar.created_at DESC");
+                WHERE b.manager_id = @ManagerId {filterCondition}
+                ORDER BY bar.created_at {sortOrder}");
 
             AddParameter(command, "@ManagerId", managerId);
+            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
+                AddParameter(command, "@statusFilter", statusFilter.ToLowerInvariant());
 
             return ReadList(command, MapReaderToBuildingAccessRequest);
         }
@@ -192,26 +197,22 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             Country country = new(
                 id: Convert.ToInt64(reader["country_id"]),
                 name: reader["country_name"].ToString()!,
-                label: reader["country_label"].ToString()!
-            );
+                label: reader["country_label"].ToString()!);
 
             City city = new(
                 id: Convert.ToInt64(reader["city_id"]),
                 name: reader["city_name"].ToString()!,
-                country: country
-            );
+                country: country);
 
             Neighborhood neighborhood = new(
                 id: Convert.ToInt64(reader["neighborhood_id"]),
                 name: reader["neighborhood_name"].ToString()!,
-                city: city
-            );
+                city: city);
 
             Address address = new(
                 id: Convert.ToInt64(reader["address_id"]),
                 street: reader["street_name"].ToString()!,
-                number: Convert.ToInt32(reader["street_number"])
-            );
+                number: Convert.ToInt32(reader["street_number"]));
 
             return new Building(
                 id: Convert.ToInt64(reader["building_id"]),
@@ -221,8 +222,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 city: city,
                 numberOfFloors: Convert.ToInt32(reader["number_of_floors"]),
                 floors: null!,
-                pathToImages: null!
-            );
+                pathToImages: null!);
         }
     }
 }

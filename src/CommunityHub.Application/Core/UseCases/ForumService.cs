@@ -3,13 +3,12 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class ForumService : IForumService
     {
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IForumRepository _forumRepository;
         private readonly IForumCommentRepository _commentRepository;
         private readonly ICommentReactionRepository _reactionRepository;
@@ -18,7 +17,6 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IMapper _mapper;
 
         public ForumService(
-            IUnitOfWork unitOfWork,
             IForumRepository forumRepository,
             IForumCommentRepository commentRepository,
             ICommentReactionRepository reactionRepository,
@@ -26,7 +24,6 @@ namespace CommunityHub.Application.Core.UseCases
             IServiceRepository serviceRepository,
             IMapper mapper)
         {
-            _unitOfWork = unitOfWork;
             _forumRepository = forumRepository;
             _commentRepository = commentRepository;
             _reactionRepository = reactionRepository;
@@ -35,6 +32,7 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
+        [Transactional]
         public void CreateForum(CreateForumDto dto, long serviceProviderId)
         {
             ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
@@ -64,6 +62,7 @@ namespace CommunityHub.Application.Core.UseCases
             return MapToDetailsDto(forum, serviceProviderId);
         }
 
+        [Transactional]
         public void AddComment(long forumId, long serviceProviderId, string content)
         {
             Forum forum = _forumRepository.GetById(forumId, serviceProviderId) ?? throw new InvalidOperationException("Forum nije pronađen.");
@@ -78,6 +77,7 @@ namespace CommunityHub.Application.Core.UseCases
             _commentRepository.Insert(comment);
         }
 
+        [Transactional]
         public void ToggleReaction(long commentId, long serviceProviderId, bool isLike)
         {
             ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
@@ -105,6 +105,7 @@ namespace CommunityHub.Application.Core.UseCases
             return forum.CanCloseForum(serviceProviderId);
         }
 
+        [Transactional]
         public void CloseForum(long forumId, long serviceProviderId)
         {
             Forum forum = _forumRepository.GetById(forumId, serviceProviderId) ?? throw new InvalidOperationException("Forum nije pronađen.");

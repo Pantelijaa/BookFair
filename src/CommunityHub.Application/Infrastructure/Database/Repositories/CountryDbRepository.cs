@@ -1,13 +1,13 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CountryDbRepository : BaseDbRepository, ICountryRepository
     {
-        public CountryDbRepository(IUnitOfWork uow) : base(uow) {}
+        public CountryDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         /*
          * Vraca sve pojave zemalja u bazi.
@@ -25,29 +25,19 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<Country> GetAllWithCities()
         {
             IDbCommand command = CreateCommand(@"
-                SELECT cntry.id, cntry.name, cntry.label, cty.id, cty.name
-                FROM country cntry 
+                SELECT cntry.id, cntry.name AS country_name, cntry.label,
+                    cty.id AS city_id, cty.name AS city_name
+                FROM country cntry
                 LEFT JOIN city cty ON cntry.id = cty.country_id
                 ORDER BY cntry.id");
 
-            return ReadList(command, MapCountryWithCity)
-                .GroupBy(c => new { c.Id, c.Name, c.Label })
-                .Select(g =>
-                {
-                    var country = new Country(g.Key.Id, g.Key.Name, g.Key.Label);
-
-                    var cities = g.SelectMany(x => x.Cities)
-                                  .Select(c => new City(c.Id, c.Name, country))
-                                  .ToList();
-
-                    foreach (var city in cities)
-                    {
-                        country.AddCity(city);
-                    }
-
-                    return country;
-                })
-                .ToList();
+            return ReadListGrouped(
+                command,
+                MapReaderToCountry,
+                MapReaderToCity,
+                (country, cities) => cities.ForEach(country.AddCity)
+                );
+                
         }
 
         public Country? GetById(long id)
@@ -78,23 +68,22 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private Country MapReaderToCountry(IDataReader reader)
         {
             return new Country(
-                reader.GetInt64(0),
-                reader.GetString(1),
-                reader.GetString(2)
+                id: Convert.ToInt64(reader["id"]),
+                name: reader["country_name"].ToString()!,
+                label: reader["label"].ToString()!
             );
         }
 
-        private Country MapCountryWithCity(IDataReader reader)
+        private City? MapReaderToCity(IDataReader reader, Country country)
         {
-            Country country = MapReaderToCountry(reader);
+            if (reader["city_id"] == DBNull.Value)
+                return null;
 
-            if (!reader.IsDBNull(3))
-            {
-                City city = new City(reader.GetInt64(3), reader.GetString(4), country);
-                country.AddCity(city);
-            }
-
-            return country;
+            return new City(
+                id: Convert.ToInt64(reader["city_id"]),
+                name: reader["city_name"].ToString()!,
+                country: country
+            );
         }
     }
 }

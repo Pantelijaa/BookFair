@@ -1,6 +1,6 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
@@ -8,7 +8,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class NeighborhoodDbRepository : BaseDbRepository, INeighborhoodRepository
     {
         
-        public NeighborhoodDbRepository(IUnitOfWork uow) : base(uow) {}
+        public NeighborhoodDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public Neighborhood? GetById(long id)
         {

@@ -1,31 +1,24 @@
 using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Core.UseCases;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using System;
-using System.Collections.Generic;
 using System.Data;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CitizenDbRepository : BaseDbRepository, ICitizenRepository
     {
-        private readonly IUserRepository _userRepo;
-        private readonly IAddressRepository _addressRepo;
+
 
         public CitizenDbRepository(
-            IUnitOfWork uow,
-            IUserRepository userRepo,
-            IAddressRepository addressRepo) : base(uow)
+            IDbSession dbSession) : base(dbSession)
         {
-            _addressRepo = addressRepo;
-            _userRepo = userRepo;
+
         }
 
         /// <summary>
         /// Maps data reader to Citizen entity with related User and Address
         /// </summary>
-        private Citizen MapReaderToEntity(IDataReader reader)
+        private Citizen MapReaderToCitizen(IDataReader reader)
         {
             // Citizen columns (0-3)
             long citizenId = reader.GetInt64(0);
@@ -37,7 +30,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string password = reader.GetString(6);
             string name = reader.GetString(7);
             string surname = reader.GetString(8);
-            DateTime birthDay = reader.GetDateTime(9);
+            // Npgsql 10: birthday DATE column returns DateOnly
+            var bdRaw = reader.GetValue(9);
+            DateTime birthDay = bdRaw is DateOnly bd ? bd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(bdRaw);
             string roleString = reader.GetString(10);
 
             // Address columns (11-13)
@@ -68,7 +63,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@citizenId", citizenId);
 
-            return ReadSingle<Citizen?>(command, MapReaderToEntity);
+            return ReadSingle<Citizen?>(command, MapReaderToCitizen);
         }
 
         /// <summary>
@@ -87,24 +82,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return GetByIdWithAddress(citizenId);
         }
 
-        /*public Citizen? GetById(long citizenId)
-        {
-            IDbCommand command = _uow.Connection.CreateCommand();
-            command.Transaction = _uow.Transaction;
-            command.CommandText = "SELECT id, user_id, address_id, current_district_id FROM citizen WHERE id = @citizenId";
-            var param = command.CreateParameter();
-            param.ParameterName = "@citizenId";
-            param.Value = citizenId;
-            command.Parameters.Add(param);
-            using var reader = command.ExecuteReader();
-            if (!reader.Read())
-                return null;
-            long id = reader.GetInt64(0);
-            var user = _userRepo.GetById(reader.GetInt64(1));
-            var address = _addressRepo.GetById(reader.GetInt64(2));
-            long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
-            return new Citizen(id, user, address, currentDistrictId);
-        }*/
 
         /// <summary>
         /// Ažurira CurrentDistrictId gradanina

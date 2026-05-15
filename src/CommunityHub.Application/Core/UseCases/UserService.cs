@@ -1,18 +1,15 @@
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Public;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class UserService : IUserService, IDisposable
+    public class UserService : IUserService
     {
-        private readonly IUnitOfWork _uow;
         private readonly IUserRepository _userRepo;
 
-        public UserService(IUnitOfWork uow, IUserRepository userRepo)
+        public UserService(IUserRepository userRepo)
         {
-            _uow = uow;
             _userRepo = userRepo;
         }
 
@@ -38,11 +35,6 @@ namespace CommunityHub.Application.Core.UseCases
         public bool IsResident(long userId)
         {
             return _userRepo.GetRoleById(userId) == Role.Resident;
-        }
-
-        public void Dispose()
-        {
-            _uow.Dispose();
         }
     }
 }

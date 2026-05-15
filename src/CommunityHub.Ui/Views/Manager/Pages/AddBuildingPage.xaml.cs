@@ -4,9 +4,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Ui.ViewModels.Manager;
+using System.Collections.Generic;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -17,24 +17,11 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     {
         private static readonly Regex _numberOnly = new(@"^[0-9]+");
         private List<string> _selectedImages = new List<string>();
-        
-        private AddBuildingViewModel ViewModel { get; }
 
-        public AddBuildingPage()
+        public AddBuildingPage(AddBuildingViewModel viewModel)
         {
             InitializeComponent();
-            ViewModel = App.ServiceProvider.GetRequiredService<AddBuildingViewModel>();
-            this.DataContext = ViewModel;
-            this.Loaded += AddBuildingPage_Loaded;
-        }
-
-        private void AddBuildingPage_Loaded(object sender, RoutedEventArgs e)
-        {
-            HomeWindow parentWindow = (HomeWindow)Window.GetWindow(this);
-            if (parentWindow != null)
-            {
-                ViewModel.ManagerId = parentWindow._userId;
-            }
+            this.DataContext = viewModel;
         }
 
         /// <summary>
@@ -179,9 +166,9 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
             var floors = ExtractFloorApartmentDtoInfo();
-            if (ViewModel.RegisterCommand.CanExecute(null))
+            if (this.DataContext is AddBuildingViewModel viewModel && viewModel.RegisterCommand.CanExecute(null))
             {
-                ViewModel.RegisterCommand.Execute(new object[] { floors, _selectedImages });
+                viewModel.RegisterCommand.Execute(new object[] { floors, _selectedImages });
             }
         }
 

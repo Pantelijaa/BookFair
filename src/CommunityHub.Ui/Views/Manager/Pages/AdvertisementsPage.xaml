@@ -1,0 +1,227 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Manager.Pages.AdvertisementsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="700" d:DesignWidth="430"
+      Title="AdvertisementPage" Background="White">
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+            <StackPanel Margin="20">
+                <ComboBox Height="35" BorderBrush="Black" BorderThickness="1.5"
+                          SelectedItem="{Binding SelectedBuilding}"
+                          ItemsSource="{Binding Buildings}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                                <Run Text="{Binding Street}" /> <Run Text="{Binding StreetNumber}" />, <Run Text="{Binding NeighborhoodName}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Text="OGLASNA TABLA" FontWeight="Bold" FontSize="12" Margin="0,15,0,10"/>
+
+                <TabControl BorderThickness="0" Background="Transparent">
+                    <TabControl.Resources>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TabItem">
+                                        <Border Name="Border" BorderBrush="Black" BorderThickness="0,0,0,1" Margin="0,0,20,0" Background="Transparent">
+                                            <ContentPresenter x:Name="ContentSite"
+                                                              VerticalAlignment="Center"
+                                                              HorizontalAlignment="Center"
+                                                              ContentSource="Header"
+                                                              Margin="5,0,5,6"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Border" Property="BorderThickness" Value="0,0,0,2" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Foreground" Value="Black"/>
+                        </Style>
+                    </TabControl.Resources>
+
+                    <TabItem Header="Aktivni">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,10,0,0">
+                                <ItemsControl ItemsSource="{Binding ActiveAdvertisements}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Background="White" Padding="10" Margin="0,0,0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding Category}" FontWeight="SemiBold"/>
+                                                        <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                            <Run Text="{Binding ResidentName}"/> <Run Text="{Binding ResidentSurname}"/>
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                            <Run Text="{Binding StartDate}"/> - <Run Text="{Binding EndDate}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
+                                                        <TextBlock Text="{Binding Type}" FontSize="12"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="Arhivirani">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,10,0,0">
+                                <ItemsControl ItemsSource="{Binding ArchivedAdvertisements}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Background="White" Padding="10" Margin="0,0,0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding Category}" FontWeight="SemiBold"/>
+                                                        <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                            <Run Text="{Binding ResidentName}"/> <Run Text="{Binding ResidentSurname}"/>
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                            <Run Text="{Binding StartDate}"/> - <Run Text="{Binding EndDate}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
+                                                        <TextBlock Text="{Binding Type}" FontSize="12"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="Statistika">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,10,0,0">
+                                <TextBlock Text="Trenutna statistika" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="15"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ActiveCount}" FontWeight="Bold" FontSize="18"/>
+                                            <TextBlock Text="Aktivnih" FontSize="12"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="2" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ArchivedCount}" FontWeight="Bold" FontSize="18"/>
+                                            <TextBlock Text="Arhiviranih" FontSize="12"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <TextBlock Text="Aktivni po kategorijama" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                <ItemsControl ItemsSource="{Binding ActiveCategoryStats}" Margin="0,0,0,10">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2,0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Key}" FontSize="12" Width="100"/>
+                                                <Border Grid.Column="1" Height="10" BorderBrush="Black" BorderThickness="1" Margin="10,0" Background="#D9D9D9">
+                                                    <!-- Ovo treba izmeniti da bi se prikazivalo kako treba -->
+                                                    <Border Width="{Binding Value}" Background="#B0B0B0" HorizontalAlignment="Left"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="12"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="8" Padding="10" Margin="0,0,0,15">
+                                    <TextBlock FontSize="12">
+                                        <Run Text="Najaktivniji stanar: "/>
+                                        <Run Text="{Binding MostActiveResident}" FontWeight="SemiBold"/>
+                                    </TextBlock>
+                                </Border>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="5"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Grid.Column="2" Content="Po godini" Height="30" Background="White" BorderBrush="Black" BorderThickness="1" Command="{Binding SetYearlyModeCommand}"/>
+                                    <Button Grid.Column="0" Content="Po mesecu" Height="30" Background="White" BorderBrush="Black" BorderThickness="1" Command="{Binding SetMonthlyModeCommand}"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="2" Height="30" BorderBrush="Black" BorderThickness="1" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"/>
+                                    <ComboBox Grid.Column="0" Height="30" BorderBrush="Black" BorderThickness="1" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" IsEnabled="{Binding IsMonthEnabled}"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="15"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding OfferingAdsCount}" FontWeight="Bold" FontSize="18"/>
+                                            <TextBlock Text="Oglasi - nudi pomoć" FontSize="12"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="2" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding RequestingAdsCount}" FontWeight="Bold" FontSize="18"/>
+                                            <TextBlock Text="Oglasi - traži pomoć" FontSize="12"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
+                                    <StackPanel>
+                                        <TextBlock Text="Oglasi po kategorijama - " FontWeight="SemiBold" FontSize="12" Margin="0,0,0,10">
+                                            <Run Text="{Binding SelectedMonth}"/> <Run Text="{Binding SelectedYear}"/>.
+                                        </TextBlock>
+                                        <Border Height="110" BorderBrush="Black" BorderThickness="1" Background="#E6E6E6" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

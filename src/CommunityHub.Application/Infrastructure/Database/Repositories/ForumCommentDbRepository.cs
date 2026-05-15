@@ -1,13 +1,13 @@
 using System.Data;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class ForumCommentDbRepository : BaseDbRepository, IForumCommentRepository
     {
-        public ForumCommentDbRepository(IUnitOfWork uow) : base(uow) {}
+        public ForumCommentDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public long Insert(ForumComment comment)
         {

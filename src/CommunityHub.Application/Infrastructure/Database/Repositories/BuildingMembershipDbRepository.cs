@@ -1,6 +1,6 @@
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
@@ -8,7 +8,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class BuildingMembershipDbRepository : BaseDbRepository, IBuildingMembershipRepository
     {
         
-        public BuildingMembershipDbRepository(IUnitOfWork uow) : base(uow) {}
+        public BuildingMembershipDbRepository(IDbSession dbSession) : base(dbSession) {}
             
         // Upisuje novo clanstvo u bazu i vraca dodijeljeni ID
         public long Insert(BuildingMembership membership)
@@ -54,6 +54,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             long count = Convert.ToInt64(command.ExecuteScalar());
             return count > 0;
+        }
+
+        public int CountByBuildingId(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+            SELECT COUNT(*) FROM building_membership 
+            WHERE building_id = @buildingId");
+            AddParameter(command, "@buildingId", buildingId);
+            return Convert.ToInt32(command.ExecuteScalar());
         }
 
         private BuildingMembership MapReaderToBuildingMembership(IDataReader reader)

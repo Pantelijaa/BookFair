@@ -1,15 +1,14 @@
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using AutoMapper;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class BuildingService : IBuildingService
     {
-        private readonly IUnitOfWork _uow;
         private readonly IBuildingRepository _buildingRepo;
         private readonly IApartmentRepository _apartmentRepo;
         private readonly IFloorRepository _floorRepo;
@@ -17,14 +16,12 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IMapper _mapper;
 
         public BuildingService(
-            IUnitOfWork uow, 
             IBuildingRepository buildingRepo, 
             IApartmentRepository apartmentRepo,
             IFloorRepository floorRepo,
             IUserService userService,
             IMapper mapper)
         {
-            _uow = uow;
             _buildingRepo = buildingRepo;
             _apartmentRepo = apartmentRepo;
             _floorRepo = floorRepo;
@@ -62,22 +59,11 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<FloorDto>>(_floorRepo.GetByBuildingId(buildingId));
         }
 
+        [Transactional]
         public void Register(RegisterBuildingDto dto, long managerId)
         {
-            _uow.BeginTransaction();
-            try
-            {
-                Building building = _mapper.Map<Building>(dto);
-
-                long buildingId = _buildingRepo.Insert(building, managerId);
-
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            Building building = _mapper.Map<Building>(dto);
+            long buildingId = _buildingRepo.Insert(building, managerId);
         }
     }
 }

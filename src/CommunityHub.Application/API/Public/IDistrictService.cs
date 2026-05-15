@@ -12,5 +12,6 @@ namespace CommunityHub.Application.API.Public
         void Register(RegisterDistrictDto district, long coordinatorId);
         RegisterDistrictDto? GetByIdWithStreets(long districtId);
         List<RegisterDistrictDto> Search(string? name, string? street, int? streetNumber, long? cityId);
+        List<RegisterDistrictDto> GetByCityId(long cityId);
     }
 }

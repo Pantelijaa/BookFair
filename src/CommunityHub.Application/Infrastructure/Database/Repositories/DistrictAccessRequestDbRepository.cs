@@ -1,15 +1,15 @@
 using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class DistrictAccessRequestDbRepository : BaseDbRepository, IDistrictAccessRequestRepository
     {
-        public DistrictAccessRequestDbRepository(IUnitOfWork uow) : base(uow)
+        public DistrictAccessRequestDbRepository(IDbSession dbSession) : base(dbSession)
         {
         }
 
@@ -80,27 +80,47 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToEntity);
         }
 
-        public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId)
+        public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId, string? statusFilter = null, string sortOrder = "desc")
         {
-            IDbCommand command = CreateCommand(@"
-                SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
-                       c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
-                       a.id, a.number, a.street,
-                       ci.id, ci.name, co.id, co.name, co.label,
-                       d.id, d.name, d.description, u2.id, u2.username, u2.password, u2.name, u2.surname, u2.birthday, u2.role
-                FROM district_access_request r
-                JOIN citizen c ON r.citizen_id = c.id
-                JOIN users u1 ON c.user_id = u1.id
-                JOIN address a ON c.address_id = a.id
-                JOIN district d ON r.district_id = d.id
-                JOIN city ci ON d.city_id = ci.id
-                JOIN country co ON ci.country_id = co.id
-                JOIN users u2 ON d.coordinator_id = u2.id
-                WHERE d.coordinator_id = @coordinatorId
-                ORDER BY r.created_at DESC");
+            var baseQuery = @"
+        SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
+               c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
+               a.id, a.number, a.street,
+               ci.id, ci.name, co.id, co.name, co.label,
+               d.id, d.name, d.description, u2.id, u2.username, u2.password, u2.name, u2.surname, u2.birthday, u2.role
+        FROM district_access_request r
+        JOIN citizen c ON r.citizen_id = c.id
+        JOIN users u1 ON c.user_id = u1.id
+        JOIN address a ON c.address_id = a.id
+        JOIN district d ON r.district_id = d.id
+        JOIN city ci ON d.city_id = ci.id
+        JOIN country co ON ci.country_id = co.id
+        JOIN users u2 ON d.coordinator_id = u2.id
+        WHERE d.coordinator_id = @coordinatorId";
 
+            var command = CreateCommand(baseQuery + BuildWhereClause(statusFilter) + BuildOrderBy(sortOrder));
             AddParameter(command, "@coordinatorId", coordinatorId);
+
+            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
+            {
+                AddParameter(command, "@status", statusFilter.ToLower());
+            }
+
             return ReadList(command, MapReaderToEntity);
+        }
+
+        private string BuildWhereClause(string? statusFilter)
+        {
+            return !string.IsNullOrEmpty(statusFilter) && statusFilter != "All"
+                ? " AND r.status = @status::access_request_status"
+                : string.Empty;
+        }
+
+        private string BuildOrderBy(string sortOrder)
+        {
+            return sortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase)
+                ? " ORDER BY r.created_at ASC"
+                : " ORDER BY r.created_at DESC";
         }
 
         /// <summary>
@@ -148,7 +168,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         private (long id, DateTime createdAt, string status, string? rejectionReason) ExtractRequestData(IDataReader reader)
-            => (reader.GetInt64(0), reader.GetDateTime(3), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5));
+            => (reader.GetInt64(0), (reader.GetValue(3) is DateOnly dca ? dca.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(3))), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5));
 
         private User ExtractUser(IDataReader reader, int startIndex)
         {
@@ -159,7 +179,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 reader.GetString(startIndex + 2),
                 reader.GetString(startIndex + 3),
                 reader.GetString(startIndex + 4),
-                reader.GetDateTime(startIndex + 5),
+                (reader.GetValue(startIndex + 5) is DateOnly bdr ? bdr.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(startIndex + 5))),
                 role
             );
         }
@@ -178,7 +198,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string countryName = reader.GetString(startIndex + 3);
             string countryLabel = reader.GetString(startIndex + 4);
             var country = new Country(countryId, countryName, countryLabel);
-            
+
             long cityId = reader.GetInt64(startIndex);
             string cityName = reader.GetString(startIndex + 1);
             return new City(cityId, cityName, country);

@@ -3,55 +3,35 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
-using System.Xml.Linq;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class DistrictService :IDistrictService, IDisposable
+    public class DistrictService :IDistrictService
     {
-        private readonly IUnitOfWork _uow;
         private readonly IDistrictRepository _districtRepo;
         private readonly IMapper _mapper;
 
         public DistrictService(
-            IUnitOfWork uow,
             IDistrictRepository districtRepo,
             IMapper mapper)
         {
-            _uow = uow;
             _districtRepo = districtRepo;
             _mapper = mapper;
         }
+
+        [Transactional]
         public List<RegisterDistrictDto> GetAllByCoordinatorId(long coordinatorId)
         {
-            _uow.BeginTransaction();
-            try
-            {
-                List<District> districts = _districtRepo.GetAllByCoordinatorId(coordinatorId);
-                _uow.Commit();
-                return _mapper.Map<List<RegisterDistrictDto>>(districts);
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            List<District> districts = _districtRepo.GetAllByCoordinatorId(coordinatorId);
+            return _mapper.Map<List<RegisterDistrictDto>>(districts);
         }
+
+        [Transactional]
         public void Register(RegisterDistrictDto dto, long coordinatorId)
         {
-            _uow.BeginTransaction();
-            try
-            {
-                District district = _mapper.Map<District>(dto);
-                long districtId = _districtRepo.Insert(district, coordinatorId);
-                _uow.Commit();
-            }
-            catch
-            {
-                _uow.Rollback();
-                throw;
-            }
+            District district = _mapper.Map<District>(dto);
+            long districtId = _districtRepo.Insert(district, coordinatorId);
         }
 
         /// <summary>
@@ -72,9 +52,13 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<RegisterDistrictDto>>(districts);
         }
 
-        public void Dispose()
+        /// <summary>
+        /// Pretraga kvartova po gradu
+        /// </summary>
+        public List<RegisterDistrictDto> GetByCityId(long cityId)
         {
-            _uow.Dispose();
+            var districts = _districtRepo.Search(null, null, null, cityId);
+            return _mapper.Map<List<RegisterDistrictDto>>(districts);
         }
     }
 }

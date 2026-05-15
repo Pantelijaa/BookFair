@@ -10,20 +10,26 @@
 
   <ItemGroup>
     <None Remove="Images\BuildingManager\Ads.png" />
+    <None Remove="Images\BuildingManager\expanded.png" />
     <None Remove="Images\BuildingManager\Home.png" />
     <None Remove="Images\BuildingManager\Meetings.png" />
     <None Remove="Images\BuildingManager\Problems.png" />
     <None Remove="Images\BuildingManager\Requests.png" />
+    <None Remove="Images\BuildingManager\retracted.png" />
     <None Remove="Images\BuildingManager\Settings.png" />
+    <None Remove="Images\BuildingManager\User.png" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Images\BuildingManager\Ads.png" />
+    <Resource Include="Images\BuildingManager\expanded.png" />
     <Resource Include="Images\BuildingManager\Home.png" />
     <Resource Include="Images\BuildingManager\Meetings.png" />
     <Resource Include="Images\BuildingManager\Problems.png" />
     <Resource Include="Images\BuildingManager\Requests.png" />
+    <Resource Include="Images\BuildingManager\retracted.png" />
     <Resource Include="Images\BuildingManager\Settings.png" />
+    <Resource Include="Images\BuildingManager\User.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -37,6 +43,30 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.5" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Localization\Strings.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Strings.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Localization\Strings.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Strings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Images\Buildings\building1.jpg">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Images\Buildings\building2.jpg">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

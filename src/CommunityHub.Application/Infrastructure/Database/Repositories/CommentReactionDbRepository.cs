@@ -1,13 +1,13 @@
 using System.Data;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using CommunityHub.Application.Infrastructure.Database.UnitOfWork;
+using CommunityHub.Application.Infrastructure.Session;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class CommentReactionDbRepository : BaseDbRepository, ICommentReactionRepository
     {
-        public CommentReactionDbRepository(IUnitOfWork uow) : base(uow) {}
+        public CommentReactionDbRepository(IDbSession dbSession) : base(dbSession) {}
 
         public CommentReaction? GetReaction(long commentId, long serviceProviderId)
         {
