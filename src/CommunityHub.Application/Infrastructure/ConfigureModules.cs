@@ -72,6 +72,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
             services.AddProxiedTransient<ISharedRoomService, SharedRoomService>();
             services.AddProxiedTransient<IAdvertisementService, AdvertisementService>();
+            services.AddProxiedTransient<IAdvertisementStatisticsService, AdvertisementStatisticsService>();
 
             return services;
         }

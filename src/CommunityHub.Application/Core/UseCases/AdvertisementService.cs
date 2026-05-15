@@ -78,12 +78,6 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<AdvertisementDto>>(archivedAdvertisements);
         }
 
-        public MostActiveResidentDto GetMostActiveResidentInBuilding(long buildingId)
-        {
-            MostActiveResident mostActive = _advertisementRepository.GetMostActiveResidentByBuildingId(buildingId);
-            return _mapper.Map<MostActiveResidentDto>(mostActive);
-        }
-
         [Transactional]
         public void Archive(long advertisementId)
         {

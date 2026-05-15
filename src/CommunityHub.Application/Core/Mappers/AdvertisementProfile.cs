@@ -11,8 +11,6 @@ namespace CommunityHub.Application.Core.Mappers
             MapCreateDtoToAdvertisement();
             MapAdvertisementToDto();
             MapTimeSlotToDto();
-
-            CreateMap<MostActiveResident, MostActiveResidentDto>().ReverseMap();
         }
 
         private void MapCreateDtoToAdvertisement()

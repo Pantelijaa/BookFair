@@ -12,6 +12,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IBuildingService _buildingService;
         private readonly ICurrentUserSession _currentUserSession;
         private readonly IAdvertisementService _advertisementService;
+        private readonly IAdvertisementStatisticsService _advertisementStatisticsService;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -74,10 +75,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public AdvertisementsViewModel(
             IBuildingService buildingService,
             IAdvertisementService advertisementService,
+            IAdvertisementStatisticsService advertisementStatisticsService,
             ICurrentUserSession currentUserSession)
         {
             _buildingService = buildingService;
             _advertisementService = advertisementService;
+            _advertisementStatisticsService = advertisementStatisticsService;
             _currentUserSession = currentUserSession;
             var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
@@ -98,7 +101,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void LoadMostActiveResident(long buildingId)
         {
-            MostActiveResident = _advertisementService.GetMostActiveResidentInBuilding(buildingId);
+            MostActiveResident = _advertisementStatisticsService.GetMostActiveResidentInBuilding(buildingId);
         }   
     }
 }
