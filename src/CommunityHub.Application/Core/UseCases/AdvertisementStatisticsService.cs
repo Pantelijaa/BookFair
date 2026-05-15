@@ -29,8 +29,9 @@ namespace CommunityHub.Application.Core.UseCases
 
             foreach (AdvertisementCategory category in Enum.GetValues(typeof(AdvertisementCategory)))
             {
-                int count = _advertisementRepository.GetActiveAdvertisementCountForCategory(buildingId, category.ToString());
-                categoryCounts[category.ToString()] = count;
+                string categoryName = category.ToString();
+                int count = _advertisementRepository.GetActiveAdvertisementCountForCategory(buildingId, categoryName);
+                categoryCounts[categoryName] = count;
             }
 
             return categoryCounts;
