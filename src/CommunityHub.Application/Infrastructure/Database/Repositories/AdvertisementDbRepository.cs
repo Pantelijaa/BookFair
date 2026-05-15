@@ -128,7 +128,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadSingle(command, MapMostActiveResidentFromReader) ?? new MostActiveResidentReadModel(0, "", "", 0);
         }
 
-        public int GetActiveAdvertisementCountForCategory(long buildingId, string category)
+        public int GetActiveCountForCategory(long buildingId, string category)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT COUNT(id) AS ad_count
@@ -145,7 +145,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return 0;
         }
 
-        public DateOnly? GetOldestAdvertisementDateInBuilding(long buildingId)
+        public DateOnly? GetOldestStartDateInBuilding(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT MIN(start_date) AS oldest_date

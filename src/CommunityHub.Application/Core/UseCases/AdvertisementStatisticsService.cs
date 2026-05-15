@@ -23,23 +23,23 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<MostActiveResidentDto>(mostActive);
         }
 
-        public Dictionary<string, int> GetActiveAdvertisementCountForAllCategories(long buildingId)
+        public Dictionary<string, int> GetActiveCountForAllCategories(long buildingId)
         {
             Dictionary<string, int> categoryCounts = new Dictionary<string, int>();
 
             foreach (AdvertisementCategory category in Enum.GetValues(typeof(AdvertisementCategory)))
             {
                 string categoryName = category.ToString();
-                int count = _advertisementRepository.GetActiveAdvertisementCountForCategory(buildingId, categoryName);
+                int count = _advertisementRepository.GetActiveCountForCategory(buildingId, categoryName);
                 categoryCounts[categoryName] = count;
             }
 
             return categoryCounts;
         }
 
-        public DateOnly GetOldestAdvertisementDateInBuilding(long buildingId)
+        public DateOnly GetOldestStartDateInBuilding(long buildingId)
         {
-            DateOnly? oldestDate = _advertisementRepository.GetOldestAdvertisementDateInBuilding(buildingId);
+            DateOnly? oldestDate = _advertisementRepository.GetOldestStartDateInBuilding(buildingId);
             if (oldestDate.HasValue)
             {
                 return oldestDate.Value;
