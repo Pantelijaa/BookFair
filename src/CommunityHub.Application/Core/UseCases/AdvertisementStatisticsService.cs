@@ -24,10 +24,16 @@ namespace CommunityHub.Application.Core.UseCases
         }
 
         public Dictionary<string, int> GetActiveAdvertisementCountForAllCategories(long buildingId)
-        { 
-            Dictionary<AdvertisementCategory, int> categoryCounts = _advertisementRepository.GetActiveAdvertisementCountForAllCategories(buildingId);
+        {
+            Dictionary<string, int> categoryCounts = new Dictionary<string, int>();
 
-            return _mapper.Map<Dictionary<string, int>>(categoryCounts);
+            foreach (AdvertisementCategory category in Enum.GetValues(typeof(AdvertisementCategory)))
+            {
+                int count = _advertisementRepository.GetActiveAdvertisementCountForCategory(buildingId, category.ToString());
+                categoryCounts[category.ToString()] = count;
+            }
+
+            return categoryCounts;
         }
 
         public DateOnly GetOldestAdvertisementDateInBuilding(long buildingId)
@@ -43,6 +49,19 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
+        public List<AdvertisementStatsGroupedDto> GetStatsForAllCategoriesInRange(long buildingId, DateOnly startDate, DateOnly endDate)
+        {
+            List<AdvertisementStatsGroupedDto> allStats = new List<AdvertisementStatsGroupedDto>();
+            foreach (AdvertisementCategory category in Enum.GetValues(typeof(AdvertisementCategory)))
+            {
+                AdvertisementStatsGroupedDto statsForCategory = GetStatsForCategoryInRange(buildingId, startDate, endDate, category);
+                allStats.Add(statsForCategory);
+            }
+
+            return allStats;
+        }
+
+
         public int GetRequestingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate)
         {
             return _advertisementRepository.GetCountByTypeInRange(buildingId, startDate, endDate, AdvertisementType.Requesting);
@@ -51,6 +70,18 @@ namespace CommunityHub.Application.Core.UseCases
         public int GetOfferingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate)
         {
             return _advertisementRepository.GetCountByTypeInRange(buildingId, startDate, endDate, AdvertisementType.Offering);
+        }
+
+        private AdvertisementStatsGroupedDto GetStatsForCategoryInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementCategory category)
+        {
+            int requestingCount = _advertisementRepository.GetCountByTypeAndCategoryInRange(buildingId, startDate, endDate, AdvertisementType.Requesting, category);
+            int offeringCount = _advertisementRepository.GetCountByTypeAndCategoryInRange(buildingId, startDate, endDate, AdvertisementType.Offering, category);
+            return new AdvertisementStatsGroupedDto
+            {
+                Category = category.ToString(),
+                RequestingCount = requestingCount,
+                OfferingCount = offeringCount
+            };
         }
     }
 }

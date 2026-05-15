@@ -211,7 +211,9 @@
 
                                 <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
                                     <StackPanel>
-                                        <TextBlock Text="Oglasi po kategorijama" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,10"/>
+                                        <TextBlock Text="Oglasi po kategorijama - " FontWeight="SemiBold" FontSize="12" Margin="0,0,0,10">
+                                            <Run Text="{Binding SelectedMonth}"/> <Run Text="{Binding SelectedYear}"/>.
+                                        </TextBlock>
                                         <Border Height="110" BorderBrush="Black" BorderThickness="1" Background="#E6E6E6" />
                                     </StackPanel>
                                 </Border>

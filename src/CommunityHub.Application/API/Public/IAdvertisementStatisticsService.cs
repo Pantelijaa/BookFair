@@ -9,6 +9,8 @@ namespace CommunityHub.Application.API.Public
 
         DateOnly GetOldestAdvertisementDateInBuilding(long buildingId);
 
+        List<AdvertisementStatsGroupedDto> GetStatsForAllCategoriesInRange(long buildingId, DateOnly startDate, DateOnly endDate);
+
         int GetRequestingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate);
         int GetOfferingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate);
     }
