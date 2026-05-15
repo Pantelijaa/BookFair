@@ -41,7 +41,7 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="4">
-                                <TextBlock Text="{Binding Topic}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Subject}" FontWeight="SemiBold"/>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding Status}" Foreground="Gray" FontSize="11"/>
                                     <TextBlock Text=" · " Foreground="Gray" FontSize="11"/>
@@ -57,7 +57,7 @@
             <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Visibility="{Binding SelectedMeeting, Converter={StaticResource NullToVisibilityConverter}}">
 
-                    <TextBlock Text="{Binding SelectedMeeting.Topic}" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding SelectedMeeting.Subject}" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
 
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
