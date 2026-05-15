@@ -50,7 +50,7 @@
         /// <summary>
         /// Schedules the meeting for a specific date within the voting range.
         /// </summary>
-        public void ScheduleMeeting(DateOnly scheduledDate)
+        public void ScheduleMeeting(DateOnly? scheduledDate)
         {
             if (Status != MeetingStatus.Preparation)
                 throw new InvalidOperationException(
@@ -60,9 +60,15 @@
                 throw new ArgumentException(
                     $"Scheduled date must be within the date range ({DateRangeStart} to {DateRangeEnd}).",
                     nameof(scheduledDate));
-
-            Status = MeetingStatus.Scheduled;
-            ScheduledDate = scheduledDate;
+            if (scheduledDate.HasValue)
+            {
+                Status = MeetingStatus.Scheduled;
+                ScheduledDate = scheduledDate;
+            }
+            else
+            {
+                CancelMeeting();
+            }
         }
 
         /// <summary>
