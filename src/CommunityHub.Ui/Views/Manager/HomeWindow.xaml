@@ -47,8 +47,8 @@
                 
                 <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="{loc:Translate Home}"/>
                 <local:NavButton TargetPageType="{x:Type pages:ManageAccessRequestsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Requests.png" Text="{loc:Translate Requests}"/>
-                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="{loc:Translate Meetings}"/>
-                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="{loc:Translate Ads}"/>
+                <local:NavButton TargetPageType="{x:Type pages:MeetingsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="{loc:Translate Meetings}"/>
+                <local:NavButton TargetPageType="{x:Type pages:AdvertisementsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="{loc:Translate Ads}"/>
                 <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Problems.png" Text="{loc:Translate Problems}"/>
             </ListBox>
         </Border>
