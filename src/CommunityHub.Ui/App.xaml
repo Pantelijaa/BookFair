@@ -1,12 +1,18 @@
 ﻿<Application x:Class="CommunityHub.Ui.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             ShutdownMode="OnLastWindowClose">
+             xmlns:conv="clr-namespace:CommunityHub.Ui.Converters">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/LightTheme.xaml"/>
+                <ResourceDictionary Source="Themes/Generic.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Converters available in all pages -->
+            <conv:NullToVisibilityConverter    x:Key="NullToVisibilityConverter"/>
+            <conv:BoolToVisibilityConverter    x:Key="BoolToVisibilityConverter"/>
+            <conv:StringToVisibilityConverter  x:Key="StringToVisibilityConverter"/>
+            <conv:InverseBoolConverter         x:Key="InverseBoolConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

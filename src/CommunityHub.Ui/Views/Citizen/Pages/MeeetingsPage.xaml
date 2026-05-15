@@ -1,0 +1,136 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Citizen.Pages.MeetingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Sastanci kvarta">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- messages -->
+            <RowDefinition Height="*"/>
+            <!-- list + detail -->
+        </Grid.RowDefinitions>
+
+        <!-- Messages -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="Red"
+                       Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
+            <TextBlock Text="{Binding SuccessMessage}" Foreground="Green"
+                       Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibilityConverter}}"/>
+        </StackPanel>
+
+        <!-- List + Detail -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: meeting list -->
+            <DockPanel Grid.Column="0" Margin="0,0,10,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <TextBlock Text="Sastanci" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                    <Button Content="Osveži" DockPanel.Dock="Right"
+                            Command="{Binding RefreshCommand}"
+                            Padding="8,4" HorizontalAlignment="Right"/>
+                </DockPanel>
+
+                <ListBox ItemsSource="{Binding Meetings}"
+                         SelectedItem="{Binding SelectedMeeting}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4">
+                                <TextBlock Text="{Binding Topic}" FontWeight="SemiBold"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Status}" Foreground="Gray" FontSize="11"/>
+                                    <TextBlock Text=" · " Foreground="Gray" FontSize="11"/>
+                                    <TextBlock Text="{Binding MeetingTime}" Foreground="Gray" FontSize="11"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <!-- Right: meeting detail + voting -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Visibility="{Binding SelectedMeeting, Converter={StaticResource NullToVisibilityConverter}}">
+
+                    <TextBlock Text="{Binding SelectedMeeting.Topic}" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Status:" FontWeight="SemiBold" Margin="0,3,12,3"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedMeeting.Status}" Margin="0,3"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Vreme sastanka:" FontWeight="SemiBold" Margin="0,3,12,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedMeeting.MeetingTime}" Margin="0,3"/>
+
+                        <!-- "u pripremi": show date range -->
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Opseg datuma:"
+                                   FontWeight="SemiBold" Margin="0,3,12,3"
+                                   Visibility="{Binding IsPreparation, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,3"
+                                    Visibility="{Binding IsPreparation, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="{Binding SelectedMeeting.DateRangeStart, StringFormat=dd.MM.yyyy}"/>
+                            <TextBlock Text=" – "/>
+                            <TextBlock Text="{Binding SelectedMeeting.DateRangeEnd, StringFormat=dd.MM.yyyy}"/>
+                        </StackPanel>
+
+                        <!-- "zakazan": show final date -->
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Zakazan datum:"
+                                   FontWeight="SemiBold" Margin="0,3,12,3"
+                                   Visibility="{Binding IsScheduled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,3"
+                                   Text="{Binding SelectedMeeting.ScheduledDate, StringFormat=dd.MM.yyyy}"
+                                   Visibility="{Binding IsScheduled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Predmet:" FontWeight="SemiBold" Margin="0,3,12,3"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedMeeting.Subject}" Margin="0,3"/>
+                    </Grid>
+
+                    <!-- Voting panel — only for Preparation meetings -->
+                    <Border Visibility="{Binding IsPreparation, Converter={StaticResource BoolToVisibilityConverter}}"
+                            Background="#f0f4f8" BorderBrush="#b0bec5" BorderThickness="1"
+                            CornerRadius="4" Padding="12" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="Glasanje za termin" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="Preferirani datum:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <DatePicker x:Name="VoteDatePicker"
+                                            SelectedDate="{Binding SelectedVoteDateAsDateTime}"
+                                            DisplayDateStart="{Binding DateRangeStart}"
+                                            DisplayDateEnd="{Binding DateRangeEnd}"
+                                            SelectedDateChanged="VoteDatePicker_SelectedDateChanged"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Glasaj"
+                                        Command="{Binding CastVoteCommand}"
+                                        Padding="12,6" Margin="0,0,8,0"
+                                        Background="#2980b9" Foreground="White"/>
+                                <Button Content="Promeni glas"
+                                        Command="{Binding ChangeVoteCommand}"
+                                        Padding="12,6"
+                                        Background="#8e44ad" Foreground="White"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

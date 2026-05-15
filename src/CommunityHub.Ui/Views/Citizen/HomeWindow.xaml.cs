@@ -3,66 +3,64 @@ using Microsoft.Extensions.DependencyInjection;
 using CommunityHub.Ui.Views.Citizen.Pages;
 using CommunityHub.Application.API.Public;
 
-namespace CommunityHub.Ui.Views.Citizen;
-
-public partial class HomeWindow : Window
+namespace CommunityHub.Ui.Views.Citizen
 {
-    private readonly long _userId;
-
-    public HomeWindow(long userId)
+    public partial class HomeWindow : Window
     {
-        InitializeComponent();
-        _userId = userId;
+        private readonly long _userId;
 
-        // Automatski učitaj DistrictSearchPage pri otvaranju
-        NavigateToDistrictSearch();
-    }
+        public HomeWindow(long userId)
+        {
+            InitializeComponent();
+            _userId = userId;
+            NavigateToDistrictSearch();
+        }
 
-    private void SearchDistrictsButton_Click(object sender, RoutedEventArgs e)
-    {
-        NavigateToDistrictSearch();
-    }
+        private void SearchDistrictsButton_Click(object sender, RoutedEventArgs e) =>
+            NavigateToDistrictSearch();
 
-    private void MyRequestsButton_Click(object sender, RoutedEventArgs e)
-    {
-        NavigateToMyRequests();
-    }
+        private void MyRequestsButton_Click(object sender, RoutedEventArgs e) =>
+            NavigateToMyRequests();
 
-    private void NavigateToDistrictSearch()
-    {
-        var sp = App.ServiceProvider;
-        var searchPage = new DistrictSearchPage(
-            sp.GetRequiredService<IDistrictService>(),
-            sp.GetRequiredService<ICitizenService>(),
-            sp.GetRequiredService<IDistrictAccessRequestService>(),
-            sp.GetRequiredService<ICountryService>(),
-            _userId);
+        private void EventsButton_Click(object sender, RoutedEventArgs e) =>
+            ContentFrame.Navigate(new EventsPage(_userId));
 
-        ContentFrame.Navigate(searchPage);
-    }
+        private void MeetingsButton_Click(object sender, RoutedEventArgs e) =>
+            ContentFrame.Navigate(new MeetingsPage(_userId));
 
-    private void NavigateToMyRequests()
-    {
-        var sp = App.ServiceProvider;
-        var requestsPage = new MyRequestsPage(
-            sp.GetRequiredService<IDistrictAccessRequestService>(),
-            sp.GetRequiredService<ICitizenService>(),
-            _userId);
+        private void TrustRecordButton_Click(object sender, RoutedEventArgs e) =>
+            ContentFrame.Navigate(new TrustRecordPage(_userId));
 
-        ContentFrame.Navigate(requestsPage);
-    }
+        private void ProfileButton_Click(object sender, RoutedEventArgs e)
+        {
+            new ProfileWindow(_userId).Show();
+            this.Close();
+        }
 
-    private void ProfileButton_Click(object sender, RoutedEventArgs e)
-    {
-        ProfileWindow profileWindow = new ProfileWindow(_userId);
-        profileWindow.Show();
-        this.Close();
-    }
+        private void LogoutButton_Click(object sender, RoutedEventArgs e)
+        {
+            App.ServiceProvider.GetRequiredService<LogInForm>().Show();
+            this.Close();
+        }
 
-    private void LogoutButton_Click(object sender, RoutedEventArgs e)
-    {
-        LogInForm loginForm = ServiceProviderServiceExtensions.GetRequiredService<LogInForm>(App.ServiceProvider);
-        loginForm.Show();
-        this.Close();
+        private void NavigateToDistrictSearch()
+        {
+            var sp = App.ServiceProvider;
+            ContentFrame.Navigate(new DistrictSearchPage(
+                sp.GetRequiredService<IDistrictService>(),
+                sp.GetRequiredService<ICitizenService>(),
+                sp.GetRequiredService<IDistrictAccessRequestService>(),
+                sp.GetRequiredService<ICountryService>(),
+                _userId));
+        }
+
+        private void NavigateToMyRequests()
+        {
+            var sp = App.ServiceProvider;
+            ContentFrame.Navigate(new MyRequestsPage(
+                sp.GetRequiredService<IDistrictAccessRequestService>(),
+                sp.GetRequiredService<ICitizenService>(),
+                _userId));
+        }
     }
 }
