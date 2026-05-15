@@ -76,10 +76,10 @@ INSERT INTO apartment(id, floor_id, number) VALUES
 (-14, -7, 401);
 
 INSERT INTO building_image(id, building_id, url) VALUES
-(-1, -1, 'path/to/image1.jpg'),
-(-2, -1, 'path/to/image2.jpg'),
-(-3, -2, 'path/to/image3.jpg'),
-(-4, -2, 'path/to/image4.jpg');
+(-1, -1, 'Images/Buildings/building1.jpg'),
+(-2, -1, 'Images/Buildingso/building2.jpg'),
+(-3, -2, 'Images/Buildingso/building1.jpg'),
+(-4, -2, 'Images/Buildings/building2.jpg');
 
 INSERT INTO building_access_request(id, user_id, building_id, apartment_number, created_at, status) VALUES
 (-1, -3, -1, 101, '2026-01-15', 'pending'),
@@ -166,3 +166,7 @@ INSERT INTO shared_room_booking(id, shared_room_id, booking_period) VALUES
 (-3, -2, '[2026-06-05, 2026-06-07]'),
 (-4, -2, '[2026-06-08, 2026-06-09]');
 
+INSERT INTO advertisement(id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
+(-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
+(-2, -3, -1, 'Tražim sobu za iznajmljivanje', '2026-06-05', '2026-06-15', 'Lending', 'Requesting', 'Archived'),
+(-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived');

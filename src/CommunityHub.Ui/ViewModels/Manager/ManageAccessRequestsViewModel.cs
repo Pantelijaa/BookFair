@@ -55,7 +55,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private void LoadData()
         {
             bool sortAscending = SelectedSort != "Newest First";
-            BuildingAccessRequestQueryDto query = new BuildingAccessRequestQueryDto
+            BuildingAccessRequestQuery query = new BuildingAccessRequestQuery
             {
                 StatusFilter = SelectedFilter,
                 SortAscending = sortAscending
