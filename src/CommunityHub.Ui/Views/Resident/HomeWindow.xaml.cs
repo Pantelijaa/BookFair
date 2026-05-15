@@ -38,4 +38,7 @@ public partial class HomeWindow : Window
         this.Close();
     }
 
+    private void AdvertisementButton_Click(object sender, RoutedEventArgs e)
+       => navframe.Navigate(App.ServiceProvider.GetRequiredService<Pages.AdvertisementBoardPage>());
+
 }

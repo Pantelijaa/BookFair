@@ -46,6 +46,32 @@
                         Foreground="White"
                         BorderThickness="0"
                         Cursor="Hand"/>
+                <Button x:Name="AdvertisementButton"
+                        Content="📣  Oglasna tabla"
+                        Click="AdvertisementButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="18,12"
+                        Margin="0,2"
+                        FontSize="13"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+
+
+                <Button x:Name="SharedRoomsButton"
+                        Content="🚪  Zajedničke prostorije"
+                        Click="SharedRoomsButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="18,12"
+                        Margin="0,2"
+                        FontSize="13"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
                 <Button x:Name="ProfileButton"
                         Content="👤  Profil"
                         Click="ProfileButton_Click"

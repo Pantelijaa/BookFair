@@ -1,10 +1,11 @@
-using System.Windows;
-using Microsoft.Extensions.DependencyInjection;
-using CommunityHub.Ui.Views;
 using CommunityHub.Application.API;
-using Microsoft.Extensions.Logging;
-using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.Services;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Resident;
+using CommunityHub.Ui.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System.Windows;
 
 namespace CommunityHub.Ui
 {
@@ -68,6 +69,10 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Resident.HomeWindow>();
             services.AddTransient<Views.Resident.Pages.BuildingSearchPage>();
             services.AddTransient<Views.Resident.Pages.MyRequestsPage>();
+            services.AddTransient<Views.Resident.Pages.AdvertisementBoardPage>();
+
+            services.AddTransient<ViewModels.Resident.AdvertisementBoardViewModel>();
+            services.AddTransient<ViewModels.Resident.AdvertisementItemViewModel>();
         }
 
         private void RegisterCoordinatorModules(ServiceCollection services)
