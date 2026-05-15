@@ -111,8 +111,8 @@
                                 <TextBlock Text="Preferirani datum:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <DatePicker x:Name="VoteDatePicker"
                                             SelectedDate="{Binding SelectedVoteDateAsDateTime}"
-                                            DisplayDateStart="{Binding DateRangeStart}"
-                                            DisplayDateEnd="{Binding DateRangeEnd}"
+                                            DisplayDateStart="{Binding DateRangeStart, Mode=OneWay}"
+                                            DisplayDateEnd="{Binding DateRangeEnd, Mode=OneWay}"
                                             SelectedDateChanged="VoteDatePicker_SelectedDateChanged"/>
                             </StackPanel>
 
