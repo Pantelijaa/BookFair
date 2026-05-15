@@ -17,9 +17,11 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 
         Dictionary<AdvertisementCategory, int> GetActiveAdvertisementCountForAllCategories(long buildingId);
 
+        DateOnly? GetOldestAdvertisementDateInBuilding(long buildingId);
         void UpdateStatus(long Id, AdvertisementStatus status); //arhiviranje jednog oglasa
 
         void ArchiveExpiredAds(); //poziva se pri svakom ucitavanju oglasne table
 
+        int GetCountByTypeInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type);
     }
 }

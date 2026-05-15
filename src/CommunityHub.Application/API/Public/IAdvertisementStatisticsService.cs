@@ -6,5 +6,10 @@ namespace CommunityHub.Application.API.Public
     {
         MostActiveResidentDto GetMostActiveResidentInBuilding(long buildingId);
         Dictionary<string, int> GetActiveAdvertisementCountForAllCategories(long buildingId);
+
+        DateOnly GetOldestAdvertisementDateInBuilding(long buildingId);
+
+        int GetRequestingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate);
+        int GetOfferingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate);
     }
 }

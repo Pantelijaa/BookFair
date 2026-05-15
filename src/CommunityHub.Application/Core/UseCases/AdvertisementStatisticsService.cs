@@ -29,5 +29,28 @@ namespace CommunityHub.Application.Core.UseCases
 
             return _mapper.Map<Dictionary<string, int>>(categoryCounts);
         }
+
+        public DateOnly GetOldestAdvertisementDateInBuilding(long buildingId)
+        {
+            DateOnly? oldestDate = _advertisementRepository.GetOldestAdvertisementDateInBuilding(buildingId);
+            if (oldestDate.HasValue)
+            {
+                return oldestDate.Value;
+            }
+            else
+            {
+                throw new InvalidOperationException("No advertisements found for the building.");
+            }
+        }
+
+        public int GetRequestingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate)
+        {
+            return _advertisementRepository.GetCountByTypeInRange(buildingId, startDate, endDate, AdvertisementType.Requesting);
+        }
+
+        public int GetOfferingCountInRange(long buildingId, DateOnly startDate, DateOnly endDate)
+        {
+            return _advertisementRepository.GetCountByTypeInRange(buildingId, startDate, endDate, AdvertisementType.Offering);
+        }
     }
 }

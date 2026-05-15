@@ -9,7 +9,7 @@
       Title="AdvertisementPage" Background="White">
 
     <Grid>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
             <StackPanel Margin="20">
                 <ComboBox Height="35" BorderBrush="Black" BorderThickness="1.5"
                           SelectedItem="{Binding SelectedBuilding}"
@@ -175,8 +175,8 @@
                                         <ColumnDefinition Width="5"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Content="Po mesecu" Height="30" Background="White" BorderBrush="Black" BorderThickness="1"/>
-                                    <Button Grid.Column="2" Content="Po godini" Height="30" Background="White" BorderBrush="Black" BorderThickness="1"/>
+                                    <Button Grid.Column="2" Content="Po godini" Height="30" Background="White" BorderBrush="Black" BorderThickness="1" Command="{Binding SetYearlyModeCommand}"/>
+                                    <Button Grid.Column="0" Content="Po mesecu" Height="30" Background="White" BorderBrush="Black" BorderThickness="1" Command="{Binding SetMonthlyModeCommand}"/>
                                 </Grid>
 
                                 <Grid Margin="0,0,0,15">
@@ -185,8 +185,8 @@
                                         <ColumnDefinition Width="10"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <ComboBox Grid.Column="0" Height="30" BorderBrush="Black" BorderThickness="1" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}"/>
                                     <ComboBox Grid.Column="2" Height="30" BorderBrush="Black" BorderThickness="1" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"/>
+                                    <ComboBox Grid.Column="0" Height="30" BorderBrush="Black" BorderThickness="1" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" IsEnabled="{Binding IsMonthEnabled}"/>
                                 </Grid>
 
                                 <Grid Margin="0,0,0,15">
@@ -197,13 +197,13 @@
                                     </Grid.ColumnDefinitions>
                                     <Border Grid.Column="0" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
                                         <StackPanel>
-                                            <TextBlock Text="{Binding HelpOffersCount}" FontWeight="Bold" FontSize="18"/>
+                                            <TextBlock Text="{Binding OfferingAdsCount}" FontWeight="Bold" FontSize="18"/>
                                             <TextBlock Text="Oglasi - nudi pomoć" FontSize="12"/>
                                         </StackPanel>
                                     </Border>
                                     <Border Grid.Column="2" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10">
                                         <StackPanel>
-                                            <TextBlock Text="{Binding HelpRequestsCount}" FontWeight="Bold" FontSize="18"/>
+                                            <TextBlock Text="{Binding RequestingAdsCount}" FontWeight="Bold" FontSize="18"/>
                                             <TextBlock Text="Oglasi - traži pomoć" FontSize="12"/>
                                         </StackPanel>
                                     </Border>

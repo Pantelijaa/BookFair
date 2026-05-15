@@ -111,6 +111,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToAdvertisement);
         }
 
+        /* BITNO: QUERY NE RADI KAKO TREBA */
         public MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
@@ -147,6 +148,40 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             PopulateAvailableCategories(categoriesWithAdCounts, dbResult);
 
             return categoriesWithAdCounts;
+        }
+
+        public DateOnly? GetOldestAdvertisementDateInBuilding(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT MIN(start_date) AS oldest_date
+                FROM advertisement
+                WHERE building_id = @building_id;");
+            AddParameter(command, "@building_id", buildingId);
+            object? result = ReadSingle(command, reader => reader["oldest_date"]);
+            if (result != null && result != DBNull.Value)
+            {
+                return DateOnly.Parse(result.ToString()!);
+            }
+            return null;
+        }
+
+        public int GetCountByTypeInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT COUNT(id) AS ad_count
+                FROM advertisement
+                WHERE building_id = @building_id AND type = @type::advertisement_type
+                  AND start_date <= @end_date::date AND end_date >= @start_date::date;");
+            AddParameter(command, "@building_id", buildingId);
+            AddParameter(command, "@type", type.ToString());
+            AddParameter(command, "@start_date", startDate.ToString("yyyy-MM-dd"));
+            AddParameter(command, "@end_date", endDate.ToString("yyyy-MM-dd"));
+            object? result = command.ExecuteScalar();
+            if (result != null)
+            {
+                return Convert.ToInt32(result);
+            }
+            return 0;
         }
 
         private void AddMatchingAdsParameters(IDbCommand cmd, AdvertisementCategory category,
