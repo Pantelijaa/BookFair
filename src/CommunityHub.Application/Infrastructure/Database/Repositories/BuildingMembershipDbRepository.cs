@@ -85,5 +85,21 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 joinDate: joinDate
             );
         }
+
+        public List<BuildingMembership> GetAllByUserId(long userId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT bm.id, bm.user_id, u.name AS user_name, u.surname AS user_surname,
+                       bm.building_id, bm.floor_number, bm.apartment_number, bm.join_date,
+                       a.street, a.number AS street_number
+                FROM building_membership bm
+                JOIN users u ON u.id = bm.user_id
+                JOIN building b ON b.id = bm.building_id
+                JOIN address a ON a.id = b.address_id               
+                WHERE bm.user_id = @userId;");
+                
+            AddParameter(command, "@userId", userId);
+            return ReadList(command, MapReaderToBuildingMembership);
+        }
     }
 }

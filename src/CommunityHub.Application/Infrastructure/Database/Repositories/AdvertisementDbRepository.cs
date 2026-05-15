@@ -97,7 +97,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate, DateOnly endDate, long buildingId, long excludeId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT a.id, a.creator_id, a.building_id, a.description,
+                SELECT a.id, a.resident_id, a.building_id, a.description,
                        a.start_date, a.end_date, a.category, a.type, a.status,
                        u.name AS resident_name, u.surname AS resident_surname
                 FROM advertisement a
