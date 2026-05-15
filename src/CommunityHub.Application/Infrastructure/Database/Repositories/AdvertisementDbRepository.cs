@@ -1,11 +1,9 @@
 ﻿using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.ReadModels;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Session;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Reflection.Metadata.Ecma335;
-using System.Text;
+
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
@@ -113,7 +111,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToAdvertisement);
         }
 
-        public MostActiveResident GetMostActiveResidentByBuildingId(long buildingId)
+        public MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT u.id, u.name, u.surname, COUNT(ts.id) AS activity_count
@@ -126,7 +124,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 LIMIT 1;");
             AddParameter(command, "@building_id", buildingId);
 
-            return ReadSingle(command, MapMostActiveResidentFromReader) ?? new MostActiveResident(0, "", "", 0);
+            return ReadSingle(command, MapMostActiveResidentFromReader) ?? new MostActiveResidentReadModel(0, "", "", 0);
         }
 
         private void AddMatchingAdsParameters(IDbCommand cmd, AdvertisementCategory category,
@@ -164,7 +162,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 timeSlots: new List<Timeslot>()
             );
 
-        private MostActiveResident MapMostActiveResidentFromReader(IDataReader reader) =>
+        private MostActiveResidentReadModel MapMostActiveResidentFromReader(IDataReader reader) =>
             new(
                 id: Convert.ToInt64(reader["id"]),
                 firstName: reader["name"].ToString()!,

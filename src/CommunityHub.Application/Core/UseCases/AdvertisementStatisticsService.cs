@@ -1,6 +1,6 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.ReadModels;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using AutoMapper;
 
@@ -19,7 +19,7 @@ namespace CommunityHub.Application.Core.UseCases
 
         public MostActiveResidentDto GetMostActiveResidentInBuilding(long buildingId)
         {
-            MostActiveResident mostActive = _advertisementRepository.GetMostActiveResidentByBuildingId(buildingId);
+            MostActiveResidentReadModel mostActive = _advertisementRepository.GetMostActiveResidentByBuildingId(buildingId);
             return _mapper.Map<MostActiveResidentDto>(mostActive);
         }
     }

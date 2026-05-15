@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.API.Dtos;
-using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.ReadModels;
 
 namespace CommunityHub.Application.Core.Mappers
 {
@@ -8,7 +8,7 @@ namespace CommunityHub.Application.Core.Mappers
     {
         public AdvertisementStatisticsProfile()
         {
-            CreateMap<MostActiveResident, MostActiveResidentDto>().ReverseMap();
+            CreateMap<MostActiveResidentReadModel, MostActiveResidentDto>().ReverseMap();
         }
     }
 }

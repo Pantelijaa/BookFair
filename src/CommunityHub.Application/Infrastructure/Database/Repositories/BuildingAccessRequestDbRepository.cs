@@ -53,10 +53,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
-        public List<BuildingAccessRequest> GetAllByManagerId(long managerId, BuildingAccessRequestQuery query)
+        public List<BuildingAccessRequest> GetAllByManagerId(long managerId, string? statusFilter, bool sortAscending)
         {
-            string sortOrder = query.SortAscending ? "ASC" : "DESC";
-            string filterCondition = string.IsNullOrEmpty(query.StatusFilter) || query.StatusFilter == "All" ? "" : " AND bar.status = @statusFilter::access_request_status";
+            string sortOrder = sortAscending ? "ASC" : "DESC";
+            string filterCondition = string.IsNullOrEmpty(statusFilter) || statusFilter == "All" ? "" : " AND bar.status = @statusFilter::access_request_status";
 
             IDbCommand command = CreateCommand($@"
                 SELECT 
@@ -78,8 +78,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 ORDER BY bar.created_at {sortOrder}");
 
             AddParameter(command, "@ManagerId", managerId);
-            if (!string.IsNullOrEmpty(query.StatusFilter) && query.StatusFilter != "All")
-                AddParameter(command, "@statusFilter", query.StatusFilter.ToLowerInvariant());
+            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
+                AddParameter(command, "@statusFilter", statusFilter.ToLowerInvariant());
 
             return ReadList(command, MapReaderToBuildingAccessRequest);
         }

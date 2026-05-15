@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using CommunityHub.Application.Core.ReadModels;
 
 namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 {
@@ -15,7 +13,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 
         List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate,  DateOnly endDate, long buildingId, long excludeId);
 
-        MostActiveResident GetMostActiveResidentByBuildingId(long buildingId);
+        MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId);
 
         void UpdateStatus(long Id, AdvertisementStatus status); //arhiviranje jednog oglasa
 

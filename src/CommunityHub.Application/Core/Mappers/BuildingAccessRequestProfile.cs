@@ -9,7 +9,6 @@ namespace CommunityHub.Application.Core.Mappers
     {
         public BuildingAccessRequestProfile()
         {
-            CreateMap<BuildingAccessRequestQueryDto, BuildingAccessRequestQuery>();
 
             CreateMap<BuildingAccessRequest, BuildingAccessRequestDto>()
                 .ForMember(dest => dest.ResidentName, opt => opt.MapFrom(src => src.Resident != null ? src.Resident.Name : string.Empty))
