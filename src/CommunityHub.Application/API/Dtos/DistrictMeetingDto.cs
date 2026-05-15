@@ -1,12 +1,11 @@
-﻿using System;
-
-namespace CommunityHub.Application.API.Dtos
+﻿namespace CommunityHub.Application.API.Dtos
 {
     public class DistrictMeetingDto
     {
         public long Id { get; set; }
         public long DistrictId { get; set; }
         public string DistrictName { get; set; }
+        public string Topic { get; set; }
         public string Subject { get; set; }
         public TimeOnly MeetingTime { get; set; }
         public string Status { get; set; }

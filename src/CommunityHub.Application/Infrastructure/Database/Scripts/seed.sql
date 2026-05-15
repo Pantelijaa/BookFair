@@ -189,8 +189,8 @@ INSERT INTO district_event_application_item (application_id, event_item_id) VALU
 (-4, -6)
 ON CONFLICT DO NOTHING;
 
-INSERT INTO district_meeting (id, district_id, topic, hold_time, date_range_start, date_range_end, final_date, status) VALUES
-(-1, -1, 'Godišnji budžet 2026.', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled')
+INSERT INTO district_meeting (id, district_id, topic, subject, hold_time, date_range_start, date_range_end, final_date, status) VALUES
+(-1, -1, 'Godišnji budžet 2026.', 'WelcomingNewCitizens', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES

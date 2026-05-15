@@ -30,6 +30,8 @@ namespace CommunityHub.Application.Core.UseCases
         public void CreateDistrictMeeting(DistrictMeetingDto dto)
         {
             DistrictMeeting meeting = _mapper.Map<DistrictMeeting>(dto);
+            // District is ignored by the mapper; inject a stub with only the ID needed for persistence
+            meeting.District = new District(dto.DistrictId, null, string.Empty, string.Empty, null, null, new List<DistrictImage>());
             _meetingRepo.Insert(meeting);
         }
 
@@ -116,6 +118,10 @@ namespace CommunityHub.Application.Core.UseCases
 
         private static void EnsureVotingOpen(DistrictMeeting meeting)
         {
+            if (meeting.Status != MeetingStatus.Preparation)
+                throw new InvalidOperationException(
+                    "Glasanje je moguće samo za sastanke koji su u pripremi.");
+
             if (meeting.IsVotingDeadlineReached())
                 throw new InvalidOperationException(
                     "Glasanje nije moguće manje od 24h pre početka opsega datuma.");

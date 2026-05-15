@@ -38,6 +38,12 @@ namespace CommunityHub.Application.Core.UseCases
         {
             ValidateEventDto(dto);
 
+            var organizer = _citizenRepo.GetByIdWithAddress(dto.OrganizerCitizenId)
+                ?? throw new InvalidOperationException("Organizator nije pronađen.");
+
+            if (organizer.CurrentDistrictId != dto.DistrictId)
+                throw new InvalidOperationException("Građanin može organizovati događaj samo u kvartu čiji je član.");
+
             var items = dto.RequiredItemNames
                 .Select(name => new EventItem(0, name))
                 .ToList();
@@ -102,7 +108,7 @@ namespace CommunityHub.Application.Core.UseCases
             if (alreadyApplied)
                 throw new InvalidOperationException("Već ste prijavljeni na ovaj događaj.");
 
-            AssignSelectedItemsToCitizen(dto.EventId, dto.CitizenId, dto.SelectedItemIds);
+            AssignSelectedItemsToCitizen(dto.EventId, dto.CitizenId, dto.SelectedItemIds, ev.RequiredItems);
 
             var application = new EventApplication(dto.CitizenId, dto.EventId, dto.SelectedItemIds);
             _applicationRepo.Insert(application);
@@ -149,12 +155,25 @@ namespace CommunityHub.Application.Core.UseCases
 
             if (!dto.RequiredItemNames.Any())
                 throw new ArgumentException("Spisak potrebnih stvari ne sme biti prazan.");
+
+            if (dto.Duration <= TimeSpan.Zero)
+                throw new ArgumentException("Trajanje događaja mora biti veće od 0.");
+
+            var eventDateTime = dto.Date.Add(dto.StartTime);
+            if (eventDateTime <= DateTime.Now)
+                throw new ArgumentException("Datum i vreme događaja moraju biti u budućnosti.");
         }
 
-        private void AssignSelectedItemsToCitizen(long eventId, long citizenId, List<long> selectedItemIds)
+        private void AssignSelectedItemsToCitizen(long eventId, long citizenId, List<long> selectedItemIds, List<EventItem> eventItems)
         {
             foreach (var itemId in selectedItemIds)
+            {
+                var item = eventItems.FirstOrDefault(i => i.Id == itemId)
+                    ?? throw new InvalidOperationException($"Stavka {itemId} ne pripada ovom događaju.");
+                if (item.IsTaken())
+                    throw new InvalidOperationException($"Stavka '{item.Name}' je već rezervisana od strane drugog volontera.");
                 _itemRepo.AssignCitizen(itemId, citizenId);
+            }
         }
 
         private void EnrichWithOrganizerName(EventDto dto)

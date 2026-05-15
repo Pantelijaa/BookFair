@@ -17,6 +17,7 @@
     {
         public long Id { get; set; }
         public District District { get; set; }
+        public string Topic { get; set; }
         public MeetingSubject Subject { get; set; }
         public TimeOnly MeetingTime { get; set; }
         public MeetingStatus Status { get; set; }
@@ -28,6 +29,7 @@
 
         public DistrictMeeting(
             District district,
+            string topic,
             MeetingSubject subject,
             TimeOnly meetingTime,
             DateOnly dateRangeStart,
@@ -39,6 +41,7 @@
                     nameof(dateRangeEnd));
 
             District = district;
+            Topic = topic;
             Subject = subject;
             MeetingTime = meetingTime;
             DateRangeStart = dateRangeStart;

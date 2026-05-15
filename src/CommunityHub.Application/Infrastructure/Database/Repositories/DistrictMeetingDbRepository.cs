@@ -8,7 +8,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class DistrictMeetingDbRepository : BaseDbRepository, IDistrictMeetingRepository
     {
         private const string MeetingSelectColumns = @"
-            m.id, m.subject, m.meeting_time, m.status, m.date_range_start, m.date_range_end, m.scheduled_date,
+            m.id, m.subject, m.hold_time, m.status, m.date_range_start, m.date_range_end, m.final_date, m.topic,
             d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
             u.id, u.username, u.password, u.name, u.surname, u.birthday, u.role,
             c.id, c.name, c.country_id,
@@ -26,7 +26,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand($@"
                 SELECT {MeetingSelectColumns}
-                FROM meeting m {MeetingJoins}
+                FROM district_meeting m {MeetingJoins}
                 WHERE d.id = @districtId
                 ORDER BY m.date_range_start DESC");
             AddParameter(command, "@districtId", districtId);
@@ -37,7 +37,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand($@"
                 SELECT {MeetingSelectColumns}
-                FROM meeting m {MeetingJoins}
+                FROM district_meeting m {MeetingJoins}
                 WHERE m.id = @meetingId");
             AddParameter(command, "@meetingId", meetingId);
             return ReadSingle<DistrictMeeting?>(command, MapReaderToEntity);
@@ -47,7 +47,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand($@"
                 SELECT {MeetingSelectColumns}
-                FROM meeting m {MeetingJoins}
+                FROM district_meeting m {MeetingJoins}
                 WHERE d.coordinator_id = @coordinatorId
                 ORDER BY m.date_range_start DESC");
             AddParameter(command, "@coordinatorId", coordinatorId);
@@ -57,8 +57,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public long Insert(DistrictMeeting meeting)
         {
             IDbCommand command = CreateCommand(@"
-                INSERT INTO meeting (district_id, subject, meeting_time, status, date_range_start, date_range_end, scheduled_date)
-                VALUES (@districtId, @subject, @meetingTime, @status, @dateRangeStart, @dateRangeEnd, @scheduledDate)
+                INSERT INTO district_meeting (district_id, topic, subject, hold_time, status, date_range_start, date_range_end, final_date)
+                VALUES (@districtId, @topic, @subject, @holdTime, @status, @dateRangeStart, @dateRangeEnd, @scheduledDate)
                 RETURNING id");
             AddMeetingParameters(command, meeting);
             object? result = command.ExecuteScalar();
@@ -70,13 +70,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public void Update(DistrictMeeting meeting)
         {
             IDbCommand command = CreateCommand(@"
-                UPDATE meeting
-                SET subject = @subject,
-                    meeting_time = @meetingTime,
+                UPDATE district_meeting
+                SET topic = @topic,
+                    subject = @subject,
+                    hold_time = @holdTime,
                     status = @status,
                     date_range_start = @dateRangeStart,
                     date_range_end = @dateRangeEnd,
-                    scheduled_date = @scheduledDate
+                    final_date = @scheduledDate
                 WHERE id = @id");
             AddParameter(command, "@id", meeting.Id);
             AddMeetingParameters(command, meeting);
@@ -88,8 +89,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private void AddMeetingParameters(IDbCommand command, DistrictMeeting meeting)
         {
             AddParameter(command, "@districtId", meeting.District.Id);
+            AddParameter(command, "@topic", meeting.Topic);
             AddParameter(command, "@subject", meeting.Subject.ToString());
-            AddParameter(command, "@meetingTime", meeting.MeetingTime);
+            AddParameter(command, "@holdTime", meeting.MeetingTime);
             AddParameter(command, "@status", meeting.Status.ToString());
             AddParameter(command, "@dateRangeStart", meeting.DateRangeStart);
             AddParameter(command, "@dateRangeEnd", meeting.DateRangeEnd);
@@ -110,11 +112,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             DateOnly dateRangeStart = DateOnly.FromDateTime(reader.GetDateTime(4));
             DateOnly dateRangeEnd = DateOnly.FromDateTime(reader.GetDateTime(5));
             DateOnly? scheduledDate = reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6));
+            string topic = reader.GetString(7);
 
             Enum.TryParse(reader.GetString(1), true, out MeetingSubject subject);
             Enum.TryParse(reader.GetString(3), true, out MeetingStatus status);
 
-            return new DistrictMeeting(district, subject, meetingTime, dateRangeStart, dateRangeEnd)
+            return new DistrictMeeting(district, topic, subject, meetingTime, dateRangeStart, dateRangeEnd)
             {
                 Id = meetingId,
                 Status = status,
@@ -124,10 +127,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private District MapDistrict(IDataReader reader)
         {
-            long districtId = reader.GetInt64(7);
-            string name = reader.GetString(9);
-            string description = reader.GetString(10);
-            decimal budget = reader.GetDecimal(12);
+            long districtId = reader.GetInt64(8);
+            string name = reader.GetString(10);
+            string description = reader.GetString(11);
             User? coordinator = MapCoordinator(reader);
             City? city = MapCity(reader);
             return new District(districtId, coordinator, name, description, null, city, new List<DistrictImage>());
@@ -135,23 +137,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private User? MapCoordinator(IDataReader reader)
         {
-            if (reader.IsDBNull(13)) return null;
-            Enum.TryParse(reader.GetString(19), true, out Role role);
+            if (reader.IsDBNull(14)) return null;
+            Enum.TryParse(reader.GetString(20), true, out Role role);
             return new User(
-                reader.GetInt64(13),
-                reader.GetString(14),
+                reader.GetInt64(14),
                 reader.GetString(15),
                 reader.GetString(16),
                 reader.GetString(17),
-                reader.GetDateTime(18),
+                reader.GetString(18),
+                reader.GetDateTime(19),
                 role);
         }
 
         private City? MapCity(IDataReader reader)
         {
-            if (reader.IsDBNull(20)) return null;
-            var country = new Country(reader.GetInt64(23), reader.GetString(24), reader.GetString(25));
-            return new City(reader.GetInt64(20), reader.GetString(21), country);
+            if (reader.IsDBNull(21)) return null;
+            var country = new Country(reader.GetInt64(24), reader.GetString(25), reader.GetString(26));
+            return new City(reader.GetInt64(21), reader.GetString(22), country);
         }
     }
 }
