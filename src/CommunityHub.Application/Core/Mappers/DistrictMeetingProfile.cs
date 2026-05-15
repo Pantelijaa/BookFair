@@ -13,7 +13,6 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.DistrictId, opt => opt.MapFrom(src => src.District.Id))
                 .ForMember(dest => dest.DistrictName, opt => opt.MapFrom(src => src.District.Name))
-                .ForMember(dest => dest.Topic, opt => opt.MapFrom(src => src.Topic))
                 .ForMember(dest => dest.Subject, opt => opt.MapFrom(src => src.Subject.ToString()))
                 .ForMember(dest => dest.MeetingTime, opt => opt.MapFrom(src => src.MeetingTime))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
@@ -23,7 +22,6 @@ namespace CommunityHub.Application.Core.Mappers
 
             CreateMap<DistrictMeetingDto, DistrictMeeting>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
-                .ForMember(dest => dest.Topic, opt => opt.MapFrom(src => src.Topic))
                 .ForMember(dest => dest.Subject, opt => opt.MapFrom(src => Enum.Parse<MeetingSubject>(src.Subject)))
                 .ForMember(dest => dest.MeetingTime, opt => opt.MapFrom(src => src.MeetingTime))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => Enum.Parse<MeetingStatus>(src.Status)))

@@ -8,7 +8,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     public class DistrictMeetingDbRepository : BaseDbRepository, IDistrictMeetingRepository
     {
         private const string MeetingSelectColumns = @"
-            m.id, m.subject, m.hold_time, m.status, m.date_range_start, m.date_range_end, m.final_date, m.topic,
+            m.id, m.subject, m.hold_time, m.status, m.date_range_start, m.date_range_end, m.final_date,
             d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
             u.id, u.username, u.password, u.name, u.surname, u.birthday, u.role,
             c.id, c.name, c.country_id,
@@ -57,8 +57,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public long Insert(DistrictMeeting meeting)
         {
             IDbCommand command = CreateCommand(@"
-                INSERT INTO district_meeting (district_id, topic, subject, hold_time, status, date_range_start, date_range_end, final_date)
-                VALUES (@districtId, @topic, @subject, @holdTime, @status, @dateRangeStart, @dateRangeEnd, @scheduledDate)
+                INSERT INTO district_meeting (district_id, subject, hold_time, status, date_range_start, date_range_end, final_date)
+                VALUES (@districtId, @subject, @holdTime, @status, @dateRangeStart, @dateRangeEnd, @scheduledDate)
                 RETURNING id");
             AddMeetingParameters(command, meeting);
             object? result = command.ExecuteScalar();
@@ -71,8 +71,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 UPDATE district_meeting
-                SET topic = @topic,
-                    subject = @subject,
+                SET subject = @subject,
                     hold_time = @holdTime,
                     status = @status,
                     date_range_start = @dateRangeStart,
@@ -89,7 +88,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private void AddMeetingParameters(IDbCommand command, DistrictMeeting meeting)
         {
             AddParameter(command, "@districtId", meeting.District.Id);
-            AddParameter(command, "@topic", meeting.Topic);
             AddParameter(command, "@subject", meeting.Subject.ToString());
             AddParameter(command, "@holdTime", meeting.MeetingTime);
             AddParameter(command, "@status", meeting.Status.ToString());
@@ -112,12 +110,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             DateOnly dateRangeStart = DateOnly.FromDateTime(reader.GetDateTime(4));
             DateOnly dateRangeEnd = DateOnly.FromDateTime(reader.GetDateTime(5));
             DateOnly? scheduledDate = reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6));
-            string topic = reader.GetString(7);
 
             Enum.TryParse(reader.GetString(1), true, out MeetingSubject subject);
             Enum.TryParse(reader.GetString(3), true, out MeetingStatus status);
 
-            return new DistrictMeeting(district, topic, subject, meetingTime, dateRangeStart, dateRangeEnd)
+            return new DistrictMeeting(district, subject, meetingTime, dateRangeStart, dateRangeEnd)
             {
                 Id = meetingId,
                 Status = status,
