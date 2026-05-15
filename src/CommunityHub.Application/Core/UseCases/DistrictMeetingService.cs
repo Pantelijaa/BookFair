@@ -4,8 +4,7 @@ using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Attributes;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
-using System;
-using System.Collections.Generic;
+using System.Linq;
 
 namespace CommunityHub.Application.Core.UseCases
 {
@@ -34,7 +33,27 @@ namespace CommunityHub.Application.Core.UseCases
             meeting.District = new District(dto.DistrictId, null, string.Empty, string.Empty, null, null, new List<DistrictImage>());
             _meetingRepo.Insert(meeting);
         }
+        public List<MeetingVotingResultDto> GetNoVotes(long coordinatorId)
+        {
+            return _mapper.Map<List<MeetingVotingResultDto>>(_voteRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count == 0).ToList());
+        }
+        public List<MeetingVotingResultDto> GetWinnerVotes(long coordinatorId)
+        {
+            return _mapper.Map<List<MeetingVotingResultDto>>(_voteRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count == 1).ToList());
+        }
 
+        public List<MeetingVotingResultDto> GetTiedVotes(long coordinatorId)
+        {
+            return _mapper.Map<List<MeetingVotingResultDto>>(_voteRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count > 1).ToList());
+        }
+        public void FinalizeMeetingDate(DistrictMeetingDto dto)
+        {
+            var meetingVotingResult = _voteRepo.GetVotingResultByMeetingId(dto.Id);
+            meetingVotingResult.SetWinningDate(dto.ScheduledDate);
+            var meeting = GetExistingMeeting(dto.Id);
+            meeting.ScheduleMeeting(meetingVotingResult.WinningDate);
+            _meetingRepo.Update(meeting);
+        }
         [Transactional]
         public void ScheduleDistrictMeeting(DistrictMeetingDto dto)
         {

@@ -57,8 +57,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public long Insert(DistrictMeeting meeting)
         {
             IDbCommand command = CreateCommand(@"
-                INSERT INTO district_meeting (district_id, subject, hold_time, status, date_range_start, date_range_end, final_date)
-                VALUES (@districtId, @subject, @holdTime, @status, @dateRangeStart, @dateRangeEnd, @scheduledDate)
+                INSERT INTO district_meeting 
+                  (district_id, subject, hold_time, status, date_range_start, date_range_end, final_date)
+                VALUES 
+                  (@districtId, @subject::meeting_subject, @holdTime, @status::meeting_status, @dateRangeStart, @dateRangeEnd, @scheduledDate)
                 RETURNING id");
             AddMeetingParameters(command, meeting);
             object? result = command.ExecuteScalar();
@@ -71,9 +73,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 UPDATE district_meeting
-                SET subject = @subject,
+                SET subject = @subject::meeting_subject,
                     hold_time = @holdTime,
-                    status = @status,
+                    status = @status::meeting_status,
                     date_range_start = @dateRangeStart,
                     date_range_end = @dateRangeEnd,
                     final_date = @scheduledDate

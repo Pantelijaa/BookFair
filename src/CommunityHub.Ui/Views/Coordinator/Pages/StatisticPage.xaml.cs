@@ -1,7 +1,6 @@
 ﻿using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Coordinator;
 using Microsoft.Extensions.DependencyInjection;
-using System.Windows;
 using System.Windows.Controls;
 
 
@@ -16,12 +15,14 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         {
             InitializeComponent();
             var districtStatisticsService = App.ServiceProvider.GetRequiredService<IDistrictStatisticsService>();
-            this.DataContext = new StatisticViewModel(districtStatisticsService, coordinatorId);
-        }
-
-        private void Schedule_Click(object sender, RoutedEventArgs e)
-        {
-            // TODO: Implement button functionality
+            var districtMeetingService = App.ServiceProvider.GetRequiredService<IDistrictMeetingService>();
+            var districtService = App.ServiceProvider.GetRequiredService<IDistrictService>();
+            
+            this.DataContext = new StatisticViewModel(
+                districtStatisticsService,
+                districtMeetingService,
+                districtService,
+                coordinatorId);
         }
     }
 }
