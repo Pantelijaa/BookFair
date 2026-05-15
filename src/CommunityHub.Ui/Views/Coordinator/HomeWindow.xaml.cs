@@ -14,9 +14,9 @@ public partial class HomeWindow : Window
         _userId = userId;
     }
 
-    private void ProfileButton_Click(object sender, RoutedEventArgs e)
+    private void StatisticButton_Click(object sender, RoutedEventArgs e)
     {
-        MainFrame.Navigate(new ProfilePage(_userId));
+        MainFrame.Navigate(new StatisticPage(_userId));
     }
 
     private void LogoutButton_Click(object sender, RoutedEventArgs e)

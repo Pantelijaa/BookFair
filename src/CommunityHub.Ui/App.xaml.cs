@@ -40,6 +40,7 @@ namespace CommunityHub.Ui
 
             services.ConfigureApplicationModule();
         }
+
         private void RegisterManagerModules(ServiceCollection services)
         {
             services.AddTransient<Views.Manager.HomeWindow>();
@@ -72,16 +73,33 @@ namespace CommunityHub.Ui
 
         private void RegisterCoordinatorModules(ServiceCollection services)
         {
+            services.AddTransient<Views.Coordinator.HomeWindow>();
             services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
-            services.AddTransient<Views.Coordinator.Pages.ProfilePage>();
+            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
+            services.AddTransient<Views.Coordinator.Pages.DistrictMembershipPage>();
+            services.AddTransient<Views.Coordinator.Pages.RejectionReasonDialog>();
+            services.AddTransient<Views.Coordinator.Pages.StatisticPage>();
+
+            services.AddTransient<ViewModels.Coordinator.AddDistrictViewModel>();
+            services.AddTransient<ViewModels.Coordinator.DistrictMembershipViewModel>();
+            services.AddTransient<ViewModels.Coordinator.RequestManagmentViewModel>();
+            services.AddTransient<ViewModels.Coordinator.StatisticViewModel>();
             services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>(); ;
         }
 
         private void RegisterCitizenModules(ServiceCollection services)
         {
+            services.AddTransient<Views.Citizen.HomeWindow>();
             services.AddTransient<Views.Citizen.ProfileWindow>();
             services.AddTransient<Views.Citizen.Pages.DistrictSearchPage>();
             services.AddTransient<Views.Citizen.Pages.MyRequestsPage>();
+            services.AddTransient<Views.Citizen.Pages.EventsPage>();
+            services.AddTransient<Views.Citizen.Pages.MeetingsPage>();
+            services.AddTransient<Views.Citizen.Pages.TrustRecordPage>();
+
+            services.AddTransient<ViewModels.Citizen.EventsViewModel>();
+            services.AddTransient<ViewModels.Citizen.MeetingViewModel>();
+            services.AddTransient<ViewModels.Citizen.TrustRecordViewModel>();
         }
 
         private void RegisterServicerModules(ServiceCollection services)
@@ -96,7 +114,6 @@ namespace CommunityHub.Ui
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-
             MainWindow = ServiceProvider.GetRequiredService<LogInForm>();
             MainWindow.Show();
         }

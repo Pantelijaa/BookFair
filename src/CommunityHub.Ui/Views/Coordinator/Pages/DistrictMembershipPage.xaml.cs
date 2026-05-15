@@ -16,63 +16,40 @@ using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using CommunityHub.Ui.ViewModels.Coordinator;
 
 namespace CommunityHub.Ui.Views.Coordinator.Pages
 {
     /// <summary>
     /// Interaction logic for DistrictMembershipPage.xaml
     /// </summary>
-    public partial class DistrictMembershipPage : Page, INotifyPropertyChanged
+    public partial class DistrictMembershipPage : Page
     {
-        private readonly long _coordinatorId;
-        private readonly IDistrictMembershipService _membershipService;
-        private ObservableCollection<DistrictMembershipDto> _memberships;
-
-        public ObservableCollection<DistrictMembershipDto> Memberships
-        {
-            get { return _memberships; }
-            set
-            {
-                if (_memberships != value)
-                {
-                    _memberships = value;
-                    OnPropertyChanged(nameof(Memberships));
-                    UpdateEmptyMessage();
-                }
-            }
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        protected virtual void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
         public DistrictMembershipPage(long coordinatorId)
         {
             InitializeComponent();
-            _coordinatorId = coordinatorId;
-            _membershipService = ServiceProviderServiceExtensions.GetRequiredService<IDistrictMembershipService>(App.ServiceProvider);
-
-            DataContext = this;
-            LoadMemberships();
+            var membershipService = App.ServiceProvider.GetRequiredService<IDistrictMembershipService>();
+            this.DataContext = new DistrictMembershipViewModel(membershipService, coordinatorId);
         }
 
-        private void LoadMemberships()
+        private void MembershipsDataGrid_Loaded(object sender, RoutedEventArgs e)
         {
-            var memberships = _membershipService.GetDistrictMembershipsByCoordinatorId(_coordinatorId);
-            Memberships = new ObservableCollection<DistrictMembershipDto>(memberships);
+            UpdateEmptyMessage();
+        }
+
+        private void MembershipsDataGrid_TargetUpdated(object sender, System.Windows.Data.DataTransferEventArgs e)
+        {
+            UpdateEmptyMessage();
         }
 
         private void UpdateEmptyMessage()
         {
-            if (MembershipsDataGrid == null)
+            if (MembershipsDataGrid == null || this.DataContext is not DistrictMembershipViewModel viewModel)
                 return;
 
-            EmptyMessageTextBlock.Visibility = (_memberships?.Count == 0)
-                ? System.Windows.Visibility.Visible
-                : System.Windows.Visibility.Collapsed;
+            EmptyMessageTextBlock.Visibility = (viewModel.Memberships?.Count == 0)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
         }
     }
 }
