@@ -11,6 +11,8 @@ namespace CommunityHub.Application.Core.Mappers
             MapCreateDtoToAdvertisement();
             MapAdvertisementToDto();
             MapTimeSlotToDto();
+
+            CreateMap<AdvertisementCategory, string>().ConvertUsing(src => src.ToString());
         }
 
         private void MapCreateDtoToAdvertisement()

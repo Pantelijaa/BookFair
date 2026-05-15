@@ -15,6 +15,8 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 
         MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId);
 
+        Dictionary<AdvertisementCategory, int> GetActiveAdvertisementCountForAllCategories(long buildingId);
+
         void UpdateStatus(long Id, AdvertisementStatus status); //arhiviranje jednog oglasa
 
         void ArchiveExpiredAds(); //poziva se pri svakom ucitavanju oglasne table

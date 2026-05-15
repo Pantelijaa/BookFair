@@ -33,6 +33,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                     LoadActiveAdvertisement(_selectedBuilding.Id);
                     LoadArchivedAdvertisement(_selectedBuilding.Id);
                     LoadMostActiveResident(_selectedBuilding.Id);
+                    LoadActiveCategoryStats(_selectedBuilding.Id);
                 }
             }
         }
@@ -71,6 +72,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             get => _mostActiveResident;
             set { SetProperty(ref _mostActiveResident, value); }
         }
+        
+        private Dictionary<string, int> _activeCategoryStats;
+        public Dictionary<string, int> ActiveCategoryStats
+        {
+            get => _activeCategoryStats;
+            set { SetProperty(ref _activeCategoryStats, value); }
+        }
 
         public AdvertisementsViewModel(
             IBuildingService buildingService,
@@ -102,6 +110,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private void LoadMostActiveResident(long buildingId)
         {
             MostActiveResident = _advertisementStatisticsService.GetMostActiveResidentInBuilding(buildingId);
-        }   
+        }
+
+        private void LoadActiveCategoryStats(long buildingId)
+        {
+            ActiveCategoryStats = _advertisementStatisticsService.GetActiveAdvertisementCountForAllCategories(buildingId);
+        }
     }
 }

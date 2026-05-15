@@ -127,6 +127,28 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadSingle(command, MapMostActiveResidentFromReader) ?? new MostActiveResidentReadModel(0, "", "", 0);
         }
 
+        public Dictionary<AdvertisementCategory, int> GetActiveAdvertisementCountForAllCategories(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT category, COUNT(id) AS ad_count
+                FROM advertisement
+                WHERE building_id = @building_id AND status = 'Active'
+                GROUP BY category;");
+            AddParameter(command, "@building_id", buildingId);
+
+            var dbResult = ReadList(command, reader =>
+            {
+                Enum.TryParse(reader["category"].ToString(), out AdvertisementCategory parsedCategory);
+                return new Tuple<AdvertisementCategory, int>(parsedCategory, Convert.ToInt32(reader["ad_count"]));
+            });
+
+            var categoriesWithAdCounts = new Dictionary<AdvertisementCategory, int>();
+            InitializeAvailableCategories(categoriesWithAdCounts);
+            PopulateAvailableCategories(categoriesWithAdCounts, dbResult);
+
+            return categoriesWithAdCounts;
+        }
+
         private void AddMatchingAdsParameters(IDbCommand cmd, AdvertisementCategory category,
             AdvertisementType oppositeType, DateOnly startDate, DateOnly endDate, long buildingId, long excludeId)
         {
@@ -146,6 +168,22 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@status", status.ToString());
             AddParameter(command, "@id", Id);
             command.ExecuteNonQuery();
+        }
+
+        private void InitializeAvailableCategories(Dictionary<AdvertisementCategory, int> dict)
+        {
+            foreach (AdvertisementCategory category in Enum.GetValues(typeof(AdvertisementCategory)))
+            {
+                dict[category] = 0;
+            }
+        }
+
+        private void PopulateAvailableCategories(Dictionary<AdvertisementCategory, int> dict, List<Tuple<AdvertisementCategory, int>> dbResult)
+        {
+            foreach (var result in dbResult)
+            {
+                dict[result.Item1] = result.Item2;
+            }
         }
 
         private Advertisement MapReaderToAdvertisement(IDataReader reader) =>
