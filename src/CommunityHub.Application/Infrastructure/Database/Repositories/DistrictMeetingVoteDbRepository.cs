@@ -118,10 +118,16 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private DistrictMeetingVote MapVote(IDataReader reader)
         {
+            // Npgsql 10: DATE column → DateOnly
+            var preferredDateRaw = reader["preferred_date"];
+            DateOnly preferredDate = preferredDateRaw is DateOnly d
+                ? d
+                : DateOnly.FromDateTime(Convert.ToDateTime(preferredDateRaw));
+
             var vote = new DistrictMeetingVote(
                 Convert.ToInt64(reader["citizen_id"]),
                 Convert.ToInt64(reader["meeting_id"]),
-                DateOnly.FromDateTime(Convert.ToDateTime(reader["preferred_date"]))
+                preferredDate
             );
             typeof(DistrictMeetingVote).GetProperty("Id")!.SetValue(vote, Convert.ToInt64(reader["id"]));
             return vote;

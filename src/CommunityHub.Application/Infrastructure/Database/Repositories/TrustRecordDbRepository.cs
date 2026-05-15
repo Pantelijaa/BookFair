@@ -63,12 +63,18 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private TrustRecord MapTrustRecord(IDataReader reader)
         {
+            // Npgsql 10 returns PostgreSQL DATE as DateOnly, not DateTime
+            var joinDateRaw = reader["join_date"];
+            DateTime joinDate = joinDateRaw is DateOnly d
+                ? d.ToDateTime(TimeOnly.MinValue)
+                : Convert.ToDateTime(joinDateRaw);
+
             return new TrustRecord(
                 Convert.ToInt64(reader["citizen_id"]),
                 Convert.ToInt64(reader["district_id"]),
                 Convert.ToInt64(reader["organized_count"]),
                 Convert.ToInt64(reader["volunteered_count"]),
-                Convert.ToDateTime(reader["join_date"])
+                joinDate
             );
         }
     }

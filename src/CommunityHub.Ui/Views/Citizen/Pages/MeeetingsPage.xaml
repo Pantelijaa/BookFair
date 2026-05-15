@@ -83,9 +83,9 @@
                                    Visibility="{Binding IsPreparation, Converter={StaticResource BoolToVisibilityConverter}}"/>
                         <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,3"
                                     Visibility="{Binding IsPreparation, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="{Binding SelectedMeeting.DateRangeStart, StringFormat=dd.MM.yyyy}"/>
+                            <TextBlock Text="{Binding SelectedMeeting.DateRangeStart, Converter={StaticResource DateOnlyConverter}}"/>
                             <TextBlock Text=" – "/>
-                            <TextBlock Text="{Binding SelectedMeeting.DateRangeEnd, StringFormat=dd.MM.yyyy}"/>
+                            <TextBlock Text="{Binding SelectedMeeting.DateRangeEnd, Converter={StaticResource DateOnlyConverter}}"/>
                         </StackPanel>
 
                         <!-- "zakazan": show final date -->
@@ -93,7 +93,7 @@
                                    FontWeight="SemiBold" Margin="0,3,12,3"
                                    Visibility="{Binding IsScheduled, Converter={StaticResource BoolToVisibilityConverter}}"/>
                         <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,3"
-                                   Text="{Binding SelectedMeeting.ScheduledDate, StringFormat=dd.MM.yyyy}"
+                                   Text="{Binding SelectedMeeting.ScheduledDate, Converter={StaticResource NullableDateOnlyConverter}}"
                                    Visibility="{Binding IsScheduled, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Predmet:" FontWeight="SemiBold" Margin="0,3,12,3"/>

@@ -22,7 +22,7 @@
         </Style>
     </Page.Resources>
 
-	<ScrollViewer>
+    <ScrollViewer VerticalScrollBarVisibility="Hidden">
     <Grid Background="{DynamicResource BackgroundBrush}" Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>

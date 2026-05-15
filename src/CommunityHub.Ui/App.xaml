@@ -13,6 +13,8 @@
             <conv:BoolToVisibilityConverter    x:Key="BoolToVisibilityConverter"/>
             <conv:StringToVisibilityConverter  x:Key="StringToVisibilityConverter"/>
             <conv:InverseBoolConverter         x:Key="InverseBoolConverter"/>
+            <conv:DateOnlyConverter            x:Key="DateOnlyConverter"/>
+            <conv:NullableDateOnlyConverter    x:Key="NullableDateOnlyConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

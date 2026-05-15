@@ -225,7 +225,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             {
                 Enum.TryParse(reader.GetString(12), true, out Role role);
                 coordinator = new User(reader.GetInt64(6), reader.GetString(7), reader.GetString(8),
-                    reader.GetString(9), reader.GetString(10), reader.GetDateTime(11), role);
+                    reader.GetString(9), reader.GetString(10), (reader.GetValue(11) is DateOnly bdd ? bdd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(11))), role);
             }
 
             City? city = null;

@@ -9,7 +9,7 @@
       d:DesignHeight="750" d:DesignWidth="430"
           Title="HomePage" Background="White">
 
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ScrollViewer VerticalScrollBarVisibility="Hidden">
           <Grid Margin="15">
               <Grid.RowDefinitions>
                   <RowDefinition Height="Auto"/>

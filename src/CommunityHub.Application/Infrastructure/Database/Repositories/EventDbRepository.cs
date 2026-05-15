@@ -25,8 +25,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@districtId", ev.DistrictId);
             AddParameter(command, "@title", ev.Title);
             AddParameter(command, "@description", ev.Description);
-            AddParameter(command, "@date", ev.Date);
-            AddParameter(command, "@startTime", ev.StartTime);
+            // Npgsql 10: DATE column expects DateOnly, TIME expects TimeOnly
+            AddParameter(command, "@date", DateOnly.FromDateTime(ev.Date));
+            AddParameter(command, "@startTime", TimeOnly.FromTimeSpan(ev.StartTime));
             AddParameter(command, "@duration", ev.Duration);
             AddParameter(command, "@minVolunteers", ev.MinVolunteers);
             AddParameter(command, "@status", ev.Status.ToString());
@@ -150,19 +151,29 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private Event MapEvent(IDataReader reader)
         {
             var status = Enum.Parse<EventStatus>(reader["status"].ToString()!);
+
+            // Npgsql 10: DATE → DateOnly, TIME → TimeOnly, INTERVAL → TimeSpan
+            var dateRaw = reader["date"];
+            DateTime eventDate = dateRaw is DateOnly d
+                ? d.ToDateTime(TimeOnly.MinValue)
+                : Convert.ToDateTime(dateRaw);
+
+            var startTimeRaw = reader["start_time"];
+            TimeSpan startTime = startTimeRaw is TimeOnly t
+                ? t.ToTimeSpan()
+                : (TimeSpan)startTimeRaw;
+
             var ev = new Event(
                 Convert.ToInt64(reader["organizer_citizen_id"]),
                 Convert.ToInt64(reader["district_id"]),
                 reader["title"].ToString()!,
                 reader["description"].ToString()!,
-                Convert.ToDateTime(reader["date"]),
-                (TimeSpan)reader["start_time"],
+                eventDate,
+                startTime,
                 (TimeSpan)reader["duration"],
                 Convert.ToInt32(reader["min_volunteers"]),
                 new List<EventItem>()
             );
-            // Use reflection-free approach: set Id via private setter workaround using a record constructor
-            // Since the domain constructor doesn't set Id, we use a helper
             SetEventId(ev, Convert.ToInt64(reader["id"]));
             SetEventStatus(ev, status);
             return ev;

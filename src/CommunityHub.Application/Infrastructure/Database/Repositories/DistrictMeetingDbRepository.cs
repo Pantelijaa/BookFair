@@ -91,6 +91,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             AddParameter(command, "@districtId", meeting.District.Id);
             AddParameter(command, "@subject", meeting.Subject.ToString());
+            // Npgsql 10 expects TimeOnly for TIME columns and DateOnly for DATE columns
             AddParameter(command, "@holdTime", meeting.MeetingTime);
             AddParameter(command, "@status", meeting.Status.ToString());
             AddParameter(command, "@dateRangeStart", meeting.DateRangeStart);
@@ -108,10 +109,24 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private DistrictMeeting MapMeeting(IDataReader reader, District district)
         {
             long meetingId = reader.GetInt64(0);
-            TimeOnly meetingTime = TimeOnly.FromTimeSpan((TimeSpan)reader.GetValue(2));
-            DateOnly dateRangeStart = DateOnly.FromDateTime(reader.GetDateTime(4));
-            DateOnly dateRangeEnd = DateOnly.FromDateTime(reader.GetDateTime(5));
-            DateOnly? scheduledDate = reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6));
+
+            // Npgsql 10: TIME column → TimeOnly (not TimeSpan)
+            TimeOnly meetingTime = reader.GetValue(2) is TimeOnly to
+                ? to
+                : TimeOnly.FromTimeSpan((TimeSpan)reader.GetValue(2));
+
+            // Npgsql 10: DATE column → DateOnly (not DateTime)
+            DateOnly dateRangeStart = reader.GetValue(4) is DateOnly ds
+                ? ds
+                : DateOnly.FromDateTime(reader.GetDateTime(4));
+            DateOnly dateRangeEnd = reader.GetValue(5) is DateOnly de
+                ? de
+                : DateOnly.FromDateTime(reader.GetDateTime(5));
+            DateOnly? scheduledDate = reader.IsDBNull(6)
+                ? null
+                : reader.GetValue(6) is DateOnly sd
+                    ? sd
+                    : DateOnly.FromDateTime(reader.GetDateTime(6));
 
             Enum.TryParse(reader.GetString(1), true, out MeetingSubject subject);
             Enum.TryParse(reader.GetString(3), true, out MeetingStatus status);
@@ -126,9 +141,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private District MapDistrict(IDataReader reader)
         {
-            long districtId = reader.GetInt64(8);
-            string name = reader.GetString(10);
-            string description = reader.GetString(11);
+            // Column order: 0=m.id,1=m.subject,2=m.hold_time,3=m.status,4=m.date_range_start,
+            //   5=m.date_range_end,6=m.final_date, 7=d.id,8=d.coordinator_id,9=d.name,
+            //   10=d.description,11=d.city_id,12=d.budget, 13=u.id,14=u.username,15=u.password,
+            //   16=u.name,17=u.surname,18=u.birthday,19=u.role, 20=c.id,21=c.name,22=c.country_id,
+            //   23=co.id,24=co.name,25=co.label
+            long districtId = reader.GetInt64(7);
+            string name = reader.GetString(9);
+            string description = reader.GetString(10);
             User? coordinator = MapCoordinator(reader);
             City? city = MapCity(reader);
             return new District(districtId, coordinator, name, description, null, city, new List<DistrictImage>());
@@ -136,23 +156,26 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private User? MapCoordinator(IDataReader reader)
         {
-            if (reader.IsDBNull(14)) return null;
-            Enum.TryParse(reader.GetString(20), true, out Role role);
+            if (reader.IsDBNull(13)) return null;
+            Enum.TryParse(reader.GetString(19), true, out Role role);
+            // Npgsql 10: birthday DATE column returns DateOnly
+            var bdRaw = reader.GetValue(18);
+            DateTime birthday = bdRaw is DateOnly bd ? bd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(bdRaw);
             return new User(
-                reader.GetInt64(14),
+                reader.GetInt64(13),
+                reader.GetString(14),
                 reader.GetString(15),
                 reader.GetString(16),
                 reader.GetString(17),
-                reader.GetString(18),
-                reader.GetDateTime(19),
+                birthday,
                 role);
         }
 
         private City? MapCity(IDataReader reader)
         {
-            if (reader.IsDBNull(21)) return null;
-            var country = new Country(reader.GetInt64(24), reader.GetString(25), reader.GetString(26));
-            return new City(reader.GetInt64(21), reader.GetString(22), country);
+            if (reader.IsDBNull(20)) return null;
+            var country = new Country(reader.GetInt64(23), reader.GetString(24), reader.GetString(25));
+            return new City(reader.GetInt64(20), reader.GetString(21), country);
         }
     }
 }

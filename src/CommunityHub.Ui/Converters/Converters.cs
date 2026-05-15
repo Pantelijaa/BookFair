@@ -52,4 +52,38 @@ namespace CommunityHub.Ui.Converters
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
             value is bool b ? !b : value;
     }
+
+    /// <summary>
+    /// DateOnly → formatted string (dd.MM.yyyy by default, or custom via ConverterParameter)
+    /// </summary>
+    public class DateOnlyConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            string format = parameter as string ?? "dd.MM.yyyy";
+            if (value is DateOnly d)
+                return d.ToString(format);
+            return value?.ToString() ?? string.Empty;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Nullable DateOnly → formatted string, empty string if null
+    /// </summary>
+    public class NullableDateOnlyConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            string format = parameter as string ?? "dd.MM.yyyy";
+            if (value is DateOnly d)
+                return d.ToString(format);
+            return string.Empty;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
 }
