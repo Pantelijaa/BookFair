@@ -68,7 +68,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
                 var reminderLines = new System.Collections.Generic.List<string>();
                 foreach (var district in districtsNeedingMeeting)
                 {
-                    reminderLines.Add($"📍 {district.DistrictName}: {district.Subject}");
+                    reminderLines.Add($"{district.DistrictName}: {district.Subject}");
                 }
                 MeetingReminder = string.Join(Environment.NewLine, reminderLines);
             }
