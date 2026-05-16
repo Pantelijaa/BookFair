@@ -51,6 +51,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<ITrustRecordRepository, TrustRecordDbRepository>();
             services.AddTransient<IDistrictMeetingRepository, DistrictMeetingDbRepository>();
             services.AddTransient<IDistrictMeetingVoteRepository, DistrictMeetingVoteDbRepository>();
+            services.AddTransient<IMeetingVotingResultRepository, MeetingVotingResultDbRepository>();
 
             return services;
         }
