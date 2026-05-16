@@ -2,27 +2,17 @@
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Resident;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace CommunityHub.Ui.Views.Resident.Pages
 {
-    /// <summary>
-    /// Interaction logic for AdvertisementBoardPage.xaml
-    /// </summary>
+    // Spec 2.3: Oglasna tabla – prikaz aktivnih oglasa za odabranu zgradu.
+    // Spec 2.4: Otvaranje prozora za zakazivanje pomoći.
     public partial class AdvertisementBoardPage : Page
     {
         private readonly AdvertisementBoardViewModel _viewModel;
+
         public AdvertisementBoardPage(AdvertisementBoardViewModel viewModel)
         {
             InitializeComponent();
@@ -30,23 +20,48 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             DataContext = _viewModel;
 
             _viewModel.OpenCreateAdRequested += OpenCreateAdWindow;
+            _viewModel.OpenScheduleHelpRequested += OpenScheduleHelpWindow;
         }
 
+        // Spec 2.3: Otvara prozor za kreiranje novog oglasa
         private void OpenCreateAdWindow(long buildingId)
         {
             var service = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
             var session = App.ServiceProvider.GetRequiredService<ICurrentUserSession>();
 
-            var window = new CreateAdvertisementWindow(service, session, buildingId)
+            var window = new Windows.CreateAdvertisementWindow(service, session, buildingId)
             {
                 Owner = Window.GetWindow(this)
             };
 
             bool? result = window.ShowDialog();
             if (result == true)
-                _viewModel.RefreshAds();   // osvjezi listu kada je oglas kreiran
+                _viewModel.RefreshAds();
         }
 
+        // Spec 2.4: Otvara prozor za zakazivanje pomoći (biranje slobodnih termina podudarnog oglasa)
+        private void OpenScheduleHelpWindow(AdvertisementItemViewModel sourceAd)
+        {
+            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
+            var session = App.ServiceProvider.GetRequiredService<ICurrentUserSession>();
 
+            // Da bi stanar mogao zakazati pomoć, mora i sam imati oglas suprotnog tipa
+            // sourceAd je oglas na koji se kliklo; bookerAdId se traži od korisnika
+            var matching = _viewModel.GetMatchingAdsForItem(sourceAd);
+            if (!matching.Any())
+            {
+                MessageBox.Show(
+                    "Nemate oglas koji odgovara ovom terminu. Kreirajte oglas suprotnog tipa.",
+                    "Nema podudarnih oglasa", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var viewModel = new ScheduleHelpViewModel(adService, session, sourceAd, matching);
+            var window = new Windows.ScheduleHelpWindow(viewModel)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            window.ShowDialog();
+        }
     }
 }
