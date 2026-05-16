@@ -14,7 +14,7 @@
             <RowDefinition Height="16*"/>
             <RowDefinition Height="1*"/>
         </Grid.RowDefinitions>
-        <Label Content="" FontSize="32" FontWeight="Bold" Margin="20" x:Name="Reminder" Grid.Row="0" BorderThickness="0"/>
+        <Label Content="{Binding MeetingReminder}" FontSize="32" FontWeight="Bold" Margin="20" x:Name="Reminder" Grid.Row="0" BorderThickness="0"/>
 
         <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Padding="0 0 0 10">
             <DataGrid.Columns>

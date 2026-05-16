@@ -80,13 +80,18 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Coordinator.Pages.RejectionReasonDialog>();
             services.AddTransient<Views.Coordinator.Pages.StatisticPage>();
             services.AddTransient<Views.Coordinator.Pages.ScheduleDialog>();
+            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
+            services.AddTransient<Views.Coordinator.Pages.VotingTiebreakerDialog>();
+            services.AddTransient<Views.Coordinator.Pages.VotingDialog>();
+
 
             services.AddTransient<ViewModels.Coordinator.AddDistrictViewModel>();
             services.AddTransient<ViewModels.Coordinator.DistrictMembershipViewModel>();
             services.AddTransient<ViewModels.Coordinator.RequestManagmentViewModel>();
             services.AddTransient<ViewModels.Coordinator.StatisticViewModel>();
             services.AddTransient<ViewModels.Coordinator.ScheduleDialogViewModel>();
-            services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>(); ;
+            services.AddTransient<ViewModels.Coordinator.VotingDialogViewModel>();
+            services.AddTransient<ViewModels.Coordinator.VotingTiebreakerDialogViewModel>();
         }
 
         private void RegisterCitizenModules(ServiceCollection services)

@@ -1,0 +1,54 @@
+﻿<Window x:Class="CommunityHub.Ui.Views.Coordinator.Pages.VotingDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Meeting Resolution" Height="400" Width="600"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5F5F5">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" Text="Meeting Resolution" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+
+        <!-- Meetings List -->
+        <ScrollViewer Grid.Row="1" Margin="0,0,0,15">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Meetings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,0,10" Padding="10" CornerRadius="4" Background="White">
+                                <StackPanel>
+                                    <TextBlock FontWeight="Bold" Margin="0,0,0,5">
+                                        <Run Text="District: "/>
+                                        <Run Text="{Binding DistrictName}"/>
+                                    </TextBlock>
+                                    <TextBlock Margin="0,0,0,5">
+                                        <Run Text="Meeting ID: "/>
+                                        <Run Text="{Binding MeetingId}"/>
+                                    </TextBlock>
+                                    <TextBlock Margin="0,0,0,10" Foreground="#666666">
+                                        <Run Text="Scheduled Date: "/>
+                                        <Run Text="{Binding WinningDates[0], StringFormat='yyyy-MM-dd'}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Status Message -->
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#0066CC" Margin="0,10" TextWrapping="Wrap"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Name="OkButton" Content="OK" Width="80" Height="35" Margin="0,0,10,0" 
+                    Command="{Binding OkCommand}" Click="OkButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
