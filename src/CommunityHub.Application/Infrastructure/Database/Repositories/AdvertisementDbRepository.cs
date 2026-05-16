@@ -1,6 +1,7 @@
-﻿using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Core.ReadModels;
+﻿using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Core.ReadModels;
 using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
 
@@ -261,5 +262,39 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 floors: new List<Floor>(),
                 pathToImages: new List<BuildingImage>()
             );
+
+        public List<BookedTimeslotDto> GetBookedTimeslotsForAd(long advertisementId)
+        {
+            IDbCommand command = CreateCommand(@"
+        SELECT ts.id,
+               ts.date,
+               ts.start_time,
+               ts.end_time,
+               ba.description AS booking_ad_description,
+               u.name         AS booking_resident_name,
+               u.surname      AS booking_resident_surname
+        FROM   time_slot ts
+        JOIN   advertisement ba ON ba.id  = ts.booking_advertisement_id
+        JOIN   users         u  ON u.id   = ba.resident_id
+        WHERE  ts.advertisement_id        = @myAdId
+          AND  ts.is_available            = FALSE
+          AND  ts.booking_advertisement_id IS NOT NULL
+        ORDER  BY ts.date, ts.start_time;");
+
+            AddParameter(command, "@myAdId", advertisementId);
+
+            return ReadList(command, MapRowToBookedTimeslotDto);
+        }
+        private static BookedTimeslotDto MapRowToBookedTimeslotDto(IDataReader reader) =>
+    new()
+    {
+        Id = Convert.ToInt64(reader["id"]),
+        
+        Date = DateOnly.FromDateTime(Convert.ToDateTime(reader["date"])).ToString("dd.MM.yyyy."),
+        StartTime = TimeOnly.FromTimeSpan((TimeSpan)reader["start_time"]).ToString("HH:mm"),
+        EndTime = TimeOnly.FromTimeSpan((TimeSpan)reader["end_time"]).ToString("HH:mm"),
+        BookingAdDescription = reader["booking_ad_description"].ToString()!,
+        BookingResidentFullName = $"{reader["booking_resident_name"]} {reader["booking_resident_surname"]}"
+    };
     }
 }

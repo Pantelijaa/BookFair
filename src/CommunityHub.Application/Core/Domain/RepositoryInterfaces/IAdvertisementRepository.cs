@@ -1,4 +1,5 @@
-﻿using CommunityHub.Application.Core.ReadModels;
+﻿using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.Core.ReadModels;
 
 namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 {
@@ -23,5 +24,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         void ArchiveExpiredAds(); //poziva se pri svakom ucitavanju oglasne table
 
         int GetCountByTypeInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type);
+
+        List<BookedTimeslotDto> GetBookedTimeslotsForAd(long advertisementId);
     }
 }
