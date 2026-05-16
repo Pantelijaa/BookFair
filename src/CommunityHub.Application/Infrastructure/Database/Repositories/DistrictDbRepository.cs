@@ -13,11 +13,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
+                SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
+                       c.id, c.name, c.country_id, cn.id, cn.name, cn.label
                 FROM district d
+                LEFT JOIN city c ON d.city_id = c.id
+                LEFT JOIN country cn ON c.country_id = cn.id
                 WHERE d.coordinator_id = @coordinatorId");
             AddParameter(command, "@coordinatorId", coordinatorId);
-            return ReadList<District>(command, MapReaderToEntity);
+            return ReadList<District>(command, MapSearchReaderToDistrict);
         }
 
         public long Insert(District district, long coordinatorId)
@@ -95,7 +98,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 LEFT JOIN country co ON c.country_id = co.id
                 WHERE d.id = @districtId");
             AddParameter(command, "@districtId", districtId);
-            return ReadSingle<District?>(command, MapReaderToEntity);
+            return ReadSingle<District?>(command, MapReaderToDistrict);
         }
 
         /// <summary>
@@ -148,7 +151,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<District> Search(string? name, string? street, int? streetNumber, long? cityId)
         {
             IDbCommand command = PrepareSearchCommand(name, street, streetNumber, cityId);
-            return ReadList(command, MapSearchReaderToEntitySearch);
+            return ReadList(command, MapSearchReaderToDistrict);
         }
 
         // ============================================================================
@@ -210,7 +213,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         // MAPPER METODI
         // ============================================================================
 
-        private District MapReaderToEntity(IDataReader reader)
+        private District MapReaderToDistrict(IDataReader reader)
         {
             long id = reader.GetInt64(0);
             string name = reader.GetString(2);
@@ -222,7 +225,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             {
                 Enum.TryParse(reader.GetString(12), true, out Role role);
                 coordinator = new User(reader.GetInt64(6), reader.GetString(7), reader.GetString(8),
-                    reader.GetString(9), reader.GetString(10), reader.GetDateTime(11), role);
+                    reader.GetString(9), reader.GetString(10), (reader.GetValue(11) is DateOnly bdd ? bdd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(11))), role);
             }
 
             City? city = null;
@@ -235,7 +238,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return new District(id, coordinator, name, description, null, city, new List<DistrictImage>());
         }
 
-        private District MapSearchReaderToEntitySearch(IDataReader reader)
+        private District MapSearchReaderToDistrict(IDataReader reader)
         {
             long id = reader.GetInt64(0);
             string name = reader.GetString(2);

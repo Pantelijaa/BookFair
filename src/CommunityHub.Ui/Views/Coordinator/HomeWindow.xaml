@@ -29,32 +29,31 @@
                         FontSize="14"
                         HorizontalAlignment="Stretch" 
                         Click="RegisterDistrictButton_Click"/>
-
-                <Button Content="Profil"
-                        Grid.Column="1"
-                        Click="ProfileButton_Click"
-                        Padding="15,8"
-                        Margin="0,0,10,0"
-                        FontSize="14"
-                        HorizontalAlignment="Stretch"/>
                 <Button Content="Zahtevi"
-                        Grid.Column="2"
+                        Grid.Column="1"
                         Click="RequestsButton_Click"
                         Padding="15,8"
                         Margin="0,0,10,0"
                         FontSize="14" Height="37" VerticalAlignment="Top"/>
+                <Button Content="Članstvo u kvartu"
+                        Grid.Column="1"
+                        Padding="15,8"
+                        Margin="200,0,10,0"
+                        FontSize="14" 
+                        Click="MembershipButton_Click" Grid.ColumnSpan="2"/>
+                <Button Content="Statistika"
+                        Grid.Column="3"
+                        Click="StatisticButton_Click"
+                        Padding="15,8"
+                        Margin="0,0,10,0"
+                        FontSize="14"
+                        HorizontalAlignment="Stretch"/>
                 <Button Content="Odjavi se"
                         Grid.Column="4"
                         Click="LogoutButton_Click"
                         Padding="15,8"
                         FontSize="14"
                         HorizontalAlignment="Stretch"/>
-                <Button Content="Članstvo u kvartu"
-                        Grid.Column="2"
-                        Padding="15,8"
-                        Margin="200,0,10,0"
-                        FontSize="14" 
-                        Click="MembershipButton_Click" Grid.ColumnSpan="2"/>
             </Grid>
         </Border>
 

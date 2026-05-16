@@ -35,7 +35,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                     LoadArchivedAdvertisement(_selectedBuilding.Id);
                     LoadMostActiveResident(_selectedBuilding.Id);
                     LoadActiveCategoryStats(_selectedBuilding.Id);
-                    DateOnly oldestDate = _advertisementStatisticsService.GetOldestAdvertisementDateInBuilding(_selectedBuilding.Id);
+                    DateOnly oldestDate = _advertisementStatisticsService.GetOldestStartDateInBuilding(_selectedBuilding.Id);
                     LoadDateFilters(oldestDate);
                     UpdateDateRange();
                 }
@@ -206,6 +206,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
         {
             OfferingAdsCount = _advertisementStatisticsService.GetOfferingCountInRange(SelectedBuilding.Id, FilterStartDate!.Value, FilterEndDate!.Value);
             RequestingAdsCount = _advertisementStatisticsService.GetRequestingCountInRange(SelectedBuilding.Id, FilterStartDate.Value, FilterEndDate.Value);
+            List<AdvertisementStatsGroupedDto> statsForAllCategories = _advertisementStatisticsService.GetStatsForAllCategoriesInRange(SelectedBuilding.Id, FilterStartDate.Value, FilterEndDate.Value);
+            ObservableCollection<AdvertisementStatsGroupedDto> statsCollection = new ObservableCollection<AdvertisementStatsGroupedDto>(statsForAllCategories);
         }
 
         private void LoadDateFilters(DateOnly oldestDate)
@@ -247,7 +249,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void LoadActiveCategoryStats(long buildingId)
         {
-            ActiveCategoryStats = _advertisementStatisticsService.GetActiveAdvertisementCountForAllCategories(buildingId);
+            ActiveCategoryStats = _advertisementStatisticsService.GetActiveCountForAllCategories(buildingId);
         }
     }
 }

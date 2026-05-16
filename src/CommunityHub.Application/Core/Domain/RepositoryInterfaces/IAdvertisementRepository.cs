@@ -16,9 +16,9 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 
         MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId);
 
-        Dictionary<AdvertisementCategory, int> GetActiveAdvertisementCountForAllCategories(long buildingId);
+        public int GetActiveCountForCategory(long buildingId, string category);
 
-        DateOnly? GetOldestAdvertisementDateInBuilding(long buildingId);
+        DateOnly? GetOldestStartDateInBuilding(long buildingId);
         void UpdateStatus(long Id, AdvertisementStatus status); //arhiviranje jednog oglasa
 
         void ArchiveExpiredAds(); //poziva se pri svakom ucitavanju oglasne table
@@ -26,5 +26,6 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         int GetCountByTypeInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type);
 
         List<BookedTimeslotDto> GetBookedTimeslotsForAd(long advertisementId);
+        int GetCountByTypeAndCategoryInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type, AdvertisementCategory category);
     }
 }

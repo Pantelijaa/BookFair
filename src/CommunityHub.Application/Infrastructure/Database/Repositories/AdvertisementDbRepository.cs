@@ -129,29 +129,24 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadSingle(command, MapMostActiveResidentFromReader) ?? new MostActiveResidentReadModel(0, "", "", 0);
         }
 
-        public Dictionary<AdvertisementCategory, int> GetActiveAdvertisementCountForAllCategories(long buildingId)
+        public int GetActiveCountForCategory(long buildingId, string category)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT category, COUNT(id) AS ad_count
+                SELECT COUNT(id) AS ad_count
                 FROM advertisement
-                WHERE building_id = @building_id AND status = 'Active'
-                GROUP BY category;");
+                WHERE building_id = @building_id AND status = 'Active' AND category = @category::advertisement_category;");
             AddParameter(command, "@building_id", buildingId);
+            AddParameter(command, "@category", category);
 
-            var dbResult = ReadList(command, reader =>
+            object? result = command.ExecuteScalar();
+            if (result != null)
             {
-                Enum.TryParse(reader["category"].ToString(), out AdvertisementCategory parsedCategory);
-                return new Tuple<AdvertisementCategory, int>(parsedCategory, Convert.ToInt32(reader["ad_count"]));
-            });
-
-            var categoriesWithAdCounts = new Dictionary<AdvertisementCategory, int>();
-            InitializeAvailableCategories(categoriesWithAdCounts);
-            PopulateAvailableCategories(categoriesWithAdCounts, dbResult);
-
-            return categoriesWithAdCounts;
+                return Convert.ToInt32(result);
+            }
+            return 0;
         }
 
-        public DateOnly? GetOldestAdvertisementDateInBuilding(long buildingId)
+        public DateOnly? GetOldestStartDateInBuilding(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT MIN(start_date) AS oldest_date
@@ -175,6 +170,27 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                   AND start_date <= @end_date::date AND end_date >= @start_date::date;");
             AddParameter(command, "@building_id", buildingId);
             AddParameter(command, "@type", type.ToString());
+            AddParameter(command, "@start_date", startDate.ToString("yyyy-MM-dd"));
+            AddParameter(command, "@end_date", endDate.ToString("yyyy-MM-dd"));
+            object? result = command.ExecuteScalar();
+            if (result != null)
+            {
+                return Convert.ToInt32(result);
+            }
+            return 0;
+        }
+
+        public int GetCountByTypeAndCategoryInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type, AdvertisementCategory category)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT COUNT(id) AS ad_count
+                FROM advertisement
+                WHERE building_id = @building_id AND type = @type::advertisement_type
+                  AND category = @category::advertisement_category
+                  AND start_date <= @end_date::date AND end_date >= @start_date::date;");
+            AddParameter(command, "@building_id", buildingId);
+            AddParameter(command, "@type", type.ToString());
+            AddParameter(command, "@category", category.ToString());
             AddParameter(command, "@start_date", startDate.ToString("yyyy-MM-dd"));
             AddParameter(command, "@end_date", endDate.ToString("yyyy-MM-dd"));
             object? result = command.ExecuteScalar();

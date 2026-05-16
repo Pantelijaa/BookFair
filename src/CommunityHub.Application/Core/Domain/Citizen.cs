@@ -33,6 +33,7 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool IsMemberOfAnyDistrict()
         {
+            
             return CurrentDistrictId != null;
         }
 

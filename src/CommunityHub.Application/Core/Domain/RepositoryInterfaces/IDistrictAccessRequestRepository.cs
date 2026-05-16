@@ -8,9 +8,9 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
     {
         long Insert(DistrictAccessRequest request);
         DistrictAccessRequest? GetById(long requestId);
-        List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId);
+        List<DistrictAccessRequest> GetByCitizenId(long citizenId);
+        List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId, string? statusFilter = null, string sortOrder = "desc");
         bool Delete(long requestId);
         void UpdateStatus(long requestId, DistrictAccessRequestStatus status, string? rejectionReason = null);
-        List<DistrictAccessRequest> GetByCitizenId(long citizenId);
     }
 }
