@@ -40,35 +40,35 @@
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Naziv:" VerticalAlignment="Center" Margin="0,4,8,4"/>
                 <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3"
-                         Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+                         Text="{Binding Form.Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="Opis:" VerticalAlignment="Top" Margin="0,4,8,4"/>
                 <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
-                         Text="{Binding NewDescription, UpdateSourceTrigger=PropertyChanged}"
+                         Text="{Binding Form.Description, UpdateSourceTrigger=PropertyChanged}"
                          TextWrapping="Wrap" Height="60" AcceptsReturn="True" Margin="0,4"/>
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="Datum:" VerticalAlignment="Center" Margin="0,4,8,4"/>
                 <DatePicker Grid.Row="2" Grid.Column="1"
-                            SelectedDate="{Binding NewDate}" Margin="0,4"/>
+                            SelectedDate="{Binding Form.Date}" Margin="0,4"/>
 
                 <TextBlock Grid.Row="2" Grid.Column="2" Text="Poč. vreme (hh:mm):" VerticalAlignment="Center" Margin="12,4,8,4"/>
                 <TextBox Grid.Row="2" Grid.Column="3" x:Name="StartTimeBox"
-                         Text="{Binding NewStartTimeText, UpdateSourceTrigger=LostFocus}"
+                         Text="{Binding Form.StartTimeText, UpdateSourceTrigger=LostFocus}"
                          Margin="0,4" ToolTip="Format: 09:00"/>
 
                 <TextBlock Grid.Row="3" Grid.Column="0" Text="Trajanje (hh:mm):" VerticalAlignment="Center" Margin="0,4,8,4"/>
                 <TextBox Grid.Row="3" Grid.Column="1" x:Name="DurationBox"
-                         Text="{Binding NewDurationText, UpdateSourceTrigger=LostFocus}"
+                         Text="{Binding Form.DurationText, UpdateSourceTrigger=LostFocus}"
                          Margin="0,4" ToolTip="Format: 02:00"/>
 
                 <TextBlock Grid.Row="3" Grid.Column="2" Text="Min. volontera:" VerticalAlignment="Center" Margin="12,4,8,4"/>
                 <TextBox Grid.Row="3" Grid.Column="3" x:Name="MinVolunteersBox"
-                         Text="{Binding NewMinVolunteers, UpdateSourceTrigger=PropertyChanged}"
+                         Text="{Binding Form.MinVolunteers, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,4" PreviewTextInput="NumberOnly_PreviewTextInput"/>
 
                 <TextBlock Grid.Row="4" Grid.Column="0" Text="Potrebne stvari*:" VerticalAlignment="Center" Margin="0,4,8,4"/>
                 <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2"
-                         Text="{Binding NewRequiredItems, UpdateSourceTrigger=PropertyChanged}"
+                         Text="{Binding Form.RequiredItems, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,4"/>
                 <TextBlock Grid.Row="4" Grid.Column="3" Text="* odvojene zarezom"
                            FontStyle="Italic" Foreground="Gray" VerticalAlignment="Center" Margin="8,4,0,4"/>

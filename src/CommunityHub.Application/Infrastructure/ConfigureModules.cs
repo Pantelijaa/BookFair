@@ -43,15 +43,12 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IForumCommentRepository, ForumCommentDbRepository>();
             services.AddTransient<ICommentReactionRepository, CommentReactionDbRepository>();
             services.AddTransient<ISharedRoomRepository, SharedRoomDbRepository>();
-            services.AddTransient<IAdvertisementRepository, AdvertisementDbRepository>();
-            services.AddTransient<ITimeSlotRepository, TimeSlotDbRepository>();
             services.AddTransient<IEventRepository, EventDbRepository>();
             services.AddTransient<IEventApplicationRepository, EventApplicationDbRepository>();
             services.AddTransient<IEventItemRepository, EventItemDbRepository>();
             services.AddTransient<ITrustRecordRepository, TrustRecordDbRepository>();
             services.AddTransient<IDistrictMeetingRepository, DistrictMeetingDbRepository>();
             services.AddTransient<IDistrictMeetingVoteRepository, DistrictMeetingVoteDbRepository>();
-            services.AddTransient<IMeetingVotingResultRepository, MeetingVotingResultDbRepository>();
 
             return services;
         }
@@ -80,11 +77,10 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IDistrictAccessRequestService, DistrictAccessRequestService>();
             services.AddProxiedTransient<IDistrictStatisticsService, DistrictStatisticsService>();
             services.AddProxiedTransient<ISharedRoomService, SharedRoomService>();
-            services.AddProxiedTransient<IAdvertisementService, AdvertisementService>();
-            services.AddProxiedTransient<IAdvertisementStatisticsService, AdvertisementStatisticsService>();
             services.AddProxiedTransient<IEventService, EventService>();
             services.AddProxiedTransient<ITrustRecordService, TrustRecordService>();
             services.AddProxiedTransient<IDistrictMeetingService, DistrictMeetingService>();
+            services.AddProxiedTransient<IVotingService, VotingService>();
 
             return services;
         }

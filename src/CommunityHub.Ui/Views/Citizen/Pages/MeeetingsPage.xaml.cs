@@ -14,8 +14,9 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             InitializeComponent();
             var meetingService = App.ServiceProvider.GetRequiredService<IDistrictMeetingService>();
+            var votingService = App.ServiceProvider.GetRequiredService<IVotingService>();
             var citizenService = App.ServiceProvider.GetRequiredService<ICitizenService>();
-            DataContext = new MeetingViewModel(meetingService, citizenService, userId);
+            DataContext = new MeetingViewModel(meetingService, votingService, citizenService, userId);
         }
 
         // DatePicker doesn't bind DisplayDateStart/End well when the range changes dynamically,

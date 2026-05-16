@@ -10,6 +10,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
     public class MeetingViewModel : ViewModelBase
     {
         private readonly IDistrictMeetingService _meetingService;
+        private readonly IVotingService _votingService;
         private readonly ICitizenService _citizenService;
         private readonly long _userId;
 
@@ -34,18 +35,21 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set
             {
                 if (SetProperty(ref _selectedMeeting, value))
-                {
-                    SelectedVoteDate = value?.DateRangeStart ?? DateOnly.FromDateTime(DateTime.Today);
-                    OnPropertyChanged(nameof(CanVote));
-                    OnPropertyChanged(nameof(IsPreparation));
-                    OnPropertyChanged(nameof(IsScheduled));
-                    OnPropertyChanged(nameof(DateRangeStart));
-                    OnPropertyChanged(nameof(DateRangeEnd));
-                }
+                    NotifyMeetingDependents(value);
             }
         }
 
-        // --- Selected preferred date for voting ---
+        private void NotifyMeetingDependents(DistrictMeetingDto? meeting)
+        {
+            SelectedVoteDate = meeting?.DateRangeStart ?? DateOnly.FromDateTime(DateTime.Today);
+            OnPropertyChanged(nameof(CanVote));
+            OnPropertyChanged(nameof(IsPreparation));
+            OnPropertyChanged(nameof(IsScheduled));
+            OnPropertyChanged(nameof(DateRangeStart));
+            OnPropertyChanged(nameof(DateRangeEnd));
+        }
+
+        // --- Voting date ---
 
         private DateOnly _selectedVoteDate;
         public DateOnly SelectedVoteDate
@@ -54,7 +58,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _selectedVoteDate, value);
         }
 
-        // Convenience for DatePicker binding (uses DateTime)
         public DateTime SelectedVoteDateAsDateTime
         {
             get => SelectedVoteDate.ToDateTime(TimeOnly.MinValue);
@@ -75,10 +78,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         public bool IsPreparation => SelectedMeeting?.Status == "Preparation";
         public bool IsScheduled => SelectedMeeting?.Status == "Scheduled";
-
-        public bool CanVote =>
-            SelectedMeeting != null &&
-            SelectedMeeting.Status == "Preparation";
+        public bool CanVote => SelectedMeeting != null && SelectedMeeting.Status == "Preparation";
 
         private bool _hasVoted;
         public bool HasVoted
@@ -113,9 +113,10 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public ICommand ChangeVoteCommand { get; }
         public ICommand RefreshCommand { get; }
 
-        public MeetingViewModel(IDistrictMeetingService meetingService, ICitizenService citizenService, long userId)
+        public MeetingViewModel(IDistrictMeetingService meetingService, IVotingService votingService, ICitizenService citizenService, long userId)
         {
             _meetingService = meetingService;
+            _votingService = votingService;
             _citizenService = citizenService;
             _userId = userId;
 
@@ -131,26 +132,13 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             try
             {
                 var citizen = _citizenService.GetByUserId(_userId);
-                if (citizen == null)
-                {
-                    ErrorMessage = "Nije moguće učitati podatke o građaninu.";
-                    return;
-                }
+                if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
                 _citizenId = citizen.Id;
                 _districtId = citizen.CurrentDistrictId ?? 0;
-
-                if (_districtId == 0)
-                {
-                    ErrorMessage = "Niste član nijednog kvarta.";
-                    return;
-                }
-
+                if (_districtId == 0) { ErrorMessage = "Niste član nijednog kvarta."; return; }
                 LoadMeetings();
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; }
         }
 
         public void LoadMeetings()
@@ -162,10 +150,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 Meetings = new ObservableCollection<DistrictMeetingDto>(list);
                 ErrorMessage = string.Empty;
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; }
         }
 
         private void CastVote()
@@ -173,7 +158,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             if (SelectedMeeting == null) return;
             try
             {
-                _meetingService.CastVote(new CastVoteDto
+                _votingService.CastVote(new CastVoteDto
                 {
                     CitizenId = _citizenId,
                     MeetingId = SelectedMeeting.Id,
@@ -183,11 +168,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 SuccessMessage = "Glas je uspešno zabeležen.";
                 ErrorMessage = string.Empty;
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-                SuccessMessage = string.Empty;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
         }
 
         private void ChangeVote()
@@ -195,7 +176,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             if (SelectedMeeting == null) return;
             try
             {
-                _meetingService.ChangeVote(new ChangeVoteDto
+                _votingService.ChangeVote(new ChangeVoteDto
                 {
                     CitizenId = _citizenId,
                     MeetingId = SelectedMeeting.Id,
@@ -204,11 +185,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 SuccessMessage = "Glas je uspešno promenjen.";
                 ErrorMessage = string.Empty;
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-                SuccessMessage = string.Empty;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
         }
     }
 }
