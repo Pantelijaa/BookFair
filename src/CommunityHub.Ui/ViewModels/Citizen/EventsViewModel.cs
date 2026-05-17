@@ -206,7 +206,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             _userId = userId;
 
             CreateEventCommand = new RelayCommand(_ => CreateEvent());
-            ApplyCommand = new RelayCommand(ApplyToEvent);
+            ApplyCommand = new RelayCommand(_ => { });
             RecordAttendanceCommand = new RelayCommand(RecordAttendance);
             RefreshCommand = new RelayCommand(_ => LoadEvents());
 
@@ -217,14 +217,19 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             try
             {
-                var citizen = _citizenService.GetByUserId(_userId);
-                if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
-                _citizenId = citizen.Id;
-                _districtId = citizen.CurrentDistrictId ?? 0;
-                if (_districtId == 0) { ErrorMessage = "Niste član nijednog kvarta."; return; }
-                LoadEvents();
+                ResolveCitizenContext();
+                if (string.IsNullOrEmpty(ErrorMessage)) LoadEvents();
             }
             catch (Exception ex) { ErrorMessage = ex.Message; }
+        }
+
+        private void ResolveCitizenContext()
+        {
+            var citizen = _citizenService.GetByUserId(_userId);
+            if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
+            _citizenId = citizen.Id;
+            _districtId = citizen.CurrentDistrictId ?? 0;
+            if (_districtId == 0) ErrorMessage = "Niste član nijednog kvarta.";
         }
 
         public void LoadEvents()
@@ -265,23 +270,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             try
             {
-                var itemNames = Form.RequiredItems
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .ToList();
-
-                var dto = new CreateEventDto
-                {
-                    OrganizerCitizenId = _citizenId,
-                    DistrictId = _districtId,
-                    Title = Form.Title.Trim(),
-                    Description = Form.Description.Trim(),
-                    Date = Form.Date,
-                    StartTime = Form.StartTime,
-                    Duration = Form.Duration,
-                    MinVolunteers = Form.MinVolunteers,
-                    RequiredItemNames = itemNames
-                };
-
+                var dto = BuildCreateEventDto();
                 _eventService.Create(dto);
                 SuccessMessage = "Događaj je uspešno kreiran.";
                 ErrorMessage = string.Empty;
@@ -291,47 +280,64 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
         }
 
+        private CreateEventDto BuildCreateEventDto()
+        {
+            var items = ParseRequiredItems(Form.RequiredItems);
+            return new CreateEventDto
+            {
+                OrganizerCitizenId = _citizenId,
+                DistrictId = _districtId,
+                Title = Form.Title.Trim(),
+                Description = Form.Description.Trim(),
+                Date = Form.Date,
+                StartTime = Form.StartTime,
+                Duration = Form.Duration,
+                MinVolunteers = Form.MinVolunteers,
+                RequiredItemNames = items
+            };
+        }
+
+        private static System.Collections.Generic.List<string> ParseRequiredItems(string raw)
+        {
+            return raw.Split(',',
+                System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)
+                .ToList();
+        }
+
         public void SubmitApplication(System.Collections.Generic.List<long> selectedItemIds)
         {
             if (SelectedEvent == null) return;
-            try
+            ExecuteAction(() =>
             {
-                var dto = new SubmitApplicationDto
+                _eventService.SubmitApplication(new SubmitApplicationDto
                 {
                     CitizenId = _citizenId,
                     EventId = SelectedEvent.Id,
                     SelectedItemIds = selectedItemIds
-                };
-                _eventService.SubmitApplication(dto);
-                SuccessMessage = "Prijava je uspešno podneta.";
-                ErrorMessage = string.Empty;
+                });
                 LoadEvents();
-            }
-            catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
-        }
-
-        private void ApplyToEvent(object? parameter)
-        {
-            // Delegation: View opens apply window, calls SubmitApplication directly
+            }, "Prijava je uspešno podneta.");
         }
 
         private void RecordAttendance(object? parameter)
         {
             if (parameter is not VolunteerAttendanceDto vol || SelectedEvent == null) return;
-            try
+            ExecuteAction(() =>
             {
-                var dto = new RecordAttendanceDto
+                _eventService.RecordAttendance(new RecordAttendanceDto
                 {
                     OrganizerCitizenId = _citizenId,
                     EventId = SelectedEvent.Id,
                     VolunteerCitizenId = vol.CitizenId,
                     WasPresent = vol.WasPresent ?? false
-                };
-                _eventService.RecordAttendance(dto);
-                SuccessMessage = "Prisustvo je zabeleženo.";
-                ErrorMessage = string.Empty;
+                });
                 LoadVolunteers();
-            }
+            }, "Prisustvo je zabeleženo.");
+        }
+
+        private void ExecuteAction(Action action, string successMsg)
+        {
+            try { action(); SuccessMessage = successMsg; ErrorMessage = string.Empty; }
             catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
         }
     }

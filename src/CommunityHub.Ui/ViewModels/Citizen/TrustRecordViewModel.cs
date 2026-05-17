@@ -58,27 +58,19 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             try
             {
-                var citizen = _citizenService.GetByUserId(_userId);
-                if (citizen == null)
-                {
-                    ErrorMessage = "Nije moguće učitati podatke o građaninu.";
-                    return;
-                }
-                _citizenId = citizen.Id;
-                _districtId = citizen.CurrentDistrictId ?? 0;
-
-                if (_districtId == 0)
-                {
-                    ErrorMessage = "Niste član nijednog kvarta.";
-                    return;
-                }
-
-                LoadData();
+                ResolveCitizenContext();
+                if (string.IsNullOrEmpty(ErrorMessage)) LoadData();
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; }
+        }
+
+        private void ResolveCitizenContext()
+        {
+            var citizen = _citizenService.GetByUserId(_userId);
+            if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
+            _citizenId = citizen.Id;
+            _districtId = citizen.CurrentDistrictId ?? 0;
+            if (_districtId == 0) ErrorMessage = "Niste član nijednog kvarta.";
         }
 
         private void LoadData()

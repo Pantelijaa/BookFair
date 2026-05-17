@@ -131,14 +131,19 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             try
             {
-                var citizen = _citizenService.GetByUserId(_userId);
-                if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
-                _citizenId = citizen.Id;
-                _districtId = citizen.CurrentDistrictId ?? 0;
-                if (_districtId == 0) { ErrorMessage = "Niste član nijednog kvarta."; return; }
-                LoadMeetings();
+                ResolveCitizenContext();
+                if (string.IsNullOrEmpty(ErrorMessage)) LoadMeetings();
             }
             catch (Exception ex) { ErrorMessage = ex.Message; }
+        }
+
+        private void ResolveCitizenContext()
+        {
+            var citizen = _citizenService.GetByUserId(_userId);
+            if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
+            _citizenId = citizen.Id;
+            _districtId = citizen.CurrentDistrictId ?? 0;
+            if (_districtId == 0) ErrorMessage = "Niste član nijednog kvarta.";
         }
 
         public void LoadMeetings()
@@ -156,35 +161,29 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         private void CastVote()
         {
             if (SelectedMeeting == null) return;
-            try
+            ExecuteVoteAction(() => _votingService.CastVote(new CastVoteDto
             {
-                _votingService.CastVote(new CastVoteDto
-                {
-                    CitizenId = _citizenId,
-                    MeetingId = SelectedMeeting.Id,
-                    PreferredDate = SelectedVoteDate
-                });
-                HasVoted = true;
-                SuccessMessage = "Glas je uspešno zabeležen.";
-                ErrorMessage = string.Empty;
-            }
-            catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
+                CitizenId = _citizenId,
+                MeetingId = SelectedMeeting.Id,
+                PreferredDate = SelectedVoteDate
+            }));
+            HasVoted = string.IsNullOrEmpty(ErrorMessage);
         }
 
         private void ChangeVote()
         {
             if (SelectedMeeting == null) return;
-            try
+            ExecuteVoteAction(() => _votingService.ChangeVote(new ChangeVoteDto
             {
-                _votingService.ChangeVote(new ChangeVoteDto
-                {
-                    CitizenId = _citizenId,
-                    MeetingId = SelectedMeeting.Id,
-                    NewPreferredDate = SelectedVoteDate
-                });
-                SuccessMessage = "Glas je uspešno promenjen.";
-                ErrorMessage = string.Empty;
-            }
+                CitizenId = _citizenId,
+                MeetingId = SelectedMeeting.Id,
+                NewPreferredDate = SelectedVoteDate
+            }));
+        }
+
+        private void ExecuteVoteAction(Action action)
+        {
+            try { action(); SuccessMessage = "Operacija je uspešno izvršena."; ErrorMessage = string.Empty; }
             catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
         }
     }
