@@ -6,207 +6,292 @@
       mc:Ignorable="d"
       Title="Oglasna tabla">
 
-    <Page.Resources>
-        <!-- Stil kartice oglasa -->
-        <Style x:Key="AdCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="Padding" Value="16"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.1"/>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Boja etikete tipa oglasa -->
-        <Style x:Key="OfferingBadge" TargetType="Border">
-            <Setter Property="Background" Value="#E8F5E9"/>
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="6,2"/>
-        </Style>
-        <Style x:Key="RequestingBadge" TargetType="Border">
-            <Setter Property="Background" Value="#FFF3E0"/>
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="6,2"/>
-        </Style>
-    </Page.Resources>
-
-    <Grid Background="#F0F2F5">
+    <Grid Margin="30,25">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Zaglavlje sa izborom zgrade i dugmetom za kreiranje -->
-        <Border Grid.Row="0" Background="White" Padding="20,14"
-                BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+        <!-- ═══ NASLOV + DUGME ZA KREIRANJE ═══ -->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="📋 Zgrada:" FontWeight="SemiBold"
-                               FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <!-- Spec 2.3: Stanar bira u kojoj zgradi otvara oglasnu tablu -->
-                    <ComboBox x:Name="BuildingComboBox"
-                              ItemsSource="{Binding Buildings}"
-                              SelectedItem="{Binding SelectedBuilding}"
-                              DisplayMemberPath="DisplayLabel"
-                              Width="260" Height="34" FontSize="13"
-                              VerticalContentAlignment="Center"/>
-                </StackPanel>
+            <TextBlock Grid.Column="0"
+                       Text="Oglasna tabla"
+                       FontSize="22" FontWeight="Bold" Foreground="#2C3E50"
+                       VerticalAlignment="Center"/>
 
-                <!-- Spec 2.3: Kreiranje novog oglasa -->
-                <Button Grid.Column="2"
-                        Content="➕  Kreiraj oglas"
-                        Command="{Binding CreateAdCommand}"
-                        Background="#2C3E50" Foreground="White"
-                        BorderThickness="0" Padding="16,8"
-                        FontSize="13" FontWeight="SemiBold"
-                        Cursor="Hand">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}"
-                                                CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center"
-                                                              VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsEnabled" Value="False">
-                                                <Setter Property="Background" Value="#95A5A6"/>
-                                            </Trigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#34495E"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
-            </Grid>
+            <!-- Spec 2.3: "Stanar može kreirati oglas u kom nudi ili traži pomoć" -->
+            <Button Grid.Column="1"
+                    Content="+ Novi oglas"
+                    Command="{Binding CreateAdCommand}"
+                    Padding="16,9" FontSize="13"
+                    Background="#2980B9" Foreground="White"
+                    BorderThickness="0" Cursor="Hand"
+                    VerticalAlignment="Center">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#95A5A6"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
+
+        <!-- ═══ ODABIR ZGRADE ═══
+             Spec 2.3: "Stanar može kreirati oglas [...] u zgradi čiji je član."
+             ComboBox pokazuje zgrade kojih je stanar član.
+             SelectedBuilding u VM automatski učitava oglase za odabranu zgradu.
+        -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0"
+                BorderThickness="1" CornerRadius="6" Padding="15,12" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Zgrada:" FontSize="13" Foreground="#555"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox ItemsSource="{Binding Buildings}"
+                          SelectedItem="{Binding SelectedBuilding}"
+                          DisplayMemberPath="DisplayLabel"
+                          Width="340" FontSize="13"/>
+            </StackPanel>
         </Border>
 
-        <!-- Lista oglasa -->
-        <Grid Grid.Row="1" Margin="20">
-            <!-- Poruka kad nema oglasa -->
-            <TextBlock Text="Nema aktivnih oglasa u ovoj zgradi."
-                       Visibility="{Binding HasNoAds, Converter={StaticResource BoolToVisibility}}"
-                       FontSize="14" Foreground="#7F8C8D"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <!-- ═══ LISTA OGLASA ═══ -->
+        <Border Grid.Row="2" Background="White" BorderBrush="#E0E0E0"
+                BorderThickness="1" CornerRadius="6">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-            <!-- Spec 2.3: Pregled aktivnih oglasa na oglasnoj tabli -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Ads}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource AdCardStyle}">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
+                <!-- Zaglavlje tabele -->
+                <Border Grid.Row="0" Background="#F7F9FC" Padding="15,10"
+                        BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.8*"/>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="80"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Stanar"            FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="1" Text="Tip"               FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="2" Text="Opseg datuma"      FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="3" Text="Opis / Kategorija" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="4" Text=""                  FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="5" Text=""                  FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="6" Text=""                  FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                    </Grid>
+                </Border>
 
-                                    <!-- Red 1: Ime stanara + tip oglasa -->
-                                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                <!-- Redovi oglasa -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Ads}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="15,12">
+                                    <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="1.8*"/>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition Width="80"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                            <TextBlock Text="👤" FontSize="13" Margin="0,0,6,0"
-                                                       VerticalAlignment="Center"/>
+                                        <!-- Ime stanara + "(moj oglas)" oznaka -->
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding FullName}"
-                                                       FontWeight="SemiBold" FontSize="14"
-                                                       VerticalAlignment="Center"/>
+                                                       FontSize="13" Foreground="#2C3E50"/>
+                                            <TextBlock Text="(moj oglas)" FontSize="11"
+                                                       Foreground="#2980B9" Margin="0,2,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </StackPanel>
 
-                                        <!-- Badge za tip -->
-                                        <Border Grid.Column="1" Style="{StaticResource OfferingBadge}"
-                                                Visibility="{Binding IsOffering, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="{Binding TypeLabel}"
-                                                       FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="#2E7D32"/>
-                                        </Border>
-                                        <Border Grid.Column="1" Style="{StaticResource RequestingBadge}"
-                                                Visibility="{Binding IsRequesting, Converter={StaticResource BoolToVisibility}}">
-                                            <TextBlock Text="{Binding TypeLabel}"
-                                                       FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="#E65100"/>
-                                        </Border>
-                                    </Grid>
+                                        <!-- Tip: "Nudi pomoć" ili "Traži pomoć" -->
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding TypeLabel}"
+                                                   FontSize="12" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#27AE60"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding TypeLabel}" Value="Traži pomoć">
+                                                            <Setter Property="Foreground" Value="#E67E22"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
 
-                                    <!-- Red 2: Opis i kategorija -->
-                                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                                        <TextBlock Text="{Binding Description}"
-                                                   FontSize="13" Foreground="#2C3E50"
-                                                   TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="🏷 " FontSize="12"/>
-                                            <TextBlock Text="{Binding CategoryLabel}"
-                                                       FontSize="12" Foreground="#7F8C8D"/>
-                                            <TextBlock Text="   📅 " FontSize="12"/>
-                                            <TextBlock Text="{Binding DateRange}"
-                                                       FontSize="12" Foreground="#7F8C8D"/>
+                                        <!-- Opseg datuma -->
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding DateRange}"
+                                                   FontSize="12" Foreground="#777"
+                                                   VerticalAlignment="Center"/>
+
+                                        <!-- Opis i kategorija -->
+                                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Description}"
+                                                       FontSize="13" Foreground="#34495E"
+                                                       TextWrapping="Wrap" MaxWidth="200"/>
+                                            <TextBlock Text="{Binding Category}"
+                                                       FontSize="11" Foreground="#999" Margin="0,2,0,0"/>
                                         </StackPanel>
-                                    </StackPanel>
 
-                                    <!-- Red 3: Akcije -->
-                                    <StackPanel Grid.Row="2" Orientation="Horizontal"
-                                                HorizontalAlignment="Right">
-                                        <!-- Spec 2.4: Zakazivanje pomoći - vidljivo na tudjim oglasima -->
-                                        <Button Content="📅 Zakaži pomoć"
-                                                Command="{Binding OpenScheduleHelpCommand}"
-                                                Visibility="{Binding IsOwn, Converter={StaticResource InverseBoolToVisibility}}"
-                                                Background="#1565C0" Foreground="White"
-                                                BorderThickness="0" Padding="10,6"
-                                                FontSize="12" Margin="0,0,8,0" Cursor="Hand">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}"
-                                                            CornerRadius="5" Padding="{TemplateBinding Padding}">
-                                                        <ContentPresenter HorizontalAlignment="Center"
-                                                                          VerticalAlignment="Center"/>
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Button.Template>
+                                        <!-- Zakaži pomoć – samo sopstveni oglasi
+                                             Spec 2.4: klik otvara BookHelpWindow -->
+                                        <Button Grid.Column="4"
+                                                Content="Zakaži pomoć"
+                                                Tag="{Binding}"
+                                                Click="BookHelpButton_Click"
+                                                Padding="7,5" FontSize="11"
+                                                Background="#8E44AD" Foreground="White"
+                                                BorderThickness="0" Cursor="Hand"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,4,0">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{TemplateBinding Background}"
+                                                                        CornerRadius="3" Padding="{TemplateBinding Padding}">
+                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
                                         </Button>
 
-                                        <!-- Spec 2.3: Arhiviranje – vidljivo samo vlasniku oglasa -->
-                                        <Button Content="📦 Arhiviraj"
+                                        <!-- Pogledaj zauzete – samo sopstveni oglasi
+                                             Spec 2.4: "za svaki oglas može videti listu zauzetih termina
+                                                        i koji oglasi su vezani za te termine" -->
+                                        <Button Grid.Column="5"
+                                                Content="Zauzeti"
+                                                Tag="{Binding}"
+                                                Click="MyAdBookingsButton_Click"
+                                                Padding="7,5" FontSize="11"
+                                                Background="#16A085" Foreground="White"
+                                                BorderThickness="0" Cursor="Hand"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,4,0">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{TemplateBinding Background}"
+                                                                        CornerRadius="3" Padding="{TemplateBinding Padding}">
+                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+
+                                        <!-- Arhiviraj – samo sopstveni oglasi
+                                             Spec 2.3: "stanar može arhivirati oglas u bilo kom trenutku" -->
+                                        <Button Grid.Column="6"
+                                                Content="Arhiviraj"
                                                 Command="{Binding ArchiveCommand}"
-                                                Visibility="{Binding IsOwn, Converter={StaticResource BoolToVisibility}}"
-                                                Background="#C0392B" Foreground="White"
-                                                BorderThickness="0" Padding="10,6"
-                                                FontSize="12" Cursor="Hand">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}"
-                                                            CornerRadius="5" Padding="{TemplateBinding Padding}">
-                                                        <ContentPresenter HorizontalAlignment="Center"
-                                                                          VerticalAlignment="Center"/>
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Button.Template>
+                                                Padding="7,5" FontSize="11"
+                                                Background="#E74C3C" Foreground="White"
+                                                BorderThickness="0" Cursor="Hand"
+                                                VerticalAlignment="Center">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{TemplateBinding Background}"
+                                                                        CornerRadius="3" Padding="{TemplateBinding Padding}">
+                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
                                         </Button>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-        </Grid>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Placeholder kad nema oglasa -->
+                <TextBlock Grid.Row="1"
+                           Text="Nema aktivnih oglasa u ovoj zgradi."
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontSize="14" Foreground="#999">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoAds}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
     </Grid>
 </Page>

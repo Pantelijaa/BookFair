@@ -1,6 +1,7 @@
 ﻿using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Resident;
+using CommunityHub.Ui.Views.Resident.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,7 +21,7 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             DataContext = _viewModel;
 
             _viewModel.OpenCreateAdRequested += OpenCreateAdWindow;
-            _viewModel.OpenScheduleHelpRequested += OpenScheduleHelpWindow;
+            
         }
 
         // Spec 2.3: Otvara prozor za kreiranje novog oglasa
@@ -39,25 +40,36 @@ namespace CommunityHub.Ui.Views.Resident.Pages
                 _viewModel.RefreshAds();
         }
 
-        // Spec 2.4: Otvara prozor za zakazivanje pomoći (biranje slobodnih termina podudarnog oglasa)
-        private void OpenScheduleHelpWindow(AdvertisementItemViewModel sourceAd)
+       
+        /// <summary>
+        /// Otvara BookHelpWindow za sopstveni oglas (spec 2.4).
+        /// Tag dugmeta je AdvertisementItemViewModel reda.
+        /// Spec: "Stanar koji je zatražio/ponudio pomoć može odabrati oglas
+        ///        koji nudi/traži pomoć sa podudarnim kategorijama."
+        /// </summary>
+        private void BookHelpButton_Click(object sender, RoutedEventArgs e)
         {
+            if (sender is not Button { Tag: AdvertisementItemViewModel item }) return;
+
             var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
-            var session = App.ServiceProvider.GetRequiredService<ICurrentUserSession>();
-
-            // Da bi stanar mogao zakazati pomoć, mora i sam imati oglas suprotnog tipa
-            // sourceAd je oglas na koji se kliklo; bookerAdId se traži od korisnika
-            var matching = _viewModel.GetMatchingAdsForItem(sourceAd);
-            if (!matching.Any())
+            var window = new BookHelpWindow(adService, item.Id)
             {
-                MessageBox.Show(
-                    "Nemate oglas koji odgovara ovom terminu. Kreirajte oglas suprotnog tipa.",
-                    "Nema podudarnih oglasa", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
+                Owner = Window.GetWindow(this)
+            };
+            window.ShowDialog();
+        }
 
-            var viewModel = new ScheduleHelpViewModel(adService, session, sourceAd, matching);
-            var window = new Windows.ScheduleHelpWindow(viewModel)
+        /// <summary>
+        /// Otvara MyAdBookingsWindow za sopstveni oglas (spec 2.4).
+        /// Spec: "Za svaki oglas može videti listu zauzetih termina i koji
+        ///        oglasi su vezani za te termine."
+        /// </summary>
+        private void MyAdBookingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button { Tag: AdvertisementItemViewModel item }) return;
+
+            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
+            var window = new MyAdBookingsWindow(adService, item.Id, item.Description)
             {
                 Owner = Window.GetWindow(this)
             };

@@ -299,7 +299,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@myAdId", advertisementId);
 
-            return ReadList(command, MapRowToBookedTimeslotDto);
+            return ReadList(command, MapRowToBookedTimeslotDto); 
         }
         private static BookedTimeslotDto MapRowToBookedTimeslotDto(IDataReader reader) =>
     new()

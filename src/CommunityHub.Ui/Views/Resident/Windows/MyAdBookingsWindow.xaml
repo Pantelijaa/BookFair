@@ -1,0 +1,122 @@
+﻿<Window x:Class="CommunityHub.Ui.Views.Resident.Windows.MyAdBookingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="Zauzeti termini mog oglasa" Height="480" Width="640"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize">
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Zauzeti termini"
+                       FontSize="17" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock x:Name="TxtAdDescription"
+                       FontSize="12" Foreground="#777" Margin="0,4,0,0"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- Tabela zauzetih termina
+             Spec 2.4: "Za svaki oglas može videti listu zauzetih termina
+                        i koji oglasi su vezani za te termine."
+        -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0"
+                BorderThickness="1" CornerRadius="6">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Zaglavlje -->
+                <Border Grid.Row="0" Background="#F7F9FC" Padding="12,9"
+                        BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Datum"       FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="1" Text="Vreme"       FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="2" Text="Oglas"       FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="3" Text="Stanar"      FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                    </Grid>
+                </Border>
+
+                <!-- Redovi -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ListBookings">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="12,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="110"/>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Date}"
+                                                   FontSize="13" Foreground="#2C3E50"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding TimeRange}"
+                                                   FontSize="13" Foreground="#555"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding BookingAdDescription}"
+                                                   FontSize="12" Foreground="#34495E"
+                                                   TextWrapping="Wrap"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,8,0"/>
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding BookingResidentFullName}"
+                                                   FontSize="12" Foreground="#555"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+
+                <TextBlock x:Name="TxtNoBookings"
+                           Grid.Row="1"
+                           Text="Nema zauzetih termina na ovom oglasu."
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontSize="14" Foreground="#999" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+
+        <!-- Zatvori -->
+        <Button Grid.Row="2"
+                Content="Zatvori"
+                Click="BtnClose_Click"
+                Padding="14,8" FontSize="13"
+                Background="#2C3E50" Foreground="White"
+                BorderThickness="0" Cursor="Hand"
+                HorizontalAlignment="Right"
+                Margin="0,16,0,0">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="4"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+    </Grid>
+</Window>
