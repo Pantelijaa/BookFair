@@ -116,5 +116,46 @@ namespace CommunityHub.Application.Core.UseCases
 
             return slots;
         }
+        //2.4
+
+        public List<TimeSlotDto> GetAvailableTimeSlotsForMatchingAd(long targetAdId, long myAdId)
+        {
+            Advertisement? myAd = _advertisementRepository.GetById(myAdId);
+            Advertisement? targetAd = _advertisementRepository.GetById(targetAdId);
+
+            if (myAd == null || targetAd == null)
+                return new List<TimeSlotDto>();
+
+            DateOnly intersectionStart = myAd.StartDate > targetAd.StartDate
+                ? myAd.StartDate : targetAd.StartDate;
+            DateOnly intersectionEnd = myAd.EndDate < targetAd.EndDate
+                ? myAd.EndDate : targetAd.EndDate;
+
+            // Nema preseka, nema termina (ne bi smjelo da se dogodi jer su već filtrirana kao podudarni, ali odbrana od edge casea)
+            if (intersectionStart > intersectionEnd)
+                return new List<TimeSlotDto>();
+
+            List<Timeslot> slots = _timeSlotRepository.GetAvailableByAdInDateRange(
+                targetAdId, intersectionStart, intersectionEnd);
+
+            return _mapper.Map<List<TimeSlotDto>>(slots);
+        }
+
+        [Transactional]
+        public void BookTimeslots(List<long> timeslotIds, long myAdvertisementId)
+        {
+            if (timeslotIds.Count == 0)
+                throw new ArgumentException("Nije odabran nijedan termin.");
+
+            // beleži se da je termin zauzet
+            // Repozitorijum radi UPDATE WHERE is_available = TRUE za svaki termin.
+            _timeSlotRepository.BookTimeslots(timeslotIds, myAdvertisementId);
+        }
+
+        //"za svaki oglas može videti listu zauzetih termin i koji oglasi su vezani za te termine"
+        public List<BookedTimeslotDto> GetBookedTimeslotsForMyAd(long myAdvertisementId)
+        {
+            return _advertisementRepository.GetBookedTimeslotsForAd(myAdvertisementId);
+        }
     }
 }
