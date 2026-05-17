@@ -1,13 +1,10 @@
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using CommunityHub.Application.Core.Domain;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Views.Manager.Pages;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Windows;
-using System.Windows.Controls;
+
 using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Manager
@@ -17,6 +14,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IBuildingService _buildingService;
         private readonly IBuildingMembershipService _membershipService;
         private readonly ISharedRoomService _sharedRoomService;
+        private readonly ISharedRoomBookingRequestService _sharedRoomBookingRequestService;
         private readonly INavigationService _navigationService;
         private readonly ICurrentUserSession _currentUserSession;
 
@@ -63,6 +61,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { _sharedRooms = value; OnPropertyChanged(nameof(SharedRooms)); }
         }
 
+        public ObservableCollection<SharedRoomBookingRequestDTO> _sharedRoomBookingRequests;
+        public ObservableCollection<SharedRoomBookingRequestDTO> SharedRoomBookingRequests
+        {
+            get => _sharedRoomBookingRequests;
+            set { SetProperty(ref _sharedRoomBookingRequests, value); }
+        }
+
         private int _totalApartmentsCount;
         public int TotalApartmentsCount
         {
@@ -87,12 +92,14 @@ namespace CommunityHub.Ui.ViewModels.Manager
             IBuildingService buildingService,
             IBuildingMembershipService membershipService, 
             ISharedRoomService sharedRoomService,
+            ISharedRoomBookingRequestService sharedRoomBookingRequestService,
             ICurrentUserSession userSession,
             INavigationService navigationService)
         {
             _buildingService = buildingService;
             _membershipService = membershipService;
             _sharedRoomService = sharedRoomService;
+            _sharedRoomBookingRequestService = sharedRoomBookingRequestService;
             _currentUserSession = userSession;
             _navigationService = navigationService;
 
@@ -113,6 +120,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
             SharedRooms = new ObservableCollection<SharedRoomDto>(sharedRooms);
 
             var floors = _buildingService.GetAllFloorsInBuilding(buildingId);
+
+            var sharedRooomBookingRequests = _sharedRoomBookingRequestService.GetAllInBuilding(buildingId);
+            SharedRoomBookingRequests = new ObservableCollection<SharedRoomBookingRequestDTO>(sharedRooomBookingRequests);
 
             PopulateFloorsDisplay(floors, residents);
         }

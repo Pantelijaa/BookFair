@@ -2,7 +2,7 @@
 
 namespace CommunityHub.Application.API.Public
 {
-    public interface ISharedRoomBookingRequest
+    public interface ISharedRoomBookingRequestService
     {
         List<SharedRoomBookingRequestDTO> GetAllInBuilding(long buildingId);
     }

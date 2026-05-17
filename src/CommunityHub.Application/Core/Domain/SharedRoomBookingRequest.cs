@@ -41,6 +41,11 @@ namespace CommunityHub.Application.Core.Domain
             Status = SharedRoomBookingRequestStatus.Pending;
         }
 
+        public void Approve()
+        {
+            Status = SharedRoomBookingRequestStatus.Approved;
+        }
+
         private void CheckDateValidity(DateOnly startDate, DateOnly endDate)
         {
             if (startDate < DateOnly.FromDateTime(DateTime.Today))
@@ -50,10 +55,6 @@ namespace CommunityHub.Application.Core.Domain
             if (startDate > endDate)
             {
                 throw new ArgumentException("Start date cannot be after end date.");
-            }
-            if (SharedRoom.RentType == SharedRoomRentType.OneDay && startDate != endDate)
-            {
-                throw new ArgumentException("This room can only be rented for a single day.");
             }
         }
     }

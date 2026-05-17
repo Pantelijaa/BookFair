@@ -12,8 +12,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public SharedRoomBookingRequestDbRepository(IDbSession dbSession) : base(dbSession) { }
 
 
-
-
         public List<SharedRoomBookingRequest> GetAllByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
@@ -27,6 +25,37 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@buildingId", buildingId);
 
             return ReadList(command, mapReaderToSharedRoomBookingRequest);
+        }
+
+        public SharedRoomBookingRequest? GetById(long id)
+        {
+            IDbCommand command = CreateCommand(@"
+              SELECT srbr.id, srbr.booking_period, srbr.status, srbr.shared_room_id,
+                    sr.rent_type AS rent_type, sr.name AS room_name, sr.description AS room_description,
+                    srbr.resident_id, u.name AS resident_name, u.surname AS resident_surname
+                FROM shared_room_booking_request srbr
+                JOIN shared_room sr ON srbr.shared_room_id = sr.id
+                JOIN users u ON srbr.resident_id = u.id
+                WHERE srbr.id = @id;");
+            AddParameter(command, "@id", id);
+            return ReadSingle(command, mapReaderToSharedRoomBookingRequest);
+        }
+
+        public long Update(SharedRoomBookingRequest sharedRoomBookingRequest)
+        {
+            IDbCommand command = CreateCommand(@"
+                UPDATE shared_room_booking_request
+                SET booking_period = [@bookingPeriodStart, @bookingPeriodEnd], status = @status, shared_room_id = @sharedRoomId, resident_id = @residentId
+                WHERE id = @id;
+            ");
+            AddParameter(command, "@id", sharedRoomBookingRequest.Id);
+            AddParameter(command, "@bookingPeriodStart", sharedRoomBookingRequest.StartDate);
+            AddParameter(command, "@bookingPeriodEnd", sharedRoomBookingRequest.EndDate);
+            AddParameter(command, "@status", sharedRoomBookingRequest.Status.ToString());
+            AddParameter(command, "@sharedRoomId", sharedRoomBookingRequest.SharedRoom.Id);
+            AddParameter(command, "@residentId", sharedRoomBookingRequest.Resident.Id);
+            command.ExecuteNonQuery();
+            return sharedRoomBookingRequest.Id;
         }
 
         private SharedRoomBookingRequest mapReaderToSharedRoomBookingRequest(IDataReader reader)

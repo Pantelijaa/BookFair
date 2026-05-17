@@ -6,7 +6,7 @@ using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
 namespace CommunityHub.Application.Core.UseCases
 {
-    public class SharedRoomBookingRequestService : ISharedRoomBookingRequest
+    public class SharedRoomBookingRequestService : ISharedRoomBookingRequestService
     {
         private readonly ISharedRoomBookingRequestRepository _sharedRoomBookingRequestRepository;
         private readonly IMapper _mapper;
@@ -21,6 +21,19 @@ namespace CommunityHub.Application.Core.UseCases
         {
             List<SharedRoomBookingRequest> sharedRoomBookingRequests = _sharedRoomBookingRequestRepository.GetAllByBuildingId(buildingId);
             return _mapper.Map<List<SharedRoomBookingRequestDTO>>(sharedRoomBookingRequests);
-        }   
+        }
+
+        private void AutoApproveMultiDayRequestIfAvailable(long requestId, DateOnly startDate, DateOnly endDate) 
+        {
+            SharedRoomBookingRequest request = _sharedRoomBookingRequestRepository.GetById(requestId) 
+                ?? throw new InvalidOperationException("Request not found");
+
+            bool isAvailable = false;// _sharedRoomBookingRequestRepository.IsRoomAvailable(request.RoomId, startDate, endDate);
+            if (isAvailable)
+            {
+                request.Approve();
+                _sharedRoomBookingRequestRepository.Update(request);
+            }
+        }
     }
 }
