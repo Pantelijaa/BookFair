@@ -7,7 +7,7 @@ namespace CommunityHub.Application.Core.Domain
     public enum SharedRoomBookingRequestStatus
     {
         Pending,
-        PendingDateChange,
+        DateChange,
         Approved,
         Rejected
     }
