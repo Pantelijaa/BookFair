@@ -102,6 +102,7 @@ namespace CommunityHub.Application.ViewModels
                     new ServiceAppointmentDto
                     {
                         ServiceId = service.Id,
+                        ProviderId = service.ProviderId,
                         CoordinatorId = _userId,
                         DurationHours = durationHours
                     });
