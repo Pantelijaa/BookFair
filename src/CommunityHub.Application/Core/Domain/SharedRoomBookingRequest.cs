@@ -16,6 +16,7 @@ namespace CommunityHub.Application.Core.Domain
     {
         public long Id { get; private set; }
         public SharedRoom SharedRoom { get; private set; }
+        public User Resident { get; private set; }
         public DateOnly StartDate { get; private set; }
         public DateOnly EndDate { get; private set; }
         public SharedRoomBookingRequestStatus Status { get; private set; }
