@@ -65,53 +65,76 @@ namespace CommunityHub.Application.ViewModels
 
         private void ScheduleProvider(object parameter)
         {
-            if (parameter is ServiceDto service)
+            if (parameter is not ServiceDto service)
             {
-                int? durationHours = null;
-                
-                // Only show dialog if payment type is hourly
-                if (service.PaymentType == "Po satu")
-                {
-                    var dialog = new ScheduleServiceDialog();
-                    if (dialog.ShowDialog() != true)
-                    {
-                        return; // User cancelled the dialog
-                    }
-                    durationHours = dialog.DurationHours ?? 1;
-                }
+                MessageBox.Show("Izaberi servis.");
+                return;
+            }
 
-                try
-                {
-                    var (isProviderAvailable, hasPriceChanged) = _serviceAppointmentService.ScheduleAppointment(new ServiceAppointmentDto
+            if (!TryGetDurationForService(service, out int? durationHours))
+                return; // User cancelled the dialog
+
+            ScheduleService(service, durationHours);
+        }
+
+        private bool TryGetDurationForService(ServiceDto service, out int? durationHours)
+        {
+            durationHours = null;
+            
+            // Only show dialog if payment type is hourly
+            if (service.PaymentType == "Po satu")
+            {
+                var dialog = new ScheduleServiceDialog();
+                if (dialog.ShowDialog() != true)
+                    return false; // User cancelled
+                
+                durationHours = dialog.DurationHours ?? 1;
+            }
+
+            return true;
+        }
+
+        private void ScheduleService(ServiceDto service, int? durationHours)
+        {
+            try
+            {
+                var (isProviderAvailable, hasPriceChanged) = _serviceAppointmentService.ScheduleAppointment(
+                    new ServiceAppointmentDto
                     {
                         ServiceId = service.Id,
                         CoordinatorId = _userId,
                         DurationHours = durationHours
                     });
 
-                    if (isProviderAvailable)
-                    {
-                        if(hasPriceChanged)
-                        {
-                            MessageBox.Show("Servis je zakazan, ali cena se promenila. Proverite detalje servisa.", "Obaveštenje", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        }
-                        MessageBox.Show("Servis je uspešno zakazan!", "Uspeh", MessageBoxButton.OK, MessageBoxImage.Information);
-                        LoadScheduledAppointments(); // Refresh the appointments list
-                    }
-                    else
-                    {
-                        MessageBox.Show("Nije moguće zakazati servis.", "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Greška pri zakazivanju: " + ex.Message, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                if (isProviderAvailable)
+                    HandleSchedulingSuccess(hasPriceChanged);
+                else
+                    ShowError("Nije moguće zakazati servis.");
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Izaberi servis.");
+                ShowError($"Greška pri zakazivanju: {ex.Message}");
             }
+        }
+
+        private void HandleSchedulingSuccess(bool hasPriceChanged)
+        {
+            if (hasPriceChanged)
+            {
+                MessageBox.Show(
+                    "Servis je zakazan, ali cena se promenila. Proverite detalje servisa.",
+                    "Obaveštenje",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+
+            MessageBox.Show("Servis je uspešno zakazan!", "Uspeh", MessageBoxButton.OK, MessageBoxImage.Information);
+            LoadScheduledAppointments(); // Refresh the appointments list
+        }
+
+        private void ShowError(string message)
+        {
+            MessageBox.Show(message, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         private void RateProvider(object parameter)

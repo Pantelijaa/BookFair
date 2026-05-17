@@ -12,6 +12,7 @@ namespace CommunityHub.Application.API.Dtos
         public string ProviderLastName { get; set; }
         public long CoordinatorId { get; set; }
         public int? DurationHours { get; set; }
+        public int Price { get; set; }
         public DateOnly AppointmentDateTime { get; set; }
         public string Status { get; set; }
     }
