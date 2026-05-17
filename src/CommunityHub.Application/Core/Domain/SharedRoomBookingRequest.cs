@@ -21,11 +21,12 @@ namespace CommunityHub.Application.Core.Domain
         public DateOnly EndDate { get; private set; }
         public SharedRoomBookingRequestStatus Status { get; private set; }
 
-        public SharedRoomBookingRequest(long id, SharedRoom sharedRoom, DateOnly startDate, DateOnly endDate, SharedRoomBookingRequestStatus status)
+        public SharedRoomBookingRequest(long id, SharedRoom sharedRoom, User resident, DateOnly startDate, DateOnly endDate, SharedRoomBookingRequestStatus status)
         {
             CheckDateValidity(startDate, endDate);
             Id = id;
             SharedRoom = sharedRoom;
+            Resident = resident;
             StartDate = startDate;
             EndDate = endDate;
             Status = status;
