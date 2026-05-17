@@ -12,11 +12,16 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="4*"/>
             <RowDefinition Height="16*"/>
-            <RowDefinition Height="1*"/>
+            <RowDefinition Height="60"/>
         </Grid.RowDefinitions>
-        <Label Content="{Binding MeetingReminder}" FontSize="32" FontWeight="Bold" Margin="20" x:Name="Reminder" Grid.Row="0" BorderThickness="0"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        
+        <Label Content="{Binding MeetingReminder}" FontSize="32" FontWeight="Bold" Margin="20" x:Name="Reminder" Grid.Row="0" Grid.ColumnSpan="2" BorderThickness="0"/>
 
-        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Padding="0 0 0 10">
+        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="0" Padding="0 0 10 10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="District" Binding="{Binding DistrictName}" Width="*"/>
                 <DataGridTextColumn Header="New Citizens" Binding="{Binding NewCitizens}" Width="100"/>
@@ -26,14 +31,25 @@
                 <DataGridTextColumn Header="Trusted Citizens" Binding="{Binding TrustedCitizens}" Width="130"/>
             </DataGrid.Columns>
         </DataGrid>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0">
-            <Button Content="Zakaži sastanak" Grid.Row="2"
+
+        <DataGrid x:Name="MeetingsDataGrid" ItemsSource="{Binding Meetings}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="1" Padding="0 0 10 10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="District" Binding="{Binding DistrictName}" Width="*"/>
+                <DataGridTextColumn Header="Subject" Binding="{Binding Subject}" Width="*"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
+                <DataGridTextColumn Header="Time" Binding="{Binding MeetingTime}" Width="80"/>
+                <DataGridTextColumn Header="Date" Binding="{Binding DisplayDate}" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0">
+            <Button Content="Zakaži sastanak"
                     Command="{Binding ScheduleCommand}"
-Width="100" 
-Height="40"
-Margin="0,0,10,0"
-FontWeight="Bold"
-Cursor="Hand"/>
+                    Width="100" 
+                    Height="40"
+                    Margin="0,0,10,0"
+                    FontWeight="Bold"
+                    Cursor="Hand"/>
         </StackPanel>
     </Grid>
 </Page>

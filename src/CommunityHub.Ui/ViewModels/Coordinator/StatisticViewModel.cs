@@ -24,6 +24,13 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             set => SetProperty(ref _statistics, value);
         }
 
+        private ObservableCollection<DistrictMeetingDto> _meetings;
+        public ObservableCollection<DistrictMeetingDto> Meetings
+        {
+            get => _meetings;
+            set => SetProperty(ref _meetings, value);
+        }
+
         private string _meetingReminder;
         public string MeetingReminder
         {
@@ -45,10 +52,12 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             _coordinatorId = coordinatorId;
 
             _statistics = new ObservableCollection<DistrictStatisticsDto>();
+            _meetings = new ObservableCollection<DistrictMeetingDto>();
             _meetingReminder = string.Empty;
             ScheduleCommand = new RelayCommand((object? parameter) => Schedule());
 
             LoadStatistics();
+            LoadMeetings();
             CheckDistrictsMeetingNeeds();
             CheckAndOpenVotingDialogs();
         }
@@ -57,6 +66,12 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         {
             var statistics = _districtStatisticsService.GetStatisticsForCoordinator(_coordinatorId);
             Statistics = new ObservableCollection<DistrictStatisticsDto>(statistics);
+        }
+
+        private void LoadMeetings()
+        {
+            var meetings = _districtMeetingService.GetAllMeetingsForCoordinator(_coordinatorId);
+            Meetings = new ObservableCollection<DistrictMeetingDto>(meetings);
         }
 
         private void CheckDistrictsMeetingNeeds()

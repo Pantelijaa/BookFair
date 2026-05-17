@@ -77,8 +77,6 @@
                     Height="40" 
                     Command="{Binding OkCommand}" 
                     Click="OkButton_Click" 
-                    Background="#007ACC" 
-                    Foreground="White" 
                     FontSize="12"/>
         </StackPanel>
     </Grid>
