@@ -157,13 +157,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private IDbCommand PrepareSearchCommand(string? name, string? street, int? streetNumber, long? cityId)
         {
-            string sql = BuildSearchSql(street);
+            string sql = BuildSearchSql(street, name, cityId);
             IDbCommand command = CreateCommand(sql);
             AddSearchParameters(command, name, street, streetNumber, cityId);
             return command;
         }
 
-        private static string BuildSearchSql(string? street)
+        private static string BuildSearchSql(string? street, string? name, long? cityId)
         {
             var sql = new StringBuilder(@"
         SELECT DISTINCT 
@@ -175,7 +175,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         LEFT JOIN country co ON c.country_id = co.id");
 
             AppendStreetJoin(sql, street);
-            AppendWhereClause(sql, street);
+            AppendWhereClause(sql, street, name, cityId);
             sql.Append(" ORDER BY d.name");
             return sql.ToString();
         }
@@ -188,9 +188,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             INNER JOIN street s ON ds.street_id = s.id");
         }
 
-        private static void AppendWhereClause(StringBuilder sql, string? street)
+        private static void AppendWhereClause(StringBuilder sql, string? street, string? name, long? cityId)
         {
             sql.Append(" WHERE 1=1");
+            if (!string.IsNullOrWhiteSpace(name))
+                sql.Append(" AND d.name ILIKE @name");
+            if (cityId.HasValue)
+                sql.Append(" AND d.city_id = @cityId");
             if (!string.IsNullOrWhiteSpace(street))
                 sql.Append(" AND s.name ILIKE @street AND s.start_number <= @streetNumber AND s.end_number >= @streetNumber");
         }
