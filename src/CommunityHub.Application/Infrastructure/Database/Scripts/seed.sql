@@ -81,9 +81,7 @@ INSERT INTO building_image(id, building_id, url) VALUES
 (-1, -1, 'Images/Buildings/building1.jpg'),
 (-2, -1, 'Images/Buildingso/building2.jpg'),
 (-3, -2, 'Images/Buildingso/building1.jpg'),
-(-4, -2, 'Images/Buildings/building2.jpg');
-(-1, -1, 'path/to/image1.jpg'), (-2, -1, 'path/to/image2.jpg'),
-(-3, -2, 'path/to/image3.jpg'), (-4, -2, 'path/to/image4.jpg')
+(-4, -2, 'Images/Buildings/building2.jpg')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO building_access_request(id, user_id, building_id, apartment_number, created_at, status) VALUES
@@ -149,9 +147,19 @@ INSERT INTO district_access_request(id, citizen_id, district_id, created_at, sta
 (-15, -15, -1, '2026-03-10', 'approved', NULL)
 ON CONFLICT DO NOTHING;
 
-INSERT INTO servicer_service (id, provider_id, name, description, payment_type, city_id) VALUES
-(-1, -8, 'Popravka bojlera', 'Dijagnostika...', 0, -2),
-(-2, -8, 'Montaža klime', 'Montaža...', 1, -2)
+INSERT INTO servicer_service (id, provider_id, name, description, payment_type, district_id) VALUES
+(-1, -8, 'Popravka bojlera', 'Dijagnostika...', 0, -3),
+(-2, -8, 'Montaža klime', 'Montaža...', 1, -3),
+(-3, -23, 'Vodoinstalaže', 'Popravka i zamena cevi...', 0, -1),
+(-4, -23, 'Elektroinstalacije', 'Reparacija el. instalacija...', 1, -1),
+(-5, -8, 'Čišćenje prozora', 'Profesionalno čišćenje...', 0, -3),
+(-6, -23, 'Maserstvo', 'Relaksaciono i terapijsko masiranje...', 1, -1),
+(-7, -8, 'Preuređenje kuće', 'Kompletna renovacija...', 1, -3),
+(-8, -23, 'Krovopokrivački radovi', 'Popravka i zamena krova...', 0, -1),
+(-9, -8, 'IT podrška', 'Računarski servisi i podrška...', 1, -3),
+(-10, -23, 'Obrada drveta', 'Preuređenje nameštaja...', 0, -1),
+(-11, -8, 'Frizerski usluge', 'Profesionalna nega kose...', 0, -3),
+(-12, -23, 'Vrtlarstvo', 'Uređenje bašte i zelenih površina...', 1, -1)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO servicer_service_price (id, service_id, amount, valid_from, valid_to) VALUES

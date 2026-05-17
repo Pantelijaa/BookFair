@@ -12,33 +12,43 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IServiceRepository _serviceRepository;
         private readonly IUserRepository _userRepository;
         private readonly ICityRepository _cityRepository;
+        private readonly IPriceRepository _priceRepository;
         private readonly IMapper _mapper;
 
         public ServiceService(
             IServiceRepository serviceRepository,
             IUserRepository userRepository,
             ICityRepository cityRepository,
+            IPriceRepository priceRepository,
             IMapper mapper)
         {
             _serviceRepository = serviceRepository;
             _userRepository = userRepository;
             _cityRepository = cityRepository;
+            _priceRepository = priceRepository;
             _mapper = mapper;
         }
 
         [Transactional]
         public void Register(RegisterServiceDto dto, long serviceProviderId)
-        {
+        {/*
             Service service = CreateService(dto, serviceProviderId);
-            _serviceRepository.Insert(service, serviceProviderId);
+            _serviceRepository.Insert(service, serviceProviderId);*/
         }
-
+        public List<ServiceDto> GetServicesByCoordinatorId(long coordinatorId)
+        {
+            var services = _serviceRepository.GetServicesByCoordinatorId(coordinatorId);
+            
+            services.ForEach(s => s.UpdatePrices(_priceRepository.GetByServiceId(s.Id)));
+            
+            return _mapper.Map<List<ServiceDto>>(services);
+        }
         public List<ServiceListItemDto> GetByProviderId(long serviceProviderId)
         {
             List<Service> services = _serviceRepository.GetByProviderId(serviceProviderId);
             return _mapper.Map<List<ServiceListItemDto>>(services);
         }
-
+        /*
         private Service CreateService(RegisterServiceDto dto, long serviceProviderId)
         {
             ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
@@ -49,7 +59,7 @@ namespace CommunityHub.Application.Core.UseCases
 
             return new Service(serviceProvider, dto.Name.Trim(), dto.Description.Trim(), paymentType, city, prices, images);
         }
-
+        */
         private ServiceProvider GetServiceProvider(long serviceProviderId)
         {
             User user = _userRepository.GetById(serviceProviderId) ?? throw new InvalidOperationException("Serviser nije pronađen.");

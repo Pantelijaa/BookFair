@@ -88,6 +88,17 @@
         {
             return DateRangeStart.ToDateTime(MeetingTime) <= DateTime.Now.AddHours(24);
         }
-    }
+        public string GetTimeOrRange()
+        {
+            if (ScheduledDate.HasValue)
+            {
+                return ScheduledDate.Value.ToString();
+            }
+            else
+            {
+                return $"{DateRangeStart} - {DateRangeEnd}";
+            }
+        }
 
+    }
 }

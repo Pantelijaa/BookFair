@@ -1,9 +1,12 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Windows.Input;
-using CommunityHub.Application.API.Dtos;
+﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.UseCases;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views.Coordinator.Pages;
+using System;
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Coordinator
 {
@@ -21,6 +24,20 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             set => SetProperty(ref _statistics, value);
         }
 
+        private ObservableCollection<DistrictMeetingDto> _meetings;
+        public ObservableCollection<DistrictMeetingDto> Meetings
+        {
+            get => _meetings;
+            set => SetProperty(ref _meetings, value);
+        }
+
+        private string _meetingReminder;
+        public string MeetingReminder
+        {
+            get => _meetingReminder;
+            set => SetProperty(ref _meetingReminder, value);
+        }
+
         public ICommand ScheduleCommand { get; }
 
         public StatisticViewModel(
@@ -35,9 +52,14 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             _coordinatorId = coordinatorId;
 
             _statistics = new ObservableCollection<DistrictStatisticsDto>();
+            _meetings = new ObservableCollection<DistrictMeetingDto>();
+            _meetingReminder = string.Empty;
             ScheduleCommand = new RelayCommand((object? parameter) => Schedule());
 
             LoadStatistics();
+            LoadMeetings();
+            CheckDistrictsMeetingNeeds();
+            CheckAndOpenVotingDialogs();
         }
 
         private void LoadStatistics()
@@ -46,9 +68,64 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             Statistics = new ObservableCollection<DistrictStatisticsDto>(statistics);
         }
 
+        private void LoadMeetings()
+        {
+            var meetings = _districtMeetingService.GetAllMeetingsForCoordinator(_coordinatorId);
+            Meetings = new ObservableCollection<DistrictMeetingDto>(meetings);
+        }
+
+        private void CheckDistrictsMeetingNeeds()
+        {
+            var districtsNeedingMeeting = _districtStatisticsService.GetDistrictIdsNeedingMeeting(_coordinatorId);
+            
+            if (districtsNeedingMeeting?.Count > 0)
+            {
+                var reminderLines = new System.Collections.Generic.List<string>();
+                foreach (var district in districtsNeedingMeeting)
+                {
+                    reminderLines.Add($"{district.DistrictName}: {district.Subject}");
+                }
+                MeetingReminder = string.Join(Environment.NewLine, reminderLines);
+            }
+            else
+            {
+                MeetingReminder = "No meetings needed at this time.";
+            }
+        }
+
+        private void CheckAndOpenVotingDialogs()
+        {
+            var noVotes = _districtMeetingService.GetNoVotes(_coordinatorId);
+            var winnerVotes = _districtMeetingService.GetWinnerVotes(_coordinatorId);
+            var tiedVotes = _districtMeetingService.GetTiedVotes(_coordinatorId);
+
+            // Open VotingDialog for each no-vote meeting
+            foreach (var vote in noVotes)
+            {
+                var votingDialog = new VotingDialog(vote, _coordinatorId, false);
+                votingDialog.ShowDialog();
+            }
+
+            // Open VotingDialog for each winner-vote meeting
+            foreach (var vote in winnerVotes)
+            {
+                var votingDialog = new VotingDialog(vote, _coordinatorId, true);
+                votingDialog.ShowDialog();
+            }
+
+            // Open VotingResolutionDialog for tied votes
+            foreach(var vote in tiedVotes)
+            {
+                var viewModel = new VotingTiebreakerDialogViewModel(_districtMeetingService, vote);
+                var dialog = new VotingTiebreakerDialog(viewModel);
+                dialog.ShowDialog();
+            }
+        }
+
         private void Schedule()
         {
-            var scheduleDialog = new Views.Coordinator.Pages.ScheduleDialog(_coordinatorId); scheduleDialog.Show();
+            var scheduleDialog = new Views.Coordinator.Pages.ScheduleDialog(_coordinatorId);
+            scheduleDialog.Show();
         }
     }
 }

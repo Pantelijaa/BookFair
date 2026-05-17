@@ -12,15 +12,18 @@ namespace CommunityHub.Application.Core.UseCases
     {
         private readonly IDistrictMeetingRepository _meetingRepo;
         private readonly IDistrictMeetingVoteRepository _voteRepo;
+        private readonly IMeetingVotingResultRepository _votingResultRepo;
         private readonly IMapper _mapper;
 
         public DistrictMeetingService(
             IDistrictMeetingRepository meetingRepo,
             IDistrictMeetingVoteRepository voteRepo,
+            IMeetingVotingResultRepository votingResultRepo,
             IMapper mapper)
         {
             _meetingRepo = meetingRepo;
             _voteRepo = voteRepo;
+            _votingResultRepo = votingResultRepo;
             _mapper = mapper;
         }
 
@@ -35,20 +38,20 @@ namespace CommunityHub.Application.Core.UseCases
         }
         public List<MeetingVotingResultDto> GetNoVotes(long coordinatorId)
         {
-            return _mapper.Map<List<MeetingVotingResultDto>>(_voteRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count == 0).ToList());
+            return _mapper.Map<List<MeetingVotingResultDto>>(_votingResultRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count == 0).ToList());
         }
         public List<MeetingVotingResultDto> GetWinnerVotes(long coordinatorId)
         {
-            return _mapper.Map<List<MeetingVotingResultDto>>(_voteRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count == 1).ToList());
+            return _mapper.Map<List<MeetingVotingResultDto>>(_votingResultRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count == 1).ToList());
         }
 
         public List<MeetingVotingResultDto> GetTiedVotes(long coordinatorId)
         {
-            return _mapper.Map<List<MeetingVotingResultDto>>(_voteRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count > 1).ToList());
+            return _mapper.Map<List<MeetingVotingResultDto>>(_votingResultRepo.GetVoteCountsCoordinatorMeetings(coordinatorId).Where(m => m.IsWithin24Hours() && m.GetMostVotedDate().Count > 1).ToList());
         }
         public void FinalizeMeetingDate(DistrictMeetingDto dto)
         {
-            var meetingVotingResult = _voteRepo.GetVotingResultByMeetingId(dto.Id);
+            var meetingVotingResult = _votingResultRepo.GetVotingResultByMeetingId(dto.Id);
             meetingVotingResult.SetWinningDate(dto.ScheduledDate);
             var meeting = GetExistingMeeting(dto.Id);
             meeting.ScheduleMeeting(meetingVotingResult.WinningDate);
