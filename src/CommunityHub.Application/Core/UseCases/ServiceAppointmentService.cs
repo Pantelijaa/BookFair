@@ -47,7 +47,7 @@ namespace CommunityHub.Application.Core.UseCases
                 var appointment = new ServiceAppointment(dto.Id, dto.ServiceId, dto.CoordinatorId, date, dto.DurationHours,0);
                 _serviceAppointmentRepository.Insert(appointment);
             }
-            return (isProviderAvailable, isPriceChanged); // Return a tuple indicating availability and price change status
+            return (isProviderAvailable, isPriceChanged);
         }
 
         public List<ServiceAppointmentDto> GetAppointmentsForCoordinator(long coordinatorId)
@@ -59,20 +59,24 @@ namespace CommunityHub.Application.Core.UseCases
         private bool CheckIfProviderAvailable(long providerId, DateOnly date)
         {
             var existingAppointments = _serviceAppointmentRepository.GetByProviderAndDate(providerId, date);
-            if(existingAppointments.FirstOrDefault() != null && existingAppointments.FirstOrDefault().Service.PaymentType == PaymentType.PerService)
-            {
+            
+            // For per-service appointments, provider can only have one per day
+            if (HasPerServiceAppointmentOnDate(existingAppointments))
                 return false;
-            }
-            return CheckNumberOfHoursForDate(existingAppointments) < 12; // Assuming a maximum of 12 hours per day
+            
+            // Check if total hours don't exceed the daily limit
+            const int MaxHoursPerDay = 12;
+            return GetTotalHoursForDate(existingAppointments) < MaxHoursPerDay;
         }
-        private int CheckNumberOfHoursForDate(List<ServiceAppointment> appointments)
+
+        private bool HasPerServiceAppointmentOnDate(List<ServiceAppointment> appointments)
         {
-            int totalHours = 0;
-            foreach (var appointment in appointments)
-            {
-                totalHours += appointment.DurationHours ?? 0;
-            }
-            return totalHours;
+            return appointments.Any(a => a.Service.PaymentType == PaymentType.PerService);
+        }
+
+        private int GetTotalHoursForDate(List<ServiceAppointment> appointments)
+        {
+            return appointments.Sum(a => a.DurationHours ?? 0);
         }
 
         private bool HasPriceChanged(long serviceId, DateOnly date)

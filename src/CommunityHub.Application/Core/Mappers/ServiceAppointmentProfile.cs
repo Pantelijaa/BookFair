@@ -17,6 +17,7 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.CoordinatorId, opt => opt.MapFrom(src => src.Coordinator.Id))
                 .ForMember(dest => dest.AppointmentDateTime, opt => opt.MapFrom(src => src.ScheduledDate))
                 .ForMember(dest => dest.DurationHours, opt => opt.MapFrom(src => src.DurationHours))
+                .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Price))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.IsAllDay ? "Ceo dan" : "Po času"));
         }
     }
