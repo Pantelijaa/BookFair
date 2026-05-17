@@ -72,9 +72,9 @@ namespace CommunityHub.Application.Core.UseCases
             }
 
             ServiceProvider serviceProvider = GetServiceProvider(serviceProviderId);
-            City? authorCity = GetPrimaryServiceCity(serviceProviderId);
-            ForumComment comment = new ForumComment(forum, serviceProvider, authorCity, content.Trim());
-            _commentRepository.Insert(comment);
+            //City? authorCity = GetPrimaryServiceCity(serviceProviderId);
+            //ForumComment comment = new ForumComment(forum, serviceProvider, authorCity, content.Trim());
+            //_commentRepository.Insert(comment);
         }
 
         [Transactional]
@@ -212,11 +212,11 @@ namespace CommunityHub.Application.Core.UseCases
             return new ServiceProvider(user.Id, user.Username, user.Password, user.Name, user.Surname, user.BirthDay);
         }
 
-        private City? GetPrimaryServiceCity(long serviceProviderId)
-        {
+       /* private City? GetPrimaryServiceCity(long serviceProviderId)
+        {/*
             Service? service = _serviceRepository.GetByProviderId(serviceProviderId).FirstOrDefault();
             return service?.City;
-        }
+        }*/
 
         private ForumComment CreateReactionComment(long commentId, ServiceProvider serviceProvider)
         {

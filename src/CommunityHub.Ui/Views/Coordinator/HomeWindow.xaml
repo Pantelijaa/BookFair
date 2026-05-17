@@ -19,6 +19,7 @@
                     <ColumnDefinition Width="3*"/>
                     <ColumnDefinition Width="3*"/>
                     <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="3*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -55,13 +56,21 @@
                         VerticalAlignment="Stretch"
                         Click="StatisticButton_Click"/>
                 <Button Content="Odjavi se"
-                        Grid.Column="4"
+                        Grid.Column="5"
                         Padding="15,8"
                         Margin="0,0,0,0"
                         FontSize="14"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         Click="LogoutButton_Click"/>
+                <Button Content="Usluge"
+                        Grid.Column="4"
+                        Padding="15,8"
+                        Margin="0,0,0,0"
+                        FontSize="14"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Click="ServicesButton_Click"/>
             </Grid>
         </Border>
 

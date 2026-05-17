@@ -83,6 +83,7 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
             services.AddTransient<Views.Coordinator.Pages.VotingTiebreakerDialog>();
             services.AddTransient<Views.Coordinator.Pages.VotingDialog>();
+            services.AddTransient<Views.Coordinator.Pages.ServicePage>();
 
 
             services.AddTransient<ViewModels.Coordinator.AddDistrictViewModel>();
