@@ -41,7 +41,14 @@ namespace CommunityHub.Application.Core.UseCases
             } 
             else if (sharedRoom.IsMultipleDaysRent())
             {
-                
+                var nextRanges = _sharedRoomBookingRepository.FindNextAvailableDates(sharedRoomId, startDate, endDate);
+                result = nextRanges
+                    .Select(r => new DateRangeDto
+                    {
+                        StartDate = r.StartDate.ToString("yyyy-MM-dd"),
+                        EndDate = r.EndDate.ToString("yyyy-MM-dd")
+                    })
+                    .ToList();
             }
             return result;
         }

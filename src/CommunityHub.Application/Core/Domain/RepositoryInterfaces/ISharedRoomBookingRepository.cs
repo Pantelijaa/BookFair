@@ -8,6 +8,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
     {
         long Insert(SharedRoomBooking booking);
         bool IsRoomAvailableInWholeRange(long id, DateOnly startDate, DateOnly endDate);
+        List<(DateOnly StartDate, DateOnly EndDate)> FindNextAvailableDates(long roomId, DateOnly originalStart, DateOnly originalEnd);
         List<string> GetFreeDaysInRange(long id, DateOnly startDate, DateOnly endDate);
     }
 }

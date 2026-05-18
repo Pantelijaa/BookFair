@@ -137,6 +137,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
 
             OpenAddSharedRoomPageCommand = new RelayCommand(_ => NavigateToAddSharedRoom());
+            FilterAllCommand = new RelayCommand(_ => ApplyFilter("All"));
+            FilterPendingCommand = new RelayCommand(_ => ApplyFilter("Pending"));
+            FilterResolvedCommand = new RelayCommand(_ => ApplyFilter("Resolved"));
         }
 
         private void LoadBuildingDetails(long buildingId)
@@ -226,7 +229,16 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public void AssignSlot(BookingRequestItemViewModel request)
         {
+            DateOnly startDate = DateOnly.Parse(request.StartDate);
+            DateOnly endDate = DateOnly.Parse(request.EndDate);
+            if (request.RoomType == "SingleDay")
+            {
+                
+            }
+            else
+            {
 
+            }
         }
 
         public void RejectRequest(BookingRequestItemViewModel request)
@@ -245,64 +257,64 @@ namespace CommunityHub.Ui.ViewModels.Manager
             return availableDates;
         }
 
-        private string GenerateEndDate(string staartDate, string endDate)
+        private string GenerateEndDate(string startDate, string endDate)
         {
-            if (staartDate == endDate) return "";
+            if (startDate == endDate) return "";
             return $" - {endDate}";
-        }
-
-        public class BookingRequestItemViewModel : ViewModelBase
-        {
-            private readonly SharedRoomBookingRequestDTO _dto;
-            private readonly InspectBuildingsViewModel _parent;
-
-            public BookingRequestItemViewModel(SharedRoomBookingRequestDTO dto, InspectBuildingsViewModel parent)
-            {
-                _dto = dto ?? throw new ArgumentNullException(nameof(dto));
-                _parent = parent ?? throw new ArgumentNullException(nameof(parent));
-
-                AssignSlotCommand = new RelayCommand(_ => _parent.AssignSlot(this));
-                RejectCommand = new RelayCommand(_ => _parent.RejectRequest(this));
-            }
-
-            public long Id => _dto.Id;
-            public string Name => _dto.Name;
-            public string Status
-            {
-                get => _dto.Status;
-                set
-                {
-                    if (_dto.Status != value)
-                    {
-                        _dto.Status = value;
-                        OnPropertyChanged();
-                    }
-                }
-            }
-            public long RoomId => _dto.RoomId;
-            public string RoomType => _dto.RoomType;
-            public string RequesterName => _dto.RequesterName;
-            public string RequesterSurname => _dto.RequesterSurname;
-            public string StartDate => _dto.StartDate;
-            public string EndDate => _dto.EndDate;
-            public List<string> AvailableBookingDates => _parent.LoadAvailableBookingDatesForRequest(this);
-
-            public ICommand RejectCommand { get; }
-            public ICommand AssignSlotCommand { get; }
-        }
-
-        public class FloorDisplayItem
-        {
-            public int FloorNumber { get; set; }
-            public ObservableCollection<ApartmentDisplayItem> Apartments { get; set; }
-        }
-
-        public class ApartmentDisplayItem
-        {
-            public int Number { get; set; }
-            public bool IsOccupied { get; set; }
         }
     }
 
+    public class BookingRequestItemViewModel : ViewModelBase
+    {
+        private readonly SharedRoomBookingRequestDTO _dto;
+        private readonly InspectBuildingsViewModel _parent;
+
+        public BookingRequestItemViewModel(SharedRoomBookingRequestDTO dto, InspectBuildingsViewModel parent)
+        {
+            _dto = dto ?? throw new ArgumentNullException(nameof(dto));
+            _parent = parent ?? throw new ArgumentNullException(nameof(parent));
+
+            AssignSlotCommand = new RelayCommand(param => _parent.AssignSlot(this));
+            RejectCommand = new RelayCommand(_ => _parent.RejectRequest(this));
+        }
+
+        public long Id => _dto.Id;
+        public string Name => _dto.Name;
+        public string Status
+        {
+            get => _dto.Status;
+            set
+            {
+                if (_dto.Status != value)
+                {
+                    _dto.Status = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public long RoomId => _dto.RoomId;
+        public string RoomType => _dto.RoomType;
+        public string RequesterName => _dto.RequesterName;
+        public string RequesterSurname => _dto.RequesterSurname;
+        public string StartDate => _dto.StartDate;
+        public string EndDate => _dto.EndDate;
+        public List<string> AvailableBookingDates => _parent.LoadAvailableBookingDatesForRequest(this);
+        public string SelectedBookingDate { get; set; }
+
+        public ICommand RejectCommand { get; }
+        public ICommand AssignSlotCommand { get; }
+    }
+
+    public class FloorDisplayItem
+    {
+        public int FloorNumber { get; set; }
+        public ObservableCollection<ApartmentDisplayItem> Apartments { get; set; }
+    }
+
+    public class ApartmentDisplayItem
+    {
+        public int Number { get; set; }
+        public bool IsOccupied { get; set; }
+    }
 
 }

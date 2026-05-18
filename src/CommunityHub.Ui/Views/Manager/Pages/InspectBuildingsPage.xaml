@@ -331,7 +331,7 @@
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate>
                                                                         <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="15" Padding="15,5" Margin="0,0,10,0">
-                                                                            <Button Content="{Binding}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5"/>
+                                                                            <Button Content="{Binding}" Command="{Binding AssignSlotCommand}" CommandParameter="{Binding}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5"/>
                                                                         </Border>
                                                                     </DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
