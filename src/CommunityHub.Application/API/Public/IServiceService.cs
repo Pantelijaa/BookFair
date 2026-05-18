@@ -6,5 +6,6 @@ namespace CommunityHub.Application.API.Public
     {
         void Register(RegisterServiceDto dto, long serviceProviderId);
         List<ServiceListItemDto> GetByProviderId(long serviceProviderId);
+        List<ServiceDto> GetServicesByCoordinatorId(long coordinatorId);
     }
 }

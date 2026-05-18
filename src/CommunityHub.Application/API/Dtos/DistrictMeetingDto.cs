@@ -11,6 +11,7 @@
         public DateOnly DateRangeStart { get; set; }
         public DateOnly DateRangeEnd { get; set; }
         public DateOnly? ScheduledDate { get; set; }
+        public string DisplayDate { get; set; }
     }
 
     public class CastVoteDto
