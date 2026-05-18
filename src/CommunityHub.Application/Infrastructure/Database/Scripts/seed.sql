@@ -205,6 +205,13 @@ INSERT INTO district_meeting (id, district_id, subject, hold_time, date_range_st
 (-1, -1, 'WelcomingNewCitizens', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled')
 ON CONFLICT DO NOTHING;
 
+INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, status) VALUES
+(-1, -1, -3, '[2026-06-06, 2026-06-06]', 'Pending'),
+(-2, -1, -4, '[2026-06-07, 2026-06-07]', 'Pending'),
+(-3, -2, -3, '[2026-06-05, 2026-06-07]', 'Pending'),
+(-4, -2, -4, '[2026-06-08, 2026-06-09]', 'Pending'),
+(-5, -3, -3, '[2026-06-10, 2026-06-10]', 'Pending');
+
 INSERT INTO advertisement(id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-2, -3, -1, 'Tražim sobu za iznajmljivanje', '2026-06-05', '2026-06-15', 'Lending', 'Requesting', 'Archived'),

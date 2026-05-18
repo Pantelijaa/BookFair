@@ -49,6 +49,19 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             );
         }
 
+        public SharedRoom? GetById(long id)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT sr.id, sr.name, sr.description, sr.floor_id, sr.building_id, sr.rent_type,
+                    f.id AS floor_id, f.number AS floor_number
+                FROM shared_room AS sr
+                LEFT JOIN floor AS f ON sr.floor_id = f.id
+                WHERE sr.id = @id
+                ORDER BY f.number;");
+            AddParameter(command, "@id", id);
+            return ReadSingle(command, MapReaderToSharedRoom);
+        }
+
         private SharedRoom MapReaderToSharedRoom(IDataReader reader)
         {
             return new SharedRoom(
