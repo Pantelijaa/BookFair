@@ -61,11 +61,17 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { _sharedRooms = value; OnPropertyChanged(nameof(SharedRooms)); }
         }
 
+        public SharedRoomRequestsViewModel RequestsViewModel { get; } = new SharedRoomRequestsViewModel();
+
         public ObservableCollection<SharedRoomBookingRequestDTO> _sharedRoomBookingRequests;
         public ObservableCollection<SharedRoomBookingRequestDTO> SharedRoomBookingRequests
         {
             get => _sharedRoomBookingRequests;
-            set { SetProperty(ref _sharedRoomBookingRequests, value); }
+            set
+            {
+                SetProperty(ref _sharedRoomBookingRequests, value);
+                RequestsViewModel.SetRequests(value);
+            }
         }
 
         private int _totalApartmentsCount;
