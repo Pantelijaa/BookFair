@@ -111,7 +111,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToAdvertisement);
         }
 
-        /* BITNO: QUERY NE RADI KAKO TREBA */
         public MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
