@@ -120,12 +120,15 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
                 var dialog = new VotingTiebreakerDialog(viewModel);
                 dialog.ShowDialog();
             }
+            LoadMeetings();
         }
 
         private void Schedule()
         {
             var scheduleDialog = new Views.Coordinator.Pages.ScheduleDialog(_coordinatorId);
-            scheduleDialog.Show();
+            scheduleDialog.ShowDialog();
+            LoadMeetings();
         }
+
     }
 }

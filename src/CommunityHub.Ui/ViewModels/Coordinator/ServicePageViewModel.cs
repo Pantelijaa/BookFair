@@ -16,8 +16,19 @@ namespace CommunityHub.Application.ViewModels
         private readonly IServiceAppointmentService _serviceAppointmentService;
         private readonly long _userId;
         
-        public ObservableCollection<ServiceDto> Services { get; set; }
-        public ObservableCollection<ServiceAppointmentDto> ScheduledAppointments { get; set; }
+        private ObservableCollection<ServiceDto> _services;
+        public ObservableCollection<ServiceDto> Services
+        {
+            get => _services;
+            set => SetProperty(ref _services, value);
+        }
+
+        private ObservableCollection<ServiceAppointmentDto> _scheduledAppointments;
+        public ObservableCollection<ServiceAppointmentDto> ScheduledAppointments
+        {
+            get => _scheduledAppointments;
+            set => SetProperty(ref _scheduledAppointments, value);
+        }
         
         public ICommand ScheduleProviderCommand { get; set; }
         public ICommand RateProviderCommand { get; set; }
@@ -27,8 +38,8 @@ namespace CommunityHub.Application.ViewModels
             _serviceService = serviceService;
             _serviceAppointmentService = serviceAppointmentService;
             _userId = userId;
-            Services = new ObservableCollection<ServiceDto>();
-            ScheduledAppointments = new ObservableCollection<ServiceAppointmentDto>();
+            _services = new ObservableCollection<ServiceDto>();
+            _scheduledAppointments = new ObservableCollection<ServiceAppointmentDto>();
             
             ScheduleProviderCommand = new RelayCommand(ScheduleProvider);
             RateProviderCommand = new RelayCommand(RateProvider);
@@ -75,6 +86,7 @@ namespace CommunityHub.Application.ViewModels
                 return; // User cancelled the dialog
 
             ScheduleService(service, durationHours);
+            LoadScheduledAppointments();
         }
 
         private bool TryGetDurationForService(ServiceDto service, out int? durationHours)
