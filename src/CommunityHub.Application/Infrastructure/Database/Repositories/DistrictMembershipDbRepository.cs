@@ -23,7 +23,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@citizenId", membership.Citizen.Id);
             AddParameter(command, "@districtId", membership.District.Id);
-            AddParameter(command, "@joinDate", membership.JoiningDate);
+            // Npgsql 10: DATE column expects DateOnly
+            AddParameter(command, "@joinDate", DateOnly.FromDateTime(membership.JoiningDate));
 
             return Convert.ToInt64(command.ExecuteScalar());
         }
@@ -50,7 +51,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE dm.citizen_id = @citizenId");
 
             AddParameter(command, "@citizenId", citizenId);
-            return ReadSingle(command, MapReaderToEntity);
+            return ReadSingle(command, MapReaderToDistrictMembership);
         }
 
         public List<DistrictMembership> GetByCoordinatorId(long coordinatorId)
@@ -72,7 +73,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 WHERE d.coordinator_id = @coordinatorId");
 
             AddParameter(command, "@coordinatorId", coordinatorId);
-            return ReadList(command, MapReaderToEntity);
+            return ReadList(command, MapReaderToDistrictMembership);
         }
 
         /// <summary>
@@ -85,12 +86,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
-        private DistrictMembership MapReaderToEntity(IDataReader reader)
+        private DistrictMembership MapReaderToDistrictMembership(IDataReader reader)
         {
             long membershipId = reader.GetInt64(0);
             long citizenId = reader.GetInt64(1);
             long districtId = reader.GetInt64(2);
-            DateTime joinDate = reader.GetDateTime(3);
+            // Npgsql 10: DATE column returns DateOnly
+            var joinDateRaw = reader.GetValue(3);
+            DateTime joinDate = joinDateRaw is DateOnly jd ? jd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(joinDateRaw);
 
             var citizenUser = ExtractUser(reader, 5);
             var address = ExtractAddress(reader, 12);
@@ -112,7 +115,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 reader.GetString(startIndex + 2),
                 reader.GetString(startIndex + 3),
                 reader.GetString(startIndex + 4),
-                reader.GetDateTime(startIndex + 5),
+                (reader.GetValue(startIndex + 5) is DateOnly bd ? bd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(startIndex + 5))),
                 role
             );
         }
@@ -127,11 +130,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private City ExtractCity(IDataReader reader, int startIndex)
         {
-            long countryId = reader.GetInt64(startIndex + 2); 
-            string countryName = reader.GetString(startIndex + 3); 
-            string countryLabel = reader.GetString(startIndex + 4); 
+            long countryId = reader.GetInt64(startIndex + 2);
+            string countryName = reader.GetString(startIndex + 3);
+            string countryLabel = reader.GetString(startIndex + 4);
             var country = new Country(countryId, countryName, countryLabel);
-            
+
             long cityId = reader.GetInt64(startIndex);
             string cityName = reader.GetString(startIndex + 1);
             return new City(cityId, cityName, country);

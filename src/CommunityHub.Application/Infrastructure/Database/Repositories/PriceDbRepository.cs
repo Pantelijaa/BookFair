@@ -23,5 +23,26 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             command.ExecuteNonQuery();
         }    
+
+        public List<Price> GetByServiceId(long serviceId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT id, amount, valid_from, valid_to
+                FROM servicer_service_price
+                WHERE service_id = @serviceId
+                ORDER BY valid_from DESC");
+
+            AddParameter(command, "@serviceId", serviceId);
+            
+            return ReadList<Price>(command, MapReaderToEntity);
+        }
+
+        private Price MapReaderToEntity(IDataReader reader)
+        {
+            return new Price(
+                reader.GetDecimal(1),
+                DateOnly.FromDateTime(reader.GetDateTime(2)),
+                DateOnly.FromDateTime(reader.GetDateTime(3)));
+        }
     }
 }
