@@ -288,7 +288,7 @@
             </TabItem>
 
             <TabItem Header="{loc:Translate InspectBuildingsPageRequests}">
-                <StackPanel DataContext="{Binding RequestsViewModel}" Margin="10,15,10,10">
+                <StackPanel Margin="10,15,10,10">
 
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                         <Button Content="{Binding TotalCount, StringFormat='Svi ({0})'}" Command="{Binding FilterAllCommand}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
@@ -296,7 +296,7 @@
                         <Button Content="{Binding ResolvedCount, StringFormat='Rešeni ({0})'}" Command="{Binding FilterResolvedCommand}" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
                     </StackPanel>
 
-                    <ItemsControl ItemsSource="{Binding FilteredRequests}">
+                        <ItemsControl ItemsSource="{Binding FilteredRequests}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="0,0,0,15" Padding="10">
@@ -306,18 +306,18 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding RequesterName, StringFormat='{}{0}'}" FontWeight="Medium" FontSize="14">
-                                                    <Run Text="{Binding RequesterSurname, StringFormat=' {0}'}" FontWeight="Medium" FontSize="14"/>
+                                                <TextBlock Grid.Column="0" Text="{Binding RequesterName, Mode=OneWay, StringFormat='{}{0}'}" FontWeight="Medium" FontSize="14">
+                                                    <Run Text="{Binding RequesterSurname, Mode=OneWay, StringFormat=' {0}'}" FontWeight="Medium" FontSize="14"/>
                                                 </TextBlock>
                                                 <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" Padding="5,2" Background="White">
-                                                <TextBlock Text="{Binding Status}" FontSize="12" />
+                                                    <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="12" />
                                             </Border>
                                         </Grid>
 
-                                            <TextBlock Text="{Binding RoomType, StringFormat='{}{0} · Višednevno'}" FontSize="12" Margin="0,5,0,2"/>
+                                            <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0} · Višednevno'}" FontSize="12" Margin="0,5,0,2"/>
 
-                                            <TextBlock x:Name="RequestedRange" Text="{Binding StartDate, StringFormat='Traženi opseg: {0}-'}" FontSize="12">
-                                            <Run Text="{Binding EndDate, StringFormat='{}{0}'}"/>
+                                            <TextBlock x:Name="RequestedRange" Text="{Binding StartDate, Mode=OneWay, StringFormat='Traženi opseg: {0}-'}" FontSize="12">
+                                            <Run Text="{Binding EndDate, Mode=OneWay, StringFormat='{}{0}'}"/>
                                         </TextBlock>
 
                                         <TextBlock x:Name="ReasonInfo" Text="Nema slobodnih dana u zadatom terminu" FontSize="12" Visibility="Collapsed" Margin="0,2,0,0"/>
@@ -341,8 +341,8 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="2*" />
                                                 </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0" Content="Odbij" Command="{Binding DataContext.RejectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
-                                                <Button Grid.Column="1" Content="Odobri" Command="{Binding DataContext.AssignSlotCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
+                                                <Button Grid.Column="0" Content="Odbij" Command="{Binding RejectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
+                                                <Button Grid.Column="1" Content="Odobri" Command="{Binding AssignSlotCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
                                             </Grid>
                                         </StackPanel>
 

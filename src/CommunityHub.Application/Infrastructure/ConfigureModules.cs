@@ -45,6 +45,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IAdvertisementRepository, AdvertisementDbRepository>();
             services.AddTransient<ITimeSlotRepository, TimeSlotDbRepository>();
             services.AddTransient<ISharedRoomBookingRequestRepository, SharedRoomBookingRequestDbRepository>();
+            services.AddTransient<ISharedRoomBookingRepository, SharedRoomBookingDbRepository>();
 
             return services;
         }

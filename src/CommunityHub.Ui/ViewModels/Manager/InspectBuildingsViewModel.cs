@@ -1,5 +1,6 @@
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Domain;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Views.Manager.Pages;
@@ -61,18 +62,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { _sharedRooms = value; OnPropertyChanged(nameof(SharedRooms)); }
         }
 
-        public SharedRoomRequestsViewModel RequestsViewModel { get; } = new SharedRoomRequestsViewModel();
-
-        public ObservableCollection<SharedRoomBookingRequestDTO> _sharedRoomBookingRequests;
-        public ObservableCollection<SharedRoomBookingRequestDTO> SharedRoomBookingRequests
-        {
-            get => _sharedRoomBookingRequests;
-            set
-            {
-                SetProperty(ref _sharedRoomBookingRequests, value);
-                RequestsViewModel.SetRequests(value);
-            }
-        }
+        public ObservableCollection<BookingRequestItemViewModel> SharedRoomBookingRequests = new ObservableCollection<BookingRequestItemViewModel>();
 
         private int _totalApartmentsCount;
         public int TotalApartmentsCount
@@ -91,6 +81,39 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public string SelectedBuildingAddress => SelectedBuilding != null 
             ? $"{SelectedBuilding.Street} {SelectedBuilding.StreetNumber}, {SelectedBuilding.NeighborhoodName} · {SelectedBuilding.CityName}, {SelectedBuilding.CountryName}"
             : string.Empty;
+
+        private ObservableCollection<BookingRequestItemViewModel> _filteredRequests;
+
+        public ObservableCollection<BookingRequestItemViewModel> FilteredRequests
+        {
+            get => _filteredRequests;
+            set { SetProperty(ref _filteredRequests, value); }
+        }
+
+        private int _totalCount;
+        public int TotalCount
+        {
+            get => _totalCount;
+            set { SetProperty(ref _totalCount, value); }
+        }
+
+        private int _pendingCount;
+        public int PendingCount
+        {
+            get => _pendingCount;
+            set { SetProperty(ref _pendingCount, value); }
+        }
+
+        private int _resolvedCount;
+        public int ResolvedCount
+        {
+            get => _resolvedCount;
+            set { SetProperty(ref _resolvedCount, value); }
+        }
+
+        public ICommand FilterAllCommand { get; }
+        public ICommand FilterPendingCommand { get; }
+        public ICommand FilterResolvedCommand { get; }
 
         public ICommand OpenAddSharedRoomPageCommand { get; }
 
@@ -127,8 +150,14 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             var floors = _buildingService.GetAllFloorsInBuilding(buildingId);
 
-            var sharedRooomBookingRequests = _sharedRoomBookingRequestService.GetAllInBuilding(buildingId);
-            SharedRoomBookingRequests = new ObservableCollection<SharedRoomBookingRequestDTO>(sharedRooomBookingRequests);
+            var sharedRooomBookingRequestsDtos = _sharedRoomBookingRequestService.GetAllInBuilding(buildingId);
+            SharedRoomBookingRequests.Clear();
+            foreach (var dto in sharedRooomBookingRequestsDtos)
+            {
+                SharedRoomBookingRequests.Add(new BookingRequestItemViewModel(dto, this));
+            }
+
+            LoadRequestsData(SharedRoomBookingRequests);
 
             PopulateFloorsDisplay(floors, residents);
         }
@@ -165,6 +194,71 @@ namespace CommunityHub.Ui.ViewModels.Manager
                     _selectedBuilding.Id
                 );
         }
+
+
+        public void LoadRequestsData(ObservableCollection<BookingRequestItemViewModel> requests)
+        {
+            TotalCount = SharedRoomBookingRequests.Count;
+            PendingCount = SharedRoomBookingRequests.Count(r => r.Status == "Pending" || r.Status == "DateChanged");
+            ResolvedCount = SharedRoomBookingRequests.Count(r => r.Status == "Approved" || r.Status == "Rejected");
+
+            ApplyFilter("All");
+        }
+
+        public void AssignSlot(BookingRequestItemViewModel request)
+        {
+            
+        }
+
+        public void RejectRequest(BookingRequestItemViewModel request)
+        {
+
+        }
+
+        private void ApplyFilter(string filter)
+        {
+            if (SharedRoomBookingRequests == null) return;
+
+            if (filter == "All")
+            {
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests);
+            }
+            else if (filter == "Pending")
+            {
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "Pending" || r.Status == "DateChanged"));
+            }
+            else if (filter == "Resolved")
+            {
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "Approved" || r.Status == "Rejected"));
+            }
+        }
+    }
+
+    public class BookingRequestItemViewModel : ViewModelBase
+    {
+        private readonly SharedRoomBookingRequestDTO _dto;
+        private readonly InspectBuildingsViewModel _parent;
+
+        public BookingRequestItemViewModel(SharedRoomBookingRequestDTO dto, InspectBuildingsViewModel parent)
+        {
+            _dto = dto ?? throw new ArgumentNullException(nameof(dto));
+            _parent = parent ?? throw new ArgumentNullException(nameof(parent));
+
+            AssignSlotCommand = new RelayCommand(_ => _parent.AssignSlot(this));
+            RejectCommand = new RelayCommand(_ => _parent.RejectRequest(this));
+        }
+
+        public long Id => _dto.Id;
+        public string Name => _dto.Name;
+        public string Status => _dto.Status;
+        public string RoomType => _dto.RoomType;
+        public string RequesterName => _dto.RequesterName;
+        public string RequesterSurname => _dto.RequesterSurname;
+        public string StartDate => _dto.StartDate;
+        public string EndDate => _dto.EndDate;
+
+        public ICommand RejectCommand { get; }
+        public ICommand AssignSlotCommand { get; }
     }
 
     public class FloorDisplayItem

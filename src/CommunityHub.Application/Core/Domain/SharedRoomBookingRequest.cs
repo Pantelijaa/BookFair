@@ -46,6 +46,11 @@ namespace CommunityHub.Application.Core.Domain
             Status = SharedRoomBookingRequestStatus.Approved;
         }
 
+        public void Reject()
+        {
+            Status = SharedRoomBookingRequestStatus.Rejected;
+        }
+
         private void CheckDateValidity(DateOnly startDate, DateOnly endDate)
         {
             if (startDate < DateOnly.FromDateTime(DateTime.Today))
