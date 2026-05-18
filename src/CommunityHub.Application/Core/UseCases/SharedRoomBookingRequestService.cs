@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Attributes;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using System.CodeDom.Compiler;
@@ -34,6 +35,7 @@ namespace CommunityHub.Application.Core.UseCases
             _sharedRoomBookingRequestRepository.Update(request);
         }
 
+        [Transactional]
         public void AutoApproveMultiDayRequestIfAvailable(long requestId, DateOnly startDate, DateOnly endDate) 
         {
             SharedRoomBookingRequest request = _sharedRoomBookingRequestRepository.GetById(requestId) 

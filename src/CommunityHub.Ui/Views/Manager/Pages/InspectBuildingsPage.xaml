@@ -341,8 +341,8 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="2*" />
                                                 </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0" Content="Odbij" Command="{Binding RejectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
-                                                <Button Grid.Column="1" Content="Odobri" Command="{Binding AssignSlotCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
+                                                    <Button Grid.Column="0" Content="Odbij" Command="{Binding RejectCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
+                                                <Button Grid.Column="1" Content="Odobri" Command="{Binding AssignSlotCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
                                             </Grid>
                                         </StackPanel>
 

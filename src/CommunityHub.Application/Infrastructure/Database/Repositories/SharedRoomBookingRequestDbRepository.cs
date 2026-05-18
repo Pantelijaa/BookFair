@@ -45,12 +45,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 UPDATE shared_room_booking_request
-                SET booking_period = [@bookingPeriodStart, @bookingPeriodEnd], status = @status, shared_room_id = @sharedRoomId, resident_id = @residentId
+                SET booking_period = daterange(@startDate::date, @endDate::date, '[]'), status = @status::shared_room_booking_request_status , shared_room_id = @sharedRoomId, resident_id = @residentId
                 WHERE id = @id;
             ");
             AddParameter(command, "@id", sharedRoomBookingRequest.Id);
-            AddParameter(command, "@bookingPeriodStart", sharedRoomBookingRequest.StartDate);
-            AddParameter(command, "@bookingPeriodEnd", sharedRoomBookingRequest.EndDate);
+            AddParameter(command, "@startDate", sharedRoomBookingRequest.StartDate.ToString("yyyy-MM-dd"));
+            AddParameter(command, "@endDate", sharedRoomBookingRequest.EndDate.ToString("yyyy-MM-dd"));
             AddParameter(command, "@status", sharedRoomBookingRequest.Status.ToString());
             AddParameter(command, "@sharedRoomId", sharedRoomBookingRequest.SharedRoom.Id);
             AddParameter(command, "@residentId", sharedRoomBookingRequest.Resident.Id);

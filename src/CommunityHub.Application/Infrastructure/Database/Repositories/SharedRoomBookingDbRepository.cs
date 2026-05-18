@@ -29,7 +29,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 SELECT COUNT(*) 
                 FROM shared_room_booking 
                 WHERE shared_room_id = @roomId 
-                AND booking_period && daterange(@startDate, @endDate, '[]');");
+                AND booking_period && daterange(@startDate::date, @endDate::date, '[]');");
 
             AddParameter(command, "@roomId", roomId);
             AddParameter(command, "@startDate", startDate);
