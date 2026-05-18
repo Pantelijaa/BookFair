@@ -27,6 +27,7 @@ namespace CommunityHub.Application.Core.Mappers
 
             CreateMap<SharedRoomBookingRequest, SharedRoomBookingRequestDTO>()
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
+                .ForMember(dest => dest.RoomId, opt => opt.MapFrom(src => src.SharedRoom.Id))
                 .ForMember(dest => dest.RoomType, opt => opt.MapFrom(src => src.SharedRoom.RentType.ToString()))
                 .ForMember(dest => dest.RequesterName, opt => opt.MapFrom(src => src.Resident.Name))
                 .ForMember(dest => dest.RequesterSurname, opt => opt.MapFrom(src => src.Resident.Surname))

@@ -314,7 +314,7 @@
                                             </Border>
                                         </Grid>
 
-                                            <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0} · Višednevno'}" FontSize="12" Margin="0,5,0,2"/>
+                                            <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0}'}" FontSize="12" Margin="0,5,0,2"/>
 
                                             <TextBlock x:Name="RequestedRange" Text="{Binding StartDate, Mode=OneWay, StringFormat='Traženi opseg: {0}-'}" FontSize="12">
                                             <Run Text="{Binding EndDate, Mode=OneWay, StringFormat='{}{0}'}"/>
@@ -326,14 +326,17 @@
                                             <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10" Margin="0,0,0,10">
                                                 <StackPanel>
                                                     <TextBlock Text="Opseg nije slobodan - predloženi termini:" FontSize="12" Margin="0,0,0,10"/>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="15" Padding="15,5" Margin="0,0,10,0">
-                                                            <TextBlock Text="23-25.4." FontSize="12"/>
-                                                        </Border>
-                                                        <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="15" Padding="15,5">
-                                                            <TextBlock Text="29.4.-1.5." FontSize="12"/>
-                                                        </Border>
-                                                    </StackPanel>
+                                                    <WrapPanel Orientation="Horizontal">
+                                                            <ItemsControl ItemsSource="{Binding AvailableBookingDates}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="15" Padding="15,5" Margin="0,0,10,0">
+                                                                            <Button Content="{Binding}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5"/>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                    </WrapPanel>
                                                 </StackPanel>
                                             </Border>
                                             <Grid>

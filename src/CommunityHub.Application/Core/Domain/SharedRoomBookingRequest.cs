@@ -23,7 +23,6 @@ namespace CommunityHub.Application.Core.Domain
 
         public SharedRoomBookingRequest(long id, SharedRoom sharedRoom, User resident, DateOnly startDate, DateOnly endDate, SharedRoomBookingRequestStatus status)
         {
-            CheckDateValidity(startDate, endDate);
             Id = id;
             SharedRoom = sharedRoom;
             Resident = resident;

@@ -7,6 +7,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
     public interface ISharedRoomBookingRepository
     {
         long Insert(SharedRoomBooking booking);
-        bool IsRoomAvailable(long roomId, DateOnly startDate, DateOnly endDate);
+        bool IsRoomAvailableInWholeRange(long id, DateOnly startDate, DateOnly endDate);
+        List<string> GetFreeDaysInRange(long id, DateOnly startDate, DateOnly endDate);
     }
 }

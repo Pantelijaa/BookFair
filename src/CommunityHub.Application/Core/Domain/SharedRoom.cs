@@ -58,5 +58,15 @@
 
             Bookings.Add(booking);
         }
+
+        public bool IsSingleDayRent()
+        {
+            return RentType == SharedRoomRentType.OneDay;
+        }
+
+        public bool IsMultipleDaysRent()
+        {
+            return RentType == SharedRoomRentType.MultipleDays;
+        }
     }
 }

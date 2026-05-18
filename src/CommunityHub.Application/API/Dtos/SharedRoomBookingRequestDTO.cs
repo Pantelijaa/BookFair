@@ -10,6 +10,7 @@ namespace CommunityHub.Application.API.Dtos
         public string Name { get; set; }
         public string Status { get; set; }
 
+        public long RoomId { get; set; }
         public string RoomType { get; set; }
 
         public string RequesterName { get; set; }
