@@ -1,13 +1,12 @@
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.UseCases;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Views.Manager.Pages;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Manager
@@ -17,6 +16,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IBuildingService _buildingService;
         private readonly IBuildingMembershipService _membershipService;
         private readonly ISharedRoomService _sharedRoomService;
+        private readonly ISharedRoomBookingRequestService _sharedRoomBookingRequestService;
         private readonly INavigationService _navigationService;
         private readonly ICurrentUserSession _currentUserSession;
 
@@ -63,6 +63,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { _sharedRooms = value; OnPropertyChanged(nameof(SharedRooms)); }
         }
 
+        public ObservableCollection<BookingRequestItemViewModel> SharedRoomBookingRequests = new ObservableCollection<BookingRequestItemViewModel>();
+
         private int _totalApartmentsCount;
         public int TotalApartmentsCount
         {
@@ -77,22 +79,57 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { _occupiedApartmentsCount = value; OnPropertyChanged(nameof(OccupiedApartmentsCount)); }
         }
 
-        public string SelectedBuildingAddress => SelectedBuilding != null 
+        public string SelectedBuildingAddress => SelectedBuilding != null
             ? $"{SelectedBuilding.Street} {SelectedBuilding.StreetNumber}, {SelectedBuilding.NeighborhoodName} · {SelectedBuilding.CityName}, {SelectedBuilding.CountryName}"
             : string.Empty;
+
+        private ObservableCollection<BookingRequestItemViewModel> _filteredRequests;
+
+        public ObservableCollection<BookingRequestItemViewModel> FilteredRequests
+        {
+            get => _filteredRequests;
+            set { SetProperty(ref _filteredRequests, value); }
+        }
+
+        private int _totalCount;
+        public int TotalCount
+        {
+            get => _totalCount;
+            set { SetProperty(ref _totalCount, value); }
+        }
+
+        private int _pendingCount;
+        public int PendingCount
+        {
+            get => _pendingCount;
+            set { SetProperty(ref _pendingCount, value); }
+        }
+
+        private int _resolvedCount;
+        public int ResolvedCount
+        {
+            get => _resolvedCount;
+            set { SetProperty(ref _resolvedCount, value); }
+        }
+
+        public ICommand FilterAllCommand { get; }
+        public ICommand FilterPendingCommand { get; }
+        public ICommand FilterResolvedCommand { get; }
 
         public ICommand OpenAddSharedRoomPageCommand { get; }
 
         public InspectBuildingsViewModel(
             IBuildingService buildingService,
-            IBuildingMembershipService membershipService, 
+            IBuildingMembershipService membershipService,
             ISharedRoomService sharedRoomService,
+            ISharedRoomBookingRequestService sharedRoomBookingRequestService,
             ICurrentUserSession userSession,
             INavigationService navigationService)
         {
             _buildingService = buildingService;
             _membershipService = membershipService;
             _sharedRoomService = sharedRoomService;
+            _sharedRoomBookingRequestService = sharedRoomBookingRequestService;
             _currentUserSession = userSession;
             _navigationService = navigationService;
 
@@ -100,6 +137,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
 
             OpenAddSharedRoomPageCommand = new RelayCommand(_ => NavigateToAddSharedRoom());
+            FilterAllCommand = new RelayCommand(_ => ApplyFilter("All"));
+            FilterPendingCommand = new RelayCommand(_ => ApplyFilter("Pending"));
+            FilterResolvedCommand = new RelayCommand(_ => ApplyFilter("Resolved"));
         }
 
         private void LoadBuildingDetails(long buildingId)
@@ -113,6 +153,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
             SharedRooms = new ObservableCollection<SharedRoomDto>(sharedRooms);
 
             var floors = _buildingService.GetAllFloorsInBuilding(buildingId);
+
+            List<SharedRoomBookingRequestDTO> sharedRooomBookingRequestsDtos = _sharedRoomBookingRequestService.GetAllInBuilding(buildingId);
+            LoadRequestsData(sharedRooomBookingRequestsDtos);
 
             PopulateFloorsDisplay(floors, residents);
         }
@@ -149,6 +192,117 @@ namespace CommunityHub.Ui.ViewModels.Manager
                     _selectedBuilding.Id
                 );
         }
+
+
+        public void LoadRequestsData(List<SharedRoomBookingRequestDTO> requests)
+        {
+            SharedRoomBookingRequests.Clear();
+            foreach (var dto in requests)
+            {
+                SharedRoomBookingRequests.Add(new BookingRequestItemViewModel(dto, this));
+            }
+
+            TotalCount = SharedRoomBookingRequests.Count;
+            PendingCount = SharedRoomBookingRequests.Count(r => r.Status == "Pending" || r.Status == "DateChanged");
+            ResolvedCount = SharedRoomBookingRequests.Count(r => r.Status == "Approved" || r.Status == "Rejected");
+
+            ApplyFilter("All");
+        }
+
+        private void ApplyFilter(string filter)
+        {
+            if (SharedRoomBookingRequests == null) return;
+
+            if (filter == "All")
+            {
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests);
+            }
+            else if (filter == "Pending")
+            {
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "Pending" || r.Status == "DateChanged"));
+            }
+            else if (filter == "Resolved")
+            {
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "Approved" || r.Status == "Rejected"));
+            }
+        }
+
+        public void AssignSlot(BookingRequestItemViewModel request)
+        {
+            DateOnly startDate = DateOnly.Parse(request.StartDate);
+            DateOnly endDate = DateOnly.Parse(request.EndDate);
+            if (request.RoomType == "SingleDay")
+            {
+                
+            }
+            else
+            {
+
+            }
+        }
+
+        public void RejectRequest(BookingRequestItemViewModel request)
+        {
+            _sharedRoomBookingRequestService.Reject(request.Id);
+            List<SharedRoomBookingRequestDTO> sharedRooomBookingRequestsDtos = _sharedRoomBookingRequestService.GetAllInBuilding(_selectedBuilding.Id);
+            LoadRequestsData(sharedRooomBookingRequestsDtos);
+        }
+
+        public List<string> LoadAvailableBookingDatesForRequest(BookingRequestItemViewModel request)
+        {
+            DateOnly startDate = DateOnly.Parse(request.StartDate);
+            DateOnly endDate = DateOnly.Parse(request.EndDate);
+            var availableDateRanges = _sharedRoomBookingRequestService.GetRecommendedDays(request.RoomId, startDate, endDate);
+            List<string> availableDates = availableDateRanges.Select(d => $"{d.StartDate}{GenerateEndDate(d.StartDate, d.EndDate)}").ToList();
+            return availableDates;
+        }
+
+        private string GenerateEndDate(string startDate, string endDate)
+        {
+            if (startDate == endDate) return "";
+            return $" - {endDate}";
+        }
+    }
+
+    public class BookingRequestItemViewModel : ViewModelBase
+    {
+        private readonly SharedRoomBookingRequestDTO _dto;
+        private readonly InspectBuildingsViewModel _parent;
+
+        public BookingRequestItemViewModel(SharedRoomBookingRequestDTO dto, InspectBuildingsViewModel parent)
+        {
+            _dto = dto ?? throw new ArgumentNullException(nameof(dto));
+            _parent = parent ?? throw new ArgumentNullException(nameof(parent));
+
+            AssignSlotCommand = new RelayCommand(param => _parent.AssignSlot(this));
+            RejectCommand = new RelayCommand(_ => _parent.RejectRequest(this));
+        }
+
+        public long Id => _dto.Id;
+        public string Name => _dto.Name;
+        public string Status
+        {
+            get => _dto.Status;
+            set
+            {
+                if (_dto.Status != value)
+                {
+                    _dto.Status = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public long RoomId => _dto.RoomId;
+        public string RoomType => _dto.RoomType;
+        public string RequesterName => _dto.RequesterName;
+        public string RequesterSurname => _dto.RequesterSurname;
+        public string StartDate => _dto.StartDate;
+        public string EndDate => _dto.EndDate;
+        public List<string> AvailableBookingDates => _parent.LoadAvailableBookingDatesForRequest(this);
+        public string SelectedBookingDate { get; set; }
+
+        public ICommand RejectCommand { get; }
+        public ICommand AssignSlotCommand { get; }
     }
 
     public class FloorDisplayItem
@@ -162,6 +316,5 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public int Number { get; set; }
         public bool IsOccupied { get; set; }
     }
-
 
 }

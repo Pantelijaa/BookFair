@@ -288,7 +288,92 @@
             </TabItem>
 
             <TabItem Header="{loc:Translate InspectBuildingsPageRequests}">
+                <StackPanel Margin="10,15,10,10">
 
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button Content="{Binding TotalCount, StringFormat='Svi ({0})'}" Command="{Binding FilterAllCommand}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
+                        <Button Content="{Binding PendingCount, StringFormat='Nerešeni ({0})'}" Command="{Binding FilterPendingCommand}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
+                        <Button Content="{Binding ResolvedCount, StringFormat='Rešeni ({0})'}" Command="{Binding FilterResolvedCommand}" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
+                    </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding FilteredRequests}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="0,0,0,15" Padding="10">
+                                    <StackPanel>
+                                            <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding RequesterName, Mode=OneWay, StringFormat='{}{0}'}" FontWeight="Medium" FontSize="14">
+                                                    <Run Text="{Binding RequesterSurname, Mode=OneWay, StringFormat=' {0}'}" FontWeight="Medium" FontSize="14"/>
+                                                </TextBlock>
+                                                <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" Padding="5,2" Background="White">
+                                                    <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="12" />
+                                            </Border>
+                                        </Grid>
+
+                                            <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0}'}" FontSize="12" Margin="0,5,0,2"/>
+
+                                            <TextBlock x:Name="RequestedRange" Text="{Binding StartDate, Mode=OneWay, StringFormat='Traženi opseg: {0}-'}" FontSize="12">
+                                            <Run Text="{Binding EndDate, Mode=OneWay, StringFormat='{}{0}'}"/>
+                                        </TextBlock>
+
+                                        <TextBlock x:Name="ReasonInfo" Text="Nema slobodnih dana u zadatom terminu" FontSize="12" Visibility="Collapsed" Margin="0,2,0,0"/>
+
+                                        <StackPanel x:Name="PendingActionsPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                                            <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10" Margin="0,0,0,10">
+                                                <StackPanel>
+                                                    <TextBlock Text="Opseg nije slobodan - predloženi termini:" FontSize="12" Margin="0,0,0,10"/>
+                                                    <WrapPanel Orientation="Horizontal">
+                                                            <ItemsControl ItemsSource="{Binding AvailableBookingDates}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="15" Padding="15,5" Margin="0,0,10,0">
+                                                                            <Button Content="{Binding}" Command="{Binding AssignSlotCommand}" CommandParameter="{Binding}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5"/>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="2*" />
+                                                </Grid.ColumnDefinitions>
+                                                    <Button Grid.Column="0" Content="Odbij" Command="{Binding RejectCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
+                                                <Button Grid.Column="1" Content="Odobri" Command="{Binding AssignSlotCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
+                                            </Grid>
+                                        </StackPanel>
+
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                        <Setter TargetName="PendingActionsPanel" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="Approved">
+                                        <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
+                                        <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="ReasonInfo" Property="Text" Value="Automatski odobren - dostupan opseg" />
+                                    </DataTrigger>
+                                     <DataTrigger Binding="{Binding Status}" Value="Rejected">
+                                        <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
+                                        <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="ReasonInfo" Property="Text" Value="Nema slobodnih dana u zadatom terminu" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="DateChanged">
+                                        <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </StackPanel>
             </TabItem>
         </TabControl>
         </Grid>

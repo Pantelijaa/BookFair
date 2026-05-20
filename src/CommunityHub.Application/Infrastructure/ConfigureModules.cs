@@ -45,12 +45,16 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<ISharedRoomRepository, SharedRoomDbRepository>();
             services.AddTransient<IAdvertisementRepository, AdvertisementDbRepository>();
             services.AddTransient<ITimeSlotRepository, TimeSlotDbRepository>();
+            services.AddTransient<ISharedRoomBookingRequestRepository, SharedRoomBookingRequestDbRepository>();
+            services.AddTransient<ISharedRoomBookingRepository, SharedRoomBookingDbRepository>();
             services.AddTransient<IEventRepository, EventDbRepository>();
             services.AddTransient<IEventApplicationRepository, EventApplicationDbRepository>();
             services.AddTransient<IEventItemRepository, EventItemDbRepository>();
             services.AddTransient<ITrustRecordRepository, TrustRecordDbRepository>();
             services.AddTransient<IDistrictMeetingRepository, DistrictMeetingDbRepository>();
             services.AddTransient<IDistrictMeetingVoteRepository, DistrictMeetingVoteDbRepository>();
+            services.AddTransient<IMeetingVotingResultRepository, MeetingVotingResultDbRepository>();
+            services.AddTransient<IServiceAppointmentRepository, ServiceAppointmentDbRepository>();
 
             return services;
         }
@@ -82,9 +86,11 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<ISharedRoomService, SharedRoomService>();
             services.AddProxiedTransient<IAdvertisementService, AdvertisementService>();
             services.AddProxiedTransient<IAdvertisementStatisticsService, AdvertisementStatisticsService>();
+            services.AddProxiedTransient<ISharedRoomBookingRequestService, SharedRoomBookingRequestService>();
             services.AddProxiedTransient<IEventService, EventService>();
             services.AddProxiedTransient<ITrustRecordService, TrustRecordService>();
             services.AddProxiedTransient<IDistrictMeetingService, DistrictMeetingService>();
+            services.AddProxiedTransient<IServiceAppointmentService, ServiceAppointmentService>();
 
             return services;
         }
