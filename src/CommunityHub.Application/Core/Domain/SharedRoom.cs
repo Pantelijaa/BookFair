@@ -38,6 +38,17 @@
             Bookings = new();
         }
 
+        public SharedRoom(long id,string name, string description, SharedRoomRentType rentType)
+        {
+            Id = id;
+            Name = name;
+            Description = description;
+            Floor = null!;
+            Building = null!;
+            RentType = rentType;
+            Bookings = new();
+        }
+
         public void AddBooking(SharedRoomBooking booking)
         {
             if (Bookings == null)
@@ -46,6 +57,16 @@
             }
 
             Bookings.Add(booking);
+        }
+
+        public bool IsSingleDayRent()
+        {
+            return RentType == SharedRoomRentType.OneDay;
+        }
+
+        public bool IsMultipleDaysRent()
+        {
+            return RentType == SharedRoomRentType.MultipleDays;
         }
     }
 }

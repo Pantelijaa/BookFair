@@ -15,14 +15,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<MeetingVotingResult> GetVoteCountsCoordinatorMeetings(long coordinatorId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT dmv.meeting_id, dmv.preferred_date, COUNT(dmv.id) as vote_count, 
+                SELECT dm.id, dmv.preferred_date, COUNT(dmv.id) as vote_count, 
                        dm.date_range_start, dm.hold_time, d.id, d.name
                 FROM district_meeting_vote dmv
-                INNER JOIN district_meeting dm ON dmv.meeting_id = dm.id
+                RIGHT JOIN district_meeting dm ON dmv.meeting_id = dm.id
                 INNER JOIN district d ON dm.district_id = d.id
-                WHERE d.coordinator_id = @coordinatorId
-                GROUP BY dmv.meeting_id, dmv.preferred_date, dm.date_range_start, dm.hold_time, d.id, d.name
-                ORDER BY dmv.meeting_id, dmv.preferred_date");
+                WHERE d.coordinator_id = @coordinatorId AND dm.status = 'Preparation'
+                GROUP BY dm.id, dmv.preferred_date, dm.date_range_start, dm.hold_time, d.id, d.name
+                ORDER BY dm.id, dmv.preferred_date");
             AddParameter(command, "@coordinatorId", coordinatorId);
             
             var voteRows = ReadList<VoteRowData>(command, MapReaderToEntity);
@@ -33,13 +33,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public MeetingVotingResult GetVotingResultByMeetingId(long meetingId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT dmv.meeting_id, dmv.preferred_date, COUNT(dmv.id) as vote_count, 
+                SELECT dm.id, dmv.preferred_date, COUNT(dmv.id) as vote_count, 
                        dm.date_range_start, dm.hold_time, d.id, d.name
-                FROM district_meeting_vote dmv
-                INNER JOIN district_meeting dm ON dmv.meeting_id = dm.id
+                FROM district_meeting dm
                 INNER JOIN district d ON dm.district_id = d.id
-                WHERE dmv.meeting_id = @meetingId
-                GROUP BY dmv.meeting_id, dmv.preferred_date, dm.date_range_start, dm.hold_time, d.id, d.name
+                LEFT JOIN district_meeting_vote dmv ON dmv.meeting_id = dm.id
+                WHERE dm.id = @meetingId
+                GROUP BY dm.id, dmv.preferred_date, dm.date_range_start, dm.hold_time, d.id, d.name
                 ORDER BY dmv.preferred_date");
             AddParameter(command, "@meetingId", meetingId);
 
@@ -57,7 +57,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 meetingVotes[voteRow.MeetingId] = (voteRow.StartDateTime, voteRow.DistrictId, voteRow.DistrictName, new Dictionary<DateOnly, long>());
             }
 
-            meetingVotes[voteRow.MeetingId].VotesByDate[voteRow.PreferredDate] = voteRow.VoteCount;
+            // Only add to dictionary if preferredDate is not null (meetings with votes)
+            if (voteRow.PreferredDate.HasValue)
+            {
+                meetingVotes[voteRow.MeetingId].VotesByDate[voteRow.PreferredDate.Value] = voteRow.VoteCount;
+            }
         }
 
         private Dictionary<long, (DateTime StartDateTime, long DistrictId, string DistrictName, Dictionary<DateOnly, long> VotesByDate)> BuildMeetingVotesDictionary(
@@ -84,11 +88,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         private VoteRowData MapReaderToEntity(IDataReader reader)
         {
             long meetingId = reader.GetInt64(0);
-            DateOnly preferredDate = DateOnly.FromDateTime(reader.GetDateTime(1));
+            DateOnly? preferredDate = reader.IsDBNull(1) ? null : DateOnly.FromDateTime(reader.GetDateTime(1));
             long voteCount = reader.GetInt64(2);
             
             DateOnly dateRangeStart = DateOnly.FromDateTime(reader.GetDateTime(3));
-            TimeOnly holdTime = TimeOnly.FromTimeSpan((TimeSpan)reader.GetValue(4));
+            TimeOnly holdTime = (TimeOnly)reader.GetValue(4);
             DateTime startDateTime = dateRangeStart.ToDateTime(holdTime);
             
             long districtId = reader.GetInt64(5);
@@ -97,6 +101,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return new VoteRowData(meetingId, preferredDate, voteCount, startDateTime, districtId, districtName);
         }
 
-        private record VoteRowData(long MeetingId, DateOnly PreferredDate, long VoteCount, DateTime StartDateTime, long DistrictId, string DistrictName);
+        private record VoteRowData(long MeetingId, DateOnly? PreferredDate, long VoteCount, DateTime StartDateTime, long DistrictId, string DistrictName);
     }
 }

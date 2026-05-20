@@ -31,7 +31,8 @@ namespace CommunityHub.Application.Core.Domain
         public bool IsWithin24Hours()
         {
             DateTime meetingDateTime = StartDate;
-            return (meetingDateTime - DateTime.Now).TotalHours <= 24;
+            double hoursUntilMeeting = (meetingDateTime - DateTime.Now).TotalHours;
+            return hoursUntilMeeting > 0 && hoursUntilMeeting <= 24;
         }
 
         public long GetTotalVotes()
@@ -74,7 +75,7 @@ namespace CommunityHub.Application.Core.Domain
             {
                 WinningDate = null;
             }
-            if (mostVotedDates.Count == 1)
+            else if (mostVotedDates.Count == 1)
             {
                 WinningDate = mostVotedDates[0];
             }
@@ -86,7 +87,7 @@ namespace CommunityHub.Application.Core.Domain
                 }
                 else
                 {
-                    throw new InvalidOperationException("Provided date is not among the most voted dates.");
+                    WinningDate = mostVotedDates.FirstOrDefault();
                 }
             }
         }
