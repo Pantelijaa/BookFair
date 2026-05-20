@@ -13,10 +13,13 @@ namespace CommunityHub.Ui.Views.Resident.Pages
     public partial class AdvertisementBoardPage : Page
     {
         private readonly AdvertisementBoardViewModel _viewModel;
-
-        public AdvertisementBoardPage(AdvertisementBoardViewModel viewModel)
+        public AdvertisementBoardPage(long userId)
         {
             InitializeComponent();
+            var advertisementService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
+            var membershipService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
+            var session = App.ServiceProvider.GetRequiredService<ICurrentUserSession>();
+            var viewModel = new AdvertisementBoardViewModel(advertisementService,membershipService,userId);
             _viewModel = viewModel;
             DataContext = _viewModel;
 

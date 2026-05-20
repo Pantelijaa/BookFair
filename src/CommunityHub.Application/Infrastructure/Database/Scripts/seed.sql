@@ -81,7 +81,7 @@ INSERT INTO building_image(id, building_id, url) VALUES
 (-1, -1, 'Images/Buildings/building1.jpg'),
 (-2, -1, 'Images/Buildingso/building2.jpg'),
 (-3, -2, 'Images/Buildingso/building1.jpg'),
-(-4, -2, 'Images/Buildings/building2.jpg');
+(-4, -2, 'Images/Buildings/building2.jpg'),
 (-1, -1, 'path/to/image1.jpg'), (-2, -1, 'path/to/image2.jpg'),
 (-3, -2, 'path/to/image3.jpg'), (-4, -2, 'path/to/image4.jpg')
 ON CONFLICT DO NOTHING;
@@ -97,7 +97,9 @@ INSERT INTO building_access_request(id, user_id, building_id, apartment_number, 
 ON CONFLICT DO NOTHING;
 
 INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
-(-1, -4, -2, 4, 401, '2026-02-15')
+(-1, -4, -2, 4, 401, '2026-02-15'),
+(-2, -3, -1, 1, 101, '2026-01-20'),
+(-3, -4, -1, 2, 201, '2026-01-22')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO street(id, name, start_number, end_number) VALUES
@@ -200,7 +202,27 @@ ON CONFLICT DO NOTHING;
 INSERT INTO advertisement(id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-2, -3, -1, 'Tražim sobu za iznajmljivanje', '2026-06-05', '2026-06-15', 'Lending', 'Requesting', 'Archived'),
-(-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived');
+(-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived'),
+(-4, -4, -1,'Trebam pomoć pri selidbi','2026-06-05', '2026-06-15', 'Moving', 'Requesting', 'Active');
+
 INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
 (-1, -1, -1, '2026-06-10')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO time_slot(advertisement_id, date, start_time, end_time, is_available)
+SELECT -1, d::date, t.s, t.e, TRUE
+FROM generate_series('2026-06-01'::date, '2026-06-10'::date, '1 day') AS d,
+     (VALUES ('16:00'::time, '17:00'::time),
+             ('17:00'::time, '18:00'::time),
+             ('18:00'::time, '19:00'::time),
+             ('19:00'::time, '20:00'::time)) AS t(s, e)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO time_slot(advertisement_id, date, start_time, end_time, is_available)
+SELECT -4, d::date, t.s, t.e, TRUE
+FROM generate_series('2026-06-05'::date, '2026-06-15'::date, '1 day') AS d,
+     (VALUES ('16:00'::time, '17:00'::time),
+             ('17:00'::time, '18:00'::time),
+             ('18:00'::time, '19:00'::time),
+             ('19:00'::time, '20:00'::time)) AS t(s, e)
 ON CONFLICT DO NOTHING;

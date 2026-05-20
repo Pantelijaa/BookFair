@@ -44,7 +44,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                        a.start_date, a.end_date, a.category, a.type, a.status,
                        u.name AS resident_name, u.surname AS resident_surname
                 FROM advertisement a
-                JOIN ""user"" u ON u.id = a.resident_id
+                JOIN users u ON u.id = a.resident_id
                 WHERE a.id = @id;");
 
             AddParameter(command, "@id", id);
@@ -102,7 +102,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                        a.start_date, a.end_date, a.category, a.type, a.status,
                        u.name AS resident_name, u.surname AS resident_surname
                 FROM advertisement a
-                JOIN ""user"" u ON u.id = a.resident_id
+                JOIN users u ON u.id = a.resident_id
                 WHERE a.building_id = @building_id AND a.status = 'Active'
                   AND a.category = @category AND a.type = @opposite_type
                   AND a.start_date <= @end_date AND a.end_date >= @start_date

@@ -44,11 +44,11 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
         //konst
         public AdvertisementBoardViewModel(IAdvertisementService advertisementService,
-           IBuildingMembershipService membershipService, ICurrentUserSession session)
+           IBuildingMembershipService membershipService, long residentId)
         {
             _advertisementService = advertisementService;
             _membershipService = membershipService;
-            _residentId = session.UserId;
+            _residentId = residentId;
 
             CreateAdCommand = new RelayCommand(
                 _ => OpenCreateAdRequested?.Invoke(SelectedBuilding!.BuildingId),

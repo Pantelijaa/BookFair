@@ -1,4 +1,5 @@
 using System.Windows;
+using CommunityHub.Ui.Views.Resident.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CommunityHub.Ui.Views.Resident;
@@ -39,6 +40,6 @@ public partial class HomeWindow : Window
     }
 
     private void AdvertisementButton_Click(object sender, RoutedEventArgs e)
-       => navframe.Navigate(App.ServiceProvider.GetRequiredService<Pages.AdvertisementBoardPage>());
+       => navframe.Navigate(new AdvertisementBoardPage(_userId));
 
 }

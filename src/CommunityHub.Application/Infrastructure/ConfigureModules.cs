@@ -59,6 +59,7 @@ namespace CommunityHub.Application.Infrastructure
         {
             // AutoMapper
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(BuildingProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(AdvertisementProfile).Assembly));
 
             // Interceptors
             services.AddSingleton<ProxyGenerator>();
