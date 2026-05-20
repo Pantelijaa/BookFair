@@ -1,10 +1,10 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using CommunityHub.Ui.ViewModels.Citizen;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace CommunityHub.Ui.Views.Citizen.Pages
 {
@@ -18,6 +18,10 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         private long _currentCitizenId;
 
         private RegisterDistrictDto? _selectedDistrict;
+
+        // Image navigation
+        private List<string> _imagePaths = new();
+        private int _currentImageIndex = 0;
 
         public DistrictSearchPage(
             IDistrictService districtService,
@@ -61,6 +65,8 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                 long? cityId = cmbCity.SelectedItem is CityDto city ? city.Id : null;
                 var results = _districtService.Search(name, street, streetNumber, cityId);
                 dgDistricts.ItemsSource = results;
+                pnlDetails.Visibility = Visibility.Collapsed;
+                pnlPlaceholder.Visibility = Visibility.Visible;
                 if (results == null || results.Count == 0)
                     ShowMessage("Rezultati", "Nema kvartova koji zadovoljavaju kriterijume.", MessageBoxImage.Information);
             }
@@ -75,6 +81,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             cmbCity.SelectedIndex = -1;
             dgDistricts.ItemsSource = null;
             pnlDetails.Visibility = Visibility.Collapsed;
+            pnlPlaceholder.Visibility = Visibility.Visible;
             _selectedDistrict = null;
         }
 
@@ -95,14 +102,62 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             txtDistrictDescription.Text = district.Description;
             txtLocation.Text = $"{district.CityName}, {district.CountryName}";
             lvStreets.ItemsSource = district.Streets;
-            icImages.ItemsSource = district.ImagePaths?.Count > 0 ? district.ImagePaths : null;
+
+            // Image navigation setup
+            _imagePaths = district.ImagePaths ?? new List<string>();
+            _currentImageIndex = 0;
+            icImages.ItemsSource = _imagePaths; // compatibility
+            ShowCurrentImage();
+
             txtMembershipStatus.Text = string.Empty;
             pnlDetails.Visibility = Visibility.Visible;
+            pnlPlaceholder.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowCurrentImage()
+        {
+            if (_imagePaths.Count == 0)
+            {
+                imgCurrent.Source = null;
+                txtImageCounter.Text = "Nema slika";
+                btnPrevImage.IsEnabled = false;
+                btnNextImage.IsEnabled = false;
+                return;
+            }
+
+            try
+            {
+                var uri = new Uri(_imagePaths[_currentImageIndex], UriKind.RelativeOrAbsolute);
+                imgCurrent.Source = new BitmapImage(uri);
+            }
+            catch { imgCurrent.Source = null; }
+
+            txtImageCounter.Text = $"{_currentImageIndex + 1} / {_imagePaths.Count}";
+            btnPrevImage.IsEnabled = _imagePaths.Count > 1;
+            btnNextImage.IsEnabled = _imagePaths.Count > 1;
+        }
+
+        private void btnPrevImage_Click(object sender, RoutedEventArgs e)
+        {
+            if (_imagePaths.Count == 0) return;
+            _currentImageIndex = (_currentImageIndex - 1 + _imagePaths.Count) % _imagePaths.Count;
+            ShowCurrentImage();
+        }
+
+        private void btnNextImage_Click(object sender, RoutedEventArgs e)
+        {
+            if (_imagePaths.Count == 0) return;
+            _currentImageIndex = (_currentImageIndex + 1) % _imagePaths.Count;
+            ShowCurrentImage();
         }
 
         private void btnJoinDistrict_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedDistrict == null) { ShowMessage("Upozorenje", "Molimo izaberite kvart.", MessageBoxImage.Warning); return; }
+            if (_selectedDistrict == null)
+            {
+                ShowMessage("Upozorenje", "Molimo izaberite kvart.", MessageBoxImage.Warning);
+                return;
+            }
             try
             {
                 btnJoinDistrict.IsEnabled = false;
@@ -110,13 +165,22 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                 var result = _requestService.SubmitJoinRequest(_currentCitizenId, _selectedDistrict.Id);
                 HandleJoinResult(result);
             }
-            catch (Exception ex) { SetStatus("Greška", Colors.Red); ShowMessage("Greška", ex.Message, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                SetStatus("Greška", Colors.Red);
+                ShowMessage("Greška", ex.Message, MessageBoxImage.Error);
+            }
             finally { btnJoinDistrict.IsEnabled = true; }
         }
 
         private void HandleJoinResult(DistrictJoinResultDto result)
         {
-            if (!result.Success) { SetStatus(result.Message, Colors.Red); ShowMessage("Informacija", result.Message, MessageBoxImage.Information); return; }
+            if (!result.Success)
+            {
+                SetStatus(result.Message, Colors.Red);
+                ShowMessage("Informacija", result.Message, MessageBoxImage.Information);
+                return;
+            }
             if (result.IsAutoJoined)
             {
                 SetStatus("✓ " + result.Message, Colors.Green);
@@ -134,10 +198,15 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         private bool TryParseStreetNumber(out int? streetNumber)
         {
             streetNumber = null;
-            if (string.IsNullOrWhiteSpace(txtStreetNumber.Text)) return true;
-            if (int.TryParse(txtStreetNumber.Text, out int n)) { streetNumber = n; return true; }
-            ShowMessage("Validacija", "Broj ulice mora biti ceo broj!", MessageBoxImage.Warning);
-            return false;
+            // Parse street number from combined txtStreet field if it contains a number
+            if (string.IsNullOrWhiteSpace(txtStreet.Text)) return true;
+            var parts = txtStreet.Text.Trim().Split(' ');
+            if (parts.Length > 1 && int.TryParse(parts[^1], out int n))
+            {
+                streetNumber = n;
+                txtStreet.Text = string.Join(" ", parts[..^1]);
+            }
+            return true;
         }
 
         private void SetStatus(string msg, Color color)

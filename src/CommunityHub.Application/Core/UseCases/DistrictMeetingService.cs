@@ -6,19 +6,23 @@ using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CommunityHub.Application.Core.UseCases
 {
     public class DistrictMeetingService : IDistrictMeetingService
     {
         private readonly IDistrictMeetingRepository _meetingRepo;
+        private readonly IMeetingVotingResultRepository _votingResultRepo;
         private readonly IMapper _mapper;
 
         public DistrictMeetingService(
             IDistrictMeetingRepository meetingRepo,
+            IMeetingVotingResultRepository votingResultRepo,
             IMapper mapper)
         {
             _meetingRepo = meetingRepo;
+            _votingResultRepo = votingResultRepo;
             _mapper = mapper;
         }
 
@@ -67,10 +71,66 @@ namespace CommunityHub.Application.Core.UseCases
             return meeting == null ? null : _mapper.Map<DistrictMeetingDto>(meeting);
         }
 
+        // --- Voting result methods ---
+
+        [Transactional]
+        public void FinalizeMeetingDate(DistrictMeetingDto dto)
+        {
+            DistrictMeeting meeting = GetExistingMeeting(dto.Id);
+            meeting.ScheduleMeeting(dto.ScheduledDate);
+            _meetingRepo.Update(meeting);
+        }
+
+        public List<MeetingVotingResultDto> GetNoVotes(long coordinatorId)
+        {
+            var results = _votingResultRepo.GetVoteCountsCoordinatorMeetings(coordinatorId);
+            return results
+                .Where(r => r.IsWithin24Hours() && !r.HasVotes())
+                .Select(MapToDto)
+                .ToList();
+        }
+
+        public List<MeetingVotingResultDto> GetWinnerVotes(long coordinatorId)
+        {
+            var results = _votingResultRepo.GetVoteCountsCoordinatorMeetings(coordinatorId);
+            return results
+                .Where(r => r.IsWithin24Hours() && r.HasVotes() && r.GetMostVotedDate().Count == 1)
+                .Select(r =>
+                {
+                    r.SetWinningDate(r.GetMostVotedDate().FirstOrDefault());
+                    return MapToDto(r);
+                })
+                .ToList();
+        }
+
+        public List<MeetingVotingResultDto> GetTiedVotes(long coordinatorId)
+        {
+            var results = _votingResultRepo.GetVoteCountsCoordinatorMeetings(coordinatorId);
+            return results
+                .Where(r => r.IsWithin24Hours() && r.HasVotes() && r.GetMostVotedDate().Count > 1)
+                .Select(r =>
+                {
+                    r.SetWinningDate(null);
+                    return MapToDto(r);
+                })
+                .ToList();
+        }
+
+        // --- Helpers ---
+
         private DistrictMeeting GetExistingMeeting(long meetingId)
         {
             return _meetingRepo.GetById(meetingId)
                 ?? throw new InvalidOperationException("Sastanak nije pronađen.");
         }
+
+        private static MeetingVotingResultDto MapToDto(MeetingVotingResult r) =>
+            new MeetingVotingResultDto
+            {
+                DistrictId = r.DistrictId,
+                DistrictName = r.DistrictName,
+                MeetingId = r.MeetingId,
+                WinningDates = r.GetMostVotedDate()
+            };
     }
 }

@@ -55,7 +55,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public DateOnly SelectedVoteDate
         {
             get => _selectedVoteDate;
-            set => SetProperty(ref _selectedVoteDate, value);
+            set
+            {
+                if (SetProperty(ref _selectedVoteDate, value))
+                {
+                    OnPropertyChanged(nameof(SelectedVoteDateAsDateTime));
+                    OnPropertyChanged(nameof(CurrentVoteDisplay));
+                }
+            }
         }
 
         public DateTime SelectedVoteDateAsDateTime
@@ -79,6 +86,11 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public bool IsPreparation => SelectedMeeting?.Status == "Preparation";
         public bool IsScheduled => SelectedMeeting?.Status == "Scheduled";
         public bool CanVote => SelectedMeeting != null && SelectedMeeting.Status == "Preparation";
+
+        public string CurrentVoteDisplay =>
+            SelectedVoteDate == default
+                ? "Nije odabran"
+                : SelectedVoteDate.ToString("dd.MM.yyyy");
 
         private bool _hasVoted;
         public bool HasVoted

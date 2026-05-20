@@ -1,13 +1,10 @@
 ﻿<Page x:Class="CommunityHub.Ui.Views.Citizen.Pages.MyRequestsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-      mc:Ignorable="d" 
-      d:DesignHeight="600" d:DesignWidth="900"
-      Title="Moji zahtevi za pristup kvartovima">
+      Title="Moji zahtevi za pristup kvartovima"
+      Background="#F4F6F8">
 
-    <Grid Margin="20">
+    <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -17,27 +14,28 @@
 
         <!-- Naslov -->
         <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="Moji zahtevi za pristup kvartovima" 
-                       FontSize="24" FontWeight="Bold" Foreground="#2c3e50"/>
-            <TextBlock Text="Ovde možete pregledati i upravljati svojim zahtevima" 
-                       FontSize="13" Foreground="#7f8c8d" Margin="0,5,0,0"/>
+            <TextBlock Text="Moji zahtevi za pristup kvartovima"
+                       Style="{StaticResource PageTitleStyle}"/>
+            <TextBlock Text="Pregledajte i upravljajte svojim zahtevima. Zahteve u statusu 'Ceka odobrenje' možete obrisati."
+                       FontSize="16" Foreground="#546E7A" TextWrapping="Wrap"/>
         </StackPanel>
 
-        <!-- Filteri i sortiranje -->
-        <GroupBox Header="Filteri i sortiranje" Grid.Row="1" Padding="15" Margin="0,0,0,20">
+        <!-- Filteri -->
+        <GroupBox Grid.Row="1" Header="Filteri i sortiranje" Margin="0,0,0,16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="200"/>
-                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="32"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="220"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Filter po statusu -->
-                <TextBlock Grid.Column="0" Text="Status:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox x:Name="cmbStatusFilter" Grid.Column="1" 
+                <TextBlock Grid.Column="0" Text="Status:"
+                           Style="{StaticResource FieldLabelStyle}"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox x:Name="cmbStatusFilter" Grid.Column="1"
                           SelectionChanged="cmbStatusFilter_SelectionChanged">
                     <ComboBoxItem Content="Svi statusi" IsSelected="True"/>
                     <ComboBoxItem Content="Pending"/>
@@ -45,9 +43,10 @@
                     <ComboBoxItem Content="Rejected"/>
                 </ComboBox>
 
-                <!-- Sortiranje po datumu -->
-                <TextBlock Grid.Column="3" Text="Sortiraj po datumu:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox x:Name="cmbDateSort" Grid.Column="4" 
+                <TextBlock Grid.Column="3" Text="Sortiranje po datumu:"
+                           Style="{StaticResource FieldLabelStyle}"
+                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox x:Name="cmbDateSort" Grid.Column="4"
                           SelectionChanged="cmbDateSort_SelectionChanged">
                     <ComboBoxItem Content="Najnoviji prvi" IsSelected="True"/>
                     <ComboBoxItem Content="Najstariji prvi"/>
@@ -55,53 +54,80 @@
             </Grid>
         </GroupBox>
 
-        <!-- Lista zahteva -->
-        <Border Grid.Row="2" BorderBrush="#bdc3c7" BorderThickness="1">
+        <!-- Tabela zahteva -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="0">
             <DataGrid x:Name="dgRequests" AutoGenerateColumns="False"
                       IsReadOnly="True" SelectionMode="Single"
-                      SelectionChanged="dgRequests_SelectionChanged">
+                      SelectionChanged="dgRequests_SelectionChanged"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      BorderThickness="0">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
-                    <DataGridTextColumn Header="Datum" Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="150"/>
-                    <DataGridTemplateColumn Header="Status" Width="120">
+                    <DataGridTextColumn Header="Naziv kvarta"
+                                        Binding="{Binding DistrictName}"
+                                        Width="*" MinWidth="180"/>
+                    <DataGridTextColumn Header="Datum kreiranja"
+                                        Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}"
+                                        Width="160"/>
+                    <DataGridTemplateColumn Header="Status" Width="160">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Status}" HorizontalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
+                                <Border CornerRadius="12" Padding="10,4"
+                                        HorizontalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#ECEFF1"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Status}" Value="Pending">
-                                                    <Setter Property="Foreground" Value="Orange"/>
-                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                    <Setter Property="Background" Value="#FFF3E0"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Status}" Value="Accepted">
-                                                    <Setter Property="Foreground" Value="Green"/>
-                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                    <Setter Property="Background" Value="#E8F5E9"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Status}" Value="Rejected">
-                                                    <Setter Property="Foreground" Value="Red"/>
-                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                    <Setter Property="Background" Value="#FFEBEE"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding Status}"
+                                               FontSize="14" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                                        <Setter Property="Foreground" Value="#E65100"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Accepted">
+                                                        <Setter Property="Foreground" Value="#2E7D32"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Rejected">
+                                                        <Setter Property="Foreground" Value="#C62828"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Razlog odbijanja" Binding="{Binding RejectionReason}" Width="*"/>
+                    <DataGridTextColumn Header="Razlog odbijanja"
+                                        Binding="{Binding RejectionReason}"
+                                        Width="*"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
 
         <!-- Dugmad -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal" 
-                    HorizontalAlignment="Right" Margin="0,20,0,0">
-            <Button x:Name="btnRefresh" Content="Osveži" Width="120" Height="35"
-                    Click="btnRefresh_Click" Margin="0,0,10,0"/>
-            <Button x:Name="btnDelete" Content="Obriši zahtev" Width="120" Height="35"
-                    Click="btnDelete_Click" IsEnabled="False" 
-                    Background="#e74c3c" Foreground="White"/>
+        <StackPanel Grid.Row="3" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="btnRefresh" Content="Osveži"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Click="btnRefresh_Click" Margin="0,0,12,0"/>
+            <Button x:Name="btnDelete" Content="Obriši zahtev"
+                    Style="{StaticResource DangerButtonStyle}"
+                    Click="btnDelete_Click" IsEnabled="False"/>
         </StackPanel>
     </Grid>
 </Page>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
@@ -115,11 +116,32 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         // --- Lists ---
 
+        private List<EventDto> _allEvents = new();
+
         private ObservableCollection<EventDto> _events = new();
         public ObservableCollection<EventDto> Events
         {
             get => _events;
             set => SetProperty(ref _events, value);
+        }
+
+        private string _statusFilter = "Svi";
+        public string StatusFilter
+        {
+            get => _statusFilter;
+            set
+            {
+                if (SetProperty(ref _statusFilter, value))
+                    ApplyFilter();
+            }
+        }
+
+        private void ApplyFilter()
+        {
+            var filtered = string.IsNullOrEmpty(StatusFilter) || StatusFilter == "Svi"
+                ? _allEvents
+                : _allEvents.Where(e => e.Status == StatusFilter).ToList();
+            Events = new ObservableCollection<EventDto>(filtered);
         }
 
         // --- Selected event ---
@@ -238,7 +260,8 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             try
             {
                 var list = _eventService.GetByDistrict(_districtId);
-                Events = new ObservableCollection<EventDto>(list);
+                _allEvents = list ?? new List<EventDto>();
+                ApplyFilter();
                 ErrorMessage = string.Empty;
             }
             catch (Exception ex) { ErrorMessage = ex.Message; }

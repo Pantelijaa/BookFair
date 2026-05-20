@@ -11,6 +11,9 @@ namespace CommunityHub.Application.API.Public
         List<DistrictMeetingDto> GetAllMeetingsForCoordinator(long coordinatorId);
         List<DistrictMeetingDto> GetAllMeetingsForDistrict(long districtId);
         DistrictMeetingDto? GetMeeting(long meetingId);
-
+        void FinalizeMeetingDate(DistrictMeetingDto districtMeetingDto);
+        List<MeetingVotingResultDto> GetNoVotes(long coordinatorId);
+        List<MeetingVotingResultDto> GetWinnerVotes(long coordinatorId);
+        List<MeetingVotingResultDto> GetTiedVotes(long coordinatorId);
     }
 }
