@@ -114,7 +114,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT u.id, u.name, u.surname, COUNT(t8s.id) AS activity_count
+                SELECT u.id, u.name, u.surname, COUNT(ts.id) AS activity_count
                 FROM users u
                 JOIN advertisement a ON a.resident_id = u.id
                 JOIN time_slot ts ON ts.advertisement_id = a.id
