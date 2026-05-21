@@ -68,5 +68,19 @@
         {
             return RentType == SharedRoomRentType.MultipleDays;
         }
+
+        public List<(DateOnly StartDate, DateOnly EndDate)> FindNextAvailableDates(DateOnly originalStart, DateOnly originalEnd)
+        {
+            int count = 2;
+            int duration = originalEnd.DayNumber - originalStart.DayNumber;
+
+            return Enumerable
+                .Range(1, count * 365)
+                .Select(offset => originalEnd.AddDays(offset))
+                .Select(start => (StartDate: start, EndDate: start.AddDays(duration)))
+                .Where(range => !Bookings.Any(b => b.StartDate == range.StartDate && b.EndDate == range.EndDate))
+                .Take(count)
+                .ToList();
+        }
     }
 }

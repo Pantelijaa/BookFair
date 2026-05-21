@@ -165,7 +165,7 @@
                                 <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="8" Padding="10" Margin="0,0,0,15">
                                     <TextBlock FontSize="12">
                                         <Run Text="Najaktivniji stanar: "/>
-                                        <Run Text="{Binding MostActiveResident}" FontWeight="SemiBold"/>
+                                        <Run Text="{Binding MostActiveResident.FirstName}" FontWeight="SemiBold"/> <Run Text="{Binding MostActiveResident.LastName}" FontWeight="SemiBold"/>
                                     </TextBlock>
                                 </Border>
 
