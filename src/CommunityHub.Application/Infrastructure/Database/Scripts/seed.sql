@@ -164,7 +164,11 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO servicer_service_price (id, service_id, amount, valid_from, valid_to) VALUES
 (-1, -1, 2500.00, '2026-04-01', '2026-12-31'),
-(-2, -2, 18000.00, '2026-04-01', '2026-12-31')
+(-2, -2, 18000.00, '2026-04-01', '2026-12-31'),
+(-3,-4,10.0,'2026-04-01','2026-04-18'),
+(-4,-4,100.0,'2026-04-19','2026-04-20'),
+(-5,-4,1000.0,'2026-04-21','2026-04-22'),
+(-6,-4,10000.0,'2026-04-23','2026-04-24'),
 ON CONFLICT DO NOTHING;
 
 INSERT INTO servicer_forum (id, creator_id, title, description, creation_time, status) VALUES
@@ -203,6 +207,9 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO district_meeting (id, district_id, subject, hold_time, date_range_start, date_range_end, final_date, status) VALUES
 (-1, -1, 'WelcomingNewCitizens', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled')
+(-2, -1, 'WelcomingNewCitizens', '18:00', '2026-05-19', '2026-06-15', NULL, 'Preparation'),
+(-3, -1, 'WelcomingNewCitizens', '18:00', '2026-05-19', '2026-06-15', NULL, 'Preparation'),
+(-4, -1, 'WelcomingNewCitizens', '18:00', '2026-05-19', '2026-06-15', NULL, 'Preparation')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, status) VALUES
@@ -218,4 +225,7 @@ INSERT INTO advertisement(id, resident_id, building_id, description, start_date,
 (-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived');
 INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
 (-1, -1, -1, '2026-06-10')
+(-2, -1, -2, '2026-05-19'),
+(-3, -1, -2, '2026-05-19'),
+(-2, -2, -2, '2026-05-20')
 ON CONFLICT DO NOTHING;
