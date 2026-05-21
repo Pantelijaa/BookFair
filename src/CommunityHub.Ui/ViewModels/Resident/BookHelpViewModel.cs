@@ -1,8 +1,6 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using CommunityHub.Ui.Services;
 using CommunityHub.Ui.ViewModels.Base;
-using CommunityHub.Ui.Views.Resident.Windows;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -10,246 +8,247 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 
-namespace CommunityHub.Ui.ViewModels.Resident;
-/// Spec 2.4:
-///   Korak A – "Stanar može odabrati oglas koji nudi/traži pomoć
-///              sa podudarnim kategorijama i opsezima datuma."
-///   Korak B – "Za odabrani oglas se prikazuju njegovi slobodni termini."
-///   Potvrda – "Stanar bira jedan ili više termina, čime se beleži
-///              da je termin zauzet."
-///
-/// myAdId dolazi iz NavigationParameters (singleton).
-/// </summary>
-public class BookHelpViewModel : ViewModelBase
+namespace CommunityHub.Ui.ViewModels.Resident
 {
-    private readonly IAdvertisementService _adService;
-    private readonly long _myAdId;
-
-    // Korak A lista podudarnih 
-
-    public ObservableCollection<AdvertisementDto> MatchingAds { get; } = new();
-
-    private AdvertisementDto? _selectedMatchingAd;
-    public AdvertisementDto? SelectedMatchingAd
+    /// <summary>
+    /// ViewModel za BookHelpWindow – jedina implementacija logike 2.4.
+    ///
+    /// Dvostepeni tok:
+    ///   Korak A – prikazuje podudarajuće oglase (suprotni tip, ista kategorija,
+    ///             preklapajući opseg datuma). Spec 2.4.
+    ///   Korak B – za odabrani oglas prikazuje slobodne termine U PRESEKU
+    ///             opsega datuma oba oglasa. Spec 2.4.
+    ///   Potvrda  – beleži odabrane termine kao zauzete. Spec 2.4.
+    ///
+    /// Koristi: BookingCompleted event da obavijesti prozor da zatvori.
+    /// </summary>
+    public class BookHelpViewModel : ViewModelBase
     {
-        get => _selectedMatchingAd;
-        set
+        private readonly IAdvertisementService _adService;
+        private readonly long _myAdId;
+
+        // Korak A 
+
+        public ObservableCollection<AdvertisementDto> MatchingAds { get; } = new();
+
+        private AdvertisementDto? _selectedMatchingAd;
+        public AdvertisementDto? SelectedMatchingAd
         {
-            SetProperty(ref _selectedMatchingAd, value);
-            // Ažurira CanExecute dugmeta "Odaberi oglas"
-            CommandManager.InvalidateRequerySuggested();
+            get => _selectedMatchingAd;
+            set
+            {
+                SetProperty(ref _selectedMatchingAd, value);
+                CommandManager.InvalidateRequerySuggested();
+            }
         }
-    }
 
-    // Korak B termini 
-
-    public ObservableCollection<TimeslotCheckItem> Timeslots { get; } = new();
-
-    
-
-    private bool _isOnTimeslotsStep;
-    public bool IsOnTimeslotsStep
-    {
-        get => _isOnTimeslotsStep;
-        private set => SetProperty(ref _isOnTimeslotsStep, value);
-    }
-
-    // Inverz za DataTrigger u XAML-u
-    public bool IsOnMatchingStep => !IsOnTimeslotsStep;
-
-    private string _title = "Odaberi podudarni oglas";
-    public string Title
-    {
-        get => _title;
-        private set => SetProperty(ref _title, value);
-    }
-
-    private string _subtitle = "Prikazani su aktivni oglasi iste kategorije i preklapajućeg opsega datuma.";
-    public string Subtitle
-    {
-        get => _subtitle;
-        private set => SetProperty(ref _subtitle, value);
-    }
-
-    private bool _hasNoMatchingAds;
-    public bool HasNoMatchingAds
-    {
-        get => _hasNoMatchingAds;
-        private set => SetProperty(ref _hasNoMatchingAds, value);
-    }
-
-    private bool _hasNoTimeslots;
-    public bool HasNoTimeslots
-    {
-        get => _hasNoTimeslots;
-        private set => SetProperty(ref _hasNoTimeslots, value);
-    }
-
-    // U koraku A: prelazi na korak B. U koraku B: zakazuje termine
-    public ICommand ConfirmCommand { get; }
-
-    //Vraća sa koraka B na korak A
-    public ICommand BackCommand { get; }
-
-    /// <summary>Navigira nazad na AdvertisementBoardPage.</summary>
-    public ICommand CancelCommand { get; }
-
-    public event Action? NavigateBack;
-
-    // konstr
-
-    public BookHelpViewModel(IAdvertisementService adService,
-                              NavigationParameters navParams)
-    {
-        _adService = adService;
-        _myAdId = navParams.AdvertisementId;
-
-        ConfirmCommand = new RelayCommand(
-            _ => OnConfirm(),
-            _ => (!IsOnTimeslotsStep && SelectedMatchingAd != null)
-                 || IsOnTimeslotsStep);
-
-        BackCommand = new RelayCommand(_ => GoBackToMatchingStep(),
-                                         _ => IsOnTimeslotsStep);
-        CancelCommand = new RelayCommand(_ => NavigateBack?.Invoke());
-
-        LoadMatchingAds();
-    }
-
-    // Privatne metode 
-
-    /// Učitava podudarajuće oglase.
-
-    private void LoadMatchingAds()
-    {
-        try
+        private bool _hasNoMatchingAds;
+        public bool HasNoMatchingAds
         {
-            var ads = _adService.GetMatchingForAd(_myAdId);
-            MatchingAds.Clear();
-            foreach (var ad in ads)
-                MatchingAds.Add(ad);
-
-            HasNoMatchingAds = MatchingAds.Count == 0;
+            get => _hasNoMatchingAds;
+            private set => SetProperty(ref _hasNoMatchingAds, value);
         }
-        catch (Exception ex)
+
+        // Korak B 
+
+        public ObservableCollection<TimeslotCheckItem> Timeslots { get; } = new();
+
+        private bool _hasNoTimeslots;
+        public bool HasNoTimeslots
         {
-            MessageBox.Show($"Greška pri učitavanju oglasa: {ex.Message}",
-                            "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            get => _hasNoTimeslots;
+            private set => SetProperty(ref _hasNoTimeslots, value);
+        }
+
+        // Navigacija između koraka 
+
+        private bool _isOnTimeslotsStep;
+        public bool IsOnTimeslotsStep
+        {
+            get => _isOnTimeslotsStep;
+            private set
+            {
+                SetProperty(ref _isOnTimeslotsStep, value);
+                OnPropertyChanged(nameof(IsOnMatchingStep));
+            }
+        }
+
+        // Inverz za DataTrigger u XAML-u
+        public bool IsOnMatchingStep => !IsOnTimeslotsStep;
+
+        // Naslovi (menjaju se između koraka) 
+
+        private string _title = "Odaberi podudarni oglas";
+        public string Title
+        {
+            get => _title;
+            private set => SetProperty(ref _title, value);
+        }
+
+        private string _subtitle = "Prikazani su aktivni oglasi iste kategorije i preklapajućeg opsega datuma.";
+        public string Subtitle
+        {
+            get => _subtitle;
+            private set => SetProperty(ref _subtitle, value);
+        }
+
+        /// <summary>
+        /// U koraku A: prelazi na korak B (aktivno kad je oglas selektovan).
+        /// U koraku B: zakazuje odabrane termine (uvijek aktivan).
+        /// </summary>
+        public ICommand ConfirmCommand { get; }
+
+        /// <summary>Vraća se na korak A (aktivan samo u koraku B).</summary>
+        public ICommand BackCommand { get; }
+
+        /// <summary>Zatvara prozor bez zakazivanja.</summary>
+        public ICommand CancelCommand { get; }
+
+        /// <summary>Raisuje se kada je zakazivanje uspješno – prozor treba zatvoriti.</summary>
+        public event Action? BookingCompleted;
+
+        // Konstruktor 
+
+        public BookHelpViewModel(IAdvertisementService adService, long myAdId)
+        {
+            _adService = adService;
+            _myAdId = myAdId;
+
+            ConfirmCommand = new RelayCommand(
+                _ => OnConfirm(),
+                _ => IsOnTimeslotsStep || SelectedMatchingAd != null);
+
+            BackCommand = new RelayCommand(
+                _ => GoBackToMatchingStep(),
+                _ => IsOnTimeslotsStep);
+
+            CancelCommand = new RelayCommand(_ => BookingCompleted?.Invoke());
+
+            LoadMatchingAds();
+        }
+
+        // Privatne metode 
+
+        private void LoadMatchingAds()
+        {
+            try
+            {
+                var ads = _adService.GetMatchingForAd(_myAdId);
+                MatchingAds.Clear();
+                foreach (var ad in ads)
+                    MatchingAds.Add(ad);
+
+                HasNoMatchingAds = MatchingAds.Count == 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Greška pri učitavanju oglasa: {ex.Message}",
+                                "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LoadTimeslots(long targetAdId)
+        {
+            try
+            {
+                var slots = _adService.GetAvailableTimeSlotsForMatchingAd(targetAdId, _myAdId);
+                Timeslots.Clear();
+                foreach (var s in slots)
+                    Timeslots.Add(new TimeslotCheckItem(s));
+
+                HasNoTimeslots = Timeslots.Count == 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Greška pri učitavanju termina: {ex.Message}",
+                                "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void OnConfirm()
+        {
+            if (!IsOnTimeslotsStep)
+                GoToTimeslotsStep();
+            else
+                BookSelectedTimeslots();
+        }
+
+        private void GoToTimeslotsStep()
+        {
+            if (SelectedMatchingAd == null) return;
+
+            Title = "Odaberi slobodne termine";
+            Subtitle = $"Oglas: {SelectedMatchingAd.Description}";
+            IsOnTimeslotsStep = true;
+
+            LoadTimeslots(SelectedMatchingAd.Id);
+        }
+
+        private void GoBackToMatchingStep()
+        {
+            Title = "Odaberi podudarni oglas";
+            Subtitle = "Prikazani su aktivni oglasi iste kategorije i preklapajućeg opsega datuma.";
+            IsOnTimeslotsStep = false;
+        }
+
+        private void BookSelectedTimeslots()
+        {
+            var selectedIds = Timeslots
+                .Where(t => t.IsSelected)
+                .Select(t => t.Id)
+                .ToList();
+
+            if (selectedIds.Count == 0)
+            {
+                MessageBox.Show("Označite bar jedan termin.", "Upozorenje",
+                                MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            try
+            {
+                _adService.BookTimeslots(selectedIds, _myAdId);
+                MessageBox.Show($"Uspješno zakazano {selectedIds.Count} termin(a)!",
+                                "Uspjeh", MessageBoxButton.OK, MessageBoxImage.Information);
+                BookingCompleted?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Greška pri zakazivanju: {ex.Message}",
+                                "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 
     /// <summary>
-    /// Učitava slobodne termine u preseku opsega oba oglasa.
-    /// Spec 2.4: "termin mora biti u opsegu datuma koji je stanar naveo"
+    /// Wrapper oko TimeSlotDto koji dodaje IsSelected za CheckBox binding
     /// </summary>
-    private void LoadTimeslots(long targetAdId)
+    public class TimeslotCheckItem : INotifyPropertyChanged
     {
-        try
+        private bool _isSelected;
+
+        public TimeslotCheckItem(TimeSlotDto dto)
         {
-            var slots = _adService.GetAvailableTimeSlotsForMatchingAd(targetAdId, _myAdId);
-            Timeslots.Clear();
-            foreach (var s in slots)
-                Timeslots.Add(new TimeslotCheckItem(s));
-
-            HasNoTimeslots = Timeslots.Count == 0;
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Greška pri učitavanju termina: {ex.Message}",
-                            "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-    }
-
-    private void OnConfirm()
-    {
-        if (!IsOnTimeslotsStep)
-            GoToTimeslotsStep();
-        else
-            BookSelectedTimeslots();
-    }
-
-    private void GoToTimeslotsStep()
-    {
-        if (SelectedMatchingAd == null) return;
-
-        IsOnTimeslotsStep = true;
-        OnPropertyChanged(nameof(IsOnMatchingStep)); // ažurira inverz
-
-        Title = "Odaberi slobodne termine";
-        Subtitle = $"Oglas: {SelectedMatchingAd.Description}";
-
-        LoadTimeslots(SelectedMatchingAd.Id);
-    }
-
-    private void GoBackToMatchingStep()
-    {
-        IsOnTimeslotsStep = false;
-        OnPropertyChanged(nameof(IsOnMatchingStep));
-
-        Title = "Odaberi podudarni oglas";
-        Subtitle = "Prikazani su aktivni oglasi iste kategorije i preklapajućeg opsega datuma.";
-    }
-
-    /// <summary>
-    /// Zauzima odabrane termine.
-    /// Spec 2.4: "čime se beleži da je termin zauzet i drugim
-    ///            stanarima neće biti prikazan kao slobodan."
-    /// </summary>
-    private void BookSelectedTimeslots()
-    {
-        var selectedIds = Timeslots
-            .Where(t => t.IsSelected)
-            .Select(t => t.Id)
-            .ToList();
-
-        if (selectedIds.Count == 0)
-        {
-            MessageBox.Show("Označite bar jedan termin.", "Upozorenje",
-                            MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            Id = dto.Id;
+            DateLabel = DateOnly.Parse(dto.Date).ToString("dd.MM.yyyy.");
+            TimeRange = $"{dto.StartTime} – {dto.EndTime}";
         }
 
-        try
+        public long Id { get; }
+        public string DateLabel { get; }
+        public string TimeRange { get; }
+
+        public bool IsSelected
         {
-            _adService.BookTimeslots(selectedIds, _myAdId);
-            MessageBox.Show($"Uspešno zakazano {selectedIds.Count} termin(a)!",
-                            "Uspeh", MessageBoxButton.OK, MessageBoxImage.Information);
-            NavigateBack?.Invoke();
+            get => _isSelected;
+            set
+            {
+                if (_isSelected == value) return;
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Greška pri zakazivanju: {ex.Message}",
-                            "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
     }
-
-}
-public class TimeslotCheckItem : INotifyPropertyChanged
-{
-    private bool _isSelected;
-
-    public TimeslotCheckItem(TimeSlotDto dto)
-    {
-        Id = dto.Id;
-        DateLabel = DateOnly.Parse(dto.Date).ToString("dd.MM.yyyy.");
-        TimeRange = $"{dto.StartTime} – {dto.EndTime}";
-    }
-
-    public long Id { get; }
-    public string DateLabel { get; }
-    public string TimeRange { get; }
-
-    public bool IsSelected
-    {
-        get => _isSelected;
-        set
-        {
-            if (_isSelected == value) return;
-            _isSelected = value;
-            PropertyChanged?.Invoke(this,
-                new PropertyChangedEventArgs(nameof(IsSelected)));
-        }
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
 }
