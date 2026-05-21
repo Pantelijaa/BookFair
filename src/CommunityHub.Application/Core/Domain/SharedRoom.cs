@@ -82,5 +82,12 @@
                 .Take(count)
                 .ToList();
         }
+
+        public List<DateOnly> GetFreeDaysInRange(DateOnly startDate, DateOnly endDate)
+        {
+            var allDays = Enumerable.Range(0, endDate.DayNumber - startDate.DayNumber + 1).Select(offset => startDate.AddDays(offset)).ToList();
+            var bookedDays = Bookings.Select(b => b.StartDate).ToList();
+            return allDays.Except(bookedDays).ToList(); 
+        }
     }
 }

@@ -38,35 +38,5 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             long overlappingBookingsCount = Convert.ToInt64(command.ExecuteScalar());
             return overlappingBookingsCount == 0;
         }
-
-        public List<string> GetFreeDaysInRange(long id, DateOnly startDate, DateOnly endDate)
-        {
-            IDbCommand command = CreateCommand(@"
-                WITH target_range AS (
-                    SELECT generate_series(
-                        @startDate::date, 
-                        @endDate::date, 
-                        '1 day'::interval
-                    )::date AS free_date
-                )
-                SELECT free_date
-                FROM target_range
-                EXCEPT
-                SELECT generate_series(lower(booking_period), upper(booking_period), '1 day')
-                FROM shared_room_booking
-                WHERE shared_room_id = @id
-                ORDER BY free_date;
-            ");
-            AddParameter(command, "@id", id);
-            AddParameter(command, "@startDate", startDate.ToString("yyyy-MM-dd"));
-            AddParameter(command, "@endDate", endDate.ToString("yyyy-MM-dd"));
-            List<string> freeDays = new List<string>();
-            using IDataReader reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                freeDays.Add(DateOnly.FromDateTime(reader.GetDateTime(0)).ToString("yyyy-MM-dd"));
-            }
-            return freeDays;
-        }
     }
 }
