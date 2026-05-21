@@ -39,20 +39,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return overlappingBookingsCount == 0;
         }
 
-        public List<(DateOnly StartDate, DateOnly EndDate)> FindNextAvailableDates(long roomId, DateOnly originalStart, DateOnly originalEnd)
-        {
-            int count = 2;
-            int duration = originalEnd.DayNumber - originalStart.DayNumber;
-
-            return Enumerable
-                .Range(1, count * 365)
-                .Select(offset => originalEnd.AddDays(offset))
-                .Select(start => (StartDate: start, EndDate: start.AddDays(duration)))
-                .Where(range => IsRoomAvailableInWholeRange(roomId, range.StartDate, range.EndDate))
-                .Take(count)
-                .ToList();
-        }
-
         public List<string> GetFreeDaysInRange(long id, DateOnly startDate, DateOnly endDate)
         {
             IDbCommand command = CreateCommand(@"
