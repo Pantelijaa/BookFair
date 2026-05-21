@@ -215,7 +215,18 @@ INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking
 INSERT INTO advertisement(id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-2, -3, -1, 'Tražim sobu za iznajmljivanje', '2026-06-05', '2026-06-15', 'Lending', 'Requesting', 'Archived'),
-(-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived');
+(-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived'),
+(-4, -3, -2, 'Tražim pomoć oko selidbe', '2026-06-12', '2026-06-18', 'Moving', 'Requesting', 'Active'),
+(-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
+(-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active');
+
+INSERT INTO time_slot (id, advertisement_id, date, start_time, end_time, is_available) VALUES
+(-1, -1, '2026-06-01', '09:00', '10:00', TRUE),
+(-2, -1, '2026-06-01', '10:00', '11:00', TRUE),
+(-3, -2, '2026-06-05', '08:00', '09:00', TRUE),
+(-4, -2, '2026-06-05', '09:00', '10:00', TRUE),
+(-5, -7, '2026-06-25', '09:00', '10:00', TRUE);
+
 INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
 (-1, -1, -1, '2026-06-10')
 ON CONFLICT DO NOTHING;
