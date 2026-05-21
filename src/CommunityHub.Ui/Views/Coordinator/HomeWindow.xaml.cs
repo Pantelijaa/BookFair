@@ -36,11 +36,6 @@ public partial class HomeWindow : Window
         MainFrame.Navigate(new RequestManagmentPage(_userId));
     }
 
-    private void MembershipButton_Click(object sender, RoutedEventArgs e)
-    {
-        MainFrame.Navigate(new DistrictMembershipPage(_userId));
-    }
-
     private void ServicesButton_Click(object sender, RoutedEventArgs e)
     {
         MainFrame.Navigate(new ServicePage(_userId));

@@ -8,48 +8,57 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="StatisticPage">
 
-    <Grid>
+    <Grid Margin="20">
         <Grid.RowDefinitions>
-            <RowDefinition Height="4*"/>
-            <RowDefinition Height="16*"/>
-            <RowDefinition Height="60"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         
-        <Label Content="{Binding MeetingReminder}" FontSize="32" FontWeight="Bold" Margin="20" x:Name="Reminder" Grid.Row="0" Grid.ColumnSpan="2" BorderThickness="0"/>
+        <!-- Header -->
+        <Label Content="{Binding MeetingReminder}" FontSize="32" FontWeight="Bold" Margin="0,0,0,20" x:Name="Reminder" Grid.Row="0" Grid.ColumnSpan="2" BorderThickness="0" Padding="0"/>
 
-        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="0" Padding="0 0 10 10">
+        <!-- Statistics Header -->
+        <TextBlock Grid.Column="0" Grid.Row="0" Text="Statistika okruga" FontSize="16" FontWeight="Bold" Margin="0,0,10,10"/>
+
+        <!-- Meetings Header -->
+        <TextBlock Grid.Column="1" Grid.Row="0" Text="Nadolazeći sastanci" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
+
+        <!-- Statistics DataGrid -->
+        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="0" Margin="0,0,10,10">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="District" Binding="{Binding DistrictName}" Width="*"/>
-                <DataGridTextColumn Header="New Citizens" Binding="{Binding NewCitizens}" Width="100"/>
-                <DataGridTextColumn Header="Active Citizens" Binding="{Binding ActiveCitizens}" Width="120"/>
-                <DataGridTextColumn Header="Inactive Citizens" Binding="{Binding InactiveCitizens}" Width="130"/>
-                <DataGridTextColumn Header="Prominent Citizens" Binding="{Binding ProminentCitizens}" Width="140"/>
-                <DataGridTextColumn Header="Trusted Citizens" Binding="{Binding TrustedCitizens}" Width="130"/>
+                <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
+                <DataGridTextColumn Header="Novi građani" Binding="{Binding NewCitizens}" Width="100"/>
+                <DataGridTextColumn Header="Aktivni građani" Binding="{Binding ActiveCitizens}" Width="120"/>
+                <DataGridTextColumn Header="Neaktivni građani" Binding="{Binding InactiveCitizens}" Width="130"/>
+                <DataGridTextColumn Header="Istaknut građani" Binding="{Binding ProminentCitizens}" Width="140"/>
+                <DataGridTextColumn Header="Pouzdani građani" Binding="{Binding TrustedCitizens}" Width="130"/>
             </DataGrid.Columns>
         </DataGrid>
 
-        <DataGrid x:Name="MeetingsDataGrid" ItemsSource="{Binding Meetings}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="1" Padding="0 0 10 10">
+        <!-- Meetings DataGrid -->
+        <DataGrid x:Name="MeetingsDataGrid" ItemsSource="{Binding Meetings}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="1" Margin="10,0,0,10">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="District" Binding="{Binding DistrictName}" Width="*"/>
-                <DataGridTextColumn Header="Subject" Binding="{Binding Subject}" Width="*"/>
+                <DataGridTextColumn Header="Okrug" Binding="{Binding DistrictName}" Width="*"/>
+                <DataGridTextColumn Header="Tema" Binding="{Binding Subject}" Width="*"/>
                 <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
-                <DataGridTextColumn Header="Time" Binding="{Binding MeetingTime}" Width="80"/>
-                <DataGridTextColumn Header="Date" Binding="{Binding DisplayDate}" Width="120"/>
+                <DataGridTextColumn Header="Vreme" Binding="{Binding MeetingTime}" Width="80"/>
+                <DataGridTextColumn Header="Datum" Binding="{Binding DisplayDate}" Width="120"/>
             </DataGrid.Columns>
         </DataGrid>
 
-        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0">
-            <Button Content="Zakaži sastanak"
-                    Command="{Binding ScheduleCommand}"
-                    Width="100" 
-                    Height="40"
-                    Margin="0,0,10,0"
-                    FontWeight="Bold"
-                    Cursor="Hand"/>
-        </StackPanel>
+        <!-- Button -->
+        <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                Content="Zakaži sastanak"
+                Command="{Binding ScheduleCommand}"
+                HorizontalAlignment="Right"
+                Padding="15,8"
+                MinWidth="120"
+                FontWeight="Bold"
+                Cursor="Hand"/>
     </Grid>
 </Page>
