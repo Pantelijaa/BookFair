@@ -26,7 +26,7 @@ namespace CommunityHub.Application.Core.Mappers
                     endDate: DateOnly.Parse(src.EndDate),
                     category: Enum.Parse<AdvertisementCategory>(src.Category),
                     type: Enum.Parse<AdvertisementType>(src.Type)
-                ));
+                )).ForAllMembers(opt => opt.Ignore());
         }
 
         private void MapAdvertisementToDto()

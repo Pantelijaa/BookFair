@@ -14,28 +14,26 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Zaglavlje -->
         <Border Grid.Row="0" Background="#2C3E50" Padding="20,14">
             <TextBlock Text="📋 Kreiraj oglas za pomoć"
                        Foreground="White" FontSize="16" FontWeight="SemiBold"/>
         </Border>
 
-        <!-- Forma -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="24,20">
 
-                <!-- Tip oglasa -->
                 <TextBlock Text="Tip oglasa *" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                <!-- Spec 2.3: Stanar navodi da li nudi ili traži pomoć -->
-                <ComboBox x:Name="CmbType" Margin="0,0,0,16" Height="34" FontSize="13">
+                <ComboBox x:Name="CmbType" Margin="0,0,0,16" Height="34" FontSize="13"
+                          SelectedValuePath="Tag" 
+                          SelectedValue="{Binding SelectedType, Mode=TwoWay}">
                     <ComboBoxItem Content="Nudim pomoć" Tag="Offering"/>
                     <ComboBoxItem Content="Tražim pomoć" Tag="Requesting"/>
                 </ComboBox>
 
-                <!-- Kategorija -->
                 <TextBlock Text="Kategorija *" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                <!-- Spec 2.3: Kategorija pomaže sistemu da automatizuje spajanje stanara -->
-                <ComboBox x:Name="CmbCategory" Margin="0,0,0,16" Height="34" FontSize="13">
+                <ComboBox x:Name="CmbCategory" Margin="0,0,0,16" Height="34" FontSize="13"
+                          SelectedValuePath="Tag"
+                          SelectedValue="{Binding SelectedCategory, Mode=TwoWay}">
                     <ComboBoxItem Content="Selidba" Tag="Moving"/>
                     <ComboBoxItem Content="Popravke uređaja" Tag="ApplianceRepair"/>
                     <ComboBoxItem Content="Pozajmljivanje" Tag="Lending"/>
@@ -43,14 +41,12 @@
                     <ComboBoxItem Content="Ostalo" Tag="Other"/>
                 </ComboBox>
 
-                <!-- Opis -->
                 <TextBlock Text="Opis oglasa *" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                <!-- Spec 2.3: Opis pomoći koju stanar nudi/traži -->
                 <TextBox x:Name="TxtDescription" Height="80" TextWrapping="Wrap"
                          AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
-                         FontSize="13" Padding="8" Margin="0,0,0,16"/>
+                         FontSize="13" Padding="8" Margin="0,0,0,16"
+                         Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <!-- Opseg datuma -->
                 <Grid Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -60,8 +56,8 @@
 
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Datum od *" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                        <!-- Spec 2.3: Datumi ne mogu biti u prošlosti -->
                         <DatePicker x:Name="DpStartDate" Height="34" FontSize="13"
+                                    SelectedDate="{Binding StartDate, Mode=TwoWay}"
                                     DisplayDateStart="{x:Static system:DateTime.Today}"
                                     xmlns:system="clr-namespace:System;assembly=mscorlib"/>
                     </StackPanel>
@@ -69,6 +65,7 @@
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Datum do *" FontWeight="SemiBold" Margin="0,0,0,6"/>
                         <DatePicker x:Name="DpEndDate" Height="34" FontSize="13"
+                                    SelectedDate="{Binding EndDate, Mode=TwoWay}"
                                     DisplayDateStart="{x:Static system:DateTime.Today}"
                                     xmlns:system="clr-namespace:System;assembly=mscorlib"/>
                     </StackPanel>
@@ -79,12 +76,12 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Dugmad -->
         <Border Grid.Row="2" Background="White" Padding="24,12"
                 BorderBrush="#E0E0E0" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+
                 <Button x:Name="BtnCancel" Content="Otkaži"
-                        Click="CancelButton_Click"
+                        Command="{Binding CancelCommand}"
                         Width="90" Height="34" Margin="0,0,10,0"
                         FontSize="13" Cursor="Hand"
                         Background="#ECF0F1" BorderThickness="0">
@@ -100,7 +97,7 @@
                 </Button>
 
                 <Button x:Name="BtnSubmit" Content="Objavi oglas"
-                        Click="SubmitButton_Click"
+                        Command="{Binding SubmitCommand}"
                         Height="34" Padding="16,0"
                         FontSize="13" FontWeight="SemiBold" Cursor="Hand"
                         Background="#27AE60" Foreground="White" BorderThickness="0">

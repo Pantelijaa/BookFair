@@ -180,7 +180,7 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO shared_room_booking(id, shared_room_id, booking_period) VALUES
 (-1, -1, '[2026-06-06, 2026-06-06]'),
-(-3, -2, '[2026-06-05, 2026-06-07]')
+(-2, -2, '[2026-06-05, 2026-06-07]')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO district_event (id, organizer_citizen_id, district_id, title, description, date, start_time, duration, min_volunteers, status) VALUES
@@ -212,7 +212,7 @@ INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking
 (-2, -1, -4, '[2026-06-07, 2026-06-07]', 'Pending'),
 (-3, -2, -3, '[2026-06-05, 2026-06-07]', 'Pending'),
 (-4, -2, -4, '[2026-06-08, 2026-06-09]', 'Pending'),
-(-5, -3, -3, '[2026-06-10, 2026-06-10]', 'Pending');
+(-5, -2, -3, '[2026-06-10, 2026-06-10]', 'Pending');
 
 INSERT INTO advertisement(id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),

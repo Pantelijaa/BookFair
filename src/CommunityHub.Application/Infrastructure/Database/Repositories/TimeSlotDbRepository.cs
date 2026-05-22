@@ -1,16 +1,19 @@
-﻿using CommunityHub.Application.Core.Domain;
+﻿using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Session;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
     public class TimeSlotDbRepository : BaseDbRepository, ITimeSlotRepository
     {
         public TimeSlotDbRepository(IDbSession dbSession) : base(dbSession) { }
+
         public void InsertMany(List<Timeslot> timeSlots)
         {
             foreach (var slot in timeSlots)
@@ -24,21 +27,21 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 AddParameter(command, "@start_time", slot.StartTime);
                 AddParameter(command, "@end_time", slot.EndTime);
                 AddParameter(command, "@is_available", slot.IsAvailable);
-                command.ExecuteNonQuery();  
+                command.ExecuteNonQuery();
             }
         }
 
         public List<Timeslot> GetAvailableByAdInDateRange(long advertisementId,
-                                                       DateOnly rangeStart,
-                                                       DateOnly rangeEnd)
+                                                          DateOnly rangeStart,
+                                                          DateOnly rangeEnd)
         {
             IDbCommand command = CreateCommand(@"
-            SELECT ts.id, ts.advertisement_id, ts.date, ts.start_time, ts.end_time
-            FROM   time_slot ts
-            WHERE  ts.advertisement_id = @adId
-              AND  ts.is_available = TRUE
-              AND  ts.date BETWEEN @rangeStart AND @rangeEnd
-            ORDER  BY ts.date, ts.start_time;");
+                SELECT ts.id, ts.advertisement_id, ts.date, ts.start_time, ts.end_time
+                FROM   time_slot ts
+                WHERE  ts.advertisement_id = @adId
+                  AND  ts.is_available     = TRUE
+                  AND  ts.date BETWEEN @rangeStart AND @rangeEnd
+                ORDER  BY ts.date, ts.start_time;");
 
             AddParameter(command, "@adId", advertisementId);
             AddParameter(command, "@rangeStart", rangeStart);
@@ -64,18 +67,48 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@bookingAdId", bookingAdvertisementId);
             command.CommandText = $@"
-            UPDATE time_slot
-            SET    is_available             = FALSE,
-                   booking_advertisement_id = @bookingAdId
-            WHERE  id IN ({paramNames})
-              AND  is_available = TRUE;";
+                UPDATE time_slot
+                SET    is_available             = FALSE,
+                       booking_advertisement_id = @bookingAdId
+                WHERE  id IN ({paramNames})
+                  AND  is_available = TRUE;";
 
             command.ExecuteNonQuery();
         }
 
-        //Privatni mapper Mapira red iz ReadList-a na Timeslot  
+        /// <summary>
+        /// Spec 2.4: "Za svaki oglas može videti listu zauzetih termina
+        ///            i koji oglasi su vezani za te termine."
+        /// Vraća termine koji PRIPADAJU oglasu advertisementId, zajedno
+        /// s opisom oglasa koji ih je rezervisao i imenom tog stanara.
+        /// </summary>
+        public List<BookedTimeslotDto> GetBookedTimeslotsForAd(long advertisementId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT ts.id,
+                       ts.date,
+                       ts.start_time,
+                       ts.end_time,
+                       ba.description AS booking_ad_description,
+                       u.name         AS booking_resident_name,
+                       u.surname      AS booking_resident_surname
+                FROM   time_slot ts
+                JOIN   advertisement ba ON ba.id = ts.booking_advertisement_id
+                JOIN   users         u  ON u.id  = ba.resident_id
+                WHERE  ts.advertisement_id          = @myAdId
+                  AND  ts.is_available              = FALSE
+                  AND  ts.booking_advertisement_id IS NOT NULL
+                ORDER  BY ts.date, ts.start_time;");
+
+            AddParameter(command, "@myAdId", advertisementId);
+            return ReadList(command, MapRowToBookedTimeslotDto);
+        }
+
+        // Privatni mapperi 
+
         private static Timeslot MapRowToTimeslot(IDataReader reader)
         {
+            // Shell Advertisement, samo Id je relevantan ovdje
             var adShell = new Advertisement(
                 id: Convert.ToInt64(reader["advertisement_id"]),
                 resident: null!,
@@ -89,14 +122,34 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 timeSlots: new List<Timeslot>()
             );
 
+            object dateRaw = reader["date"];
+            DateOnly date = dateRaw is DateOnly d ? d : DateOnly.FromDateTime(Convert.ToDateTime(dateRaw));
+
             return new Timeslot(
                 id: Convert.ToInt64(reader["id"]),
                 advertisement: adShell,
-                date: DateOnly.FromDateTime(Convert.ToDateTime(reader["date"])),
-                startTime: TimeOnly.FromTimeSpan((TimeSpan)reader["start_time"]),
-                endTime: TimeOnly.FromTimeSpan((TimeSpan)reader["end_time"]),
+                date: date,
+                startTime: reader["start_time"] is TimeOnly t1 ? t1 : TimeOnly.FromTimeSpan((TimeSpan)reader["start_time"]),
+                endTime: reader["end_time"] is TimeOnly t2 ? t2 : TimeOnly.FromTimeSpan((TimeSpan)reader["end_time"]),
                 isAvailable: true
             );
+        }
+
+        private static BookedTimeslotDto MapRowToBookedTimeslotDto(IDataReader reader)
+        {
+            object dateRaw = reader["date"];
+            DateOnly date = dateRaw is DateOnly d ? d : DateOnly.FromDateTime(Convert.ToDateTime(dateRaw));
+
+            return new BookedTimeslotDto()
+            {
+                Id = Convert.ToInt64(reader["id"]),
+                Date = date.ToString("dd.MM.yyyy."),
+                StartTime = (reader["start_time"] is TimeOnly t1 ? t1 : TimeOnly.FromTimeSpan((TimeSpan)reader["start_time"])).ToString("HH:mm"),
+                EndTime = (reader["end_time"] is TimeOnly t2 ? t2 : TimeOnly.FromTimeSpan((TimeSpan)reader["end_time"])).ToString("HH:mm"),
+                BookingAdDescription = reader["booking_ad_description"].ToString()!,
+                BookingResidentFullName =
+                    $"{reader["booking_resident_name"]} {reader["booking_resident_surname"]}"
+            };
         }
     }
 }

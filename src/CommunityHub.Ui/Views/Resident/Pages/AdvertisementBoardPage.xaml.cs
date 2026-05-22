@@ -8,47 +8,53 @@ using System.Windows.Controls;
 
 namespace CommunityHub.Ui.Views.Resident.Pages
 {
-    // Spec 2.3: Oglasna tabla – prikaz aktivnih oglasa za odabranu zgradu.
-    // Spec 2.4: Otvaranje prozora za zakazivanje pomoći.
+    /// <summary>
+    /// Spec 2.3: Oglasna tabla – prikaz aktivnih oglasa za odabranu zgradu.
+    /// Spec 2.4: Zakazivanje pomoći i pregled zauzetih termina.
+    ///
+    /// Konstruktor prima userId koji se čita u App.xaml.cs nakon prijave.
+    /// Sva logika je u AdvertisementBoardViewModel; code-behind samo
+    /// otvara dijalog prozore i prosljeđuje rezultate nazad ViewModelu.
+    /// </summary>
     public partial class AdvertisementBoardPage : Page
     {
         private readonly AdvertisementBoardViewModel _viewModel;
+
         public AdvertisementBoardPage(long userId)
         {
             InitializeComponent();
-            var advertisementService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
+
+            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
             var membershipService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
-            var session = App.ServiceProvider.GetRequiredService<ICurrentUserSession>();
-            var viewModel = new AdvertisementBoardViewModel(advertisementService,membershipService,userId);
-            _viewModel = viewModel;
+
+            _viewModel = new AdvertisementBoardViewModel(adService, membershipService, userId);
             DataContext = _viewModel;
 
             _viewModel.OpenCreateAdRequested += OpenCreateAdWindow;
-            
         }
 
-        // Spec 2.3: Otvara prozor za kreiranje novog oglasa
+        // Kreiranje oglasa 
+
         private void OpenCreateAdWindow(long buildingId)
         {
-            var service = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
+            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
             var session = App.ServiceProvider.GetRequiredService<ICurrentUserSession>();
 
-            var window = new Windows.CreateAdvertisementWindow(service, session, buildingId)
+            var window = new CreateAdvertisementWindow(adService, session, buildingId)
             {
                 Owner = Window.GetWindow(this)
             };
 
-            bool? result = window.ShowDialog();
-            if (result == true)
+            if (window.ShowDialog() == true)
                 _viewModel.RefreshAds();
         }
 
-       
+        // Zakazivanje pomoći 
+
         /// <summary>
-        /// Otvara BookHelpWindow za sopstveni oglas (spec 2.4).
-        /// Tag dugmeta je AdvertisementItemViewModel reda.
-        /// Spec: "Stanar koji je zatražio/ponudio pomoć može odabrati oglas
-        ///        koji nudi/traži pomoć sa podudarnim kategorijama."
+        /// Klik na "Zakaži pomoć" dugme sopstvenog oglasa.
+        /// Tag dugmeta = AdvertisementItemViewModel tog reda.
+        /// Otvara BookHelpWindow s ID-em sopstvenog oglasa kao polaznom tačkom.
         /// </summary>
         private void BookHelpButton_Click(object sender, RoutedEventArgs e)
         {
@@ -63,9 +69,10 @@ namespace CommunityHub.Ui.Views.Resident.Pages
         }
 
         /// <summary>
-        /// Otvara MyAdBookingsWindow za sopstveni oglas (spec 2.4).
-        /// Spec: "Za svaki oglas može videti listu zauzetih termina i koji
-        ///        oglasi su vezani za te termine."
+        /// Klik na "Zauzeti" dugme sopstvenog oglasa.
+        /// Otvara MyAdBookingsWindow sa listom zauzetih termina i info o rezervantima.
+        /// Spec 2.4: "Za svaki oglas može videti listu zauzetih termina i koji
+        ///            oglasi su vezani za te termine."
         /// </summary>
         private void MyAdBookingsButton_Click(object sender, RoutedEventArgs e)
         {

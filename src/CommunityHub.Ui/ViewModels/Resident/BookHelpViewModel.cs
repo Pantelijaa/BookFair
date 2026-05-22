@@ -27,7 +27,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         private readonly IAdvertisementService _adService;
         private readonly long _myAdId;
 
-        // Korak A 
+        // ── Korak A ───────────────────────────────────────────────────────────
 
         public ObservableCollection<AdvertisementDto> MatchingAds { get; } = new();
 
@@ -49,7 +49,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             private set => SetProperty(ref _hasNoMatchingAds, value);
         }
 
-        // Korak B 
+        // ── Korak B ───────────────────────────────────────────────────────────
 
         public ObservableCollection<TimeslotCheckItem> Timeslots { get; } = new();
 
@@ -60,7 +60,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             private set => SetProperty(ref _hasNoTimeslots, value);
         }
 
-        // Navigacija između koraka 
+        // ── Navigacija između koraka ───────────────────────────────────────────
 
         private bool _isOnTimeslotsStep;
         public bool IsOnTimeslotsStep
@@ -76,7 +76,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         // Inverz za DataTrigger u XAML-u
         public bool IsOnMatchingStep => !IsOnTimeslotsStep;
 
-        // Naslovi (menjaju se između koraka) 
+        // ── Naslovi (menjaju se između koraka) ────────────────────────────────
 
         private string _title = "Odaberi podudarni oglas";
         public string Title
@@ -91,6 +91,8 @@ namespace CommunityHub.Ui.ViewModels.Resident
             get => _subtitle;
             private set => SetProperty(ref _subtitle, value);
         }
+
+        // ── Komande ───────────────────────────────────────────────────────────
 
         /// <summary>
         /// U koraku A: prelazi na korak B (aktivno kad je oglas selektovan).
@@ -107,7 +109,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         /// <summary>Raisuje se kada je zakazivanje uspješno – prozor treba zatvoriti.</summary>
         public event Action? BookingCompleted;
 
-        // Konstruktor 
+        // ── Konstruktor ───────────────────────────────────────────────────────
 
         public BookHelpViewModel(IAdvertisementService adService, long myAdId)
         {
@@ -127,7 +129,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             LoadMatchingAds();
         }
 
-        // Privatne metode 
+        // ── Privatne metode ───────────────────────────────────────────────────
 
         private void LoadMatchingAds()
         {
@@ -221,7 +223,8 @@ namespace CommunityHub.Ui.ViewModels.Resident
     }
 
     /// <summary>
-    /// Wrapper oko TimeSlotDto koji dodaje IsSelected za CheckBox binding
+    /// Wrapper oko TimeSlotDto koji dodaje IsSelected za CheckBox binding.
+    /// Jedina definicija ove klase u projektu – koristi je BookHelpWindow.xaml.
     /// </summary>
     public class TimeslotCheckItem : INotifyPropertyChanged
     {

@@ -18,7 +18,7 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
             <TextBlock Text="Zauzeti termini"
                        FontSize="17" FontWeight="Bold" Foreground="#2C3E50"/>
-            <TextBlock x:Name="TxtAdDescription"
+            <TextBlock Text="{Binding PageTitle}"
                        FontSize="12" Foreground="#777" Margin="0,4,0,0"
                        TextWrapping="Wrap"/>
         </StackPanel>
@@ -54,7 +54,7 @@
 
                 <!-- Redovi -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl x:Name="ListBookings">
+                    <ItemsControl ItemsSource="{Binding BookedTimeslots}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="12,10">
@@ -92,11 +92,21 @@
                 </ScrollViewer>
 
 
-                <TextBlock x:Name="TxtNoBookings"
-                           Grid.Row="1"
+                <TextBlock Grid.Row="1"
                            Text="Nema zauzetih termina na ovom oglasu."
                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                           FontSize="14" Foreground="#999" Visibility="Collapsed"/>
+                           FontSize="14" Foreground="#999">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoBookings}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </Grid>
         </Border>
 

@@ -1,11 +1,8 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
 using System.Windows;
 using System.Windows.Input;
 
@@ -17,7 +14,10 @@ namespace CommunityHub.Ui.ViewModels.Resident
         private readonly IBuildingMembershipService _membershipService;
         private readonly long _residentId;
 
-        public ObservableCollection<ResidentMembershipDto> Buildings { get; } = new();//Binding za ComboBox: izbor zgrad
+        // Bindings 
+
+        /// <summary>Zgrade kojih je stanar član – binding za ComboBox.</summary>
+        public ObservableCollection<ResidentMembershipDto> Buildings { get; } = new();
 
         private ResidentMembershipDto? _selectedBuilding;
         public ResidentMembershipDto? SelectedBuilding
@@ -29,7 +29,9 @@ namespace CommunityHub.Ui.ViewModels.Resident
                     LoadAds(value.BuildingId);
             }
         }
-        public ObservableCollection<AdvertisementItemViewModel> Ads { get; } = new(); //Binding za listu oglasa
+
+        /// <summary>Aktivni oglasi odabrane zgrade.</summary>
+        public ObservableCollection<AdvertisementItemViewModel> Ads { get; } = new();
 
         private bool _hasNoAds;
         public bool HasNoAds
@@ -38,13 +40,17 @@ namespace CommunityHub.Ui.ViewModels.Resident
             private set => SetProperty(ref _hasNoAds, value);
         }
 
-        //Komanda za otvaranje forme za kreiranje oglasa
+        /// <summary>Spec 2.3: Otvara formu za kreiranje novog oglasa.</summary>
         public ICommand CreateAdCommand { get; }
+
+    
         public event Action<long>? OpenCreateAdRequested;
 
-        //konst
+        // Konstruktor 
+
         public AdvertisementBoardViewModel(IAdvertisementService advertisementService,
-           IBuildingMembershipService membershipService, long residentId)
+                                           IBuildingMembershipService membershipService,
+                                           long residentId)
         {
             _advertisementService = advertisementService;
             _membershipService = membershipService;
@@ -57,36 +63,19 @@ namespace CommunityHub.Ui.ViewModels.Resident
             LoadBuildings();
         }
 
-        private void LoadBuildings()
-        {
-            var memberships = _membershipService.GetMembershipsByResident(_residentId);
-            Buildings.Clear();
-            foreach (var m in memberships)
-                Buildings.Add(m);
+        // Javne metode (poziva code-behind) 
 
-            if (Buildings.Count > 0)
-                SelectedBuilding = Buildings[0];   // automatski selektuj prvu zgradu
-        }
-
-        private void LoadAds(long buildingId)
-        {
-            // ArchiveExpiredAds se poziva unutar servisa prije vracanja liste
-            var dtos = _advertisementService.GetActiveByBuildingId(buildingId);
-            Ads.Clear();
-            foreach (var dto in dtos)
-                Ads.Add(new AdvertisementItemViewModel(dto, _residentId, this));
-
-            HasNoAds = Ads.Count == 0;
-        }
-
-        // Poziva se iz Viewa nakon sto je oglas uspjesno kreiran
+        //Ponovo učitava oglase nakon kreiranja ili arhiviranja
         public void RefreshAds()
         {
             if (SelectedBuilding != null)
                 LoadAds(SelectedBuilding.BuildingId);
         }
 
-        // Poziva se iz AdvertisementItemViewModel, arhivira oglas i osvjezava
+        /// <summary>
+        /// Potvrda + arhiviranje oglasa.
+        /// Poziva se iz AdvertisementItemViewModel.ArchiveCommand.
+        /// </summary>
         public void ArchiveAd(AdvertisementItemViewModel item)
         {
             var result = MessageBox.Show(
@@ -98,6 +87,30 @@ namespace CommunityHub.Ui.ViewModels.Resident
                 _advertisementService.Archive(item.Id);
                 RefreshAds();
             }
+        }
+
+        // Privatne metode 
+
+        private void LoadBuildings()
+        {
+            var memberships = _membershipService.GetMembershipsByResident(_residentId);
+            Buildings.Clear();
+            foreach (var m in memberships)
+                Buildings.Add(m);
+
+            if (Buildings.Count > 0)
+                SelectedBuilding = Buildings[0]; // automatski selektuje prvu zgradu
+        }
+
+        private void LoadAds(long buildingId)
+        {
+            // ArchiveExpiredAds se poziva unutar servisa prije vraćanja liste
+            var dtos = _advertisementService.GetActiveByBuildingId(buildingId);
+            Ads.Clear();
+            foreach (var dto in dtos)
+                Ads.Add(new AdvertisementItemViewModel(dto, _residentId, this));
+
+            HasNoAds = Ads.Count == 0;
         }
     }
 }

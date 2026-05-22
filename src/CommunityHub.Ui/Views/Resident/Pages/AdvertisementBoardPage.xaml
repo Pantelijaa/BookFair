@@ -25,7 +25,7 @@
                        FontSize="22" FontWeight="Bold" Foreground="#2C3E50"
                        VerticalAlignment="Center"/>
 
-            <!-- Spec 2.3: "Stanar može kreirati oglas u kom nudi ili traži pomoć" -->
+            <!-- Spec 2.3 -->
             <Button Grid.Column="1"
                     Content="+ Novi oglas"
                     Command="{Binding CreateAdCommand}"
@@ -55,11 +55,7 @@
             </Button>
         </Grid>
 
-        <!-- ═══ ODABIR ZGRADE ═══
-             Spec 2.3: "Stanar može kreirati oglas [...] u zgradi čiji je član."
-             ComboBox pokazuje zgrade kojih je stanar član.
-             SelectedBuilding u VM automatski učitava oglase za odabranu zgradu.
-        -->
+        <!-- ═══ ODABIR ZGRADE ═══ -->
         <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0"
                 BorderThickness="1" CornerRadius="6" Padding="15,12" Margin="0,0,0,16">
             <StackPanel Orientation="Horizontal">
@@ -88,19 +84,16 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.8*"/>
                             <ColumnDefinition Width="80"/>
-                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="130"/>
                             <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="100"/>
-                            <ColumnDefinition Width="100"/>
-                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="105"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="85"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Stanar"            FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="1" Text="Tip"               FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="2" Text="Opseg datuma"      FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="0" Text="Stanar"           FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="1" Text="Tip"              FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="2" Text="Opseg datuma"     FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
                         <TextBlock Grid.Column="3" Text="Opis / Kategorija" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="4" Text=""                  FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="5" Text=""                  FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
-                        <TextBlock Grid.Column="6" Text=""                  FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
                     </Grid>
                 </Border>
 
@@ -114,11 +107,11 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="1.8*"/>
                                             <ColumnDefinition Width="80"/>
-                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="130"/>
                                             <ColumnDefinition Width="2*"/>
-                                            <ColumnDefinition Width="100"/>
-                                            <ColumnDefinition Width="100"/>
-                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="105"/>
+                                            <ColumnDefinition Width="90"/>
+                                            <ColumnDefinition Width="85"/>
                                         </Grid.ColumnDefinitions>
 
                                         <!-- Ime stanara + "(moj oglas)" oznaka -->
@@ -140,7 +133,7 @@
                                             </TextBlock>
                                         </StackPanel>
 
-                                        <!-- Tip: "Nudi pomoć" ili "Traži pomoć" -->
+                                        <!-- Tip oglasa -->
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding TypeLabel}"
                                                    FontSize="12" VerticalAlignment="Center">
@@ -166,13 +159,15 @@
                                         <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Description}"
                                                        FontSize="13" Foreground="#34495E"
-                                                       TextWrapping="Wrap" MaxWidth="200"/>
+                                                       TextWrapping="Wrap" MaxWidth="220"/>
                                             <TextBlock Text="{Binding Category}"
                                                        FontSize="11" Foreground="#999" Margin="0,2,0,0"/>
                                         </StackPanel>
 
-                                        <!-- Zakaži pomoć – samo sopstveni oglasi
-                                             Spec 2.4: klik otvara BookHelpWindow -->
+                                        <!--
+                                            Spec 2.4: "Zakaži pomoć" – vidljivo samo na sopstvenim oglasima.
+                                            Tag="{Binding}" prosljeđuje AdvertisementItemViewModel code-behindu.
+                                        -->
                                         <Button Grid.Column="4"
                                                 Content="Zakaži pomoć"
                                                 Tag="{Binding}"
@@ -204,9 +199,9 @@
                                             </Button.Style>
                                         </Button>
 
-                                        <!-- Pogledaj zauzete – samo sopstveni oglasi
-                                             Spec 2.4: "za svaki oglas može videti listu zauzetih termina
-                                                        i koji oglasi su vezani za te termine" -->
+                                        <!--
+                                            Spec 2.4: "Zauzeti" – lista zauzetih termina sopstvenog oglasa.
+                                        -->
                                         <Button Grid.Column="5"
                                                 Content="Zauzeti"
                                                 Tag="{Binding}"
@@ -238,8 +233,7 @@
                                             </Button.Style>
                                         </Button>
 
-                                        <!-- Arhiviraj – samo sopstveni oglasi
-                                             Spec 2.3: "stanar može arhivirati oglas u bilo kom trenutku" -->
+                                        <!-- Spec 2.3: Arhiviraj -->
                                         <Button Grid.Column="6"
                                                 Content="Arhiviraj"
                                                 Command="{Binding ArchiveCommand}"
@@ -268,6 +262,7 @@
                                                 </Style>
                                             </Button.Style>
                                         </Button>
+
                                     </Grid>
                                 </Border>
                             </DataTemplate>
