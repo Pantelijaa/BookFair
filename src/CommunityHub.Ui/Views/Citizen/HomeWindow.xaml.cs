@@ -90,6 +90,19 @@ namespace CommunityHub.Ui.Views.Citizen
                 _userId));
         }
 
+        // ---- Browser-style Back / Forward ----
+        private void BtnBack_Click(object sender, RoutedEventArgs e)
+        {
+            if (ContentFrame.NavigationService.CanGoBack)
+                ContentFrame.NavigationService.GoBack();
+        }
+
+        private void BtnForward_Click(object sender, RoutedEventArgs e)
+        {
+            if (ContentFrame.NavigationService.CanGoForward)
+                ContentFrame.NavigationService.GoForward();
+        }
+
         // Postavlja aktivni stil na odabrano nav dugme
         private readonly Button[] _navButtons = Array.Empty<Button>();
         private void SetActiveNav(Button active)

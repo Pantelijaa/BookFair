@@ -61,7 +61,16 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             {
                 if (!TryParseStreetNumber(out int? streetNumber)) return;
                 string? name = string.IsNullOrWhiteSpace(txtName.Text) ? null : txtName.Text.Trim();
-                string? street = string.IsNullOrWhiteSpace(txtStreet.Text) ? null : txtStreet.Text.Trim();
+                // Extract street name without the trailing number (kept in txtStreet so the user sees it).
+                string? street = null;
+                if (!string.IsNullOrWhiteSpace(txtStreet.Text))
+                {
+                    var rawParts = txtStreet.Text.Trim().Split(' ');
+                    if (rawParts.Length > 1 && int.TryParse(rawParts[^1], out _))
+                        street = string.Join(" ", rawParts[..^1]);
+                    else
+                        street = txtStreet.Text.Trim();
+                }
                 long? cityId = cmbCity.SelectedItem is CityDto city ? city.Id : null;
                 var results = _districtService.Search(name, street, streetNumber, cityId);
                 dgDistricts.ItemsSource = results;
@@ -198,14 +207,13 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         private bool TryParseStreetNumber(out int? streetNumber)
         {
             streetNumber = null;
-            // Parse street number from combined txtStreet field if it contains a number
+            // Parse street number from the combined txtStreet field WITHOUT modifying the TextBox.
+            // If the last token is a number it becomes the street-number filter;
+            // the street name passed to Search() is everything before it.
             if (string.IsNullOrWhiteSpace(txtStreet.Text)) return true;
             var parts = txtStreet.Text.Trim().Split(' ');
             if (parts.Length > 1 && int.TryParse(parts[^1], out int n))
-            {
                 streetNumber = n;
-                txtStreet.Text = string.Join(" ", parts[..^1]);
-            }
             return true;
         }
 

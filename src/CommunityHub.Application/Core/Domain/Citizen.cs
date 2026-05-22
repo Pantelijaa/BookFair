@@ -37,15 +37,15 @@ namespace CommunityHub.Application.Core.Domain
             return CurrentDistrictId != null;
         }
 
-        public void JoinDistrict(long districtId)
+     /*   public void JoinDistrict(long districtId)
         {
             CurrentDistrictId = districtId;
-        }
+        }*/
 
-        public void LeaveDistrict()
+     /*   public void LeaveDistrict()
         {
             CurrentDistrictId = null;
             CurrentDistrict = null;
-        }
+        }*/
     }
 }

@@ -79,17 +79,19 @@ namespace CommunityHub.Application.Core.Domain
             }
         }
 
-        public void MarkAttendance(long volunteerId, bool wasPresent)
-        {
-            var application = Applications.FirstOrDefault(a => a.CitizenId == volunteerId)
-                ?? throw new InvalidOperationException("Volunteer not found on this event.");
-            application.MarkAttendance(wasPresent);
-        }
+        /*  public void MarkAttendance(long volunteerId, bool wasPresent)
+          {
+              var application = Applications.FirstOrDefault(a => a.CitizenId == volunteerId)
+                  ?? throw new InvalidOperationException("Volunteer not found on this event.");
+              application.MarkAttendance(wasPresent);
+          } */
+        /*
+          public List<EventItem> GetItemStatuses()
+          {
+              return RequiredItems;
+          }
 
-        public List<EventItem> GetItemStatuses()
-        {
-            return RequiredItems;
-        }
-
+      }
+  }*/
     }
 }
