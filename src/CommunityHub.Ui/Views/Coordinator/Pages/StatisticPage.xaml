@@ -58,6 +58,7 @@
                 HorizontalAlignment="Right"
                 Padding="15,8"
                 MinWidth="120"
+                MinHeight="35"
                 FontWeight="Bold"
                 Cursor="Hand"/>
     </Grid>
