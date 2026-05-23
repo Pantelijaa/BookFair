@@ -289,36 +289,28 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             catch (Exception ex) { ErrorMessage = ex.Message; }
         }
 
-        private void CreateEvent()
+        private void CreateEvent() =>
+            ExecuteAction(CreateAndReload, "Događaj je uspešno kreiran.");
+
+        private void CreateAndReload()
         {
-            try
-            {
-                var dto = BuildCreateEventDto();
-                _eventService.Create(dto);
-                SuccessMessage = "Događaj je uspešno kreiran.";
-                ErrorMessage = string.Empty;
-                Form.Reset();
-                LoadEvents();
-            }
-            catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
+            _eventService.Create(BuildCreateEventDto());
+            Form.Reset();
+            LoadEvents();
         }
 
-        private CreateEventDto BuildCreateEventDto()
+        private CreateEventDto BuildCreateEventDto() => new CreateEventDto
         {
-            var items = ParseRequiredItems(Form.RequiredItems);
-            return new CreateEventDto
-            {
-                OrganizerCitizenId = _citizenId,
-                DistrictId = _districtId,
-                Title = Form.Title.Trim(),
-                Description = Form.Description.Trim(),
-                Date = Form.Date,
-                StartTime = Form.StartTime,
-                Duration = Form.Duration,
-                MinVolunteers = Form.MinVolunteers,
-                RequiredItemNames = items
-            };
-        }
+            OrganizerCitizenId = _citizenId,
+            DistrictId = _districtId,
+            Title = Form.Title.Trim(),
+            Description = Form.Description.Trim(),
+            Date = Form.Date,
+            StartTime = Form.StartTime,
+            Duration = Form.Duration,
+            MinVolunteers = Form.MinVolunteers,
+            RequiredItemNames = ParseRequiredItems(Form.RequiredItems)
+        };
 
         private static System.Collections.Generic.List<string> ParseRequiredItems(string raw)
         {

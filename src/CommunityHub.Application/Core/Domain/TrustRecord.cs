@@ -8,6 +8,7 @@
         DistinguishedCitizen,
         TrustedCitizen
     }
+
     public class TrustRecord
     {
         public long CitizenId { get; private set; }
@@ -16,7 +17,17 @@
         public long VolunteeredEventsCount { get; private set; }
         public DateTime MemberSince { get; private set; }
 
-        public TrustRecord(long citizenId, long districtId, long organizedEventsCount, long volunteeredEventsCount, DateTime memberSince)
+        // Threshold table: (minEvents, level) — ordered ascending
+        private static readonly (int MinEvents, CitizenLevel Level)[] LevelThresholds =
+        {
+            (0,  CitizenLevel.InactiveCitizen),
+            (5,  CitizenLevel.ActiveCitizen),
+            (11, CitizenLevel.DistinguishedCitizen),
+            (16, CitizenLevel.TrustedCitizen),
+        };
+
+        public TrustRecord(long citizenId, long districtId, long organizedEventsCount,
+            long volunteeredEventsCount, DateTime memberSince)
         {
             CitizenId = citizenId;
             DistrictId = districtId;
@@ -27,18 +38,13 @@
 
         public CitizenLevel ComputeLevel()
         {
-            bool isNewMember = (DateTime.Now - MemberSince).TotalDays < 365;
-            if(isNewMember)
-            {
-                return CitizenLevel.NewInDistrict;
-            }
-            int totalEvents = (int)(OrganizedEventsCount + VolunteeredEventsCount);
+            if (IsNewMember()) return CitizenLevel.NewInDistrict;
 
-            if (totalEvents < 5) return CitizenLevel.InactiveCitizen;
-            if(totalEvents <= 10) return CitizenLevel.ActiveCitizen;
-            if (totalEvents <= 15) return CitizenLevel.DistinguishedCitizen;
-            return CitizenLevel.TrustedCitizen;
+            int total = (int)(OrganizedEventsCount + VolunteeredEventsCount);
+            return LevelThresholds.Last(t => total >= t.MinEvents).Level;
         }
 
+        private bool IsNewMember() =>
+            (DateTime.Now - MemberSince).TotalDays < 365;
     }
 }
