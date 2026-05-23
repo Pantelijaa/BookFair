@@ -1,0 +1,49 @@
+﻿using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
+using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Infrastructure.Session;
+using System.Data;
+
+namespace CommunityHub.Application.Infrastructure.Database.Repositories
+{
+    public class ProblemDbRepository : BaseDbRepository, IProblemRepository
+    {
+        public ProblemDbRepository(IDbSession dbSession) : base(dbSession) { }
+
+        public List<Problem> GetAllByBuildingId(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT p.id, p.reporter_id, p.building_id, p.description, p.priority, p.status, p.created_at
+                       u.name AS reporter_name, u.surname AS reporter_surname
+                       a.street AS address_street, a.number AS address_number
+                FROM problem p
+                JOIN building b ON p.building_id = b.id
+                JOIN user u ON p.reporter_id = u.id
+                JOIN address a ON b.address_id = a.id
+                WHERE p.building_id = @buildingId
+                ORDER BY p.created_at DESC");
+
+            AddParameter(command, "@buildingId", buildingId);
+            return ReadList(command, MapReaderToProblem);
+        }
+
+        private Problem MapReaderToProblem(IDataReader reader)
+        {
+            long id = Convert.ToInt64(reader["id"]);
+            long reporterId = Convert.ToInt64(reader["reporter_id"]);
+            long buildingId = Convert.ToInt64(reader["building_id"]);
+            string description = reader["description"].ToString()!;
+            PriorityLevel priority = (PriorityLevel)reader["priority"];
+            Status status = (Status)reader["status"];
+            DateOnly createdAt = DateOnly.FromDateTime(reader.GetDateTime(6));
+            string reporterName = reader["reporter_name"].ToString()!;
+            string reporterSurname = reader["reporter_surname"].ToString()!;
+            string addressStreet = reader["address_street"].ToString()!;
+            int addressNumber = Convert.ToInt32(reader["address_number"]);
+            User reporter = new(reporterId, reporterName, reporterSurname);
+            Address address = new(addressStreet, addressNumber);
+            Building building = new(buildingId, address);
+            return new Problem(id, reporter, building, description, priority, status, createdAt);
+
+        }
+    }
+}
