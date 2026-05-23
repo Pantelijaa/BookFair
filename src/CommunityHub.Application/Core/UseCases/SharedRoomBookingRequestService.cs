@@ -99,5 +99,98 @@ namespace CommunityHub.Application.Core.UseCases
                 endDate: request.EndDate
             );
         }
+
+        //2.5
+
+        [Transactional]
+        public long CreateRequest(long sharedRoomId, long residentId, DateOnly startDate, DateOnly endDate)
+        {
+            SharedRoom room = _sharedRoomRepository.GetById(sharedRoomId)
+                ?? throw new InvalidOperationException("Prostorija nije pronađena.");
+
+            // Konstruktor validira datume
+            var request = new SharedRoomBookingRequest(room, startDate, endDate);
+
+            var residentShell = new User(residentId, string.Empty, string.Empty);
+
+            var fullRequest = new SharedRoomBookingRequest(
+                id: 0,
+                sharedRoom: room,
+                resident: residentShell,
+                startDate: startDate,
+                endDate: endDate,
+                status: SharedRoomBookingRequestStatus.Pending
+            );
+
+            long newId = _sharedRoomBookingRequestRepository.Insert(fullRequest);
+
+            // Auto-logika odmah po kreiranju 
+            AutoApproveMultiDayRequestIfAvailable(newId, startDate, endDate);
+            AutoRejectSingleDayRequestIfNotAvailable(newId, startDate, endDate);
+
+            return newId;
+        }
+
+        public List<ResidentBookingRequestDto> GetAllByResident(long residentId)
+        {
+            List<SharedRoomBookingRequest> requests = _sharedRoomBookingRequestRepository.GetAllByResidentId(residentId);
+
+            return requests.Select(r => new ResidentBookingRequestDto
+            {
+                Id = r.Id,
+                RoomId = r.SharedRoom.Id,
+                RoomName = r.SharedRoom.Name,
+                RentType = r.SharedRoom.RentType.ToString(),
+                StartDate = r.StartDate.ToString("dd.MM.yyyy"),
+                EndDate = r.EndDate.ToString("dd.MM.yyyy"),
+                Status = r.Status.ToString(),
+                // tačan datum se prikazuje samo za single-day odobrene zahtjeve.
+                // U tom slučaju StartDate == EndDate == odobreni dan.
+                ApprovedDate = (r.Status == SharedRoomBookingRequestStatus.Approved && r.SharedRoom.IsSingleDayRent()) ? r.StartDate.ToString("dd.MM.yyyy") : null
+            }).ToList();
+        }
+        //Stanar može otkazati zahtjeve dok su 'na čekanju' ili 'na čekanju – promena termina'
+        public void Cancel(long requestId)
+        {
+            SharedRoomBookingRequest request =
+                _sharedRoomBookingRequestRepository.GetById(requestId)
+                ?? throw new InvalidOperationException("Zahtjev nije pronađen.");
+
+            if (request.Status != SharedRoomBookingRequestStatus.Pending
+                && request.Status != SharedRoomBookingRequestStatus.DateChange)
+                throw new InvalidOperationException(
+                    "Zahtjev se može otkazati samo dok je 'na čekanju' ili 'na čekanju – promena termina'.");
+
+            _sharedRoomBookingRequestRepository.Delete(requestId);
+        }
+        // Stanar prihvata promenu termina – status se vraća na 'na čekanju'
+        // Nakon toga se odmah pokušava auto-approve (multi-day slučaj)
+        [Transactional]
+        public void AcceptDateChange(long requestId)
+        {
+            SharedRoomBookingRequest request =
+                _sharedRoomBookingRequestRepository.GetById(requestId)
+                ?? throw new InvalidOperationException("Zahtjev nije pronađen.");
+
+            if (request.Status != SharedRoomBookingRequestStatus.DateChange)
+                throw new InvalidOperationException(
+                    "Promena termina se može prihvatiti samo za zahtjev sa statusom 'na čekanju – promena termina'.");
+
+            // Vraća status na Pending
+            request.Approve(); // privremeno – odmah ispod Update pa auto-logika prepiše ako treba
+            // Koristimo direktno Pending, ne Approved:
+            var pending = new SharedRoomBookingRequest(
+                id: request.Id,
+                sharedRoom: request.SharedRoom,
+                resident: request.Resident,
+                startDate: request.StartDate,
+                endDate: request.EndDate,
+                status: SharedRoomBookingRequestStatus.Pending
+            );
+            _sharedRoomBookingRequestRepository.Update(pending);
+
+            // pokušava auto-approve za multi-day prostorije
+            AutoApproveMultiDayRequestIfAvailable(requestId, request.StartDate, request.EndDate);
+        }
     }
 }
