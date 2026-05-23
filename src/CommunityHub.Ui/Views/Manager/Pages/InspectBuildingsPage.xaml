@@ -90,7 +90,7 @@
 
                             <Border Grid.Row="1" Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="5,0,0,0" Padding="10">
                                 <StackPanel>
-                                    <TextBlock Text="0" FontWeight="Bold" FontSize="18"/>
+                                    <TextBlock Text="{Binding SharedRooms.Count}" FontWeight="Bold" FontSize="18"/>
                                     <TextBlock Text="{loc:Translate InspectBuildingsPageSharedRooms}" FontSize="12" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
