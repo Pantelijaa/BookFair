@@ -230,3 +230,13 @@ INSERT INTO time_slot (id, advertisement_id, date, start_time, end_time, is_avai
 INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
 (-1, -1, -1, '2026-06-10')
 ON CONFLICT DO NOTHING;
+
+INSERT INTO problem(id, reporter_id, building_id, description, priority_level, created_at, status) VALUES
+(-1, -3, -1, 'Problem sa liftom', 'Low', '2026-06-01', 'Unresolved'),
+(-2, -4, -1, 'Problem sa grejanjem', 'High', '2026-06-02', 'Resolved'),
+(-3, -3, -1, 'Problem sa vodom', 'Medium', '2026-06-03', 'OptionallyResolved'),
+(-4, -3, -2, 'Problem sa prozorima', 'Low', '2026-06-04', 'Unresolved'),
+(-5, -4, -2, 'Problem sa strujom', 'High', '2026-06-05', 'Resolved'),
+(-6, -3, -2, 'Problem sa parkiranjem', 'Medium', '2026-06-06', 'OptionallyResolved'),
+(-7, -4, -1, 'Problem sa buđavim zidovima', 'Low', '2026-06-07', 'Unresolved'),
+(-8, -3, -1, 'Problem sa bukom', 'Medium', '2026-06-08', 'Unresolved');

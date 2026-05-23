@@ -55,6 +55,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IDistrictMeetingVoteRepository, DistrictMeetingVoteDbRepository>();
             services.AddTransient<IMeetingVotingResultRepository, MeetingVotingResultDbRepository>();
             services.AddTransient<IServiceAppointmentRepository, ServiceAppointmentDbRepository>();
+            services.AddTransient<IProblemRepository, ProblemDbRepository>();
 
             return services;
         }
@@ -90,7 +91,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<ITrustRecordService, TrustRecordService>();
             services.AddProxiedTransient<IDistrictMeetingService, DistrictMeetingService>();
             services.AddProxiedTransient<IServiceAppointmentService, ServiceAppointmentService>();
-
+            services.AddProxiedTransient<IProblemService, ProblemService>();
             return services;
         }
     }
