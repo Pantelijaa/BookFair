@@ -53,13 +53,19 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 SELECT sr.id, sr.name, sr.description, sr.floor_id, sr.building_id, sr.rent_type,
+                    srb.id AS booking_id, srb.booking_period,
                     f.id AS floor_id, f.number AS floor_number
                 FROM shared_room AS sr
+                LEFT JOIN shared_room_booking AS srb ON sr.id = srb.shared_room_id
                 LEFT JOIN floor AS f ON sr.floor_id = f.id
                 WHERE sr.id = @id
                 ORDER BY f.number;");
             AddParameter(command, "@id", id);
-            return ReadSingle(command, MapReaderToSharedRoom);
+            return ReadSingleGrouped(
+                command,
+                MapReaderToSharedRoom, 
+                MapReaderToBooking, 
+                (room, bookings) => bookings.ForEach(room.AddBooking));
         }
 
         private SharedRoom MapReaderToSharedRoom(IDataReader reader)

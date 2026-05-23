@@ -111,7 +111,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToAdvertisement);
         }
 
-        /* BITNO: QUERY NE RADI KAKO TREBA */
         public MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
@@ -219,22 +218,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@status", status.ToString());
             AddParameter(command, "@id", Id);
             command.ExecuteNonQuery();
-        }
-
-        private void InitializeAvailableCategories(Dictionary<AdvertisementCategory, int> dict)
-        {
-            foreach (AdvertisementCategory category in Enum.GetValues(typeof(AdvertisementCategory)))
-            {
-                dict[category] = 0;
-            }
-        }
-
-        private void PopulateAvailableCategories(Dictionary<AdvertisementCategory, int> dict, List<Tuple<AdvertisementCategory, int>> dbResult)
-        {
-            foreach (var result in dbResult)
-            {
-                dict[result.Item1] = result.Item2;
-            }
         }
 
         private Advertisement MapReaderToAdvertisement(IDataReader reader) =>
