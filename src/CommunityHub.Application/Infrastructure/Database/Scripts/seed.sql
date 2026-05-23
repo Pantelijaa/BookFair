@@ -21,7 +21,8 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-20, 'dejan', 'dejan123', 'Dejan', 'Dejanović', '1994-10-28', 'Citizen'),
 (-21, 'snežana', 'snezana123', 'Snežana', 'Snežanić', '1993-05-15', 'Citizen'),
 (-22, 'vladimir', 'vladimir123', 'Vladimir', 'Vladimirović', '1990-12-01', 'Citizen'),
-(-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer')
+(-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer'),
+(-24, 'maja', 'maja123', 'Maja', 'Majić', '2000-03-15', 'Resident')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO country (id, name, label) VALUES
@@ -97,7 +98,8 @@ ON CONFLICT DO NOTHING;
 INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
 (-1, -4, -2, 4, 401, '2026-02-15'),
 (-2, -3, -1, 1, 101, '2026-01-20'),
-(-3, -4, -1, 2, 201, '2026-01-22')
+(-3, -4, -1, 2, 201, '2026-01-22'),
+(-4, -24, -1, 3, 301, '2026-02-01')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO street(id, name, start_number, end_number) VALUES
@@ -220,6 +222,7 @@ INSERT INTO advertisement(id, resident_id, building_id, description, start_date,
 (-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived'),
 (-4, -3, -2, 'Tražim pomoć oko selidbe', '2026-06-12', '2026-06-18', 'Moving', 'Requesting', 'Active'),
 (-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
+(-6, -3, -1, 'Nudim pomoć za selidbu, imam kombi i snagu', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active');
 
 INSERT INTO time_slot (id, advertisement_id, date, start_time, end_time, is_available) VALUES
