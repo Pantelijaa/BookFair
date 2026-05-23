@@ -26,6 +26,36 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToProblem);
         }
 
+        public Problem? GetById(long id)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT p.id, p.reporter_id, p.building_id, p.description, p.priority_level, p.status, p.created_at,
+                       u.name AS reporter_name, u.surname AS reporter_surname,
+                       a.street AS address_street, a.number AS address_number
+                FROM problem p
+                JOIN users u ON p.reporter_id = u.id
+                JOIN building b ON p.building_id = b.id
+                JOIN address a ON b.address_id = a.id
+                WHERE p.id = @id");
+            AddParameter(command, "id", id);
+            return ReadSingle(command, MapReaderToProblem);
+        }
+
+        public long Update(Problem problem)
+        {
+            IDbCommand command = CreateCommand(@"
+                UPDATE problem
+                SET description = @description, priority_level = @priorityLevel::problem_priority_level, status = @status::problem_status
+                WHERE id = @id;
+            ");
+            AddParameter(command, "@id", problem.Id);
+            AddParameter(command, "@description", problem.Description);
+            AddParameter(command, "@priorityLevel", problem.Priority.ToString());
+            AddParameter(command, "@status", problem.Status.ToString());
+            command.ExecuteNonQuery();
+            return problem.Id;
+        }
+
         private Problem MapReaderToProblem(IDataReader reader)
         {
             long id = Convert.ToInt64(reader["id"]);

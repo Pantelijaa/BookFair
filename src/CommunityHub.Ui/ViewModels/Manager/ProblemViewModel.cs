@@ -71,7 +71,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void MarkAsResolved(long problemId)
         {
-            
+            _problemService.MarkAsOptionallyResolved(problemId);
+            LoadProblemsForSelectedBuilding(_selectedBuilding.Id);
         }
     }
 }

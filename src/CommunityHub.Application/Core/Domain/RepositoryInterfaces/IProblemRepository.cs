@@ -3,5 +3,7 @@
     public interface IProblemRepository
     {
         List<Problem> GetAllByBuildingId(long buildingId);
+        Problem? GetById(long id);
+        long Update(Problem problem);
     }
 }

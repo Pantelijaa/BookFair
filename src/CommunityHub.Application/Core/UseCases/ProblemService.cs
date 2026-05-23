@@ -3,6 +3,7 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Core.Domain;
+using CommunityHub.Application.Core.Attributes;
 
 namespace CommunityHub.Application.Core.UseCases
 {
@@ -20,6 +21,18 @@ namespace CommunityHub.Application.Core.UseCases
         {
             List<Problem> problems = _problemRepository.GetAllByBuildingId(buildingId);
             return _mapper.Map<List<ProblemDto>>(problems);
+        }
+
+        [Transactional]
+        public void MarkAsOptionallyResolved(long problemId)
+        {
+            Problem? problem = _problemRepository.GetById(problemId);
+            if (problem == null)
+            {
+                throw new InvalidOperationException($"Problem with ID {problemId} not found.");
+            }
+            problem.OptionallyResolve();
+            _problemRepository.Update(problem);
         }
     }
 }
