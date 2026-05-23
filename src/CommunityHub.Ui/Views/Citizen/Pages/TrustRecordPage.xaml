@@ -22,7 +22,7 @@
                 Converter={StaticResource StringToVisibilityConverter}}"
                 Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
                 CornerRadius="6" Padding="14,10" Margin="0,0,0,14">
-            <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="15"/>
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="16"/>
         </Border>
 
         <!-- Moja evidencija -->
@@ -65,7 +65,7 @@
                     </Border.Style>
                     <StackPanel>
                         <TextBlock Text="Vaš nivo u kvartu"
-                                   FontSize="13" Foreground="#546E7A" Margin="0,0,0,4"/>
+                                   FontSize="16" Foreground="#546E7A" Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding MyRecord.Level}"
                                    FontSize="20" FontWeight="Bold" Foreground="#1A237E"/>
                     </StackPanel>
@@ -90,7 +90,7 @@
                                        Foreground="#1565C0"
                                        HorizontalAlignment="Center"/>
                             <TextBlock Text="Organizovanih događaja"
-                                       FontSize="14" Foreground="#546E7A"
+                                       FontSize="16" Foreground="#546E7A"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -105,7 +105,7 @@
                                        Foreground="#2E7D32"
                                        HorizontalAlignment="Center"/>
                             <TextBlock Text="Potvrđenih volontiranja"
-                                       FontSize="14" Foreground="#546E7A"
+                                       FontSize="16" Foreground="#546E7A"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -120,7 +120,7 @@
                                        Foreground="#6A1B9A"
                                        HorizontalAlignment="Center"/>
                             <TextBlock Text="Datum priključenja"
-                                       FontSize="14" Foreground="#546E7A"
+                                       FontSize="16" Foreground="#546E7A"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -141,7 +141,7 @@
                         <Button Content="Osveži" DockPanel.Dock="Right"
                                 Command="{Binding RefreshCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
-                                Padding="10,4" FontSize="13"
+                                Padding="10,4" FontSize="16"
                                 HorizontalAlignment="Right"/>
                     </DockPanel>
                 </Border>
@@ -187,7 +187,7 @@
                                             </Style>
                                         </Border.Style>
                                         <TextBlock Text="{Binding Level}"
-                                                   FontSize="13" FontWeight="SemiBold"/>
+                                                   FontSize="16" FontWeight="SemiBold"/>
                                     </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

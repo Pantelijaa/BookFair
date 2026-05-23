@@ -27,12 +27,12 @@
             <Border x:Name="pnlError" Visibility="Collapsed"
                     Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
                     CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="15"/>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="16"/>
             </Border>
             <Border x:Name="pnlSuccess" Visibility="Collapsed"
                     Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
                     CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
-                <TextBlock Text="{Binding SuccessMessage}" Foreground="#2E7D32" FontSize="15"/>
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="#2E7D32" FontSize="16"/>
             </Border>
         </StackPanel>
 
@@ -45,7 +45,7 @@
                     <TextBlock Text="Novi događaj" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
                     <Button Content="✕ Zatvori" HorizontalAlignment="Right"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Padding="12,6" FontSize="14"
+                            Padding="12,6" FontSize="16"
                             Click="HideCreateFormButton_Click"/>
                 </Grid>
 
@@ -163,7 +163,7 @@
                                         <Button Grid.Column="1" Content="✕"
                                                 Tag="{Binding}"
                                                 Click="RemoveItem_Click"
-                                                FontSize="12" Padding="6,2"
+                                                FontSize="16" Padding="6,2"
                                                 Background="#FFEBEE" Foreground="#C62828"
                                                 BorderBrush="#EF9A9A" BorderThickness="1"
                                                 Cursor="Hand" Margin="8,0,0,0"/>
@@ -212,7 +212,7 @@
                             <Button Content="Osveži" DockPanel.Dock="Right"
                                     Command="{Binding RefreshCommand}"
                                     Style="{StaticResource SecondaryButtonStyle}"
-                                    Padding="10,4" FontSize="13" HorizontalAlignment="Right"/>
+                                    Padding="10,4" FontSize="16" HorizontalAlignment="Right"/>
                         </DockPanel>
                     </Border>
                     <!-- Filter po statusu -->
@@ -220,10 +220,10 @@
                             BorderBrush="#D0D7E2" BorderThickness="0,0,0,1">
                         <DockPanel>
                             <TextBlock Text="Status:" VerticalAlignment="Center"
-                                       FontSize="14" Foreground="#546E7A" Margin="0,0,8,0"/>
+                                       FontSize="16" Foreground="#546E7A" Margin="0,0,8,0"/>
                             <ComboBox x:Name="cmbStatusFilter"
                                       SelectedItem="{Binding StatusFilter, Mode=TwoWay}"
-                                      FontSize="14" Padding="8,4"
+                                      FontSize="16" Padding="8,4"
                                       SelectionChanged="cmbStatusFilter_SelectionChanged"/>
                         </DockPanel>
                     </Border>
@@ -252,23 +252,23 @@
                                         <!-- Datum i status -->
                                         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,4">
                                             <TextBlock Text="{Binding Date, StringFormat=dd.MM.yyyy}"
-                                                       FontSize="14" Foreground="#546E7A"/>
-                                            <TextBlock Text=" · " FontSize="14" Foreground="#9EA8B3"/>
+                                                       FontSize="16" Foreground="#546E7A"/>
+                                            <TextBlock Text=" · " FontSize="16" Foreground="#9EA8B3"/>
                                             <TextBlock Text="{Binding Status}"
-                                                       FontSize="14" FontWeight="SemiBold"/>
+                                                       FontSize="16" FontWeight="SemiBold"/>
                                         </StackPanel>
 
                                         <!-- Volonteri -->
                                         <StackPanel Grid.Row="2" Orientation="Horizontal">
                                             <TextBlock Text="Volonteri: "
-                                                       FontSize="13" Foreground="#78909C"/>
+                                                       FontSize="16" Foreground="#78909C"/>
                                             <TextBlock Text="{Binding CurrentVolunteerCount}"
-                                                       FontSize="13" FontWeight="Bold"
+                                                       FontSize="16" FontWeight="Bold"
                                                        Foreground="#1565C0"/>
                                             <TextBlock Text="/"
-                                                       FontSize="13" Foreground="#9EA8B3"/>
+                                                       FontSize="16" Foreground="#9EA8B3"/>
                                             <TextBlock Text="{Binding MinVolunteers}"
-                                                       FontSize="13" Foreground="#546E7A"/>
+                                                       FontSize="16" Foreground="#546E7A"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -312,7 +312,7 @@
                                         </Style>
                                     </Border.Style>
                                     <TextBlock Text="{Binding SelectedEvent.Status}"
-                                               FontSize="14" FontWeight="SemiBold"/>
+                                               FontSize="16" FontWeight="SemiBold"/>
                                 </Border>
                             </Grid>
 
@@ -361,7 +361,7 @@
                                         <TextBlock Text="{Binding SelectedEvent.MinVolunteers}"
                                                    FontSize="16" Foreground="#546E7A"
                                                    VerticalAlignment="Center"/>
-                                        <TextBlock Text=" minimalno" FontSize="14" Foreground="#9EA8B3"
+                                        <TextBlock Text=" minimalno" FontSize="16" Foreground="#9EA8B3"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -406,7 +406,7 @@
                                                                 </Style>
                                                             </Border.Style>
                                                             <TextBlock Text="{Binding StatusLabel}"
-                                                                       FontSize="13"/>
+                                                                       FontSize="16"/>
                                                         </Border>
                                                     </Grid>
                                                 </Border>
@@ -453,7 +453,7 @@
                                                                 Click="RecordAttendanceButton_Click"
                                                                 Tag="{Binding}"
                                                                 Style="{StaticResource SecondaryButtonStyle}"
-                                                                Padding="12,6" FontSize="14"/>
+                                                                Padding="12,6" FontSize="16"/>
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>

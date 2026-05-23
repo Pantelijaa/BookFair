@@ -1,26 +1,20 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.ViewModels.Citizen;
 using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace CommunityHub.Ui.Views.Citizen.Pages
 {
     public partial class DistrictSearchPage : Page
     {
-        private readonly IDistrictService _districtService;
-        private readonly ICitizenService _citizenService;
-        private readonly IDistrictAccessRequestService _requestService;
-        private readonly ICountryService _countryService;
-        private readonly long _currentUserId;
-        private long _currentCitizenId;
+        private readonly DistrictSearchViewModel _vm;
 
-        private RegisterDistrictDto? _selectedDistrict;
-
-        // Image navigation
-        private List<string> _imagePaths = new();
+        private System.Collections.Generic.List<string> _imagePaths = new();
         private int _currentImageIndex = 0;
 
         public DistrictSearchPage(
@@ -31,97 +25,106 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             long userId)
         {
             InitializeComponent();
-            _districtService = districtService;
-            _citizenService = citizenService;
-            _requestService = requestService;
-            _countryService = countryService;
-            _currentUserId = userId;
-            LoadInitialData();
+
+            _vm = new DistrictSearchViewModel(
+                districtService, citizenService, requestService, countryService, userId);
+
+            _vm.DistrictSelected += OnDistrictSelected;
+            _vm.NavigateToMyRequests += OnNavigateToMyRequests;
+
+            cmbCity.ItemsSource = _vm.Cities;
         }
 
-        private void LoadInitialData()
-        {
-            try
-            {
-                var countries = _countryService.GetAllWithCities();
-                cmbCity.ItemsSource = countries
-                    .Where(c => c.Cities != null)
-                    .SelectMany(c => c.Cities!)
-                    .ToList();
-
-                var citizen = _citizenService.GetByUserId(_currentUserId);
-                if (citizen != null) _currentCitizenId = citizen.Id;
-            }
-            catch (Exception ex) { ShowMessage("Greška", ex.Message, MessageBoxImage.Error); }
-        }
+        // ── Search ──────────────────────────────────────────────────────────
 
         private void btnSearch_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                if (!TryParseStreetNumber(out int? streetNumber)) return;
-                string? name = string.IsNullOrWhiteSpace(txtName.Text) ? null : txtName.Text.Trim();
-                // Extract street name without the trailing number (kept in txtStreet so the user sees it).
-                string? street = null;
                 if (!string.IsNullOrWhiteSpace(txtStreet.Text))
                 {
-                    var rawParts = txtStreet.Text.Trim().Split(' ');
-                    if (rawParts.Length > 1 && int.TryParse(rawParts[^1], out _))
-                        street = string.Join(" ", rawParts[..^1]);
+                    var parts = txtStreet.Text.Trim().Split(' ');
+                    if (parts.Length > 1 && int.TryParse(parts[^1], out _))
+                    {
+                        _vm.Street = string.Join(" ", parts[..^1]);
+                        _vm.StreetNumber = parts[^1];
+                    }
                     else
-                        street = txtStreet.Text.Trim();
+                    {
+                        _vm.Street = txtStreet.Text.Trim();
+                        _vm.StreetNumber = string.Empty;
+                    }
                 }
-                long? cityId = cmbCity.SelectedItem is CityDto city ? city.Id : null;
-                var results = _districtService.Search(name, street, streetNumber, cityId);
-                dgDistricts.ItemsSource = results;
+                else
+                {
+                    _vm.Street = string.Empty;
+                    _vm.StreetNumber = string.Empty;
+                }
+
+                _vm.Name = txtName.Text;
+                _vm.SelectedCity = cmbCity.SelectedItem as CityDto;
+
+                _vm.Search();
+
+                dgDistricts.ItemsSource = _vm.Results;
                 pnlDetails.Visibility = Visibility.Collapsed;
                 pnlPlaceholder.Visibility = Visibility.Visible;
-                if (results == null || results.Count == 0)
-                    ShowMessage("Rezultati", "Nema kvartova koji zadovoljavaju kriterijume.", MessageBoxImage.Information);
+
+                if (!string.IsNullOrWhiteSpace(_vm.ErrorMessage))
+                    MessageBox.Show(_vm.ErrorMessage, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+                else if (!string.IsNullOrWhiteSpace(_vm.NoResultsMessage))
+                    MessageBox.Show(_vm.NoResultsMessage, "Rezultati", MessageBoxButton.OK, MessageBoxImage.Information);
             }
-            catch (Exception ex) { ShowMessage("Greška", ex.Message, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void btnReset_Click(object sender, RoutedEventArgs e)
         {
             txtName.Clear();
             txtStreet.Clear();
-            txtStreetNumber.Clear();
             cmbCity.SelectedIndex = -1;
+            _vm.Reset();
             dgDistricts.ItemsSource = null;
             pnlDetails.Visibility = Visibility.Collapsed;
             pnlPlaceholder.Visibility = Visibility.Visible;
-            _selectedDistrict = null;
         }
 
         private void dgDistricts_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (dgDistricts.SelectedItem is not RegisterDistrictDto selected) return;
-            try
-            {
-                _selectedDistrict = _districtService.GetByIdWithStreets(selected.Id);
-                if (_selectedDistrict != null) ShowDistrictDetails(_selectedDistrict);
-            }
-            catch (Exception ex) { ShowMessage("Greška", ex.Message, MessageBoxImage.Error); }
+            if (dgDistricts.SelectedItem is RegisterDistrictDto selected)
+                _vm.SelectDistrict(selected);
         }
 
-        private void ShowDistrictDetails(RegisterDistrictDto district)
+        // ── District details ─────────────────────────────────────────────────
+
+        private void OnDistrictSelected(RegisterDistrictDto? district)
         {
+            if (district == null)
+            {
+                pnlDetails.Visibility = Visibility.Collapsed;
+                pnlPlaceholder.Visibility = Visibility.Visible;
+                return;
+            }
+
             txtDistrictName.Text = district.Name;
             txtDistrictDescription.Text = district.Description;
             txtLocation.Text = $"{district.CityName}, {district.CountryName}";
             lvStreets.ItemsSource = district.Streets;
 
-            // Image navigation setup
-            _imagePaths = district.ImagePaths ?? new List<string>();
+            _imagePaths = district.ImagePaths ?? new System.Collections.Generic.List<string>();
             _currentImageIndex = 0;
-            icImages.ItemsSource = _imagePaths; // compatibility
+            icImages.ItemsSource = _imagePaths;
             ShowCurrentImage();
 
             txtMembershipStatus.Text = string.Empty;
             pnlDetails.Visibility = Visibility.Visible;
             pnlPlaceholder.Visibility = Visibility.Collapsed;
         }
+
+        // ── Image navigation ─────────────────────────────────────────────────
 
         private void ShowCurrentImage()
         {
@@ -134,12 +137,38 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
                 return;
             }
 
+            string rawPath = _imagePaths[_currentImageIndex];
+            string resolvedPath = rawPath;
+
             try
             {
-                var uri = new Uri(_imagePaths[_currentImageIndex], UriKind.RelativeOrAbsolute);
-                imgCurrent.Source = new BitmapImage(uri);
+                if (!Path.IsPathRooted(rawPath))
+                    resolvedPath = Path.GetFullPath(
+                        Path.Combine(AppDomain.CurrentDomain.BaseDirectory, rawPath));
+
+                if (!File.Exists(resolvedPath))
+                    resolvedPath = Path.GetFullPath(rawPath);
+
+                if (!File.Exists(resolvedPath))
+                {
+                    imgCurrent.Source = null;
+                    txtImageCounter.Text = $"{_currentImageIndex + 1} / {_imagePaths.Count} (nije pronađena)";
+                    btnPrevImage.IsEnabled = _imagePaths.Count > 1;
+                    btnNextImage.IsEnabled = _imagePaths.Count > 1;
+                    return;
+                }
+
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(resolvedPath, UriKind.Absolute);
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                imgCurrent.Source = bitmap;
             }
-            catch { imgCurrent.Source = null; }
+            catch
+            {
+                imgCurrent.Source = null;
+            }
 
             txtImageCounter.Text = $"{_currentImageIndex + 1} / {_imagePaths.Count}";
             btnPrevImage.IsEnabled = _imagePaths.Count > 1;
@@ -160,79 +189,47 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             ShowCurrentImage();
         }
 
+        // ── Join district ────────────────────────────────────────────────────
+
         private void btnJoinDistrict_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedDistrict == null)
+            if (_vm.SelectedDistrict == null)
             {
-                ShowMessage("Upozorenje", "Molimo izaberite kvart.", MessageBoxImage.Warning);
+                MessageBox.Show("Molimo izaberite kvart.", "Upozorenje", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+
+            btnJoinDistrict.IsEnabled = false;
             try
             {
-                btnJoinDistrict.IsEnabled = false;
-                SetStatus("Obrada zahteva...", Colors.Gray);
-                var result = _requestService.SubmitJoinRequest(_currentCitizenId, _selectedDistrict.Id);
-                HandleJoinResult(result);
-            }
-            catch (Exception ex)
-            {
-                SetStatus("Greška", Colors.Red);
-                ShowMessage("Greška", ex.Message, MessageBoxImage.Error);
+                _vm.JoinCommand.Execute(null);
+                txtMembershipStatus.Text = _vm.StatusMessage;
+
+                if (!string.IsNullOrWhiteSpace(_vm.ErrorMessage))
+                    MessageBox.Show(_vm.ErrorMessage, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+                else if (_vm.IsJoinSuccess)
+                    MessageBox.Show($"Uspešno ste učlanjeni u kvart '{_vm.SelectedDistrict?.Name}'!",
+                        "Uspešno", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             finally { btnJoinDistrict.IsEnabled = true; }
         }
 
-        private void HandleJoinResult(DistrictJoinResultDto result)
+        // ── Navigation ───────────────────────────────────────────────────────
+
+        private void OnNavigateToMyRequests()
         {
-            if (!result.Success)
+            var ans = MessageBox.Show(
+                _vm.StatusMessage + "\n\nŽelite li da pogledate svoje zahteve?",
+                "Zahtev kreiran", MessageBoxButton.YesNo, MessageBoxImage.Information);
+
+            if (ans == MessageBoxResult.Yes)
             {
-                SetStatus(result.Message, Colors.Red);
-                ShowMessage("Informacija", result.Message, MessageBoxImage.Information);
-                return;
+                var sp = App.ServiceProvider;
+                NavigationService?.Navigate(new MyRequestsPage(
+                    sp.GetRequiredService<IDistrictAccessRequestService>(),
+                    sp.GetRequiredService<ICitizenService>(),
+                    _vm.CitizenId));
             }
-            if (result.IsAutoJoined)
-            {
-                SetStatus("✓ " + result.Message, Colors.Green);
-                ShowMessage("Uspešno", $"Uspešno ste učlanjeni u kvart '{_selectedDistrict!.Name}'!", MessageBoxImage.Information);
-            }
-            else
-            {
-                SetStatus(result.Message, Colors.Orange);
-                var ans = MessageBox.Show(result.Message + "\n\nŽelite li da pogledate svoje zahteve?",
-                    "Zahtev kreiran", MessageBoxButton.YesNo, MessageBoxImage.Information);
-                if (ans == MessageBoxResult.Yes) NavigateToMyRequests();
-            }
-        }
-
-        private bool TryParseStreetNumber(out int? streetNumber)
-        {
-            streetNumber = null;
-            // Parse street number from the combined txtStreet field WITHOUT modifying the TextBox.
-            // If the last token is a number it becomes the street-number filter;
-            // the street name passed to Search() is everything before it.
-            if (string.IsNullOrWhiteSpace(txtStreet.Text)) return true;
-            var parts = txtStreet.Text.Trim().Split(' ');
-            if (parts.Length > 1 && int.TryParse(parts[^1], out int n))
-                streetNumber = n;
-            return true;
-        }
-
-        private void SetStatus(string msg, Color color)
-        {
-            txtMembershipStatus.Text = msg;
-            txtMembershipStatus.Foreground = new SolidColorBrush(color);
-        }
-
-        private void ShowMessage(string title, string msg, MessageBoxImage icon) =>
-            MessageBox.Show(msg, title, MessageBoxButton.OK, icon);
-
-        private void NavigateToMyRequests()
-        {
-            var sp = App.ServiceProvider;
-            NavigationService?.Navigate(new MyRequestsPage(
-                sp.GetRequiredService<IDistrictAccessRequestService>(),
-                sp.GetRequiredService<ICitizenService>(),
-                _currentUserId));
         }
     }
 }

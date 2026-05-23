@@ -102,7 +102,7 @@
                                FontSize="18" Foreground="#78909C"
                                HorizontalAlignment="Center"/>
                     <TextBlock Text="Kliknite na red u tabeli da vidite detalje kvarta"
-                               FontSize="14" Foreground="#9EA8B3"
+                               FontSize="16" Foreground="#9EA8B3"
                                HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>
@@ -174,7 +174,7 @@
                                     ToolTip="Sledeća slika"/>
                         </Grid>
                         <TextBlock x:Name="txtImageCounter"
-                                   FontSize="14" Foreground="#78909C"
+                                   FontSize="16" Foreground="#78909C"
                                    HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
                         <!-- Nevidljiv ItemsControl za kompatibilnost sa code-behind -->

@@ -90,7 +90,7 @@
                                         </Style>
                                     </Border.Style>
                                     <TextBlock Text="{Binding Status}"
-                                               FontSize="14" FontWeight="SemiBold"
+                                               FontSize="16" FontWeight="SemiBold"
                                                HorizontalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">

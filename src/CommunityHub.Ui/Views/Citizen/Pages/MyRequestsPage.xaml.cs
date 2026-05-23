@@ -1,23 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.ViewModels.Citizen;
 using System.Windows;
 using System.Windows.Controls;
-using CommunityHub.Application.API.Public;
-using CommunityHub.Application.API.Dtos;
 
 namespace CommunityHub.Ui.Views.Citizen.Pages
 {
     public partial class MyRequestsPage : Page
     {
-        private readonly IDistrictAccessRequestService _requestService;
-        private readonly ICitizenService _citizenService;
-        private readonly long _currentUserId;
-        private long _currentCitizenId;
-
-        private List<DistrictAccessRequestDto> _allRequests = new();
-        private string _currentStatusFilter = "Svi statusi";
-        private bool _sortDescending = true;
+        private readonly MyRequestsViewModel _vm;
 
         public MyRequestsPage(
             IDistrictAccessRequestService requestService,
@@ -25,109 +16,69 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             long userId)
         {
             InitializeComponent();
-            _requestService = requestService;
-            _citizenService = citizenService;
-            _currentUserId = userId;
-            LoadCitizenAndRequests();
-        }
 
-        private void LoadCitizenAndRequests()
-        {
-            try
+            _vm = new MyRequestsViewModel(requestService, citizenService, userId);
+
+            // VM mijenja Requests kolekciju -> osvezi DataGrid
+            _vm.PropertyChanged += (s, e) =>
             {
-                var citizen = _citizenService.GetByUserId(_currentUserId);
-                if (citizen == null) { ShowMessage("Greška", "Podaci o građaninu nisu pronađeni.", MessageBoxImage.Error); return; }
-                _currentCitizenId = citizen.Id;
-                LoadRequests();
-            }
-            catch (Exception ex) { ShowMessage("Greška", ex.Message, MessageBoxImage.Error); }
+                if (e.PropertyName == nameof(_vm.Requests))
+                    dgRequests.ItemsSource = _vm.Requests;
+            };
+
+            // Pocetno punjenje
+            dgRequests.ItemsSource = _vm.Requests;
         }
 
-        private void LoadRequests()
-        {
-            try
-            {
-                _allRequests = _requestService.GetByCitizenId(_currentCitizenId) ?? new List<DistrictAccessRequestDto>();
-                ApplyFiltersAndSorting();
-                if (_allRequests.Count == 0)
-                    ShowMessage("Informacija", "Nemate nijedan zahtev za pristup kvartu.", MessageBoxImage.Information);
-            }
-            catch (Exception ex) { ShowMessage("Greška", ex.Message, MessageBoxImage.Error); }
-        }
-
-        private void ApplyFiltersAndSorting()
-        {
-            if (dgRequests == null) return;
-
-            var filtered = FilterByStatus(_allRequests);
-            dgRequests.ItemsSource = SortByDate(filtered);
-        }
-
-        private List<DistrictAccessRequestDto> FilterByStatus(List<DistrictAccessRequestDto> list)
-        {
-            if (_currentStatusFilter == "Svi statusi") return list;
-            return list.Where(r => r.Status == _currentStatusFilter).ToList();
-        }
-
-        private List<DistrictAccessRequestDto> SortByDate(List<DistrictAccessRequestDto> list)
-        {
-            return _sortDescending
-                ? list.OrderByDescending(r => r.CreatedAt).ToList()
-                : list.OrderBy(r => r.CreatedAt).ToList();
-        }
+        // ── Filter / sort ────────────────────────────────────────────────────
 
         private void cmbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vm == null) return;
             if (cmbStatusFilter.SelectedItem is ComboBoxItem item)
-            {
-                _currentStatusFilter = item.Content?.ToString() ?? "Svi statusi";
-                ApplyFiltersAndSorting();
-            }
+                _vm.StatusFilter = item.Content?.ToString() ?? "Svi statusi";
         }
 
         private void cmbDateSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (_vm == null) return;
             if (cmbDateSort.SelectedItem is ComboBoxItem item)
-            {
-                _sortDescending = item.Content?.ToString() == "Najnoviji prvi";
-                ApplyFiltersAndSorting();
-            }
+                _vm.SortDescending = item.Content?.ToString() == "Najnoviji prvi";
         }
+
+        // ── Selection ────────────────────────────────────────────────────────
 
         private void dgRequests_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            btnDelete.IsEnabled = dgRequests.SelectedItem is DistrictAccessRequestDto r && r.Status == "Pending";
+            if (_vm == null) return;
+            _vm.SelectedRequest = dgRequests.SelectedItem as DistrictAccessRequestDto;
+            btnDelete.IsEnabled = _vm.CanDelete;
         }
 
-        private void btnRefresh_Click(object sender, RoutedEventArgs e) => LoadRequests();
+        // ── Commands ─────────────────────────────────────────────────────────
+
+        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        {
+            _vm.LoadRequests();
+            dgRequests.ItemsSource = _vm.Requests;
+        }
 
         private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
-            if (dgRequests.SelectedItem is not DistrictAccessRequestDto request) return;
-            if (!ConfirmDeletion(request)) return;
-            ExecuteDelete(request);
-        }
+            if (_vm.SelectedRequest == null) return;
 
-        private bool ConfirmDeletion(DistrictAccessRequestDto request)
-        {
-            var result = MessageBox.Show(
-                $"Da li ste sigurni da želite da obrišete zahtev za kvart '{request.DistrictName}'?",
+            var confirm = MessageBox.Show(
+                $"Da li ste sigurni da želite da obrišete zahtev za kvart '{_vm.SelectedRequest.DistrictName}'?",
                 "Potvrda brisanja", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            return result == MessageBoxResult.Yes;
-        }
 
-        private void ExecuteDelete(DistrictAccessRequestDto request)
-        {
-            try
-            {
-                _requestService.Delete(request.Id, _currentCitizenId);
-                ShowMessage("Uspeh", "Zahtev je uspešno obrisan.", MessageBoxImage.Information);
-                LoadRequests();
-            }
-            catch (Exception ex) { ShowMessage("Greška", ex.Message, MessageBoxImage.Error); }
-        }
+            if (confirm != MessageBoxResult.Yes) return;
 
-        private void ShowMessage(string title, string msg, MessageBoxImage icon) =>
-            MessageBox.Show(msg, title, MessageBoxButton.OK, icon);
+            _vm.DeleteCommand.Execute(null);
+
+            if (!string.IsNullOrWhiteSpace(_vm.ErrorMessage))
+                MessageBox.Show(_vm.ErrorMessage, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            else if (!string.IsNullOrWhiteSpace(_vm.InfoMessage))
+                MessageBox.Show(_vm.InfoMessage, "Uspeh", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
     }
 }

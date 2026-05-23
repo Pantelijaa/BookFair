@@ -19,18 +19,16 @@
         <!-- Browser chrome bar -->
         <Border Grid.Row="0" Background="#ECECEC" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1">
             <DockPanel Margin="8,0" VerticalAlignment="Center">
-                <Button x:Name="btnBack" Content="&#8592;" Width="28" Height="24" Margin="0,0,3,0"
-                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="13"
-                        VerticalAlignment="Center" Click="BtnBack_Click"
-                        ToolTip="Nazad"/>
-                <Button x:Name="btnForward" Content="&#8594;" Width="28" Height="24" Margin="0,0,8,0"
-                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="13"
-                        VerticalAlignment="Center" Click="BtnForward_Click"
-                        ToolTip="Napred"/>
+                <Button Content="&#8592;" Width="28" Height="24" Margin="0,0,3,0"
+                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16"
+                        VerticalAlignment="Center"/>
+                <Button Content="&#8594;" Width="28" Height="24" Margin="0,0,8,0"
+                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16"
+                        VerticalAlignment="Center"/>
                 <Border Background="White" BorderBrush="#CCCCCC" BorderThickness="1"
                         CornerRadius="3" VerticalAlignment="Center" Height="24"
                         Padding="10,0" MinWidth="320">
-                    <TextBlock Text="kvartapp://gradjanin/pocetna" FontSize="12"
+                    <TextBlock Text="kvartapp://gradjanin/pocetna" FontSize="16"
                                Foreground="#555555" VerticalAlignment="Center"/>
                 </Border>
             </DockPanel>
@@ -59,7 +57,7 @@
                             Style="{StaticResource NavButtonStyle}"/>
                     <Button Content="Odjavi se" Click="LogoutButton_Click"
                             Background="#C62828" Foreground="White"
-                            FontSize="14" Padding="14,6" Margin="8,0,0,0"
+                            FontSize="16" Padding="14,6" Margin="8,0,0,0"
                             BorderThickness="0" Cursor="Hand"/>
                 </StackPanel>
             </DockPanel>
@@ -69,7 +67,7 @@
         <Border Grid.Row="2" Background="#E8EAF0" BorderBrush="#C5CAE9" BorderThickness="0,0,0,1"
                 Padding="20,0">
             <TextBlock x:Name="BreadcrumbText" Text="KvartApp / Pretraga kvartova"
-                       FontSize="12" Foreground="#5C6BC0" VerticalAlignment="Center"/>
+                       FontSize="16" Foreground="#5C6BC0" VerticalAlignment="Center"/>
         </Border>
 
         <!-- Content Frame -->
