@@ -70,17 +70,22 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Resident.HomeWindow>();
             services.AddTransient<Views.Resident.Pages.BuildingSearchPage>();
             services.AddTransient<Views.Resident.Pages.MyRequestsPage>();
+            services.AddTransient<Views.Resident.Pages.SharedRoomsPage>();
             services.AddTransient<Views.Resident.Pages.AdvertisementBoardPage>();
+            services.AddTransient<Views.Resident.Pages.MySharedRoomRequestsPage>();
             services.AddTransient<Views.Resident.Windows.BookHelpWindow>();
             services.AddTransient<Views.Resident.Windows.MyAdBookingsWindow>();
             services.AddTransient<Views.Resident.Windows.CreateAdvertisementWindow>();
             services.AddTransient<Views.Resident.Windows.SubmitRequestWindow>();
+
 
             services.AddTransient<ViewModels.Resident.AdvertisementBoardViewModel>();
             services.AddTransient<ViewModels.Resident.AdvertisementItemViewModel>();
             services.AddTransient<ViewModels.Resident.CreateAdvertisementViewModel>();
             services.AddTransient<ViewModels.Resident.BookHelpViewModel>();
             services.AddTransient<ViewModels.Resident.MyAdBookingsViewModel>();
+            services.AddTransient<ViewModels.Resident.SharedRoomsViewModel>();
+            services.AddTransient<ViewModels.Resident.MySharedRoomRequestsViewModel>();
         }
 
         private void RegisterCoordinatorModules(ServiceCollection services)

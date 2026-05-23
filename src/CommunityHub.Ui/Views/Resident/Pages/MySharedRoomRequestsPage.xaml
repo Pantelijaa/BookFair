@@ -1,0 +1,143 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Resident.Pages.MySharedRoomRequestsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      mc:Ignorable="d"
+      Title="Moji zahtjevi za prostorije">
+
+    <!--
+        Spec 2.5: Stanar može pregledati svoje zahtjeve za iznajmljivanje:
+          - prostorija, tip, opseg datuma, status
+          - otkazivanje zahtjeva (Pending ili DateChange)
+          - prihvatanje promene termina (DateChange → Pending)
+    -->
+
+    <Grid Margin="30,25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Naslov -->
+        <TextBlock Grid.Row="0" Text="Moji zahtjevi za prostorije"
+                   FontSize="20" FontWeight="Bold" Foreground="#2C3E50"
+                   VerticalAlignment="Center" Margin="0,0,0,16"/>
+
+        <!-- Lista zahtjeva -->
+        <Border Grid.Row="1"
+                BorderBrush="#DDE1E7" BorderThickness="1"
+                CornerRadius="6" Background="White" Padding="12">
+            <Grid>
+                <ListView ItemsSource="{Binding Requests}"
+                          SelectedItem="{Binding SelectedRequest}"
+                          BorderThickness="0"
+                          SelectionMode="Single">
+                    <ListView.View>
+                        <GridView AllowsColumnReorder="False">
+                            <GridViewColumn Header="Prostorija" Width="140"
+                                            DisplayMemberBinding="{Binding RoomName}">
+                                <GridViewColumn.HeaderContainerStyle>
+                                    <Style TargetType="GridViewColumnHeader">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Style>
+                                </GridViewColumn.HeaderContainerStyle>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Tip" Width="110"
+                                            DisplayMemberBinding="{Binding RentTypeLabel}">
+                                <GridViewColumn.HeaderContainerStyle>
+                                    <Style TargetType="GridViewColumnHeader">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Style>
+                                </GridViewColumn.HeaderContainerStyle>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Od" Width="90"
+                                            DisplayMemberBinding="{Binding StartDate}">
+                                <GridViewColumn.HeaderContainerStyle>
+                                    <Style TargetType="GridViewColumnHeader">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Style>
+                                </GridViewColumn.HeaderContainerStyle>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Do" Width="90"
+                                            DisplayMemberBinding="{Binding EndDate}">
+                                <GridViewColumn.HeaderContainerStyle>
+                                    <Style TargetType="GridViewColumnHeader">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Style>
+                                </GridViewColumn.HeaderContainerStyle>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Odobreni datum" Width="130"
+                                            DisplayMemberBinding="{Binding ApprovedDate}">
+                                <GridViewColumn.HeaderContainerStyle>
+                                    <Style TargetType="GridViewColumnHeader">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Style>
+                                </GridViewColumn.HeaderContainerStyle>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Status" Width="160"
+                                            DisplayMemberBinding="{Binding StatusLabel}">
+                                <GridViewColumn.HeaderContainerStyle>
+                                    <Style TargetType="GridViewColumnHeader">
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                        <Setter Property="Cursor" Value="Arrow"/>
+                                    </Style>
+                                </GridViewColumn.HeaderContainerStyle>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+
+                <!-- Prazna lista -->
+                <TextBlock Text="Nemate zahtjeva za iznajmljivanje prostorija."
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="#999" FontSize="14">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNoRequests}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <!-- Akcije na odabranom zahtjevu -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,14,0,0">
+
+            <!--
+                Spec 2.5: "Ukoliko je status 'na čekanju – promena termina',
+                stanar može prihvatiti promenu termina."
+                Dugme je aktivno samo kad CanAcceptDateChange == true (binding u VM-u).
+            -->
+            <Button Content="✔ Prihvati novu promena termina"
+                    Command="{Binding AcceptDateChangeCommand}"
+                    Background="#27AE60" Foreground="White"
+                    BorderThickness="0" Padding="14,9"
+                    FontSize="13" Cursor="Hand" Margin="0,0,10,0"/>
+
+            <!--
+                Spec 2.5: "Stanar može otkazati zahtjeve dok su 'na čekanju'
+                ili 'na čekanju – promena termina'."
+                Dugme je aktivno samo kad CanCancel == true (binding u VM-u).
+            -->
+            <Button Content="✖ Otkaži zahtjev"
+                    Command="{Binding CancelCommand}"
+                    Background="#E74C3C" Foreground="White"
+                    BorderThickness="0" Padding="14,9"
+                    FontSize="13" Cursor="Hand"/>
+        </StackPanel>
+
+    </Grid>
+</Page>

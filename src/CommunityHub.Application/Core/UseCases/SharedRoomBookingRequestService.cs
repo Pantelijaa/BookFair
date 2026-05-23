@@ -105,15 +105,15 @@ namespace CommunityHub.Application.Core.UseCases
         [Transactional]
         public long CreateRequest(long sharedRoomId, long residentId, DateOnly startDate, DateOnly endDate)
         {
+            //Dobavljanje prostorije iz baze (WPF aplikacija mora znati o kojoj sobi se radi)
             SharedRoom room = _sharedRoomRepository.GetById(sharedRoomId)
                 ?? throw new InvalidOperationException("Prostorija nije pronađena.");
 
             // Konstruktor validira datume
-            var request = new SharedRoomBookingRequest(room, startDate, endDate);
 
             var residentShell = new User(residentId, string.Empty, string.Empty);
 
-            var fullRequest = new SharedRoomBookingRequest(
+            var request = new SharedRoomBookingRequest(
                 id: 0,
                 sharedRoom: room,
                 resident: residentShell,
@@ -122,13 +122,16 @@ namespace CommunityHub.Application.Core.UseCases
                 status: SharedRoomBookingRequestStatus.Pending
             );
 
-            long newId = _sharedRoomBookingRequestRepository.Insert(fullRequest);
+            //Prosledjivanje kreiranog objekta u repozitorijum i uzimanje generisanog ID
+            long newId = _sharedRoomBookingRequestRepository.Insert(request);
 
             // Auto-logika odmah po kreiranju 
-            AutoApproveMultiDayRequestIfAvailable(newId, startDate, endDate);
-            AutoRejectSingleDayRequestIfNotAvailable(newId, startDate, endDate);
+            if (room.IsMultipleDaysRent())
+                AutoApproveMultiDayRequestIfAvailable(newId, startDate, endDate);
+            else if (room.IsSingleDayRent())
+                AutoRejectSingleDayRequestIfNotAvailable(newId, startDate, endDate);
 
-            return newId;
+            return newId; //Vraćanje ID nazad ViewModel-u
         }
 
         public List<ResidentBookingRequestDto> GetAllByResident(long residentId)
@@ -146,7 +149,8 @@ namespace CommunityHub.Application.Core.UseCases
                 Status = r.Status.ToString(),
                 // tačan datum se prikazuje samo za single-day odobrene zahtjeve.
                 // U tom slučaju StartDate == EndDate == odobreni dan.
-                ApprovedDate = (r.Status == SharedRoomBookingRequestStatus.Approved && r.SharedRoom.IsSingleDayRent()) ? r.StartDate.ToString("dd.MM.yyyy") : null
+                ApprovedDate = (r.Status == SharedRoomBookingRequestStatus.Approved && r.SharedRoom.IsSingleDayRent())
+                                ? r.StartDate.ToString("dd.MM.yyyy") : null
             }).ToList();
         }
         //Stanar može otkazati zahtjeve dok su 'na čekanju' ili 'na čekanju – promena termina'

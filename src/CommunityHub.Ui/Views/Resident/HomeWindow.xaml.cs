@@ -42,4 +42,9 @@ public partial class HomeWindow : Window
     private void AdvertisementButton_Click(object sender, RoutedEventArgs e)
        => navframe.Navigate(new AdvertisementBoardPage(_userId));
 
+    private void SharedRoomsButton_Click(object sender, RoutedEventArgs e)
+       => navframe.Navigate(new SharedRoomsPage(_userId));
+
+    private void SharedRoomRequestsButton_Click(object sender, RoutedEventArgs e)
+       => navframe.Navigate(new MySharedRoomRequestsPage(_userId));
 }
