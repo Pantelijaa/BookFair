@@ -24,12 +24,12 @@
 
         <!-- Poruke -->
         <StackPanel Grid.Row="1" Margin="0,0,0,8">
-            <Border x:Name="pnlError" Visibility="Collapsed"
+            <Border Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"
                     Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
                     CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="16"/>
             </Border>
-            <Border x:Name="pnlSuccess" Visibility="Collapsed"
+            <Border Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibilityConverter}}"
                     Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
                     CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
                 <TextBlock Text="{Binding SuccessMessage}" Foreground="#2E7D32" FontSize="16"/>
@@ -222,9 +222,7 @@
                             <TextBlock Text="Status:" VerticalAlignment="Center"
                                        FontSize="16" Foreground="#546E7A" Margin="0,0,8,0"/>
                             <ComboBox x:Name="cmbStatusFilter"
-                                      SelectedItem="{Binding StatusFilter, Mode=TwoWay}"
-                                      FontSize="16" Padding="8,4"
-                                      SelectionChanged="cmbStatusFilter_SelectionChanged"/>
+                                      FontSize="16" Padding="8,4"/>
                         </DockPanel>
                     </Border>
 
@@ -296,16 +294,16 @@
                                         <Style TargetType="Border">
                                             <Setter Property="Background" Value="#ECEFF1"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Priprema">
+                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Preparation">
                                                     <Setter Property="Background" Value="#FFF3E0"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Zakazan">
+                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Scheduled">
                                                     <Setter Property="Background" Value="#E8F5E9"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Otkazan">
+                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Cancelled">
                                                     <Setter Property="Background" Value="#FFEBEE"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Zavrsen">
+                                                <DataTrigger Binding="{Binding SelectedEvent.Status}" Value="Finished">
                                                     <Setter Property="Background" Value="#E3F2FD"/>
                                                 </DataTrigger>
                                             </Style.Triggers>

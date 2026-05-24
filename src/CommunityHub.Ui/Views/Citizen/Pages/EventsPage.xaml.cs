@@ -18,7 +18,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
         private static readonly List<string> StatusOptions = new()
         {
-            "Svi", "Preparation", "Scheduled", "Canceled", "Finished"
+            "Svi", "Preparation", "Scheduled", "Cancelled", "Finished"
         };
 
         // Lista stavki u formi za kreiranje
@@ -29,13 +29,17 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             InitializeComponent();
             var eventService = App.ServiceProvider.GetRequiredService<IEventService>();
             var citizenService = App.ServiceProvider.GetRequiredService<ICitizenService>();
+
+            // Set DataContext first
             DataContext = new EventsViewModel(eventService, citizenService, userId);
+
+            // Setup ComboBox after DataContext
+            cmbStatusFilter.ItemsSource = StatusOptions;
+            cmbStatusFilter.SelectedIndex = 0;  // Select "Svi"
+            cmbStatusFilter.SelectionChanged += cmbStatusFilter_SelectionChanged;
 
             lstItems.ItemsSource = _formItems;
             SyncItemsToViewModel();
-
-            cmbStatusFilter.ItemsSource = StatusOptions;
-            cmbStatusFilter.SelectedIndex = 0;
         }
 
         // ---- Filter po statusu ----
