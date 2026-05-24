@@ -54,7 +54,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             set => SetProperty(ref _startDate, value);
         }
 
-        private DateTime _endDate = DateTime.Today.AddDays(2);
+        private DateTime _endDate = DateTime.Today.AddDays(1);
         public DateTime EndDate
         {
             get => _endDate;
@@ -125,6 +125,14 @@ namespace CommunityHub.Ui.ViewModels.Resident
         private void SubmitRequest()
         {
             if (!CanSubmit()) return;
+
+            if (SelectedRoom!.RentType == "OneDay" && StartDate.Date != EndDate.Date)
+            {
+                MessageBox.Show(
+                    "Ova prostorija se iznajmljuje samo na 1 dan.\nMolimo odaberite isti datum za početak i kraj.",
+                    "Neispravni datumi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
             try
             {

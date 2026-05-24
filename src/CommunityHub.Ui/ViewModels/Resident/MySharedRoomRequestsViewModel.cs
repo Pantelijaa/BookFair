@@ -28,8 +28,22 @@ namespace CommunityHub.Ui.ViewModels.Resident
             set
             {
                 SetProperty(ref _selectedRequest, value);
+                OnPropertyChanged(nameof(IsDateChangePanelVisible));
+                OnPropertyChanged(nameof(DateChangeInfo));
             }
         }
+
+        // Spec 2.5: "stanar može pregledati opseg koji je zadat" – panel je vidljiv
+        // samo kad je selektovani zahtjev u statusu DateChange
+        public bool IsDateChangePanelVisible =>
+            SelectedRequest?.Status == "DateChange";
+
+        // Tekst koji pokazuje stanaru koji novi termin je manager predložio,
+        // kako bi stanar mogao da odluči da li da ga prihvati
+        public string DateChangeInfo =>
+            SelectedRequest?.Status == "DateChange"
+                ? $"Manager je predložio novi termin: od {SelectedRequest.StartDate} do {SelectedRequest.EndDate}"
+                : string.Empty;
 
         private bool _hasNoRequests;
         public bool HasNoRequests
