@@ -4,83 +4,93 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:local="clr-namespace:CommunityHub.Ui.Views.Coordinator.Pages"
-        Title="Schedule District Meeting" 
-        Height="556" 
+        Title="Zakaži sastanak okruga" 
+        Height="600" 
         Width="500"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize">
     <Grid Background="#F5F5F5">
-        <StackPanel Margin="20" VerticalAlignment="Stretch">
-            <!-- Title -->
-            <TextBlock Text="Schedule District Meeting" 
-                       FontSize="18" 
-                       FontWeight="Bold" 
-                       Margin="0,0,0,20"
-                       Foreground="#333"/>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-            <!-- District Selection -->
-            <StackPanel Margin="0,0,0,15">
-                <Label Content="District:" FontWeight="Bold" Foreground="#333"/>
-                <ComboBox ItemsSource="{Binding Districts}"
-                          SelectedItem="{Binding SelectedDistrict}"
-                          DisplayMemberPath="Name"
-                          Height="35"
-                          Padding="10,8"
-                          FontSize="12"/>
-            </StackPanel>
+        <!-- Title -->
+        <TextBlock Grid.Row="0" Text="Zakaži sestanak okruga" 
+                   FontSize="18" 
+                   FontWeight="Bold" 
+                   Margin="20,20,20,20"
+                   Foreground="#333"/>
 
-            <!-- Subject Selection -->
-            <StackPanel Margin="0,0,0,15">
-                <Label Content="Subject:" FontWeight="Bold" Foreground="#333"/>
-                <ComboBox ItemsSource="{Binding MeetingSubjects}"
-                          SelectedItem="{Binding SelectedSubject}"
-                          Height="35"
-                          Padding="10,8"
-                          FontSize="12"/>
-            </StackPanel>
+        <!-- Form Fields -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,0,20,20">
+                <!-- District Selection -->
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Okrug:" FontWeight="Bold" Foreground="#333" Padding="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Districts}"
+                              SelectedItem="{Binding SelectedDistrict}"
+                              DisplayMemberPath="Name"
+                              Height="35"
+                              Padding="10,8"
+                              FontSize="12"/>
+                </StackPanel>
 
-            <!-- Start Date -->
-            <StackPanel Margin="0,0,0,15">
-                <Label Content="Start Date:" FontWeight="Bold" Foreground="#333"/>
-                <DatePicker SelectedDate="{Binding StartDate}"
-                           Height="35"
-                           Padding="10,8"
-                           FontSize="12"/>
-            </StackPanel>
+                <!-- Subject Selection -->
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Tema:" FontWeight="Bold" Foreground="#333" Padding="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding MeetingSubjects}"
+                              SelectedItem="{Binding SelectedSubject}"
+                              Height="35"
+                              Padding="10,8"
+                              FontSize="12"/>
+                </StackPanel>
 
-            <!-- End Date -->
-            <StackPanel Margin="0,0,0,15">
-                <Label Content="End Date:" FontWeight="Bold" Foreground="#333"/>
-                <DatePicker SelectedDate="{Binding EndDate}"
-                           Height="35"
-                           Padding="10,8"
-                           FontSize="12"/>
-            </StackPanel>
+                <!-- Start Date -->
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Početni datum:" FontWeight="Bold" Foreground="#333" Padding="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding StartDate}"
+                               Height="35"
+                               Padding="10,8"
+                               FontSize="12"/>
+                </StackPanel>
 
-            <!-- Meeting Time -->
-            <StackPanel Margin="0,0,0,20">
-                <Label Content="Meeting Time:" FontWeight="Bold" Foreground="#333"/>
-                <TextBox Text="{Binding MeetingTime, StringFormat=hh\\:mm}"
-                        Height="35"
-                        Padding="10,8"
-                        FontSize="12"/>
-            </StackPanel>
+                <!-- End Date -->
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Završni datum:" FontWeight="Bold" Foreground="#333" Padding="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding EndDate}"
+                               Height="35"
+                               Padding="10,8"
+                               FontSize="12"/>
+                </StackPanel>
 
-            <!-- Buttons -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-                <Button Content="Schedule" 
-                        Command="{Binding ScheduleCommand}"
-                        MinHeight="35"
-                        MinWidth="120"
-                        Margin="0,0,10,0"
-                        Cursor="Hand" Click="Schedule_Click"/>
-                <Button Content="Cancel" 
-                        Command="{Binding CancelCommand}"
-                        MinHeight="35"
-                        MinWidth="120"
-                        Cursor="Hand"
-                        Click="CancelButton_Click"/>
+                <!-- Meeting Time -->
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Vreme sastanka:" FontWeight="Bold" Foreground="#333" Padding="0,0,0,5"/>
+                    <TextBox Text="{Binding MeetingTime, StringFormat=hh\\:mm}"
+                            Height="35"
+                            Padding="10,8"
+                            FontSize="12"/>
+                </StackPanel>
             </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,20,20,20">
+            <Button Content="Zakaži" 
+                    Command="{Binding ScheduleCommand}"
+                    MinHeight="35"
+                    MinWidth="120"
+                    Margin="0,0,10,0"
+                    Cursor="Hand" 
+                    Click="Schedule_Click"/>
+            <Button Content="Otkaži" 
+                    Command="{Binding CancelCommand}"
+                    MinHeight="35"
+                    MinWidth="120"
+                    Cursor="Hand"
+                    Click="CancelButton_Click"/>
         </StackPanel>
     </Grid>
 </Window>

@@ -136,8 +136,7 @@
                         MinWidth="120"
                         MinHeight="35"
                         Click="RegisterButton_Click"
-                        Padding="30 10"
-                        MinWidth="150"/>
+                        Padding="30 10"/>
             </Grid>
         </Border>
     </ScrollViewer>
