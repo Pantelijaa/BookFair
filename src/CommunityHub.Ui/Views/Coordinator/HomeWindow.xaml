@@ -17,16 +17,12 @@
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="12*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <ListBox x:Name="NavBar" 
-                        Grid.Column="0" 
-                        Grid.ColumnSpan="4"
+                        Grid.Column="0"
                         SelectionChanged="NavBar_SelectionChanged"
                         SelectionMode="Single"
                         BorderThickness="0"
@@ -41,7 +37,7 @@
                         <Style TargetType="local:NavButtonItem">
                             <Setter Property="Padding" Value="0"/>
                             <Setter Property="Margin" Value="0,0,5,0"/>
-                            <Setter Property="Width" Value="370"/>
+                            <Setter Property="Height" Value="Auto"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="local:NavButtonItem">
@@ -63,7 +59,7 @@
                     <local:NavButtonItem TargetPageType="{x:Type pages:ServicePage}" Text="Usluge"/>
                 </ListBox>
 
-                <Button Grid.Column="4"
+                <Button Grid.Column="1"
                         Content="Odjavi se"
                         Padding="15,8"
                         Margin="0,0,0,0"
