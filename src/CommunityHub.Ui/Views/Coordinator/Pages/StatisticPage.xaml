@@ -11,6 +11,7 @@
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -18,18 +19,18 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        
+
         <!-- Header -->
-        <Label Content="{Binding MeetingReminder}" FontSize="32" FontWeight="Bold" Margin="0,0,0,20" x:Name="Reminder" Grid.Row="0" Grid.ColumnSpan="2" BorderThickness="0" Padding="0"/>
+        <Label Content="{Binding MeetingReminder}" FontSize="24" FontWeight="Bold" Margin="0,0,0,20" x:Name="Reminder" Grid.Row="0" Grid.ColumnSpan="2" BorderThickness="0" Padding="0"/>
 
         <!-- Statistics Header -->
-        <TextBlock Grid.Column="0" Grid.Row="0" Text="Statistika okruga" FontSize="16" FontWeight="Bold" Margin="0,0,10,10"/>
+        <TextBlock Grid.Column="0" Grid.Row="1" Text="Statistika okruga" FontSize="16" FontWeight="Bold" Margin="0,0,10,10"/>
 
         <!-- Meetings Header -->
-        <TextBlock Grid.Column="1" Grid.Row="0" Text="Nadolazeći sastanci" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
+        <TextBlock Grid.Column="1" Grid.Row="1" Text="Nadolazeći sastanci" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
 
         <!-- Statistics DataGrid -->
-        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="0" Margin="0,0,10,10">
+        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="2" Grid.Column="0" Margin="0,0,10,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
                 <DataGridTextColumn Header="Novi građani" Binding="{Binding NewCitizens}" Width="100"/>
@@ -41,7 +42,7 @@
         </DataGrid>
 
         <!-- Meetings DataGrid -->
-        <DataGrid x:Name="MeetingsDataGrid" ItemsSource="{Binding Meetings}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="1" Grid.Column="1" Margin="10,0,0,10">
+        <DataGrid x:Name="MeetingsDataGrid" ItemsSource="{Binding Meetings}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="2" Grid.Column="1" Margin="10,0,0,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Okrug" Binding="{Binding DistrictName}" Width="*"/>
                 <DataGridTextColumn Header="Tema" Binding="{Binding Subject}" Width="*"/>
@@ -52,7 +53,7 @@
         </DataGrid>
 
         <!-- Button -->
-        <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+        <Button Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
                 Content="Zakaži sastanak"
                 Command="{Binding ScheduleCommand}"
                 HorizontalAlignment="Right"
