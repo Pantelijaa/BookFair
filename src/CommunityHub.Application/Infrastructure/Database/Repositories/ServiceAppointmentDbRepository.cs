@@ -84,7 +84,36 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@providerId", providerId);
             AddParameter(command, "@scheduledDate", date.ToDateTime(TimeOnly.MinValue));
-            
+
+            return ReadList<ServiceAppointment>(command, MapReaderToEntity);
+        }
+
+        public List<ServiceAppointment> GetByProviderId(long providerId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT sa.id, sa.scheduled_date, sa.duration_hours,
+                       s.id, s.name, s.description, s.payment_type,
+                       u.id, u.username, u.password, u.name, u.surname, u.birthday, u.role,
+                       d.id, d.name, d.description,
+                       coord.id, coord.username, coord.password, coord.name, coord.surname, coord.birthday, coord.role,
+                       c.id, c.name,
+                       co.id, co.name, co.label,
+                       p.amount
+                FROM service_appointment sa
+                JOIN servicer_service s ON sa.service_id = s.id
+                JOIN users u ON s.provider_id = u.id
+                JOIN district d ON s.district_id = d.id
+                JOIN users coord ON d.coordinator_id = coord.id
+                JOIN city c ON d.city_id = c.id
+                JOIN country co ON c.country_id = co.id
+                LEFT JOIN servicer_service_price p ON s.id = p.service_id 
+                    AND CAST(sa.scheduled_date AS DATE) >= CAST(p.valid_from AS DATE)
+                    AND CAST(sa.scheduled_date AS DATE) <= CAST(p.valid_to AS DATE)
+                WHERE u.id = @providerId
+                ORDER BY sa.scheduled_date ASC");
+
+            AddParameter(command, "@providerId", providerId);
+
             return ReadList<ServiceAppointment>(command, MapReaderToEntity);
         }
 

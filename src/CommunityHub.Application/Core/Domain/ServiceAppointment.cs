@@ -43,5 +43,40 @@ namespace CommunityHub.Application.Core.Domain
         public bool IsAllDay => DurationHours == null;
 
         public bool IsHourly => DurationHours != null;
+
+        public static DateOnly? FindAvailableDate(List<ServiceAppointment> existingAppointments, int daysToSearch = 30)
+        {
+            var date = DateOnly.FromDateTime(DateTime.UtcNow);
+            for (int i = 0; i < daysToSearch; i++)
+            {
+                if (IsProviderAvailable(existingAppointments, date))
+                    return date;
+                date = date.AddDays(1);
+            }
+            return null;
+        }
+
+        private static bool IsProviderAvailable(List<ServiceAppointment> appointments, DateOnly date)
+        {
+            var appointmentsOnDate = appointments.Where(a => a.ScheduledDate == date).ToList();
+
+            // For per-service appointments, provider can only have one per day
+            if (HasPerServiceAppointmentOnDate(appointmentsOnDate))
+                return false;
+
+            // Check if total hours don't exceed the daily limit
+            const int MaxHoursPerDay = 12;
+            return GetTotalHoursForDate(appointmentsOnDate) < MaxHoursPerDay;
+        }
+
+        private static bool HasPerServiceAppointmentOnDate(List<ServiceAppointment> appointments)
+        {
+            return appointments.Any(a => a.Service.PaymentType == PaymentType.PerService);
+        }
+
+        private static int GetTotalHoursForDate(List<ServiceAppointment> appointments)
+        {
+            return appointments.Sum(a => a.DurationHours ?? 0);
+        }
     }
 }

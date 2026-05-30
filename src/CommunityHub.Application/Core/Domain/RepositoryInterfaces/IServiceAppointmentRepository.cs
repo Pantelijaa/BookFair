@@ -5,5 +5,6 @@
         long Insert(ServiceAppointment appointment);
         List<ServiceAppointment> GetAllForCoordinator(long coordinatorId);
         List<ServiceAppointment> GetByProviderAndDate(long providerId, DateOnly date);
+        List<ServiceAppointment> GetByProviderId(long providerId);
     }
 }

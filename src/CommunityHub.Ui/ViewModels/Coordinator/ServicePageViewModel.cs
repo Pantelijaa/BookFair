@@ -110,7 +110,7 @@ namespace CommunityHub.Application.ViewModels
         {
             try
             {
-                var (isProviderAvailable, hasPriceChanged) = _serviceAppointmentService.ScheduleAppointment(
+                var scheduleAppointmentResult = _serviceAppointmentService.ScheduleAppointment(
                     new ServiceAppointmentDto
                     {
                         ServiceId = service.Id,
@@ -119,8 +119,8 @@ namespace CommunityHub.Application.ViewModels
                         DurationHours = durationHours
                     });
 
-                if (isProviderAvailable)
-                    HandleSchedulingSuccess(hasPriceChanged);
+                if (scheduleAppointmentResult.IsProviderAvailable)
+                    HandleSchedulingSuccess(scheduleAppointmentResult.IsPriceChanged);
                 else
                     ShowError("Nije moguće zakazati servis.");
             }
