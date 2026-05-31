@@ -90,7 +90,7 @@
 
                             <Border Grid.Row="1" Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="5,0,0,0" Padding="10">
                                 <StackPanel>
-                                    <TextBlock Text="0" FontWeight="Bold" FontSize="18"/>
+                                    <TextBlock Text="{Binding SharedRooms.Count}" FontWeight="Bold" FontSize="18"/>
                                     <TextBlock Text="{loc:Translate InspectBuildingsPageSharedRooms}" FontSize="12" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </Border>
@@ -322,24 +322,29 @@
 
                                         <TextBlock x:Name="ReasonInfo" Text="Nema slobodnih dana u zadatom terminu" FontSize="12" Visibility="Collapsed" Margin="0,2,0,0"/>
 
-                                        <StackPanel x:Name="PendingActionsPanel" Visibility="Collapsed" Margin="0,10,0,0">
-                                            <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Padding="10" Margin="0,0,0,10">
-                                                <StackPanel>
-                                                    <TextBlock Text="Opseg nije slobodan - predloženi termini:" FontSize="12" Margin="0,0,0,10"/>
-                                                    <WrapPanel Orientation="Horizontal">
-                                                            <ItemsControl ItemsSource="{Binding AvailableBookingDates}">
-                                                                <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate>
-                                                                        <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="15" Padding="15,5" Margin="0,0,10,0">
-                                                                            <Button Content="{Binding}" Command="{Binding AssignSlotCommand}" CommandParameter="{Binding}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5"/>
-                                                                        </Border>
-                                                                    </DataTemplate>
-                                                                </ItemsControl.ItemTemplate>
-                                                            </ItemsControl>
-                                                    </WrapPanel>
-                                                </StackPanel>
-                                            </Border>
-                                            <Grid>
+                                            <StackPanel x:Name="PendingActionsPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                                                <Border BorderBrush="Black" 
+                                                        BorderThickness="2" 
+                                                        CornerRadius="10" 
+                                                        Padding="5"
+                                                        Margin="0,0,0,10">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Opseg nije slobodan - predloženi termini:" FontSize="12" Margin="0,0,0,5"/>
+                                                        <ItemsControl ItemsSource="{Binding AvailableBookingDates}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel Orientation="Horizontal"/>
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Button Content="{Binding}" Command="{Binding AssignSlotCommand}" CommandParameter="{Binding}" Margin="0,3,3,3" Padding="10,5" Background="White" BorderBrush="Black" BorderThickness="1.5"/>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="2*" />

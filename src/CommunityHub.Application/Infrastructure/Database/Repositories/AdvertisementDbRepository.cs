@@ -126,16 +126,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 SELECT u.id, u.name, u.surname, COUNT(ts.id) AS activity_count
-                FROM   users u
-                JOIN   advertisement a  ON a.resident_id       = u.id
-                JOIN   time_slot     ts ON ts.advertisement_id = a.id
-                WHERE  a.building_id              = @building_id
-                  AND  a.type                     = 'Offering'
-                  AND  ts.is_available            = FALSE
-                  AND  ts.booking_advertisement_id IS NOT NULL
-                GROUP  BY u.id, u.name, u.surname
-                ORDER  BY activity_count DESC
-                LIMIT  1;");
+                FROM users u
+                JOIN advertisement a ON a.resident_id = u.id
+                JOIN time_slot ts ON ts.advertisement_id = a.id
+                WHERE a.building_id = @building_id AND a.type = 'Offering'
+                GROUP BY u.id, u.name, u.surname
+                ORDER BY activity_count DESC
+                LIMIT 1;");
+            AddParameter(command, "@building_id", buildingId);
 
             AddParameter(command, "@building_id", buildingId);
             return ReadSingle(command, MapMostActiveResidentFromReader)

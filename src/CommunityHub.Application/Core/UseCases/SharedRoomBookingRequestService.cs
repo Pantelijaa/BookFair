@@ -36,13 +36,12 @@ namespace CommunityHub.Application.Core.UseCases
                 ?? throw new InvalidOperationException("Shared room not found");
             if (sharedRoom.IsSingleDayRent())
             {
-                var freeDays = _sharedRoomBookingRepository.GetFreeDaysInRange(sharedRoomId, startDate, endDate);
+                var freeDays = sharedRoom.GetFreeDaysInRange(startDate, endDate);
                 result = freeDays.Select(date => new DateRangeDto { StartDate = date.ToString(), EndDate = date.ToString() }).ToList();
             } 
             else if (sharedRoom.IsMultipleDaysRent())
             {
-                var nextRanges = _sharedRoomBookingRepository.FindNextAvailableDates(sharedRoomId, startDate, endDate);
-                //var nextRanges = sharedRoom.FindNextAvailableDates(startDate, endDate);
+                var nextRanges = sharedRoom.FindNextAvailableDates(startDate, endDate);
                 result = nextRanges
                     .Select(r => new DateRangeDto
                     {
@@ -54,6 +53,7 @@ namespace CommunityHub.Application.Core.UseCases
             return result;
         }
 
+        [Transactional]
         public void Reject(long requestId)
         {
             SharedRoomBookingRequest request = _sharedRoomBookingRequestRepository.GetById(requestId) 
@@ -78,11 +78,14 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
+        [Transactional]
         public void AutoRejectSingleDayRequestIfNotAvailable(long requestId, DateOnly startDate, DateOnly endDate)
         {
             SharedRoomBookingRequest request = _sharedRoomBookingRequestRepository.GetById(requestId)
                 ?? throw new InvalidOperationException("Request not found");
-            var freeDays = _sharedRoomBookingRepository.GetFreeDaysInRange(request.SharedRoom.Id, startDate, endDate);
+            SharedRoom sharedRoom = _sharedRoomRepository.GetById(request.SharedRoom.Id)
+                ?? throw new InvalidOperationException("Shared room not found");
+            var freeDays = sharedRoom.GetFreeDaysInRange(startDate, endDate);
             if (freeDays.Count == 0)
             {
                 request.Reject();

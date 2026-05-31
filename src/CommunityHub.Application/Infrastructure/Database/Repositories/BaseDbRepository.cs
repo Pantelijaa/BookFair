@@ -114,5 +114,54 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             return order.Select(id => lookup[id]).ToList();
         }
+
+        /// <summary>
+        /// Dobavlja samo jedan entitet iz baze, zajedno sa njegovim povezanim entitetima.<br/>
+        /// Ponaša se slično kao ReadListGrouped, ali vraća samo prvi pronađeni roditeljski entitet ili null ako ne postoji.
+        /// </summary>
+        /// <typeparam name="TParent">Klasa roditeljskog entiteta.</typeparam>
+        /// <typeparam name="TChild">Klasa povezanog entiteta.</typeparam>
+        /// <param name="command">Komanda koja se izvršava nad bazom podataka.</param>
+        /// <param name="parentMap">Funkcija koja mapira rezultat citaca podataka na roditeljski entitet tipa TParent.</param>
+        /// <param name="childMap">Funkcija koja mapira rezultat citaca podataka na povezani entitet tipa TChild.</param>
+        /// <param name="setChild">Funkcija koja dodaje povezane entitete u roditeljski entitet.</param>
+        /// <returns>Prvi pronađeni roditeljski entitet sa njegovim povezanim entitetima, ili null ako ne postoji.</returns>
+        protected TParent? ReadSingleGrouped<TParent, TChild>(
+            IDbCommand command, 
+            Func<IDataReader, TParent> parentMap, 
+            Func<IDataReader, TParent, TChild?> childMap,
+            Action<TParent, List<TChild>> setChild)
+            where TParent : class
+            where TChild : class
+        {
+            TParent? parent = null;
+            List<TChild> childList = new List<TChild>();
+            long? targetId = null;
+
+            using IDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                long id = Convert.ToInt64(reader["id"]);
+
+                if (parent == null)
+                {
+                    parent = parentMap(reader);
+                    targetId = id;
+                }
+                else if (targetId != id)
+                {
+                    break;
+                }
+
+                var child = childMap(reader, parent);
+                if (child != null)
+                    childList.Add(child);
+            }
+
+            if (parent != null)
+                setChild(parent, childList);
+
+            return parent;
+        }
     }
 }
