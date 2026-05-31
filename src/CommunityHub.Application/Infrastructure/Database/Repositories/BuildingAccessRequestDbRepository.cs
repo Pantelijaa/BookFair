@@ -120,8 +120,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
-
-
         public BuildingAccessRequest? GetById(long id)
         {
             IDbCommand command = CreateCommand(@"
