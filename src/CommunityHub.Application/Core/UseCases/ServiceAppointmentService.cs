@@ -32,7 +32,7 @@ namespace CommunityHub.Application.Core.UseCases
         public ScheduleAppointmentResultDto ScheduleAppointment(ServiceAppointmentDto dto)
         {
             var existingAppointments = _serviceAppointmentRepository.GetByProviderId(dto.ProviderId);
-            var availableDate = ServiceAppointment.FindAvailableDate(existingAppointments, AvailabilitySearchDays);
+            var availableDate = ServiceAppointment.FindAvailableDate(existingAppointments,dto.DurationHours, AvailabilitySearchDays);
 
             if (availableDate is null)
                 return new ScheduleAppointmentResultDto { IsProviderAvailable = false };
