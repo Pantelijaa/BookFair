@@ -11,6 +11,7 @@ namespace CommunityHub.Application.Core.UseCases
     {
         private readonly IAdvertisementRepository _advertisementRepository;
         private readonly ITimeSlotRepository _timeSlotRepository;
+        private readonly IAdvertisementNotificationRepository _notificationRepository;
         private readonly IMapper _mapper;
 
         // Termini u trajanju od jednog sata od 16h do 20h (4 termina po danu)
@@ -20,10 +21,12 @@ namespace CommunityHub.Application.Core.UseCases
 
         public AdvertisementService(IAdvertisementRepository advertisementRepository,
                                     ITimeSlotRepository timeSlotRepository,
+                                    IAdvertisementNotificationRepository notificationRepository,
                                     IMapper mapper)
         {
             _advertisementRepository = advertisementRepository;
             _timeSlotRepository = timeSlotRepository;
+            _notificationRepository = notificationRepository;
             _mapper = mapper;
         }
 
@@ -115,6 +118,35 @@ namespace CommunityHub.Application.Core.UseCases
                 throw new ArgumentException("Nije odabran nijedan termin.");
 
             _timeSlotRepository.BookTimeslots(timeslotIds, myAdvertisementId);
+
+            // Spec 2.4: "Stanar prima obaveštenje kada neko odabere termine iz njegovog oglasa."
+            // Pronalazimo termini koji su upravo rezervisani da bismo znali čiji su oglasi
+            // i kreiramo notifikaciju vlasniku SVAKOG ciljnog oglasa.
+            var bookerAd = _advertisementRepository.GetById(myAdvertisementId);
+            if (bookerAd == null) return;
+
+            // Grupišemo timeslotIds po advertisement_id ciljnog oglasa
+            // (u praksi svi idu na isti targetAd jer UI bira jedan oglas po pozivu,
+            // ali radimo opšto rješenje)
+            var targetAdIds = _timeSlotRepository.GetAdvertisementIdsByTimeslotIds(timeslotIds);
+            foreach (var targetAdId in targetAdIds.Distinct())
+            {
+                var targetAd = _advertisementRepository.GetById(targetAdId);
+                if (targetAd == null) continue;
+
+                string bookerName = $"{bookerAd.Resident.Name} {bookerAd.Resident.Surname}";
+                string message = $"Korisnik {bookerName} je rezervisao {timeslotIds.Count} termin(a) na vašem oglasu \"{targetAd.Description}\".";
+
+                var notification = new AdvertisementNotification(
+                    id: 0,
+                    residentId: targetAd.Resident.Id,
+                    advertisementId: targetAdId,
+                    message: message,
+                    isRead: false,
+                    createdAt: DateTime.Now
+                );
+                _notificationRepository.Insert(notification);
+            }
         }
 
         public List<BookedTimeslotDto> GetBookedTimeslotsForMyAd(long myAdvertisementId)

@@ -403,3 +403,16 @@ CREATE TABLE problem (
     FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (building_id) REFERENCES building(id) ON DELETE CASCADE
 );
+
+CREATE TABLE advertisement_notification (
+    id              BIGSERIAL PRIMARY KEY,
+    resident_id     BIGINT NOT NULL,
+    advertisement_id BIGINT NOT NULL,
+    message         TEXT NOT NULL,
+    is_read         BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at      TIMESTAMP NOT NULL DEFAULT NOW(),
+    FOREIGN KEY (resident_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (advertisement_id) REFERENCES advertisement(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_adnotif_resident ON advertisement_notification(resident_id, is_read);

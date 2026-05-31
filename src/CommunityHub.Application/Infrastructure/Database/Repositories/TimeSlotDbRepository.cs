@@ -104,6 +104,33 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapRowToBookedTimeslotDto);
         }
 
+        
+        public List<long> GetAdvertisementIdsByTimeslotIds(List<long> timeslotIds)
+        {
+            if (timeslotIds.Count == 0) return new List<long>();
+
+            IDbCommand command = CreateCommand(string.Empty);
+            var paramNames = new StringBuilder();
+            for (int i = 0; i < timeslotIds.Count; i++)
+            {
+                string p = $"@id{i}";
+                if (i > 0) paramNames.Append(", ");
+                paramNames.Append(p);
+                AddParameter(command, p, timeslotIds[i]);
+            }
+
+            command.CommandText = $@"
+                SELECT DISTINCT advertisement_id
+                FROM   time_slot
+                WHERE  id IN ({paramNames});";
+
+            var ids = new List<long>();
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+                ids.Add(Convert.ToInt64(reader["advertisement_id"]));
+            return ids;
+        }
+
         // Privatni mapperi 
 
         private static Timeslot MapRowToTimeslot(IDataReader reader)

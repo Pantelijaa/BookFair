@@ -11,5 +11,6 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         List<Timeslot> GetAvailableByAdInDateRange(long advertisementId, DateOnly rangeStart, DateOnly rangeEnd);
         void BookTimeslots(List<long> timeslotIds, long bookingAdvertisementId);//beleži se da je termin zauzet i drugim stanarima neće biti prikazan kao sloboda
         List<BookedTimeslotDto> GetBookedTimeslotsForAd(long advertisementId);
+        List<long> GetAdvertisementIdsByTimeslotIds(List<long> timeslotIds); 
     }
 }
