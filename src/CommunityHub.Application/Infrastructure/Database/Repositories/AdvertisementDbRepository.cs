@@ -97,7 +97,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public List<Advertisement> GetMatchingAds(
             AdvertisementCategory category, AdvertisementType oppositeType,
-            DateOnly startDate, DateOnly endDate, long buildingId, long excludeId)
+            DateOnly startDate, DateOnly endDate, long buildingId, long excludeId, long excludeResidentId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT a.id, a.resident_id, a.building_id, a.description,
@@ -111,14 +111,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                   AND  a.type        = @opposite_type::advertisement_type
                   AND  a.start_date <= @end_date
                   AND  a.end_date   >= @start_date
-                  AND  a.id         != @exclude_id;");
-
+                  AND  a.id         != @exclude_id
+                  AND  a.resident_id != @exclude_resident_id;");
             AddParameter(command, "@building_id", buildingId);
             AddParameter(command, "@category", category.ToString());
             AddParameter(command, "@opposite_type", oppositeType.ToString());
             AddParameter(command, "@start_date", startDate);
             AddParameter(command, "@end_date", endDate);
             AddParameter(command, "@exclude_id", excludeId);
+            AddParameter(command, "@exclude_resident_id", excludeResidentId);
 
             return ReadList(command, MapReaderToAdvertisement);
         }
@@ -133,7 +134,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 GROUP BY u.id, u.name, u.surname
                 ORDER BY activity_count DESC
                 LIMIT 1;");
-            AddParameter(command, "@building_id", buildingId);
+         
 
             AddParameter(command, "@building_id", buildingId);
             return ReadSingle(command, MapMostActiveResidentFromReader)

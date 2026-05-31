@@ -12,7 +12,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         List<Advertisement> GetActiveByBuildingId(long buildingId); //pregled svih aktivnih oglasa
         List<Advertisement> GetArchivedByBuildingId(long buildingId);
 
-        List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate,  DateOnly endDate, long buildingId, long excludeId);
+        List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate,  DateOnly endDate, long buildingId, long excludeId, long excludeResidentId);
 
         MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId);
 

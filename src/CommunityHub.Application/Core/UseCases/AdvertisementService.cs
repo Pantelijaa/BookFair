@@ -51,7 +51,8 @@ namespace CommunityHub.Application.Core.UseCases
             List<Advertisement> matches = _advertisementRepository.GetMatchingAds(
                 ad.Category, oppositeType,
                 ad.StartDate, ad.EndDate,
-                ad.Building.Id, excludeId: advertisementId);
+                ad.Building.Id, excludeId: advertisementId,
+                excludeResidentId: ad.Resident.Id);
 
             return _mapper.Map<List<AdvertisementDto>>(matches);
         }
