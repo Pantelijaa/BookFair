@@ -6,70 +6,138 @@
       mc:Ignorable="d"
       Title="Zajedničke prostorije">
 
-    <!--
-        Spec 2.5: Stanar može pregledati zajedničke prostorije zgrade i zatražiti iznajmljivanje.
-        Stranica ima dva dijela:
-          1) Gornji – ComboBox za odabir zgrade + lista prostorija
-          2) Donji panel – odabir datuma i dugme za kreiranje zahtjeva
-    -->
-
     <Grid Margin="30,25">
         <Grid.RowDefinitions>
-            <!-- Naslov i odabir zgrade -->
             <RowDefinition Height="Auto"/>
-            <!-- Lista prostorija -->
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <!-- Panel za zahtjev -->
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- ── Naslov i odabir zgrade ─────────────────────────────── -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,18">
-            <TextBlock Text="Zajedničke prostorije"
-                       FontSize="20" FontWeight="Bold" Foreground="#2C3E50"
-                       Margin="0,0,0,6"/>
+        <!-- Title -->
+        <TextBlock Grid.Row="0" Text="Zajedničke prostorije"
+                   FontSize="22" FontWeight="Bold" Foreground="#2C3E50"
+                   Margin="0,0,0,16"/>
 
-            <!-- Spec 2.5: stanar bira zgradu čiji je član -->
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Zgrada:" VerticalAlignment="Center"
-                           Foreground="#555" Margin="0,0,8,0"/>
-                <ComboBox ItemsSource="{Binding Buildings}"
-                          SelectedItem="{Binding SelectedBuilding}"
-                          DisplayMemberPath="DisplayLabel"
-                          Width="280"/>
-            </StackPanel>
-        </StackPanel>
-
-        <!-- ── Lista prostorija ───────────────────────────────────── -->
-        <Border Grid.Row="1"
-                BorderBrush="#DDE1E7" BorderThickness="1"
-                CornerRadius="6" Background="White" Padding="12">
+        <!-- Building selector bar -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0"
+                BorderThickness="1" CornerRadius="6" Padding="15,12" Margin="0,0,0,16">
             <Grid>
-                <!-- Spec 2.5: lista prostorija s osnovnim infom -->
-                <ListView ItemsSource="{Binding Rooms}"
-                          SelectedItem="{Binding SelectedRoom}"
-                          BorderThickness="0"
-                          SelectionMode="Single">
-                    <ListView.View>
-                        <GridView>
-                            <GridViewColumn Header="Naziv" Width="160"
-                                            DisplayMemberBinding="{Binding Name}"/>
-                            <GridViewColumn Header="Opis" Width="260"
-                                            DisplayMemberBinding="{Binding Description}"/>
-                            <!-- Spec 2.5: "sprat na kom se prostorija nalazi" -->
-                            <GridViewColumn Header="Sprat" Width="70"
-                                            DisplayMemberBinding="{Binding FloorNumber}"/>
-                            <!-- Spec 2.5: "da li se iznajmljuje na 1 ili više dana" -->
-                            <GridViewColumn Header="Tip iznajmljivanja" Width="140"
-                                            DisplayMemberBinding="{Binding RentType}"/>
-                        </GridView>
-                    </ListView.View>
-                </ListView>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                <!-- Prikazuje se samo ako nema prostorija -->
-                <TextBlock Text="Ova zgrada nema zajedničkih prostorija."
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           Foreground="#999" FontSize="14">
+                <!-- Zgrada: label + combobox stacked -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Zgrada"
+                               FontSize="12" Foreground="#888" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Buildings}"
+                              SelectedItem="{Binding SelectedBuilding}"
+                              DisplayMemberPath="DisplayLabel"
+                              Width="280" FontSize="13"/>
+                </StackPanel>
+
+                <!-- Zahtevi po mesecu – grafik dugme (neaktivno) -->
+                <Button Grid.Column="2"
+                        Content="📊 Zahtevi po mesecu"
+                        IsEnabled="False"
+                        Padding="12,7" FontSize="12"
+                        Background="#95A5A6" Foreground="White"
+                        BorderThickness="0" Cursor="Arrow"
+                        VerticalAlignment="Bottom"
+                        ToolTip="Funkcionalnost u pripremi"/>
+
+                <!-- Moji zahtevi za iznajmljivanje – navigacija -->
+                <Button Grid.Column="4"
+                        Content="Moji zahtevi za iznajmljivanje"
+                        Click="MyRentalRequestsButton_Click"
+                        Padding="12,7" FontSize="12"
+                        Background="#2C3E50" Foreground="White"
+                        BorderThickness="0" Cursor="Hand"
+                        VerticalAlignment="Bottom"/>
+            </Grid>
+        </Border>
+
+        <!-- Room cards – WrapPanel grid like wireframe (3 columns) -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Rooms}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Card – matches wireframe card style -->
+                            <Border Width="270" Margin="0,0,18,18"
+                                    Background="White"
+                                    BorderBrush="#DCDFE4" BorderThickness="1"
+                                    CornerRadius="6">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#000000" Opacity="0.05"
+                                                      BlurRadius="8" ShadowDepth="2" Direction="270"/>
+                                </Border.Effect>
+                                <StackPanel Margin="16,14,16,14">
+
+                                    <!-- Room name (header) -->
+                                    <TextBlock Text="{Binding Name}"
+                                               FontSize="14" FontWeight="Bold"
+                                               Foreground="#2C3E50" Margin="0,0,0,6"/>
+
+                                    <!-- Floor -->
+                                    <TextBlock FontSize="12" Foreground="#888" Margin="0,0,0,6">
+                                        <Run Text="Sprat: "/>
+                                        <Run Text="{Binding FloorNumber}"/>
+                                        <Run Text="."/>
+                                    </TextBlock>
+
+                                    <!-- Description -->
+                                    <TextBlock Text="{Binding Description}"
+                                               FontSize="12" Foreground="#555"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,8"/>
+
+                                    <!-- Rent type -->
+                                    <TextBlock FontSize="12" Foreground="#555" Margin="0,0,0,14">
+                                        <Run Text="Iznajmljuje se: "/>
+                                        <Run Text="{Binding RentType}" FontWeight="SemiBold"/>
+                                    </TextBlock>
+
+                                    <!-- Zatraži iznajmljivanje – selects this room then triggers submit dialog via code-behind -->
+                                    <Button Content="Zatraži iznajmljivanje"
+                                            Tag="{Binding}"
+                                            Click="RoomRequestButton_Click"
+                                            Padding="0,10"
+                                            HorizontalAlignment="Stretch"
+                                            FontSize="12" FontWeight="SemiBold"
+                                            Background="#2C3E50" Foreground="White"
+                                            BorderThickness="0" Cursor="Hand">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        CornerRadius="4"
+                                                        Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- No rooms placeholder -->
+                <TextBlock x:Name="NoRoomsText"
+                           Text="Ova zgrada nema zajedničkih prostorija."
+                           HorizontalAlignment="Center"
+                           FontSize="14" Foreground="#999" Margin="0,40,0,0">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -81,50 +149,8 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-            </Grid>
-        </Border>
-
-        <!-- ── Panel za kreiranje zahtjeva ───────────────────────── -->
-        <!--
-            Spec 2.5: "Stanar može da odabere zajedničku prostoriju i zatraži iznajmljivanje.
-            Bez obzira na tip, stanar navodi opseg datuma. Datumi ne mogu biti u prošlosti."
-        -->
-        <Border Grid.Row="2"
-                Background="#F7F9FC" BorderBrush="#DDE1E7" BorderThickness="1"
-                CornerRadius="6" Padding="16,12" Margin="0,14,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- Odabir početnog datuma -->
-                <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                    <TextBlock Text="Datum od:" Foreground="#555" FontSize="12" Margin="0,0,0,4"/>
-                    <DatePicker SelectedDate="{Binding StartDate}"
-                                DisplayDateStart="{x:Static sys:DateTime.Today}"
-                                xmlns:sys="clr-namespace:System;assembly=mscorlib"/>
-                </StackPanel>
-
-                <!-- Odabir krajnjeg datuma -->
-                <StackPanel Grid.Column="1" Margin="0,0,12,0">
-                    <TextBlock Text="Datum do:" Foreground="#555" FontSize="12" Margin="0,0,0,4"/>
-                    <DatePicker SelectedDate="{Binding EndDate}"
-                                DisplayDateStart="{Binding StartDate}"
-                                xmlns:sys="clr-namespace:System;assembly=mscorlib"/>
-                </StackPanel>
-
-                <!-- Spec 2.5: dugme za kreiranje zahtjeva -->
-                <Button Grid.Column="2"
-                        Content="Pošalji zahtjev"
-                        Command="{Binding SubmitRequestCommand}"
-                        Background="#3498DB" Foreground="White"
-                        BorderThickness="0" Padding="16,10"
-                        FontSize="13" FontWeight="SemiBold"
-                        Cursor="Hand" VerticalAlignment="Bottom"/>
-            </Grid>
-        </Border>
+            </StackPanel>
+        </ScrollViewer>
 
     </Grid>
 </Page>

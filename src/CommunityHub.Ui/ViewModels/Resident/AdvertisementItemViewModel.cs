@@ -19,7 +19,18 @@ namespace CommunityHub.Ui.ViewModels.Resident
             FullName = $"{dto.ResidentName} {dto.ResidentSurname}";
             TypeLabel = dto.Type == "Offering" ? "Nudi pomoć" : "Traži pomoć";
             DateRange = $"{dto.StartDate} – {dto.EndDate}";
+            ValidFrom = dto.StartDate;
+            ValidTo = dto.EndDate;
             Category = dto.Category;
+            CategoryLabel = dto.Category switch
+            {
+                "Moving" => "Selidba",
+                "ApplianceRepair" => "Popravke",
+                "Lending" => "Pozajmljivanje",
+                "Cleaning" => "Čišćenje",
+                "Other" => "Ostalo",
+                _ => dto.Category
+            };
             Description = dto.Description;
             IsOwn = dto.ResidentID == currentResidentId;
 
@@ -34,7 +45,10 @@ namespace CommunityHub.Ui.ViewModels.Resident
         public string FullName { get; }
         public string TypeLabel { get; }
         public string DateRange { get; }
+        public string ValidFrom { get; }
+        public string ValidTo { get; }
         public string Category { get; }
+        public string CategoryLabel { get; }
         public string Description { get; }
 
         //True ako je oglas trenutno prijavljenog stanara.

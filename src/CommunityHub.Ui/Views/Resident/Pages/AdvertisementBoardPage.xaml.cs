@@ -31,6 +31,38 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             DataContext = _viewModel;
 
             _viewModel.OpenCreateAdRequested += OpenCreateAdWindow;
+
+            // Re-apply active category filter whenever the building changes and ads are reloaded
+            _viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(AdvertisementBoardViewModel.SelectedBuilding))
+                    ApplyFilter();
+            };
+        }
+
+        // Category filter – applied client-side on the bound Ads collection
+        private void CategoryFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+            => ApplyFilter();
+
+        private void ApplyCategoryFilter_Click(object sender, RoutedEventArgs e)
+            => ApplyFilter();
+
+        private void ApplyFilter()
+        {
+            if (_viewModel == null) return;
+            
+            string tag = (CategoryFilterComboBox?.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "";
+
+            if (string.IsNullOrEmpty(tag))
+            {
+                AdsItemsControl.ItemsSource = _viewModel.Ads;
+            }
+            else
+            {
+                AdsItemsControl.ItemsSource = _viewModel.Ads
+                    .Where(a => string.Equals(a.Category, tag, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
         }
 
         // Kreiranje oglasa 
@@ -46,7 +78,10 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             };
 
             if (window.ShowDialog() == true)
+            {
                 _viewModel.RefreshAds();
+                ApplyFilter(); // re-apply category filter after refresh
+            }
         }
 
         // Zakazivanje pomoći 
