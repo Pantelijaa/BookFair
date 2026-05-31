@@ -22,8 +22,8 @@
         {
             (0,  CitizenLevel.InactiveCitizen),
             (5,  CitizenLevel.ActiveCitizen),
-            (11, CitizenLevel.DistinguishedCitizen),
-            (16, CitizenLevel.TrustedCitizen),
+            (10, CitizenLevel.DistinguishedCitizen),
+            (15, CitizenLevel.TrustedCitizen),
         };
 
         public TrustRecord(long citizenId, long districtId, long organizedEventsCount,

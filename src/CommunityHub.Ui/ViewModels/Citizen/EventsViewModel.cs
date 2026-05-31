@@ -41,7 +41,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             get => _startTime;
             set
             {
-                if (SetProperty(ref _startTime, value))
+                // Osiguraj da je vrijeme válida vrijednost
+                var validValue = value < TimeSpan.Zero ? TimeSpan.Zero : value;
+                if (SetProperty(ref _startTime, validValue))
                     OnPropertyChanged(nameof(StartTimeText));
             }
         }
@@ -62,7 +64,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             get => _duration;
             set
             {
-                if (SetProperty(ref _duration, value))
+                // Osiguraj da je trajanje veće od 0
+                var validValue = value <= TimeSpan.Zero ? new TimeSpan(1, 0, 0) : value;
+                if (SetProperty(ref _duration, validValue))
                     OnPropertyChanged(nameof(DurationText));
             }
         }
@@ -81,7 +85,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public int MinVolunteers
         {
             get => _minVolunteers;
-            set => SetProperty(ref _minVolunteers, value);
+            set
+            {
+                // Osiguraj da je vrijednost minimalno 1
+                if (value < 1)
+                    SetProperty(ref _minVolunteers, 1);
+                else
+                    SetProperty(ref _minVolunteers, value);
+            }
         }
 
         private string _requiredItems = string.Empty;
@@ -298,6 +309,27 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         private void CreateAndReload()
         {
+            // Validacija prije slanja
+            if (string.IsNullOrWhiteSpace(Form.Title))
+                throw new InvalidOperationException("Naziv događaja je obavezan.");
+
+            if (string.IsNullOrWhiteSpace(Form.Description))
+                throw new InvalidOperationException("Opis događaja je obavezan.");
+
+            if (Form.MinVolunteers < 1)
+                throw new InvalidOperationException("Minimalan broj volontera mora biti najmanje 1.");
+
+            if (Form.Duration <= TimeSpan.Zero)
+                throw new InvalidOperationException("Trajanje događaja mora biti veće od 0.");
+
+            var requiredItems = ParseRequiredItems(Form.RequiredItems);
+            if (requiredItems.Count == 0)
+                throw new InvalidOperationException("Morate dodati najmanje jednu potrebnu stvar.");
+
+            var eventDateTime = Form.Date.Add(Form.StartTime);
+            if (eventDateTime <= DateTime.Now)
+                throw new InvalidOperationException("Datum i vrijeme događaja moraju biti u budućnosti.");
+
             _eventService.Create(BuildCreateEventDto());
             Form.Reset();
             LoadEvents();

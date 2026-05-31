@@ -19,12 +19,12 @@
         <!-- Browser chrome bar -->
         <Border Grid.Row="0" Background="#ECECEC" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1">
             <DockPanel Margin="8,0" VerticalAlignment="Center">
-                <Button Content="&#8592;" Width="28" Height="24" Margin="0,0,3,0"
+                <Button x:Name="btnBack" Content="&#8592;" Width="28" Height="24" Margin="0,0,3,0"
                         Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16"
-                        VerticalAlignment="Center"/>
-                <Button Content="&#8594;" Width="28" Height="24" Margin="0,0,8,0"
+                        VerticalAlignment="Center" Click="BtnBack_Click" ToolTip="Nazad"/>
+                <Button x:Name="btnForward" Content="&#8594;" Width="28" Height="24" Margin="0,0,8,0"
                         Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16"
-                        VerticalAlignment="Center"/>
+                        VerticalAlignment="Center" Click="BtnForward_Click" ToolTip="Napred"/>
                 <Border Background="White" BorderBrush="#CCCCCC" BorderThickness="1"
                         CornerRadius="3" VerticalAlignment="Center" Height="24"
                         Padding="10,0" MinWidth="320">

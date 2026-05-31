@@ -20,10 +20,6 @@ namespace CommunityHub.Application.Core.UseCases
             _voteRepo = voteRepo;
         }
 
-        /// <summary>
-        /// Citizen casts a vote for a preferred date within the meeting range.
-        /// Allowed only if more than 24h remain before the range start.
-        /// </summary>
         [Transactional]
         public void CastVote(CastVoteDto dto)
         {
@@ -35,10 +31,6 @@ namespace CommunityHub.Application.Core.UseCases
             _voteRepo.Insert(new DistrictMeetingVote(dto.CitizenId, dto.MeetingId, dto.PreferredDate));
         }
 
-        /// <summary>
-        /// Citizen changes a previously cast vote to a new preferred date.
-        /// Allowed only if more than 24h remain before the range start.
-        /// </summary>
         [Transactional]
         public void ChangeVote(ChangeVoteDto dto)
         {
@@ -46,9 +38,18 @@ namespace CommunityHub.Application.Core.UseCases
             EnsureVotingOpen(meeting);
             EnsureDateInRange(dto.NewPreferredDate, meeting);
 
-            DistrictMeetingVote vote = GetExistingVote(dto.CitizenId, dto.MeetingId);
+            DistrictMeetingVote vote = GetVoteEntity(dto.CitizenId, dto.MeetingId);
             vote.ChangePreference(dto.NewPreferredDate);
             _voteRepo.Update(vote);
+        }
+
+        /// <summary>
+        /// Vraca postojeci glas gradjanina za sastanak, ili null ako nije glasao.
+        /// </summary>
+        public DateOnly? GetExistingVote(long citizenId, long meetingId)
+        {
+            var vote = _voteRepo.GetByCitizenAndMeeting(citizenId, meetingId);
+            return vote?.PreferredDate;
         }
 
         private DistrictMeeting GetExistingMeeting(long meetingId)
@@ -57,7 +58,7 @@ namespace CommunityHub.Application.Core.UseCases
                 ?? throw new InvalidOperationException("Sastanak nije pronađen.");
         }
 
-        private DistrictMeetingVote GetExistingVote(long citizenId, long meetingId)
+        private DistrictMeetingVote GetVoteEntity(long citizenId, long meetingId)
         {
             return _voteRepo.GetByCitizenAndMeeting(citizenId, meetingId)
                 ?? throw new InvalidOperationException("Nije pronađen postojeći glas koji bi se izmenio.");

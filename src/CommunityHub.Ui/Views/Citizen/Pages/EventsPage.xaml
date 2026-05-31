@@ -40,7 +40,8 @@
         <Border x:Name="pnlCreateForm" Grid.Row="2"
                 Style="{StaticResource CardStyle}"
                 Visibility="Collapsed" Margin="0,0,0,16">
-            <StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="500">
+                <StackPanel>
                 <Grid Margin="0,0,0,16">
                     <TextBlock Text="Novi događaj" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
                     <Button Content="✕ Zatvori" HorizontalAlignment="Right"
@@ -129,6 +130,7 @@
                     <!-- Potrebne stvari - lista sa dodavanjem -->
                     <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,12">
                         <TextBlock Text="Potrebne stvari *" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBlock Text="(Kliknite + da dodate)" FontSize="13" Foreground="#9EA8B3" Margin="0,2,0,8"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -137,7 +139,25 @@
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" x:Name="txtNewItem"
                                      ToolTip="Unesite jednu stavku i kliknite +"
-                                     KeyDown="txtNewItem_KeyDown"/>
+                                     Foreground="#78909C"
+                                     KeyDown="txtNewItem_KeyDown">
+                                <TextBox.Resources>
+                                    <Style TargetType="TextBox">
+                                        <Style.Resources>
+                                            <VisualBrush x:Key="CueBannerBrush">
+                                                <VisualBrush.Visual>
+                                                    <TextBlock Text="npr. 'Hleb', 'Voda'" Foreground="#BDBDBD"/>
+                                                </VisualBrush.Visual>
+                                            </VisualBrush>
+                                        </Style.Resources>
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value="">
+                                                <Setter Property="Background" Value="{StaticResource CueBannerBrush}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBox.Resources>
+                            </TextBox>
                             <Button Grid.Column="2" Content="+" FontSize="18"
                                     Click="AddItem_Click"
                                     Style="{StaticResource PrimaryButtonStyle}"
@@ -148,7 +168,7 @@
 
                     <!-- Lista stavki -->
                     <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
-                        <ListBox x:Name="lstItems" Height="90"
+                        <ListBox x:Name="lstItems" Height="60"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  ToolTip="Lista potrebnih stvari">
                             <ListBox.ItemTemplate>
@@ -190,6 +210,7 @@
                     </StackPanel>
                 </Grid>
             </StackPanel>
+            </ScrollViewer>
         </Border>
 
         <!-- Lista + detalji -->

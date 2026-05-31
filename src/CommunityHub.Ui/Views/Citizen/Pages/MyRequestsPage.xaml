@@ -22,13 +22,13 @@
 
         <!-- Filteri -->
         <GroupBox Grid.Row="1" Header="Filteri i sortiranje" Margin="0,0,0,16">
-            <Grid>
+            <Grid Margin="8,8,8,8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="220"/>
-                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition Width="180"/>
+                    <ColumnDefinition Width="40"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="180"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -36,6 +36,7 @@
                            Style="{StaticResource FieldLabelStyle}"
                            VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <ComboBox x:Name="cmbStatusFilter" Grid.Column="1"
+                          FontSize="16" Height="32"
                           SelectionChanged="cmbStatusFilter_SelectionChanged">
                     <ComboBoxItem Content="Svi statusi" IsSelected="True"/>
                     <ComboBoxItem Content="Pending"/>
@@ -47,6 +48,7 @@
                            Style="{StaticResource FieldLabelStyle}"
                            VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <ComboBox x:Name="cmbDateSort" Grid.Column="4"
+                          FontSize="16" Height="32"
                           SelectionChanged="cmbDateSort_SelectionChanged">
                     <ComboBoxItem Content="Najnoviji prvi" IsSelected="True"/>
                     <ComboBoxItem Content="Najstariji prvi"/>
@@ -60,11 +62,29 @@
                       IsReadOnly="True" SelectionMode="Single"
                       SelectionChanged="dgRequests_SelectionChanged"
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      RowHeight="40"
                       BorderThickness="0">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="FontSize" Value="16"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Padding" Value="12,8"/>
+                        <Setter Property="Background" Value="#E8EAF6"/>
+                        <Setter Property="Foreground" Value="#1A237E"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="FontSize" Value="16"/>
+                        <Setter Property="Padding" Value="12,8"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                    </Style>
+                </DataGrid.CellStyle>
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Naziv kvarta"
                                         Binding="{Binding DistrictName}"
-                                        Width="*" MinWidth="180"/>
+                                        Width="2*" MinWidth="180"/>
                     <DataGridTextColumn Header="Datum kreiranja"
                                         Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}"
                                         Width="160"/>
@@ -72,7 +92,8 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Border CornerRadius="12" Padding="10,4"
-                                        HorizontalAlignment="Center">
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Setter Property="Background" Value="#ECEFF1"/>
@@ -94,6 +115,7 @@
                                                HorizontalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#546E7A"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Status}" Value="Pending">
                                                         <Setter Property="Foreground" Value="#E65100"/>
@@ -114,7 +136,7 @@
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Razlog odbijanja"
                                         Binding="{Binding RejectionReason}"
-                                        Width="*"/>
+                                        Width="2*"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

@@ -41,7 +41,26 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         private void NotifyMeetingDependents(DistrictMeetingDto? meeting)
         {
-            SelectedVoteDate = meeting?.DateRangeStart ?? DateOnly.FromDateTime(DateTime.Today);
+            if (meeting == null)
+            {
+                SelectedVoteDate = DateOnly.FromDateTime(DateTime.Today);
+                HasVoted = false;
+            }
+            else
+            {
+                // Ucitaj postojeci glas iz baze — ako je glasao, prikazi taj datum
+                var existingVote = _votingService.GetExistingVote(_citizenId, meeting.Id);
+                if (existingVote.HasValue)
+                {
+                    SelectedVoteDate = existingVote.Value;
+                    HasVoted = true;
+                }
+                else
+                {
+                    SelectedVoteDate = meeting.DateRangeStart;
+                    HasVoted = false;
+                }
+            }
             OnPropertyChanged(nameof(CanVote));
             OnPropertyChanged(nameof(IsPreparation));
             OnPropertyChanged(nameof(IsScheduled));
