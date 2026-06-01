@@ -33,11 +33,12 @@ namespace CommunityHub.Application.Core.UseCases
         {
             var existingAppointments = _serviceAppointmentRepository.GetByProviderId(dto.ProviderId);
             var availableDate = ServiceAppointment.FindAvailableDate(existingAppointments,dto.DurationHours, AvailabilitySearchDays);
-
+            var service = _serviceRepository.GetByProviderId(dto.ServiceId);
+            var prices = _priceRepository.GetByServiceId(dto.ServiceId);
             if (availableDate is null)
                 return new ScheduleAppointmentResultDto { IsProviderAvailable = false };
 
-            bool isPriceChanged = HasPriceChanged(dto.ServiceId, availableDate.Value);
+            bool isPriceChanged = ServiceAppointment.HasPriceChanged(availableDate.Value, service, prices);
             var appointment = new ServiceAppointment(dto.Id, dto.ServiceId, dto.CoordinatorId, availableDate.Value, dto.DurationHours, 0);
             _serviceAppointmentRepository.Insert(appointment);
 
@@ -52,23 +53,6 @@ namespace CommunityHub.Application.Core.UseCases
         {
             var appointments = _serviceAppointmentRepository.GetAllForCoordinator(coordinatorId);
             return _mapper.Map<List<ServiceAppointmentDto>>(appointments);
-        }
-
-        private bool HasPriceChanged(long serviceId, DateOnly date)
-        {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            var service = _serviceRepository.GetByProviderId(serviceId);
-            if (service == null)
-                return true; // Consider it changed if service not found
-
-            var prices = _priceRepository.GetByServiceId(serviceId);
-            var priceToday = prices.FirstOrDefault(p => p.ValidFrom <= today && p.ValidTo >= today);
-            var validPrice = prices.FirstOrDefault(p => p.ValidFrom <= date && p.ValidTo >= date);
-            
-            if (validPrice == null)
-                return true; // Price changed if no valid price found
-            
-            return priceToday?.Amount != validPrice?.Amount;
         }
     }
 }

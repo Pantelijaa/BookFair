@@ -71,6 +71,23 @@ namespace CommunityHub.Application.Core.Domain
             return GetTotalHoursForDate(appointmentsOnDate)+durationHours.Value <= MaxHoursPerDay;
         }
 
+        public static bool HasPriceChanged(DateOnly date,List<Service> service, List<Price> prices)
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            
+            if (service == null)
+                return true; // Consider it changed if service not found
+
+            
+            var priceToday = prices.FirstOrDefault(p => p.ValidFrom <= today && p.ValidTo >= today);
+            var validPrice = prices.FirstOrDefault(p => p.ValidFrom <= date && p.ValidTo >= date);
+
+            if (validPrice == null)
+                return true; // Price changed if no valid price found
+
+            return priceToday?.Amount != validPrice?.Amount;
+        }
+
         private static bool HasPerServiceAppointmentOnDate(List<ServiceAppointment> appointments)
         {
             return appointments.Any(a => a.Service.PaymentType == PaymentType.PerService);
