@@ -12,7 +12,7 @@ namespace CommunityHub.Application.Core.Domain
     public class Event
     {
         public long Id { get; private set; }
-        public long OrganizerCitizenId { get; private set;}
+        public long OrganizerCitizenId { get; private set; }
         public long DistrictId { get; private set; }
         public string Title { get; private set; }
         public string Description { get; private set; }
@@ -23,7 +23,7 @@ namespace CommunityHub.Application.Core.Domain
         public EventStatus Status { get; private set; }
         public List<EventItem> RequiredItems { get; private set; }
         public List<EventApplication> Applications { get; private set; }
-        public Event(long organizerCitizenId, long districtId, string title, string description, DateTime date, TimeSpan startTime, TimeSpan duration, int minVolunteers,  List<EventItem> requiredItems)
+        public Event(long organizerCitizenId, long districtId, string title, string description, DateTime date, TimeSpan startTime, TimeSpan duration, int minVolunteers, List<EventItem> requiredItems)
         {
             OrganizerCitizenId = organizerCitizenId;
             DistrictId = districtId;
@@ -55,7 +55,7 @@ namespace CommunityHub.Application.Core.Domain
         {
             if (Status == EventStatus.Preparation)
             {
-                if(IsReady())
+                if (IsReady())
                 {
                     Status = EventStatus.Scheduled;
                     return;
@@ -63,35 +63,21 @@ namespace CommunityHub.Application.Core.Domain
 
                 var eventDateTime = Date.Add(StartTime);
                 bool withinTwelveHours = (eventDateTime - DateTime.Now).TotalHours <= 12;
-                if(withinTwelveHours && !IsReady())
+                if (withinTwelveHours && !IsReady())
                 {
                     Status = EventStatus.Cancelled;
                 }
             }
 
-            if(Status != EventStatus.Cancelled)
+            if (Status != EventStatus.Cancelled)
             {
                 var eventEnd = Date.Add(StartTime).Add(Duration);
-                if(DateTime.Now > eventEnd)
+                if (DateTime.Now > eventEnd)
                 {
                     Status = EventStatus.Finished;
                 }
             }
         }
 
-        /*  public void MarkAttendance(long volunteerId, bool wasPresent)
-          {
-              var application = Applications.FirstOrDefault(a => a.CitizenId == volunteerId)
-                  ?? throw new InvalidOperationException("Volunteer not found on this event.");
-              application.MarkAttendance(wasPresent);
-          } */
-        /*
-          public List<EventItem> GetItemStatuses()
-          {
-              return RequiredItems;
-          }
-
-      }
-  }*/
     }
 }

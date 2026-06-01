@@ -33,19 +33,9 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool IsMemberOfAnyDistrict()
         {
-            
+
             return CurrentDistrictId != null;
         }
 
-     /*   public void JoinDistrict(long districtId)
-        {
-            CurrentDistrictId = districtId;
-        }*/
-
-     /*   public void LeaveDistrict()
-        {
-            CurrentDistrictId = null;
-            CurrentDistrict = null;
-        }*/
     }
 }

@@ -104,7 +104,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         public bool IsPreparation => SelectedMeeting?.Status == "Preparation";
         public bool IsScheduled => SelectedMeeting?.Status == "Scheduled";
-        public bool CanVote => SelectedMeeting != null && SelectedMeeting.Status == "Preparation";
+        public bool CanVote => SelectedMeeting != null
+            && SelectedMeeting.Status == "Preparation"
+            && !SelectedMeeting.IsVotingDeadlinePassed;
 
         public string CurrentVoteDisplay =>
             SelectedVoteDate == default

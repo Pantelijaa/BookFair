@@ -42,174 +42,174 @@
                 Visibility="Collapsed" Margin="0,0,0,16">
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="500">
                 <StackPanel>
-                <Grid Margin="0,0,0,16">
-                    <TextBlock Text="Novi događaj" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
-                    <Button Content="✕ Zatvori" HorizontalAlignment="Right"
+                    <Grid Margin="0,0,0,16">
+                        <TextBlock Text="Novi događaj" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                        <Button Content="✕ Zatvori" HorizontalAlignment="Right"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Padding="12,6" FontSize="16"
                             Click="HideCreateFormButton_Click"/>
-                </Grid>
+                    </Grid>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="20"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                    <!-- Naziv -->
-                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
-                        <TextBlock Text="Naziv *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox Text="{Binding Form.Title, UpdateSourceTrigger=PropertyChanged}"
+                        <!-- Naziv -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Naziv *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding Form.Title, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Kratko i jasno ime događaja"/>
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Datum -->
-                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
-                        <TextBlock Text="Datum *" Style="{StaticResource FieldLabelStyle}"/>
-                        <DatePicker SelectedDate="{Binding Form.Date}"
+                        <!-- Datum -->
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Datum *" Style="{StaticResource FieldLabelStyle}"/>
+                            <DatePicker SelectedDate="{Binding Form.Date}"
                                     ToolTip="Izaberite datum održavanja"/>
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Opis -->
-                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
-                        <TextBlock Text="Opis *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox Text="{Binding Form.Description, UpdateSourceTrigger=PropertyChanged}"
+                        <!-- Opis -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+                            <TextBlock Text="Opis *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding Form.Description, UpdateSourceTrigger=PropertyChanged}"
                                  TextWrapping="Wrap" Height="70" AcceptsReturn="True"/>
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Vreme pocetka -->
-                    <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,12">
-                        <TextBlock Text="Vreme početka (HH:MM) *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="StartTimeBox"
+                        <!-- Vreme pocetka -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Vreme početka (HH:MM) *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="StartTimeBox"
                                  Text="{Binding Form.StartTimeText, UpdateSourceTrigger=LostFocus}"
                                  ToolTip="Format: 09:00"/>
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Trajanje -->
-                    <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
-                        <TextBlock Text="Trajanje (HH:MM) *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="DurationBox"
+                        <!-- Trajanje -->
+                        <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Trajanje (HH:MM) *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="DurationBox"
                                  Text="{Binding Form.DurationText, UpdateSourceTrigger=LostFocus}"
                                  ToolTip="Format: 02:00"/>
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Min volontera - numeric stepper -->
-                    <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,12">
-                        <TextBlock Text="Min. broj volontera *" Style="{StaticResource FieldLabelStyle}"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="44"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="44"/>
-                            </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" Content="−" FontSize="18"
+                        <!-- Min volontera - numeric stepper -->
+                        <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Min. broj volontera *" Style="{StaticResource FieldLabelStyle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="44"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="44"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Content="−" FontSize="18"
                                     Click="DecrementVolunteers_Click"
                                     Background="#E8EAF6" BorderBrush="#C5CAE9" BorderThickness="1"
                                     Height="38" Cursor="Hand"/>
-                            <TextBox Grid.Column="1" x:Name="MinVolunteersBox"
+                                <TextBox Grid.Column="1" x:Name="MinVolunteersBox"
                                      Text="{Binding Form.MinVolunteers, UpdateSourceTrigger=PropertyChanged}"
                                      TextAlignment="Center"
                                      PreviewTextInput="NumberOnly_PreviewTextInput"
                                      ToolTip="Mora biti veći od 0"/>
-                            <Button Grid.Column="2" Content="+" FontSize="18"
+                                <Button Grid.Column="2" Content="+" FontSize="18"
                                     Click="IncrementVolunteers_Click"
                                     Background="#E8EAF6" BorderBrush="#C5CAE9" BorderThickness="1"
                                     Height="38" Cursor="Hand"/>
-                        </Grid>
-                    </StackPanel>
+                            </Grid>
+                        </StackPanel>
 
-                    <!-- Potrebne stvari - lista sa dodavanjem -->
-                    <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,12">
-                        <TextBlock Text="Potrebne stvari *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBlock Text="(Kliknite + da dodate)" FontSize="13" Foreground="#9EA8B3" Margin="0,2,0,8"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="8"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox Grid.Column="0" x:Name="txtNewItem"
+                        <!-- Potrebne stvari - lista sa dodavanjem -->
+                        <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Potrebne stvari *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBlock Text="(Kliknite + da dodate)" FontSize="13" Foreground="#9EA8B3" Margin="0,2,0,8"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" x:Name="txtNewItem"
                                      ToolTip="Unesite jednu stavku i kliknite +"
                                      Foreground="#78909C"
                                      KeyDown="txtNewItem_KeyDown">
-                                <TextBox.Resources>
-                                    <Style TargetType="TextBox">
-                                        <Style.Resources>
-                                            <VisualBrush x:Key="CueBannerBrush">
-                                                <VisualBrush.Visual>
-                                                    <TextBlock Text="npr. 'Hleb', 'Voda'" Foreground="#BDBDBD"/>
-                                                </VisualBrush.Visual>
-                                            </VisualBrush>
-                                        </Style.Resources>
-                                        <Style.Triggers>
-                                            <Trigger Property="Text" Value="">
-                                                <Setter Property="Background" Value="{StaticResource CueBannerBrush}"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBox.Resources>
-                            </TextBox>
-                            <Button Grid.Column="2" Content="+" FontSize="18"
+                                    <TextBox.Resources>
+                                        <Style TargetType="TextBox">
+                                            <Style.Resources>
+                                                <VisualBrush x:Key="CueBannerBrush">
+                                                    <VisualBrush.Visual>
+                                                        <TextBlock Text="npr. 'Hleb', 'Voda'" Foreground="#BDBDBD"/>
+                                                    </VisualBrush.Visual>
+                                                </VisualBrush>
+                                            </Style.Resources>
+                                            <Style.Triggers>
+                                                <Trigger Property="Text" Value="">
+                                                    <Setter Property="Background" Value="{StaticResource CueBannerBrush}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBox.Resources>
+                                </TextBox>
+                                <Button Grid.Column="2" Content="+" FontSize="18"
                                     Click="AddItem_Click"
                                     Style="{StaticResource PrimaryButtonStyle}"
                                     Padding="12,0" Height="38"
                                     ToolTip="Dodaj stavku (ili pritisnite Enter)"/>
-                        </Grid>
-                    </StackPanel>
+                            </Grid>
+                        </StackPanel>
 
-                    <!-- Lista stavki -->
-                    <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
-                        <ListBox x:Name="lstItems" Height="60"
+                        <!-- Lista stavki -->
+                        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+                            <ListBox x:Name="lstItems" Height="60"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  ToolTip="Lista potrebnih stvari">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding}"
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding}"
                                                    FontSize="16" VerticalAlignment="Center"/>
-                                        <Button Grid.Column="1" Content="✕"
+                                            <Button Grid.Column="1" Content="✕"
                                                 Tag="{Binding}"
                                                 Click="RemoveItem_Click"
                                                 FontSize="16" Padding="6,2"
                                                 Background="#FFEBEE" Foreground="#C62828"
                                                 BorderBrush="#EF9A9A" BorderThickness="1"
                                                 Cursor="Hand" Margin="8,0,0,0"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <TextBlock Text="{Binding Form.RequiredItems, UpdateSourceTrigger=PropertyChanged}"
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Text="{Binding Form.RequiredItems, UpdateSourceTrigger=PropertyChanged}"
                                    Visibility="Collapsed" x:Name="hiddenItemsBinding"/>
-                        <TextBox x:Name="hiddenRequiredItems"
+                            <TextBox x:Name="hiddenRequiredItems"
                                  Text="{Binding Form.RequiredItems, UpdateSourceTrigger=PropertyChanged}"
                                  Visibility="Collapsed"/>
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Dugme kreiraj -->
-                    <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3"
+                        <!-- Dugme kreiraj -->
+                        <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3"
                                 Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Kreiraj događaj"
+                            <Button Content="Kreiraj događaj"
                                 Style="{StaticResource SuccessButtonStyle}"
                                 Click="CreateEventButton_Click" Margin="0,0,10,0"/>
-                        <Button Content="Otkaži"
+                            <Button Content="Otkaži"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Click="HideCreateFormButton_Click"/>
-                    </StackPanel>
-                </Grid>
-            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
             </ScrollViewer>
         </Border>
 
@@ -464,6 +464,7 @@
                                                                    VerticalAlignment="Center"/>
                                                         <CheckBox Grid.Column="1"
                                                                   Content="Prisustvovao"
+                                                                  IsThreeState="False"
                                                                   IsChecked="{Binding WasPresent}"
                                                                   IsEnabled="{Binding DataContext.CanRecordAttendance, RelativeSource={RelativeSource AncestorType=Page}}"
                                                                   VerticalAlignment="Center" Margin="12,0"/>
