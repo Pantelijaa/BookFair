@@ -38,12 +38,7 @@ namespace CommunityHub.Application.Core.Domain
             Status = EventStatus.Preparation;
         }
 
-        public void AddApplication(EventApplication application)
-        {
-            Applications.Add(application);
-            UpdateStatus();
-        }
-
+     
         public bool IsReady()
         {
             bool hasEnoughVolunteers = Applications.Count >= MinVolunteers;

@@ -44,6 +44,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             if (meeting == null)
             {
                 SelectedVoteDate = DateOnly.FromDateTime(DateTime.Today);
+                _lastPersistedVoteDate = DateOnly.FromDateTime(DateTime.Today);
                 HasVoted = false;
             }
             else
@@ -53,11 +54,13 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 if (existingVote.HasValue)
                 {
                     SelectedVoteDate = existingVote.Value;
+                    _lastPersistedVoteDate = existingVote.Value;  // Spremi kao sačuvani glas
                     HasVoted = true;
                 }
                 else
                 {
                     SelectedVoteDate = meeting.DateRangeStart;
+                    _lastPersistedVoteDate = meeting.DateRangeStart;
                     HasVoted = false;
                 }
             }
@@ -71,6 +74,8 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         // --- Voting date ---
 
         private DateOnly _selectedVoteDate;
+        private DateOnly _lastPersistedVoteDate;  // Čuva zadnji uspješno sačuvani glas
+
         public DateOnly SelectedVoteDate
         {
             get => _selectedVoteDate;
@@ -200,18 +205,40 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 MeetingId = SelectedMeeting.Id,
                 PreferredDate = SelectedVoteDate
             }));
-            HasVoted = string.IsNullOrEmpty(ErrorMessage);
+            if (string.IsNullOrEmpty(ErrorMessage))
+            {
+                HasVoted = true;
+                _lastPersistedVoteDate = SelectedVoteDate;  // Spremi kao sačuvani glas nakon uspjeha
+            }
         }
 
         private void ChangeVote()
         {
             if (SelectedMeeting == null) return;
-            ExecuteVoteAction(() => _votingService.ChangeVote(new ChangeVoteDto
+
+            // Spremi zadnji sačuvani glas - ako promjena neće uspjeti, vratićemo se na njega
+            var oldVoteDate = _lastPersistedVoteDate;
+
+            try
             {
-                CitizenId = _citizenId,
-                MeetingId = SelectedMeeting.Id,
-                NewPreferredDate = SelectedVoteDate
-            }));
+                _votingService.ChangeVote(new ChangeVoteDto
+                {
+                    CitizenId = _citizenId,
+                    MeetingId = SelectedMeeting.Id,
+                    NewPreferredDate = SelectedVoteDate
+                });
+                // Promjena je uspješna - spremi novi datum kao sačuvani
+                _lastPersistedVoteDate = SelectedVoteDate;
+                SuccessMessage = "Glas je uspešno izmenjen.";
+                ErrorMessage = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                // Vrati stari glas ako promjena nije uspjela
+                SelectedVoteDate = oldVoteDate;
+                ErrorMessage = ex.Message;
+                SuccessMessage = string.Empty;
+            }
         }
 
         private void ExecuteVoteAction(Action action)
