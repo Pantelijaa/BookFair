@@ -8,34 +8,45 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="RequestManagmentPage">
 
-    <Grid>
+    <Grid Margin="20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
         <!-- Filter and Control Bar -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16" VerticalAlignment="Center">
-            <TextBlock Text="Filter by Status:" VerticalAlignment="Center" FontWeight="Bold"/>
-            <ComboBox x:Name="StatusFilterComboBox" Width="150" SelectedIndex="0">
-                <ComboBoxItem>All</ComboBoxItem>
-                <ComboBoxItem>Pending</ComboBoxItem>
-                <ComboBoxItem>Approved</ComboBoxItem>
-                <ComboBoxItem>Rejected</ComboBoxItem>
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,20" VerticalAlignment="Center">
+            <TextBlock Text="Filtriraj po statusu:" VerticalAlignment="Center" FontWeight="Bold"/>
+            <ComboBox x:Name="StatusFilterComboBox" Width="150" SelectedItem="{Binding SelectedStatus}">
+                <ComboBoxItem>Sve</ComboBoxItem>
+                <ComboBoxItem>Na čekanju</ComboBoxItem>
+                <ComboBoxItem>Odobreno</ComboBoxItem>
+                <ComboBoxItem>Odbijeno</ComboBoxItem>
             </ComboBox>
 
-            <TextBlock Text="Sort by Date:" Margin="24,0,0,0" VerticalAlignment="Center" FontWeight="Bold"/>
-            <ComboBox x:Name="SortOrderComboBox" Width="150" SelectedIndex="0">
-                <ComboBoxItem>Newest First</ComboBoxItem>
-                <ComboBoxItem>Oldest First</ComboBoxItem>
+            <TextBlock Text="Sortiraj po datu:" Margin="24,0,0,0" VerticalAlignment="Center" FontWeight="Bold"/>
+            <ComboBox x:Name="SortOrderComboBox" Width="150" SelectedItem="{Binding SelectedSortOrder}">
+                <ComboBoxItem>Najnovije prvo</ComboBoxItem>
+                <ComboBoxItem>Najstarije prvo</ComboBoxItem>
             </ComboBox>
 
-            <Button Name="ApplyFiltersButton" Content="Apply" Padding="16,8" Margin="50,0,0,0" Click="ApplyFiltersButton_Click"/>
+            <Button Content="Primeni" Padding="16,8" Margin="50,0,0,0" Command="{Binding ApplyFiltersCommand}"/>
         </StackPanel>
 
-        <!-- Data Grid -->
-        <DataGrid Grid.Row="1" x:Name="RequestsDataGrid" Margin="16" 
+        <!-- Requests Header -->
+        <TextBlock Grid.Column="0" Grid.Row="1" Text="Zahtevi za pristup okrugu" FontSize="16" FontWeight="Bold" Margin="0,0,10,10"/>
+
+        <!-- Members Header -->
+        <TextBlock Grid.Column="1" Grid.Row="1" Text="Članovi okruga" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
+
+        <!-- Requests DataGrid -->
+        <DataGrid Grid.Row="2" Grid.Column="0" x:Name="RequestsDataGrid" Margin="0,0,10,10"
                   AutoGenerateColumns="False" 
                   CanUserAddRows="False"
                   CanUserDeleteRows="False"
@@ -43,18 +54,39 @@
                   ItemsSource="{Binding Path=Requests}"
                   GridLinesVisibility="Horizontal">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="First Name" Binding="{Binding CitizenFirstName}" Width="120"/>
-                <DataGridTextColumn Header="Last Name" Binding="{Binding CitizenLastName}" Width="120"  />
-                <DataGridTextColumn Header="Address" Binding="{Binding AddressName}" Width="180"/>
-                <DataGridTextColumn Header="Address Number" Binding="{Binding AddressNumber}" Width="120"/>
-                <DataGridTextColumn Header="District" Binding="{Binding DistrictName}" Width="120"/>
-                <DataGridTextColumn Header="Date Created" Binding="{Binding CreatedAt}" Width="100"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
+                <DataGridTextColumn Header="Ime" Binding="{Binding CitizenFirstName}" Width="*"/>
+                <DataGridTextColumn Header="Prezime" Binding="{Binding CitizenLastName}" Width="*"/>
+                <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+                <DataGridTextColumn Header="Datum kreiranja" Binding="{Binding CreatedAt}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16">
-            <Button Name="ApproveButton" Content="Approve" Padding="16,8" Margin="0,0,8,0" Click="ApproveButton_Click"/>
-            <Button Name="RejectButton" Content="Reject" Padding="16,8" Click="RejectButton_Click"/>
+
+        <!-- Members DataGrid -->
+        <DataGrid Grid.Row="2" Grid.Column="1" x:Name="MembershipsDataGrid"
+                  ItemsSource="{Binding Memberships}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  Margin="10,0,0,10"
+                  BorderThickness="1"
+                  BorderBrush="#CCCCCC"
+                  AlternatingRowBackground="#F9F9F9"
+                  RowHeight="30"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Ime" Binding="{Binding FirstName}" Width="*"/>
+                <DataGridTextColumn Header="Prezime" Binding="{Binding LastName}" Width="*"/>
+                <DataGridTextColumn Header="Adresa" Binding="{Binding Address}" Width="*"/>
+                <DataGridTextColumn Header="Broj adrese" Binding="{Binding AddressNumber}" Width="*"/>
+                <DataGridTextColumn Header="Datum kreiranja" Binding="{Binding CreatedAt}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Control Buttons -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,20,20,20">
+            <Button Name="ApproveButton" Content="Odobri" Padding="15,8" MinWidth="120" MinHeight="35" Margin="0,0,8,0" Command="{Binding ApproveCommand}"/>
+            <Button Name="RejectButton" Content="Odbij" Padding="15,8" MinWidth="120" MinHeight="35" Click="RejectButton_Click"/>
         </StackPanel>
     </Grid>
 </Page>

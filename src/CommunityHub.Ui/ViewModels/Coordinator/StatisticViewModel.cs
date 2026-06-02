@@ -83,7 +83,14 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
                 var reminderLines = new System.Collections.Generic.List<string>();
                 foreach (var district in districtsNeedingMeeting)
                 {
-                    reminderLines.Add($"{district.DistrictName}: {district.Subject}");
+                    if (district.Subject.Equals("WelcomingNewCitizens"))
+                    {
+                        reminderLines.Add($"Zbog velikog broja novih gradjana preporučujemo sastanak za dobrodošlicu u kvartu {district.DistrictName}");
+                    }
+                    if(district.Subject.Equals("MotivatingInactiveCitizens"))
+                    {
+                        reminderLines.Add($"Zbog velikog broja neaktivnih gradjana preporučujemo sastanak za motivaciju u kvartu {district.DistrictName}");
+                    }
                 }
                 MeetingReminder = string.Join(Environment.NewLine, reminderLines);
             }

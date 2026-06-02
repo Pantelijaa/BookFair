@@ -8,9 +8,9 @@
         public long DistrictId { get; private set; }
         public District District { get; set; }
         public int VoteCount { get; private set; }
-        public DateTime? LastVisitDate { get; private set; }
+        public DateOnly? LastVisitDate { get; private set; }
 
-        public CityObject(long id, string name, string description, long districtId, int voteCount = 0, DateTime? lastVisitDate = null)
+        public CityObject(long id, string name, string description, long districtId, int voteCount = 0, DateOnly? lastVisitDate = null)
         {
             Id = id;
             Name = name;
@@ -35,7 +35,7 @@
             VoteCount = newCount;
         }
 
-        public void UpdateLastVisitDate(DateTime visitDate)
+        public void UpdateLastVisitDate(DateOnly visitDate)
         {
             LastVisitDate = visitDate;
         }

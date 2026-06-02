@@ -29,7 +29,8 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.CityObjectId, opt => opt.MapFrom(src => src.CityObjectId))
                 .ForMember(dest => dest.DistrictId, opt => opt.MapFrom(src => src.DistrictId))
-                .ForMember(dest => dest.ReservationDate, opt => opt.MapFrom(src => src.ReservationDate))
+                .ForMember(dest => dest.ReservationDateStart, opt => opt.MapFrom(src => src.ReservationDateStart))
+                .ForMember(dest => dest.ReservationDateEnd, opt => opt.MapFrom(src => src.ReservationDateEnd))
                 .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt));
         }
     }

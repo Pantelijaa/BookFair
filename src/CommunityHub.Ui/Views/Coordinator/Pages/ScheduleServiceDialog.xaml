@@ -3,11 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Zakaži servis"
         WindowStartupLocation="CenterOwner"
-        Width="351" Height="188"
+        Width="400" Height="200"
         ResizeMode="NoResize"
         ShowInTaskbar="False">
     <Grid Margin="20">
-        <StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
             <TextBlock Text="Koliko sati će trajati servis?" 
                        FontSize="14" 
                        Margin="0,0,0,10"/>
@@ -20,18 +26,18 @@
                          VerticalContentAlignment="Center"/>
                 <TextBlock Text="sati" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
+        </StackPanel>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="OK" 
-                        Width="80" 
-                        Padding="10"
-                        Click="OkButton_Click"
-                        Margin="0,0,10,0"/>
-                <Button Content="Otkaži" 
-                        Width="80" 
-                        Padding="10"
-                        IsCancel="True"/>
-            </StackPanel>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK" 
+                    MinWidth="120" 
+                    MinHeight="35"
+                    Click="OkButton_Click"
+                    Margin="0,0,10,0"/>
+            <Button Content="Otkaži" 
+                    MinWidth="120" 
+                    MinHeight="35"
+                    IsCancel="True"/>
         </StackPanel>
     </Grid>
 </Window>

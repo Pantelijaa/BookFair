@@ -70,11 +70,11 @@
         <!-- OK Button -->
         <StackPanel Grid.Row="4" 
                     Orientation="Horizontal" 
-                    HorizontalAlignment="Center">
+                    HorizontalAlignment="Right">
             <Button Name="OkButton" 
                     Content="OK" 
-                    Width="100" 
-                    Height="40" 
+                    MinWidth="120" 
+                    MinHeight="35" 
                     Command="{Binding OkCommand}" 
                     Click="OkButton_Click" 
                     FontSize="12"/>

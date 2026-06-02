@@ -175,7 +175,11 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO servicer_service_price (id, service_id, amount, valid_from, valid_to) VALUES
 (-1, -1, 2500.00, '2026-04-01', '2026-12-31'),
-(-2, -2, 18000.00, '2026-04-01', '2026-12-31')
+(-2, -2, 18000.00, '2026-04-01', '2026-12-31'),
+(-3,-4,10.0,'2026-04-01','2026-04-18'),
+(-4,-4,100.0,'2026-04-19','2026-04-20'),
+(-5,-4,1000.0,'2026-04-21','2026-04-22'),
+(-6,-4,10000.0,'2026-04-23','2026-04-24')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO servicer_forum (id, creator_id, title, description, creation_time, status) VALUES
@@ -193,6 +197,33 @@ INSERT INTO shared_room_booking (id, shared_room_id, booking_period) VALUES
 (-3, -2, '[2026-06-05, 2026-06-07]')
 ON CONFLICT DO NOTHING;
 
+INSERT INTO district_event (id, organizer_citizen_id, district_id, title, description, date, start_time, duration, min_volunteers, status) VALUES
+(-1, -1, -1, 'Čišćenje parka Tašmajdan', '...', '2026-07-15', '09:00', '03:00:00', 3, 'Scheduled'),
+(-3, -1, -1, 'Uređenje igrališta', '...', '2026-04-01', '08:00', '04:00:00', 4, 'Finished')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO district_event_item (id, event_id, name, assigned_citizen_id) VALUES
+(-1, -1, 'Kese za smeće', -1),
+(-6, -3, 'Farba (crvena)', -1)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO district_event_application (id, citizen_id, event_id, was_present) VALUES
+(-1, -1, -1, NULL),
+(-4, -1, -3, TRUE)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO district_event_application_item (application_id, event_item_id) VALUES
+(-1, -1),
+(-4, -6)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO district_meeting (id, district_id, subject, hold_time, date_range_start, date_range_end, final_date, status) VALUES
+(-1, -1, 'WelcomingNewCitizens', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled'),
+(-2, -1, 'WelcomingNewCitizens', '18:00', '2026-05-19', '2026-06-15', NULL, 'Preparation'),
+(-3, -1, 'WelcomingNewCitizens', '18:00', '2026-05-19', '2026-06-15', NULL, 'Preparation'),
+(-4, -1, 'WelcomingNewCitizens', '18:00', '2026-05-19', '2026-06-15', NULL, 'Preparation')
+ON CONFLICT DO NOTHING;
+
 INSERT INTO shared_room_booking_request (id, shared_room_id, resident_id, booking_period, status) VALUES
 (-1, -1, -3, '[2026-06-06, 2026-06-06]', 'Pending'),
 (-2, -1, -4, '[2026-06-07, 2026-06-07]', 'Pending'),
@@ -206,9 +237,16 @@ INSERT INTO advertisement (id, resident_id, building_id, description, start_date
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-2, -3, -1, 'Tražim sobu za iznajmljivanje', '2026-06-05', '2026-06-15', 'Lending', 'Requesting', 'Archived'),
 (-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived'),
+(-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived'),
 (-4, -3, -2, 'Tražim pomoć oko selidbe', '2026-06-12', '2026-06-18', 'Moving', 'Requesting', 'Active'),
 (-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
 (-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active')
+ON CONFLICT DO NOTHING;
+INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
+(-1, -1, -1, '2026-06-10'),
+(-2, -1, -2, '2026-05-19'),
+(-3, -1, -2, '2026-05-19'),
+(-2, -2, -2, '2026-05-20')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO time_slot (id, advertisement_id, date, start_time, end_time, is_available) VALUES
@@ -694,6 +732,32 @@ INSERT INTO problem(id, reporter_id, building_id, description, priority_level, c
 (-6, -3, -2, 'Problem sa parkiranjem', 'Medium', '2026-06-06', 'OptionallyResolved'),
 (-7, -4, -1, 'Problem sa buđavim zidovima', 'Low', '2026-06-07', 'Unresolved'),
 (-8, -3, -1, 'Problem sa bukom', 'Medium', '2026-06-08', 'Unresolved');
+
+-- ===== GRADSKI OBJEKTI =====
+INSERT INTO city_object (id, name, description, district_id, vote_count, last_visit_date) VALUES
+(-1, 'Park Tašmajdan', 'Veliki javni park sa sportskim terenima', -1, 5, '2026-05-06'),
+(-2, 'Trg Republike', 'Centralni gradski trg', -1, 3, '2026-05-05'),
+(-3, 'Biblioteka Vračar', 'Javna biblioteka u kvartu Vračar', -1, 8, '2026-05-07'),
+(-4, 'Osnovna škola Branko Radičević', 'Gradska osnovna škola', -2, 2, '2026-05-04')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO city_object_vote (id, citizen_id, city_object_id, voted_at) VALUES
+(-1, -1, -1, '2026-05-06 10:00:00'),
+(-2, -4, -1, '2026-05-06 11:30:00'),
+(-3, -6, -1, '2026-05-06 12:00:00'),
+(-4, -9, -2, '2026-05-05 14:00:00'),
+(-5, -12, -3, '2026-05-07 09:00:00'),
+(-6, -1, -3, '2026-05-07 10:00:00'),
+(-7, -4, -3, '2026-05-07 15:00:00'),
+(-8, -6, -3, '2026-05-07 16:00:00')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO city_object_reservation (id, city_object_id, district_id, reservation_date_start, reservation_date_end, created_at) VALUES
+(-1, -1, -1, '2026-06-01', '2026-06-05', '2026-05-25 08:00:00'),
+(-2, -1, -1, '2026-06-15', '2026-06-20', '2026-05-28 10:30:00'),
+(-3, -3, -1, '2026-07-01', '2026-07-10', '2026-06-15 14:00:00'),
+(-4, -2, -1, '2026-06-10', '2026-06-10', '2026-05-30 09:00:00')
+ON CONFLICT DO NOTHING;
 
 -- ===== RECENZIJE KOORDINATORA =====
 -- Dodajemo 'id' kolonu i eksplicitne negativne vrednosti da prate ostatak baze
