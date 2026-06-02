@@ -14,8 +14,9 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             InitializeComponent();
             var meetingService = App.ServiceProvider.GetRequiredService<IDistrictMeetingService>();
+            var votingService = App.ServiceProvider.GetRequiredService<IVotingService>();
             var citizenService = App.ServiceProvider.GetRequiredService<ICitizenService>();
-            DataContext = new MeetingViewModel(meetingService, citizenService, userId);
+            DataContext = new MeetingViewModel(meetingService, votingService, citizenService, userId);
         }
 
         // DatePicker doesn't bind DisplayDateStart/End well when the range changes dynamically,
@@ -25,11 +26,18 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             if (Vm.SelectedMeeting == null || sender is not DatePicker dp || dp.SelectedDate == null)
                 return;
 
-            var selected = DateOnly.FromDateTime(dp.SelectedDate.Value);
-            if (selected < Vm.SelectedMeeting.DateRangeStart)
-                dp.SelectedDate = Vm.SelectedMeeting.DateRangeStart.ToDateTime(TimeOnly.MinValue);
-            else if (selected > Vm.SelectedMeeting.DateRangeEnd)
-                dp.SelectedDate = Vm.SelectedMeeting.DateRangeEnd.ToDateTime(TimeOnly.MinValue);
+            dp.SelectedDate = ClampToMeetingRange(
+                dp.SelectedDate.Value,
+                Vm.SelectedMeeting.DateRangeStart,
+                Vm.SelectedMeeting.DateRangeEnd);
+        }
+
+        private static DateTime ClampToMeetingRange(DateTime date, DateOnly start, DateOnly end)
+        {
+            var selected = DateOnly.FromDateTime(date);
+            if (selected < start) return start.ToDateTime(TimeOnly.MinValue);
+            if (selected > end) return end.ToDateTime(TimeOnly.MinValue);
+            return date;
         }
     }
 }

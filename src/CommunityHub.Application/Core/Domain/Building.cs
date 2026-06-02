@@ -52,5 +52,19 @@ namespace CommunityHub.Application.Core.Domain
             TotalApartments = totalApartments;
         }
 
+        public Building(long id, Address address)
+        {
+            Id = id;
+            Address = address;
+            Manager = null!;
+            Neighborhood = null!;
+            City = null!;
+            NumberOfFloors = 0;
+            TotalApartments = 0;
+            Floors = new List<Floor>();
+            Images = new List<BuildingImage>();
+
+        }
+
     }
 }

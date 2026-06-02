@@ -8,13 +8,15 @@
                 <ResourceDictionary Source="Themes/LightTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Converters available in all pages -->
             <conv:NullToVisibilityConverter    x:Key="NullToVisibilityConverter"/>
+            <conv:NullToVisibilityConverterInverted x:Key="NullToVisibilityConverterInverted"/>
             <conv:BoolToVisibilityConverter    x:Key="BoolToVisibilityConverter"/>
             <conv:StringToVisibilityConverter  x:Key="StringToVisibilityConverter"/>
+            <conv:StringEqualityToVisibilityConverter x:Key="StringEqualityToVisibilityConverter"/>
             <conv:InverseBoolConverter         x:Key="InverseBoolConverter"/>
             <conv:DateOnlyConverter            x:Key="DateOnlyConverter"/>
             <conv:NullableDateOnlyConverter    x:Key="NullableDateOnlyConverter"/>
+            <conv:MonthConverter               x:Key="MonthConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

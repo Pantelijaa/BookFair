@@ -13,14 +13,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
-                       c.id, c.name, c.country_id, cn.id, cn.name, cn.label
+                SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
                 FROM district d
-                LEFT JOIN city c ON d.city_id = c.id
-                LEFT JOIN country cn ON c.country_id = cn.id
                 WHERE d.coordinator_id = @coordinatorId");
             AddParameter(command, "@coordinatorId", coordinatorId);
-            return ReadList<District>(command, MapSearchReaderToDistrict);
+            return ReadList<District>(command, MapReaderToDistrict);
         }
 
         public long Insert(District district, long coordinatorId)
@@ -160,6 +157,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private IDbCommand PrepareSearchCommand(string? name, string? street, int? streetNumber, long? cityId)
         {
+            string sql = BuildSearchSql(street, name, cityId);
+            IDbCommand command = CreateCommand(sql);
+            AddSearchParameters(command, name, street, streetNumber, cityId);
+            return command;
+        }
+
+        private static string BuildSearchSql(string? street, string? name, long? cityId)
+        {
             var sql = new StringBuilder(@"
         SELECT DISTINCT 
             d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
@@ -169,44 +174,44 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         LEFT JOIN city c ON d.city_id = c.id
         LEFT JOIN country co ON c.country_id = co.id");
 
+            AppendStreetJoin(sql, street);
+            AppendWhereClause(sql, street, name, cityId);
+            sql.Append(" ORDER BY d.name");
+            return sql.ToString();
+        }
+
+        private static void AppendStreetJoin(StringBuilder sql, string? street)
+        {
             if (!string.IsNullOrWhiteSpace(street))
                 sql.Append(@"
             INNER JOIN district_street ds ON d.id = ds.district_id
             INNER JOIN street s ON ds.street_id = s.id");
+        }
 
+        private static void AppendWhereClause(StringBuilder sql, string? street, string? name, long? cityId)
+        {
             sql.Append(" WHERE 1=1");
-
             if (!string.IsNullOrWhiteSpace(name))
                 sql.Append(" AND d.name ILIKE @name");
-
-            if (!string.IsNullOrWhiteSpace(street))
-            {
-                sql.Append(" AND s.name ILIKE @street");
-                if (streetNumber.HasValue)
-                    sql.Append(" AND s.start_number <= @streetNumber AND s.end_number >= @streetNumber");
-            }
-
             if (cityId.HasValue)
                 sql.Append(" AND d.city_id = @cityId");
+            if (!string.IsNullOrWhiteSpace(street))
+                sql.Append(" AND s.name ILIKE @street AND s.start_number <= @streetNumber AND s.end_number >= @streetNumber");
+        }
 
-            sql.Append(" ORDER BY d.name");
-
-            IDbCommand command = CreateCommand(sql.ToString());
-
+        private void AddSearchParameters(IDbCommand command, string? name, string? street, int? streetNumber, long? cityId)
+        {
             if (!string.IsNullOrWhiteSpace(name))
                 AddParameter(command, "@name", "%" + name + "%");
 
             if (!string.IsNullOrWhiteSpace(street))
             {
                 AddParameter(command, "@street", "%" + street + "%");
-                if (streetNumber.HasValue)
-                    AddParameter(command, "@streetNumber", streetNumber.Value);
+                AddParameter(command, "@streetNumber", streetNumber ?? 0);
             }
 
             if (cityId.HasValue)
                 AddParameter(command, "@cityId", cityId.Value);
-
-            return command;
         }
 
         // ============================================================================
@@ -225,7 +230,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             {
                 Enum.TryParse(reader.GetString(12), true, out Role role);
                 coordinator = new User(reader.GetInt64(6), reader.GetString(7), reader.GetString(8),
-                    reader.GetString(9), reader.GetString(10), (reader.GetValue(11) is DateOnly bdd ? bdd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(11))), role);
+                    reader.GetString(9), reader.GetString(10), reader.GetDateTime(11), role);
             }
 
             City? city = null;

@@ -150,7 +150,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private Event MapEvent(IDataReader reader)
         {
-            var status = Enum.Parse<EventStatus>(reader["status"].ToString()!);
+            // Handle both "Cancelled" and "Canceled" spellings from database
+            string statusStr = reader["status"].ToString()!;
+            if (statusStr == "Canceled")
+                statusStr = "Cancelled";
+
+            var status = Enum.Parse<EventStatus>(statusStr, ignoreCase: true);
 
             // Npgsql 10: DATE → DateOnly, TIME → TimeOnly, INTERVAL → TimeSpan
             var dateRaw = reader["date"];

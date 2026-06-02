@@ -19,7 +19,8 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.DateRangeStart, opt => opt.MapFrom(src => src.DateRangeStart))
                 .ForMember(dest => dest.DateRangeEnd, opt => opt.MapFrom(src => src.DateRangeEnd))
                 .ForMember(dest => dest.ScheduledDate, opt => opt.MapFrom(src => src.ScheduledDate))
-                .ForMember(dest => dest.DisplayDate, opt => opt.MapFrom(src => src.GetTimeOrRange()));
+                .ForMember(dest => dest.DisplayDate, opt => opt.MapFrom(src => src.GetTimeOrRange()))
+                .ForMember(dest => dest.IsVotingDeadlinePassed, opt => opt.MapFrom(src => src.IsVotingDeadlineReached()));
 
             CreateMap<DistrictMeetingDto, DistrictMeeting>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
