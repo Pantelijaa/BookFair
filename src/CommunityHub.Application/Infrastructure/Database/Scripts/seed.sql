@@ -694,3 +694,125 @@ INSERT INTO problem(id, reporter_id, building_id, description, priority_level, c
 (-6, -3, -2, 'Problem sa parkiranjem', 'Medium', '2026-06-06', 'OptionallyResolved'),
 (-7, -4, -1, 'Problem sa buđavim zidovima', 'Low', '2026-06-07', 'Unresolved'),
 (-8, -3, -1, 'Problem sa bukom', 'Medium', '2026-06-08', 'Unresolved');
+
+-- ===== RECENZIJE KOORDINATORA =====
+-- Dodajemo 'id' kolonu i eksplicitne negativne vrednosti da prate ostatak baze
+INSERT INTO coordinator_review (id, citizen_id, district_id, rating, explanation, created_at, report_count, is_removed)
+VALUES
+    (-1, -1, -1, 5, NULL,                         NOW() - INTERVAL '10 days', 0, FALSE),
+    (-2, -2, -1, 4, NULL,                         NOW() - INTERVAL '8 days',  0, FALSE),
+    (-3, -3, -1, 2, 'Koordinator nije dostupan.', NOW() - INTERVAL '5 days',  0, FALSE)
+ON CONFLICT (id) DO NOTHING;
+
+-- Sinhronizacija sekvence za auto-increment nakon ručnog unosa negativnih ID-jeva
+SELECT setval(pg_get_serial_sequence('coordinator_review', 'id'), COALESCE((SELECT MAX(ABS(id)) FROM coordinator_review), 1) + 1); 
+-- ===== DONACIJE =====
+INSERT INTO donation (id, citizen_id, district_id, amount, category, donated_at)
+VALUES
+    (-1, -1, -1, 5000.00,  'ParkArrangement',  NOW() - INTERVAL '30 days'),
+    (-2, -2, -1, 3000.00,  'Lighting',         NOW() - INTERVAL '20 days'),
+    (-3, -3, -1, 1500.00,  'Cleanliness',      NOW() - INTERVAL '10 days'),
+    (-4, -1, -1, 2000.00,  'Greenery',         NOW() - INTERVAL '5 days')
+ON CONFLICT (id) DO NOTHING;
+ 
+-- Ažuriranje budžeta kvarta
+UPDATE district SET budget = (
+    SELECT COALESCE(SUM(amount), 0) FROM donation WHERE district_id = -1
+) WHERE id = -1;
+ 
+-- ===== TROŠKOVI KVARTA =====
+-- Ovde je dodata kolona 'id' i popravljena reč 'description' koja je bila odsečena
+INSERT INTO district_expense (id, district_id, amount, category, description, recorded_at)
+VALUES
+    (-1, -1, 2000.00, 'ParkArrangement', 'Sadnja cveća i uređenje centralnog parka.',  NOW() - INTERVAL '15 days'),
+    (-2, -1, 1200.00, 'Lighting',        'Zamena neispravnih sijalica na uličnoj rasveti.', NOW() - INTERVAL '5 days')
+ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================
+-- SEED: Gradski objekti (4.6)
+-- Pokriva: lista, glasanje, broj glasova, datum poslednjeg obilaska,
+--          mesečna/godišnja statistika, istorija rezervacija
+-- Koristi: district -1 (Vračar), district -2 (Stari Grad)
+--          citizens u kvartu -1: -1,-4,-6,-9,-12,-15,-30,-31,-32,-33,-34
+--          citizens u kvartu -2: -2,-5,-7,-10,-13
+-- ============================================================
+
+INSERT INTO city_object (id, name, description, district_id, vote_count, last_visit_date) VALUES
+-- Vračar (-1): 4 objekta
+(-1, 'Botanička bašta',       'Zelena oaza u srcu Vračara sa bogatom zbirkom biljaka.',     -1, 6,  NOW() - INTERVAL '15 days'),
+(-2, 'Sportski centar Vračar','Moderan centar sa bazenima, teretanom i sportskim salama.',  -1, 3,  NOW() - INTERVAL '45 days'),
+(-3, 'Gradska biblioteka',    'Biblioteka sa čitaonicom i digitalnim arhivom.',              -1, 5,  NULL),
+(-4, 'Eko park',              'Novoizgrađen park namenjen ekološkoj edukaciji.',              -1, 0,  NULL),
+-- Stari Grad (-2): 2 objekta
+(-5, 'Kalemegdan',            'Tvrđava i park sa pogledom na ušće Save i Dunava.',           -2, 5,  NOW() - INTERVAL '7 days'),
+(-6, 'Etnografski muzej',     'Muzej koji čuva tradiciju i kulturu Srbije.',                 -2, 2,  NOW() - INTERVAL '60 days')
+ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================
+-- Glasovi (UNIQUE citizen+object)
+-- ============================================================
+INSERT INTO city_object_vote (id, citizen_id, city_object_id, voted_at) VALUES
+-- Botanička bašta (-1): 6 glasova
+(-1,  -1,  -1, NOW() - INTERVAL '20 days'),
+(-2,  -4,  -1, NOW() - INTERVAL '19 days'),
+(-3,  -6,  -1, NOW() - INTERVAL '18 days'),
+(-4,  -9,  -1, NOW() - INTERVAL '17 days'),
+(-5,  -12, -1, NOW() - INTERVAL '16 days'),
+(-6,  -15, -1, NOW() - INTERVAL '15 days'),
+-- Sportski centar (-2): 3 glasa
+(-7,  -1,  -2, NOW() - INTERVAL '10 days'),
+(-8,  -4,  -2, NOW() - INTERVAL '9 days'),
+(-9,  -6,  -2, NOW() - INTERVAL '8 days'),
+-- Gradska biblioteka (-3): 5 glasova
+(-10, -1,  -3, NOW() - INTERVAL '30 days'),
+(-11, -4,  -3, NOW() - INTERVAL '29 days'),
+(-12, -6,  -3, NOW() - INTERVAL '28 days'),
+(-13, -9,  -3, NOW() - INTERVAL '27 days'),
+(-14, -12, -3, NOW() - INTERVAL '26 days'),
+-- Kalemegdan (-5): 5 glasova (citizens u kvartu -2)
+(-15, -2,  -5, NOW() - INTERVAL '15 days'),
+(-16, -5,  -5, NOW() - INTERVAL '14 days'),
+(-17, -7,  -5, NOW() - INTERVAL '13 days'),
+(-18, -10, -5, NOW() - INTERVAL '12 days'),
+(-19, -13, -5, NOW() - INTERVAL '11 days'),
+-- Etnografski muzej (-6): 2 glasa
+(-20, -2,  -6, NOW() - INTERVAL '5 days'),
+(-21, -5,  -6, NOW() - INTERVAL '4 days')
+ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================
+-- Rezervacije (obilasci)
+-- Pokriva: istorija po objektu; mesečna statistika (maj 2026);
+--          godišnja (2026); starije za kontrast (2025)
+-- ============================================================
+INSERT INTO city_object_reservation (id, city_object_id, district_id, reservation_date, created_at) VALUES
+-- Botanička bašta, Vračar -- posećena 3x u 2026, 1x u 2025
+(-1,  -1, -1, '2026-05-15', NOW() - INTERVAL '17 days'),
+(-2,  -1, -1, '2026-03-20', NOW() - INTERVAL '73 days'),
+(-3,  -1, -1, '2026-01-08', NOW() - INTERVAL '144 days'),
+(-4,  -1, -1, '2025-11-12', NOW() - INTERVAL '202 days'),
+
+-- Sportski centar, Vračar -- posećen 2x u 2026
+(-5,  -2, -1, '2026-05-20', NOW() - INTERVAL '12 days'),
+(-6,  -2, -1, '2026-02-14', NOW() - INTERVAL '108 days'),
+
+-- Gradska biblioteka (-3) -- nikad posećena, nema rezervacija
+
+-- Kalemegdan, Stari Grad -- posećen 3x u maju 2026
+(-7,  -5, -2, '2026-05-25', NOW() - INTERVAL '7 days'),
+(-8,  -5, -2, '2026-05-10', NOW() - INTERVAL '22 days'),
+(-9,  -5, -2, '2026-05-01', NOW() - INTERVAL '31 days'),
+(-10, -5, -2, '2026-03-10', NOW() - INTERVAL '83 days'),
+
+-- Etnografski muzej, Stari Grad
+(-11, -6, -2, '2026-04-03', NOW() - INTERVAL '59 days'),
+(-12, -6, -2, '2025-12-20', NOW() - INTERVAL '163 days')
+ON CONFLICT (id) DO NOTHING;
+
+-- Sinhronizacija sekvenci za auto-increment
+SELECT setval(pg_get_serial_sequence('city_object', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM city_object), 1) + 1);
+SELECT setval(pg_get_serial_sequence('city_object_vote', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM city_object_vote), 1) + 1);
+SELECT setval(pg_get_serial_sequence('city_object_reservation', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM city_object_reservation), 1) + 1);

@@ -11,6 +11,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         District? GetById(long districtId);
         District? GetByIdWithStreets(long districtId);
         List<District> Search(string? name, string? street, int? streetNumber, long? cityId);
+        void UpdateBudget(long districtId, decimal addedAmount);
 
     }
 }

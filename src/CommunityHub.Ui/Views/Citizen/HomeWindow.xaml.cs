@@ -60,6 +60,20 @@ namespace CommunityHub.Ui.Views.Citizen
             ContentFrame.Navigate(new TrustRecordPage(_userId));
         }
 
+        private void CoordinatorReviewButton_Click(object sender, RoutedEventArgs e)
+        {
+            SetActiveNav(btnNavReviews);
+            BreadcrumbText.Text = "KvartApp / Ocenjivanje koordinatora";
+            ContentFrame.Navigate(new CoordinatorReviewPage(_userId));
+        }
+
+        private void DonationButton_Click(object sender, RoutedEventArgs e)
+        {
+            SetActiveNav(btnNavDonations);
+            BreadcrumbText.Text = "KvartApp / Donacije";
+            ContentFrame.Navigate(new DonationPage(_userId));
+        }
+
         private void ProfileButton_Click(object sender, RoutedEventArgs e)
         {
             new ProfileWindow(_userId).Show();
@@ -75,7 +89,7 @@ namespace CommunityHub.Ui.Views.Citizen
         // ---- Ostale metode ----
         private void SetActiveNav(Button button)
         {
-            foreach (var btn in new[] { btnNavSearch, btnNavRequests, btnNavEvents, btnNavCityObjects, btnNavMeetings, btnNavTrust })
+            foreach (var btn in new[] { btnNavSearch, btnNavRequests, btnNavEvents, btnNavCityObjects, btnNavMeetings, btnNavTrust, btnNavReviews, btnNavDonations })
                 btn.Background = btn == button ? System.Windows.Media.Brushes.SteelBlue : null;
         }
 

@@ -438,3 +438,35 @@ CREATE INDEX idx_city_object_vote_citizen ON city_object_vote(citizen_id);
 CREATE INDEX idx_city_object_vote_object ON city_object_vote(city_object_id);
 CREATE INDEX idx_city_object_reservation_district_month ON city_object_reservation(district_id, reservation_date);
 CREATE INDEX idx_city_object_reservation_history ON city_object_reservation(city_object_id, district_id);
+
+-- 4.7: Recenzije koordinatora
+CREATE TABLE coordinator_review (
+    id           BIGSERIAL PRIMARY KEY,
+    citizen_id   BIGINT NOT NULL REFERENCES citizen(id),
+    district_id  BIGINT NOT NULL REFERENCES district(id),
+    rating       INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    explanation  TEXT,
+    created_at   TIMESTAMP NOT NULL DEFAULT NOW(),
+    report_count INT NOT NULL DEFAULT 0,
+    is_removed   BOOLEAN NOT NULL DEFAULT FALSE
+);
+ 
+-- 4.8: Donacije
+CREATE TABLE donation (
+    id          BIGSERIAL PRIMARY KEY,
+    citizen_id  BIGINT NOT NULL REFERENCES citizen(id),
+    district_id BIGINT NOT NULL REFERENCES district(id),
+    amount      NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+    category    VARCHAR(50) NOT NULL,
+    donated_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
+ 
+-- 4.8: Troškovi kvarta
+CREATE TABLE district_expense (
+    id          BIGSERIAL PRIMARY KEY,
+    district_id BIGINT NOT NULL REFERENCES district(id),
+    amount      NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+    category    VARCHAR(50) NOT NULL,
+    description TEXT NOT NULL,
+    recorded_at TIMESTAMP NOT NULL DEFAULT NOW()
+);

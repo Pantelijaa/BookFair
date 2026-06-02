@@ -1,0 +1,16 @@
+﻿using CommunityHub.Application.API.Dtos;
+
+namespace CommunityHub.Application.API.Public
+{
+    public interface IDonationService
+    {
+        /// <summary>Evidentira donaciju i ažurira budžet kvarta.</summary>
+        void Donate(CreateDonationDto dto);
+
+        /// <summary>Vraća stanje budžeta po kategorijama za dati kvart.</summary>
+        DistrictBudgetDto GetBudget(long districtId);
+
+        /// <summary>Vraća istoriju troškova za dati kvart.</summary>
+        List<DistrictExpenseDto> GetExpenseHistory(long districtId);
+    }
+}

@@ -142,6 +142,18 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             });
         }
 
+        public void UpdateBudget(long districtId, decimal addedAmount)
+   {
+     IDbCommand command = CreateCommand(@"
+          UPDATE district
+          SET budget = budget + @addedAmount
+          WHERE id = @districtId");
+
+        AddParameter(command, "@addedAmount", addedAmount);
+        AddParameter(command, "@districtId", districtId);
+        command.ExecuteNonQuery();
+   }
+
         /// <summary>
         /// Pretraga kvartova po kriterijumima
         /// </summary>

@@ -52,6 +52,10 @@
                         Style="{StaticResource NavButtonStyle}" x:Name="btnNavMeetings"/>
                 <Button Content="Evidencija poverenja" Click="TrustRecordButton_Click"
                         Style="{StaticResource NavButtonStyle}" x:Name="btnNavTrust"/>
+                <Button Content="Koordinator" Click="CoordinatorReviewButton_Click"
+                        Style="{StaticResource NavButtonStyle}" x:Name="btnNavReviews"/>
+                <Button Content="Donacije" Click="DonationButton_Click"
+                        Style="{StaticResource NavButtonStyle}" x:Name="btnNavDonations"/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                             DockPanel.Dock="Right">
