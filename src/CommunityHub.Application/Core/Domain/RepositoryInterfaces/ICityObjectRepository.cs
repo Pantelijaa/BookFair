@@ -7,6 +7,6 @@
         List<CityObject> GetByDistrictId(long districtId);
         List<CityObject> GetAllWithVotes();
         void UpdateVoteCount(long cityObjectId, int voteCount);
-        void UpdateLastVisitDate(long cityObjectId, DateTime visitDate);
+        void UpdateLastVisitDate(long cityObjectId, DateOnly visitDate);
     }
 }

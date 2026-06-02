@@ -87,9 +87,16 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             long id = reader.GetInt64(0);
             long cityObjectId = reader.GetInt64(1);
             long districtId = reader.GetInt64(2);
-            DateTime reservationDateStart = reader.GetDateTime(3);
-            DateTime reservationDateEnd = reader.GetDateTime(4);
-            DateTime createdAt = reader.GetDateTime(5);
+
+            DateTime dbStart = reader.GetDateTime(3);
+            DateTime dbEnd = reader.GetDateTime(4);
+
+            DateOnly reservationDateStart = DateOnly.FromDateTime(dbStart);
+            DateOnly reservationDateEnd = DateOnly.FromDateTime(dbEnd);
+
+            // ISPRAVLJENO: Čitamo direktno kao DateTime jer domenski model zahteva ne-nullable DateTime.
+            // Ako je u bazi polje slučajno NULL, automatski dodeljujemo trenutno vreme (DateTime.UtcNow).
+            DateTime createdAt = reader.IsDBNull(5) ? DateTime.UtcNow : reader.GetDateTime(5);
 
             return new CityObjectReservation(id, cityObjectId, districtId, reservationDateStart, reservationDateEnd, createdAt);
         }

@@ -73,14 +73,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
-        public void UpdateLastVisitDate(long cityObjectId, DateTime visitDate)
+        public void UpdateLastVisitDate(long cityObjectId, DateOnly visitDate) // Promenjeno u DateOnly
         {
             IDbCommand command = CreateCommand(@"
-                UPDATE city_object
-                SET last_visit_date = @visitDate
-                WHERE id = @cityObjectId");
+        UPDATE city_object
+        SET last_visit_date = @visitDate
+        WHERE id = @cityObjectId");
 
-            AddParameter(command, "@visitDate", visitDate);
+            // ADO.NET ne voli čist DateOnly, pa ga prosleđujemo kao DateTime u ponoć
+            AddParameter(command, "@visitDate", visitDate.ToDateTime(TimeOnly.MinValue));
             AddParameter(command, "@cityObjectId", cityObjectId);
 
             command.ExecuteNonQuery();
@@ -93,7 +94,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string description = reader.IsDBNull(2) ? null : reader.GetString(2);
             long districtId = reader.GetInt64(3);
             int voteCount = reader.GetInt32(4);
-            DateTime? lastVisitDate = reader.IsDBNull(5) ? null : reader.GetDateTime(5);
+
+            // Čitamo iz baze kao DateTime?, pa konvertujemo u DateOnly?
+            DateOnly? lastVisitDate = reader.IsDBNull(5) ? null : DateOnly.FromDateTime(reader.GetDateTime(5));
 
             return new CityObject(id, name, description, districtId, voteCount, lastVisitDate);
         }

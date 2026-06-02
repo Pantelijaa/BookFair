@@ -33,20 +33,32 @@
 
         public DateOnly Reserve(List<CityObjectReservation> reservations)
         {
+            // Na početku stavljamo false (tj. nismo još sigurni da nema preklapanja)
+            // kako bi while petlja uopšte počela sa radom.
             bool notOverlap = false;
-            while (notOverlap)
+
+            while (!notOverlap)
             {
+                // Na početku svakog kruga pretpostavljamo da je termin slobodan (notOverlap = true).
+                // Ako foreach petlja prođe kroz sve rezervacije i ne uđe u 'if',
+                // ova vrednost ostaje true, uslov u while (!true) postaje false i petlja se završava.
+                notOverlap = true;
+
                 foreach (var reservation in reservations)
                 {
+                    // Tvoja formula za proveru preklapanja
                     if (reservation.ReservationDateStart < ReservationDateEnd && ReservationDateStart < reservation.ReservationDateEnd)
                     {
+                        // Ako smo ušli ovde, znači da IPAC IMA preklapanja (notOverlap pada na false)
                         ReservationDateStart = ReservationDateStart.AddDays(1);
                         ReservationDateEnd = ReservationDateEnd.AddDays(1);
-                        break;
+
+                        notOverlap = false;
+                        break; // Prekidamo foreach i idemo u novi krug 'while' provere za nove datume
                     }
                 }
-                notOverlap = true;
             }
+
             return ReservationDateStart;
         }
     }
