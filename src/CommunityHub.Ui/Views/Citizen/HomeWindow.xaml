@@ -46,6 +46,8 @@
                         Style="{StaticResource NavButtonStyle}" x:Name="btnNavRequests"/>
                 <Button Content="Događaji" Click="EventsButton_Click"
                         Style="{StaticResource NavButtonStyle}" x:Name="btnNavEvents"/>
+                <Button Content="Gradski objekti" Click="CityObjectsButton_Click"
+                        Style="{StaticResource NavButtonStyle}" x:Name="btnNavCityObjects"/>
                 <Button Content="Sastanci" Click="MeetingsButton_Click"
                         Style="{StaticResource NavButtonStyle}" x:Name="btnNavMeetings"/>
                 <Button Content="Evidencija poverenja" Click="TrustRecordButton_Click"

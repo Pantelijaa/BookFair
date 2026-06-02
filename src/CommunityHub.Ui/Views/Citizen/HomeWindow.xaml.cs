@@ -39,6 +39,13 @@ namespace CommunityHub.Ui.Views.Citizen
             ContentFrame.Navigate(new EventsPage(_userId));
         }
 
+        private void CityObjectsButton_Click(object sender, RoutedEventArgs e)
+        {
+            SetActiveNav(btnNavCityObjects);
+            BreadcrumbText.Text = "KvartApp / Gradski objekti";
+            ContentFrame.Navigate(new CityObjectsPage(_userId));
+        }
+
         private void MeetingsButton_Click(object sender, RoutedEventArgs e)
         {
             SetActiveNav(btnNavMeetings);
@@ -65,55 +72,37 @@ namespace CommunityHub.Ui.Views.Citizen
             this.Close();
         }
 
-        // ---- Helpers ----
+        // ---- Ostale metode ----
+        private void SetActiveNav(Button button)
+        {
+            foreach (var btn in new[] { btnNavSearch, btnNavRequests, btnNavEvents, btnNavCityObjects, btnNavMeetings, btnNavTrust })
+                btn.Background = btn == button ? System.Windows.Media.Brushes.SteelBlue : null;
+        }
+
         private void NavigateToDistrictSearch()
         {
-            SetActiveNav(btnNavSearch);
-            BreadcrumbText.Text = "KvartApp / Pretraga kvartova";
             var sp = App.ServiceProvider;
             ContentFrame.Navigate(new DistrictSearchPage(
                 sp.GetRequiredService<IDistrictService>(),
                 sp.GetRequiredService<ICitizenService>(),
                 sp.GetRequiredService<IDistrictAccessRequestService>(),
                 sp.GetRequiredService<ICountryService>(),
-                _userId));
+                _userId
+            ));
         }
 
         private void NavigateToMyRequests()
         {
-            SetActiveNav(btnNavRequests);
-            BreadcrumbText.Text = "KvartApp / Moji zahtevi";
             var sp = App.ServiceProvider;
             ContentFrame.Navigate(new MyRequestsPage(
                 sp.GetRequiredService<IDistrictAccessRequestService>(),
                 sp.GetRequiredService<ICitizenService>(),
-                _userId));
+                _userId
+            ));
         }
 
-        // ---- Browser-style Back / Forward ----
-        private void BtnBack_Click(object sender, RoutedEventArgs e)
-        {
-            if (ContentFrame.NavigationService.CanGoBack)
-                ContentFrame.NavigationService.GoBack();
-        }
+        private void BtnBack_Click(object sender, RoutedEventArgs e) => ContentFrame.GoBack();
+        private void BtnForward_Click(object sender, RoutedEventArgs e) => ContentFrame.GoForward();
 
-        private void BtnForward_Click(object sender, RoutedEventArgs e)
-        {
-            if (ContentFrame.NavigationService.CanGoForward)
-                ContentFrame.NavigationService.GoForward();
-        }
-
-        // Postavlja aktivni stil na odabrano nav dugme
-        private readonly Button[] _navButtons = Array.Empty<Button>();
-        private void SetActiveNav(Button active)
-        {
-            Button[] allNav = { btnNavSearch, btnNavRequests, btnNavEvents, btnNavMeetings, btnNavTrust };
-            foreach (var btn in allNav)
-            {
-                btn.Style = btn == active
-                    ? (Style)FindResource("NavButtonActiveStyle")
-                    : (Style)FindResource("NavButtonStyle");
-            }
-        }
     }
 }

@@ -110,6 +110,8 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Citizen.EventsViewModel>();
             services.AddTransient<ViewModels.Citizen.MeetingViewModel>();
             services.AddTransient<ViewModels.Citizen.TrustRecordViewModel>();
+            services.AddTransient<ViewModels.Citizen.DistrictSearchViewModel>();
+            services.AddTransient<ViewModels.Citizen.MyRequestsViewModel>();
         }
 
         private void RegisterServicerModules(ServiceCollection services)
