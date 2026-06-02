@@ -7,11 +7,11 @@
         public CityObject CityObject { get; set; }
         public long DistrictId { get; private set; }
         public District District { get; set; }
-        public DateTime ReservationDateStart { get; private set; }
-        public DateTime ReservationDateEnd { get; private set; }
+        public DateOnly ReservationDateStart { get; private set; }
+        public DateOnly ReservationDateEnd { get; private set; }
         public DateTime CreatedAt { get; private set; }
 
-        public CityObjectReservation(long id, long cityObjectId, long districtId, DateTime reservationDateStart, DateTime reservationDateEnd, DateTime createdAt)
+        public CityObjectReservation(long id, long cityObjectId, long districtId, DateOnly reservationDateStart, DateOnly reservationDateEnd, DateTime createdAt)
         {
             Id = id;
             CityObjectId = cityObjectId;
@@ -21,7 +21,7 @@
             CreatedAt = createdAt;
         }
 
-        public CityObjectReservation(long cityObjectId, long districtId, DateTime reservationDateStart, DateTime reservationDateEnd)
+        public CityObjectReservation(long cityObjectId, long districtId, DateOnly reservationDateStart, DateOnly reservationDateEnd)
         {
             Id = 0;
             CityObjectId = cityObjectId;
@@ -29,6 +29,25 @@
             ReservationDateStart = reservationDateStart;
             ReservationDateEnd = reservationDateEnd;
             CreatedAt = DateTime.UtcNow;
+        }
+
+        public DateOnly Reserve(List<CityObjectReservation> reservations)
+        {
+            bool notOverlap = false;
+            while (notOverlap)
+            {
+                foreach (var reservation in reservations)
+                {
+                    if (reservation.ReservationDateStart < ReservationDateEnd && ReservationDateStart < reservation.ReservationDateEnd)
+                    {
+                        ReservationDateStart = ReservationDateStart.AddDays(1);
+                        ReservationDateEnd = ReservationDateEnd.AddDays(1);
+                        break;
+                    }
+                }
+                notOverlap = true;
+            }
+            return ReservationDateStart;
         }
     }
 }

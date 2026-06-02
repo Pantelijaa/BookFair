@@ -71,6 +71,17 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, reader => MapReaderToEntity(reader));
         }
 
+        public List<CityObjectReservation> GetReservationsForObject(long cityObjectId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT id, city_object_id, district_id, reservation_date_start, reservation_date_end, created_at
+                FROM city_object_reservation
+                WHERE city_object_id = @cityObjectId
+                ORDER BY reservation_date_start DESC");
+            AddParameter(command, "@cityObjectId", cityObjectId);
+            return ReadList(command,MapReaderToEntity);
+        }
+
         private CityObjectReservation MapReaderToEntity(IDataReader reader)
         {
             long id = reader.GetInt64(0);
