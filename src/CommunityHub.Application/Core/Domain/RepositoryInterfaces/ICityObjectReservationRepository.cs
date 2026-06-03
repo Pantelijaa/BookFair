@@ -6,5 +6,6 @@
         List<CityObjectReservation> GetByDistrictAndMonth(long districtId, int year, int month);
         List<CityObjectReservation> GetByDistrictAndYear(long districtId, int year);
         List<CityObjectReservation> GetHistoryForCityObject(long cityObjectId, long districtId);
+        List<CityObjectReservation> GetReservationsByCoordinator(long coordinatorId);
     }
 }

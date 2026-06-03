@@ -45,8 +45,8 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         }
 
         // --- Reservation History ---
-        private ObservableCollection<CityObjectReservationHistoryDto> _reservationHistory = new();
-        public ObservableCollection<CityObjectReservationHistoryDto> ReservationHistory
+        private ObservableCollection<CityObjectReservationDto> _reservationHistory = new();
+        public ObservableCollection<CityObjectReservationDto> ReservationHistory
         {
             get => _reservationHistory;
             set => SetProperty(ref _reservationHistory, value);
@@ -190,7 +190,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             if (SelectedCityObject == null)
             {
-                ReservationHistory = new ObservableCollection<CityObjectReservationHistoryDto>();
+                ReservationHistory = new ObservableCollection<CityObjectReservationDto>();
                 return;
             }
 
@@ -199,7 +199,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 var history = _cityObjectService.GetReservationHistory(
                     SelectedCityObject.Id,
                     _districtId);
-                ReservationHistory = new ObservableCollection<CityObjectReservationHistoryDto>(history);
+                ReservationHistory = new ObservableCollection<CityObjectReservationDto>(history);
             }
             catch (Exception ex)
             {

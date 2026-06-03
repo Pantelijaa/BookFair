@@ -440,8 +440,7 @@ CREATE INDEX idx_city_object_vote_citizen ON city_object_vote(citizen_id);
 CREATE INDEX idx_city_object_vote_object ON city_object_vote(city_object_id);
 CREATE INDEX idx_city_object_reservation_district_date ON city_object_reservation(district_id, reservation_date_start);
 CREATE INDEX idx_city_object_reservation_history ON city_object_reservation(city_object_id, district_id);
-CREATE INDEX idx_city_object_reservation_district_month ON city_object_reservation(district_id, reservation_date);
-CREATE INDEX idx_city_object_reservation_history ON city_object_reservation(city_object_id, district_id);
+CREATE INDEX idx_city_object_reservation_district_month ON city_object_reservation(district_id, reservation_date_start);
 
 -- 4.7: Recenzije koordinatora
 CREATE TABLE coordinator_review (

@@ -18,19 +18,30 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
             AddParameter(command, "@name", cityObject.Name);
             AddParameter(command, "@description", cityObject.Description);
-            AddParameter(command, "@districtId", cityObject.DistrictId);
+            AddParameter(command, "@districtId", cityObject.District.Id);
             AddParameter(command, "@voteCount", cityObject.VoteCount);
             AddParameter(command, "@lastVisitDate", cityObject.LastVisitDate);
 
             return Convert.ToInt64(command.ExecuteScalar());
         }
-
+        public List<CityObject> GetByCoordinatorId(long coordinatorId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT co.id, co.name, co.description, co.district_id, d.name, co.vote_count, co.last_visit_date
+                FROM city_object co
+                JOIN district d ON co.district_id = d.id
+                WHERE d.coordinator_id = @coordinatorId
+                ORDER BY co.vote_count DESC");
+            AddParameter(command, "@coordinatorId", coordinatorId);
+            return ReadList(command,MapReaderToEntity);
+        }
         public CityObject? GetById(long id)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT id, name, description, district_id, vote_count, last_visit_date
-                FROM city_object
-                WHERE id = @id");
+                SELECT co.id, co.name, co.description, co.district_id, d.name, co.vote_count, co.last_visit_date
+                FROM city_object co
+                JOIN district d ON co.district_id = d.id
+                WHERE co.id = @id");
 
             AddParameter(command, "@id", id);
 
@@ -40,10 +51,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<CityObject> GetByDistrictId(long districtId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT id, name, description, district_id, vote_count, last_visit_date
-                FROM city_object
-                WHERE district_id = @districtId
-                ORDER BY vote_count DESC");
+                SELECT co.id, co.name, co.description, co.district_id, d.name, co.vote_count, co.last_visit_date
+                FROM city_object co
+                JOIN district d ON co.district_id = d.id
+                WHERE co.district_id = @districtId
+                ORDER BY co.vote_count DESC");
 
             AddParameter(command, "@districtId", districtId);
 
@@ -53,9 +65,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<CityObject> GetAllWithVotes()
         {
             IDbCommand command = CreateCommand(@"
-                SELECT id, name, description, district_id, vote_count, last_visit_date
-                FROM city_object
-                ORDER BY vote_count DESC");
+                SELECT co.id, co.name, co.description, co.district_id, d.name, co.vote_count, co.last_visit_date
+                FROM city_object co
+                JOIN district d ON co.district_id = d.id
+                ORDER BY co.vote_count DESC");
 
             return ReadList(command, reader => MapReaderToEntity(reader));
         }
@@ -93,12 +106,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string name = reader.GetString(1);
             string description = reader.IsDBNull(2) ? null : reader.GetString(2);
             long districtId = reader.GetInt64(3);
-            int voteCount = reader.GetInt32(4);
+            string districtName = reader.GetString(4);
+            int voteCount = reader.GetInt32(5);
 
             // Čitamo iz baze kao DateTime?, pa konvertujemo u DateOnly?
-            DateOnly? lastVisitDate = reader.IsDBNull(5) ? null : DateOnly.FromDateTime(reader.GetDateTime(5));
+            DateOnly? lastVisitDate = reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6));
 
-            return new CityObject(id, name, description, districtId, voteCount, lastVisitDate);
+            return new CityObject(id, name, description, districtId, districtName, voteCount, lastVisitDate);
         }
     }
 }

@@ -31,6 +31,11 @@ namespace CommunityHub.Application.Core.UseCases
             var objects = _cityObjectRepo.GetByDistrictId(districtId);
             return _mapper.Map<List<CityObjectDto>>(objects);
         }
+        public List<CityObjectDto> GetCityObjectsByCoordinator(long coordinatorId)
+        {
+            var objects = _cityObjectRepo.GetByCoordinatorId(coordinatorId);
+            return _mapper.Map<List<CityObjectDto>>(objects);
+        }
 
         [Transactional]
         public bool VoteForCityObject(long citizenId, long cityObjectId)
@@ -63,10 +68,10 @@ namespace CommunityHub.Application.Core.UseCases
             return BuildStatistics(reservations);
         }
 
-        public List<CityObjectReservationHistoryDto> GetReservationHistory(long cityObjectId, long districtId)
+        public List<CityObjectReservationDto> GetReservationHistory(long cityObjectId, long districtId)
         {
             var reservations = _reservationRepo.GetHistoryForCityObject(cityObjectId, districtId);
-            return _mapper.Map<List<CityObjectReservationHistoryDto>>(reservations);
+            return _mapper.Map<List<CityObjectReservationDto>>(reservations);
         }
 
         private CityObjectReservationStatisticsDto BuildStatistics(List<CityObjectReservation> reservations)
@@ -76,7 +81,7 @@ namespace CommunityHub.Application.Core.UseCases
                 TotalReservations = reservations.Count
             };
 
-            var groupedByObject = reservations.GroupBy(r => r.CityObjectId);
+            var groupedByObject = reservations.GroupBy(r => r.CityObject.Id);
 
             foreach (var group in groupedByObject)
             {
