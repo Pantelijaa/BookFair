@@ -97,9 +97,6 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IAdvertisementService, AdvertisementService>();
             services.AddProxiedTransient<IAdvertisementStatisticsService, AdvertisementStatisticsService>();
             services.AddProxiedTransient<ISharedRoomBookingRequestService, SharedRoomBookingRequestService>();
-            services.AddProxiedTransient<IEventService, EventService>();
-            services.AddProxiedTransient<ITrustRecordService, TrustRecordService>();
-            services.AddProxiedTransient<IDistrictMeetingService, DistrictMeetingService>();
             services.AddProxiedTransient<IServiceAppointmentService, ServiceAppointmentService>();
             services.AddProxiedTransient<IProblemService, ProblemService>();
             services.AddProxiedTransient<ICityObjectService, CityObjectService>();
