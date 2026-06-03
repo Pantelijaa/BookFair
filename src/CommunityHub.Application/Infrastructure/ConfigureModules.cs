@@ -100,6 +100,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IServiceAppointmentService, ServiceAppointmentService>();
             services.AddProxiedTransient<IProblemService, ProblemService>();
             services.AddProxiedTransient<ICityObjectService, CityObjectService>();
+            services.AddProxiedTransient<ICityObjectReservationService, CityObjectReservationService>();
             services.AddProxiedTransient<ICoordinatorReviewService, CoordinatorReviewService>();
             services.AddProxiedTransient<IDonationService, DonationService>();
             return services;

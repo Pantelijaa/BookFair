@@ -54,6 +54,7 @@
                     </ListBox.ItemContainerStyle>
 
                     <local:NavButtonItem TargetPageType="{x:Type pages:AddDistrictPage}" Text="Registracija kvarta"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:CityObjects}" Text="Gradski objekti"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:RequestManagmentPage}" Text="Zahtevi"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:StatisticPage}" Text="Statistika"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:ServicePage}" Text="Usluge"/>

@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.Views.Coordinator.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,16 +19,17 @@ public partial class HomeWindow : Window
     {
         InitializeComponent();
         _userId = userId;
-        
+
         // Define pages in order
         _pages = new[]
         {
             typeof(AddDistrictPage),
+            typeof(CityObjects),
             typeof(RequestManagmentPage),
             typeof(StatisticPage),
             typeof(ServicePage)
         };
-        
+
         this.PreviewKeyDown += HomeWindow_PreviewKeyDown;
         NavBar.SelectedIndex = 0;
     }
@@ -91,6 +94,8 @@ public partial class HomeWindow : Window
             MainFrame.Navigate(new StatisticPage(_userId));
         else if (pageType == typeof(AddDistrictPage))
             MainFrame.Navigate(new AddDistrictPage(_userId));
+        else if (pageType == typeof(CityObjects))
+            MainFrame.Navigate(new CityObjects(_userId));
         else if (pageType == typeof(RequestManagmentPage))
             MainFrame.Navigate(new RequestManagmentPage(_userId));
         else if (pageType == typeof(ServicePage))
@@ -98,3 +103,4 @@ public partial class HomeWindow : Window
     }
 
 }
+
