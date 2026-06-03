@@ -28,6 +28,26 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             _navigationService.NavigateTo(typeof(AddBuildingPage));
         }
 
+        private void ManageAccessRequests_Click(object sender, RoutedEventArgs e)
+        {
+            _navigationService.NavigateTo(typeof(ManageAccessRequestsPage));
+        }
+
+        private void InspectBuildings_Click(object sender, RoutedEventArgs e)
+        {
+            _navigationService.NavigateTo(typeof(InspectBuildingsPage));
+        }
+
+        private void Meetings_Click(object sender, RoutedEventArgs e)
+        {
+            _navigationService.NavigateTo(typeof(MeetingsPage));
+        }
+
+        private void Problems_Click(object sender, RoutedEventArgs e)
+        {
+            _navigationService.NavigateTo(typeof(ProblemPage));
+        }
+
         private void BuildingCard_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && btn.DataContext is BuildingCardViewModel config)

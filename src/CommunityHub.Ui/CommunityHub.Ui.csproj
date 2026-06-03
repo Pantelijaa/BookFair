@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <None Remove="Images\BuildingManager\Ads.png" />
+    <None Remove="Images\BuildingManager\Building.png" />
     <None Remove="Images\BuildingManager\expanded.png" />
     <None Remove="Images\BuildingManager\Home.png" />
     <None Remove="Images\BuildingManager\Meetings.png" />
@@ -22,6 +23,7 @@
 
   <ItemGroup>
     <Resource Include="Images\BuildingManager\Ads.png" />
+    <Resource Include="Images\BuildingManager\Building.png" />
     <Resource Include="Images\BuildingManager\expanded.png" />
     <Resource Include="Images\BuildingManager\Home.png" />
     <Resource Include="Images\BuildingManager\Meetings.png" />
