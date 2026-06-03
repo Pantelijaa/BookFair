@@ -2,6 +2,7 @@
 {
     public class AdvertisementNotificationDto
     {
+        //prenosi informacije o notifikacijama vezanim za oglase na ui
         public long Id { get; set; }
         public long AdvertisementId { get; set; }
         public string Message { get; set; } = string.Empty;

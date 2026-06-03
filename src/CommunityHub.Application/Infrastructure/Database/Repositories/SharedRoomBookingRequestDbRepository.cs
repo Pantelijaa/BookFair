@@ -15,7 +15,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<SharedRoomBookingRequest> GetAllByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
-              SELECT srbr.id, srbr.booking_period, srbr.status, srbr.shared_room_id,
+              SELECT srbr.id, srbr.booking_period, srbr.original_booking_period, srbr.status, srbr.shared_room_id,
                     sr.rent_type AS rent_type, sr.name AS room_name, sr.description AS room_description,
                     srbr.resident_id, u.name AS resident_name, u.surname AS resident_surname
                 FROM shared_room_booking_request srbr
@@ -30,7 +30,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public SharedRoomBookingRequest? GetById(long id)
         {
             IDbCommand command = CreateCommand(@"
-              SELECT srbr.id, srbr.booking_period, srbr.status, srbr.shared_room_id,
+              SELECT srbr.id, srbr.booking_period, srbr.original_booking_period, srbr.status, srbr.shared_room_id,
                     sr.rent_type AS rent_type, sr.name AS room_name, sr.description AS room_description,
                     srbr.resident_id, u.name AS resident_name, u.surname AS resident_surname
                 FROM shared_room_booking_request srbr
@@ -62,6 +62,17 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             var range = (NpgsqlRange<DateOnly>)reader["booking_period"];
 
+            DateOnly? origStart = null;
+            DateOnly? origEnd = null;
+            if (reader["original_booking_period"] != DBNull.Value)
+            {
+                var origRange = (NpgsqlRange<DateOnly>)reader["original_booking_period"];
+                origStart = origRange.LowerBound;
+                origEnd = origRange.UpperBoundIsInclusive
+                    ? origRange.UpperBound
+                    : origRange.UpperBound.AddDays(-1);
+            }
+
             return new SharedRoomBookingRequest
             (
                 id: Convert.ToInt64(reader["id"]),
@@ -80,7 +91,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 ),
                 startDate: range.LowerBound,
                 endDate: range.UpperBoundIsInclusive ? range.UpperBound : range.UpperBound.AddDays(-1),
-                status: Enum.Parse<SharedRoomBookingRequestStatus>(reader["status"].ToString()!)
+                status: Enum.Parse<SharedRoomBookingRequestStatus>(reader["status"].ToString()!),
+                originalStartDate: origStart,
+                originalEndDate: origEnd
             );
         }
 
@@ -109,11 +122,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             throw new Exception("Failed to insert SharedRoomBookingRequest");
         }
 
-        // Vraća sve zahtjeve datog stanara bez obzira na status.
         public List<SharedRoomBookingRequest> GetAllByResidentId(long residentId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT srbr.id, srbr.booking_period, srbr.status, srbr.shared_room_id,
+                SELECT srbr.id, srbr.booking_period, srbr.original_booking_period, srbr.status, srbr.shared_room_id,
                        sr.rent_type AS rent_type, sr.name AS room_name,
                        sr.description AS room_description,
                        srbr.resident_id, u.name AS resident_name, u.surname AS resident_surname
@@ -137,5 +149,5 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
     }
-    
+
 }

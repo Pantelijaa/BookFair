@@ -322,6 +322,7 @@ CREATE TABLE shared_room_booking_request (
     shared_room_id BIGINT NOT NULL,
     resident_id BIGINT NOT NULL,
     booking_period daterange,
+    original_booking_period daterange,
     status shared_room_booking_request_status NOT NULL,
     FOREIGN KEY (shared_room_id) REFERENCES shared_room(id) ON DELETE CASCADE,
     FOREIGN KEY (resident_id) REFERENCES users(id) ON DELETE CASCADE

@@ -28,7 +28,7 @@ namespace CommunityHub.Application.Core.UseCases
             _timeSlotRepository = timeSlotRepository;
             _notificationRepository = notificationRepository;
             _mapper = mapper;
-        }
+        } 
 
         [Transactional]
         public long Create(CreateAdvertisementDto dto)
@@ -37,37 +37,39 @@ namespace CommunityHub.Application.Core.UseCases
             long newId = _advertisementRepository.Insert(advertisement);
 
             List<Timeslot> slots = GenerateTimeSlots(advertisement, newId);
-            _timeSlotRepository.InsertMany(slots);
+            _timeSlotRepository.InsertMany(slots); 
 
-            return newId;
+            return newId;// Vraćamo ID novog oglasa da bi UI mogao uradit rezervaciju termina
         }
 
         public List<AdvertisementDto> GetMatchingForAd(long advertisementId)
         {
             Advertisement? ad = _advertisementRepository.GetById(advertisementId);
-            if (ad == null) return new List<AdvertisementDto>();
+            if (ad == null) return new List<AdvertisementDto>();  //vracamo praznu listu ako oglas ne postoji
 
             AdvertisementType oppositeType = ad.Type == AdvertisementType.Offering
                 ? AdvertisementType.Requesting
                 : AdvertisementType.Offering;
 
-            List<Advertisement> matches = _advertisementRepository.GetMatchingAds(
+            
+            List<Advertisement> matches = _advertisementRepository.GetMatchingAds( // ovde pozivamo metodu repozitorijuma koja pronalazi matching oglase
                 ad.Category, oppositeType,
                 ad.StartDate, ad.EndDate,
                 ad.Building.Id, excludeId: advertisementId,
                 excludeResidentId: ad.Resident.Id);
 
-            return _mapper.Map<List<AdvertisementDto>>(matches);
+            return _mapper.Map<List<AdvertisementDto>>(matches); // mapiramo domenske objekte u DTO-e za UI sloj
         }
 
+        [Transactional]
         public List<AdvertisementDto> GetActiveByBuildingId(long buildingId)
         {
-            _advertisementRepository.ArchiveExpiredAds();
+            _advertisementRepository.ArchiveExpiredAds();// Osiguravamo da su svi oglasi koji su istekli arhivirani prije nego što ih prikažemo
             return _mapper.Map<List<AdvertisementDto>>(
                 _advertisementRepository.GetActiveByBuildingId(buildingId));
         }
 
-        [Transactional]
+        [Transactional] //jer se radi UPDATE pa SELECT nad tim *izmenjenim oglasima
         public List<AdvertisementDto> GetAllArchivedInBuilding(long buildingId)
         {
             _advertisementRepository.ArchiveExpiredAds();
@@ -75,8 +77,8 @@ namespace CommunityHub.Application.Core.UseCases
                 _advertisementRepository.GetArchivedByBuildingId(buildingId));
         }
 
-        [Transactional]
-        public void Archive(long advertisementId)
+        //[Transactional]
+        public void Archive(long advertisementId) // Spec 2.3: "Stanari mogu arhivirati svoje oglase."
         {
             _advertisementRepository.UpdateStatus(advertisementId, AdvertisementStatus.Archived);
         }
@@ -105,7 +107,7 @@ namespace CommunityHub.Application.Core.UseCases
             if (intersectionStart > intersectionEnd)
                 return new List<TimeSlotDto>();
 
-            List<Timeslot> slots = _timeSlotRepository.GetAvailableByAdInDateRange(
+            List<Timeslot> slots = _timeSlotRepository.GetAvailableByAdInDateRange( 
                 targetAdId, intersectionStart, intersectionEnd);
 
             return _mapper.Map<List<TimeSlotDto>>(slots);
@@ -117,7 +119,7 @@ namespace CommunityHub.Application.Core.UseCases
             if (timeslotIds.Count == 0)
                 throw new ArgumentException("Nije odabran nijedan termin.");
 
-            _timeSlotRepository.BookTimeslots(timeslotIds, myAdvertisementId);
+            _timeSlotRepository.BookTimeslots(timeslotIds, myAdvertisementId); 
 
             // Spec 2.4: "Stanar prima obaveštenje kada neko odabere termine iz njegovog oglasa."
             // Pronalazimo termini koji su upravo rezervisani da bismo znali čiji su oglasi
@@ -125,16 +127,15 @@ namespace CommunityHub.Application.Core.UseCases
             var bookerAd = _advertisementRepository.GetById(myAdvertisementId);
             if (bookerAd == null) return;
 
-            // Grupišemo timeslotIds po advertisement_id ciljnog oglasa
-            // (u praksi svi idu na isti targetAd jer UI bira jedan oglas po pozivu,
-            // ali radimo opšto rješenje)
+            // Grupišemo timeslotIds po advertisement_id ciljnog oglas
             var targetAdIds = _timeSlotRepository.GetAdvertisementIdsByTimeslotIds(timeslotIds);
-            foreach (var targetAdId in targetAdIds.Distinct())
+            foreach (var targetAdId in targetAdIds.Distinct()) // Distinct da ne šaljemo duplikat notifikacija ako više termina ide na isti oglas
             {
                 var targetAd = _advertisementRepository.GetById(targetAdId);
                 if (targetAd == null) continue;
 
-                string bookerName = $"{bookerAd.Resident.Name} {bookerAd.Resident.Surname}";
+                // Kreiramo poruku notifikacije sa imenom i prezimenom stanara koji je rezervisao termine i brojem rezervisanih termina
+                string bookerName = $"{bookerAd.Resident.Name} {bookerAd.Resident.Surname}"; 
                 string message = $"Korisnik {bookerName} je rezervisao {timeslotIds.Count} termin(a) na vašem oglasu \"{targetAd.Description}\".";
 
                 var notification = new AdvertisementNotification(
@@ -149,15 +150,19 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
+        // Spec 2.4: "Stanar može videti koji termini su rezervisani na njegovom oglasu."
         public List<BookedTimeslotDto> GetBookedTimeslotsForMyAd(long myAdvertisementId)
         {
             return _timeSlotRepository.GetBookedTimeslotsForAd(myAdvertisementId);
-        }
+        }//ne treba mu mappiranje jer već vraća DTO-e iz repozitorijuma
 
-        // Generisanje termina 
+        
 
-        private List<Timeslot> GenerateTimeSlots(Advertisement advertisement, long savedAdId)
+
+        private List<Timeslot> GenerateTimeSlots(Advertisement advertisement, long savedAdId) // Treba nam ID snimljenog oglasa da bismo povezali termine sa tim oglasom
         {
+            //novi objekat pravimo jer nam treba referenca na oglas sa ID-em koji je dodeljen nakon snimanja u bazu da
+            //bismo mogli da povežemo termine sa tim oglasom (pri kreiranju nas id još nije poznat)
             Advertisement adRef = new(
                 savedAdId, advertisement.Resident, advertisement.Building,
                 advertisement.Description, advertisement.StartDate, advertisement.EndDate,

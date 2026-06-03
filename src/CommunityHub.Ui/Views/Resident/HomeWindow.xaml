@@ -187,6 +187,38 @@
 
                         <Separator Style="{StaticResource SidebarSep}"/>
 
+                        <!-- Obaveštenja -->
+                        <Button x:Name="NotificationsButton"
+                                Click="NotificationsButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Obaveštenja" VerticalAlignment="Center"/>
+                                <!-- Badge – vidljiv samo ako ima nepročitanih -->
+                                <Border x:Name="NotifBadge"
+                                        Grid.Column="1"
+                                        Background="#E74C3C"
+                                        CornerRadius="9"
+                                        MinWidth="18" Height="18"
+                                        Padding="4,0"
+                                        Margin="6,0,4,0"
+                                        Visibility="Collapsed"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="NotifBadgeText"
+                                               Text="0"
+                                               Foreground="White"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               FontFamily="Segoe UI"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+
                         <!-- Profil -->
                         <Button x:Name="ProfileButton"
                                 Click="ProfileButton_Click"

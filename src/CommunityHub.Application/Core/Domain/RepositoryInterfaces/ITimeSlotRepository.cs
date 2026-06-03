@@ -9,8 +9,8 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
     {
         void InsertMany(List<Timeslot> timeSlots); //bulk insert svih termina za oglas odjednom
         List<Timeslot> GetAvailableByAdInDateRange(long advertisementId, DateOnly rangeStart, DateOnly rangeEnd);
-        void BookTimeslots(List<long> timeslotIds, long bookingAdvertisementId);//beleži se da je termin zauzet i drugim stanarima neće biti prikazan kao sloboda
-        List<BookedTimeslotDto> GetBookedTimeslotsForAd(long advertisementId);
-        List<long> GetAdvertisementIdsByTimeslotIds(List<long> timeslotIds); 
+        void BookTimeslots(List<long> timeslotIds, long bookingAdvertisementId);//beleži se da je termin zauzet i drugim stanarima neće biti prikazan kao slobodan
+        List<BookedTimeslotDto> GetBookedTimeslotsForAd(long advertisementId); //zauzeti termini , za prikaz ko ih je rezervisao
+        List<long> GetAdvertisementIdsByTimeslotIds(List<long> timeslotIds);  
     }
 }

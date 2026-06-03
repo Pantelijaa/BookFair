@@ -4,6 +4,9 @@ using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Resident
 {
+    /// <summary>
+    /// ViewModel koji predstavlja pojedinačni oglas na oglasnoj tabli. Sadrži sve informacije potrebne za prikaz oglasa
+    /// </summary>
     public class AdvertisementItemViewModel : ViewModelBase
     {
         private readonly AdvertisementBoardViewModel _parent;
@@ -22,7 +25,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             ValidFrom = dto.StartDate;
             ValidTo = dto.EndDate;
             Category = dto.Category;
-            CategoryLabel = dto.Category switch
+            CategoryLabel = dto.Category switch //lokalizacija
             {
                 "Moving" => "Selidba",
                 "ApplianceRepair" => "Popravke",
@@ -34,9 +37,9 @@ namespace CommunityHub.Ui.ViewModels.Resident
             Description = dto.Description;
             IsOwn = dto.ResidentID == currentResidentId;
 
-            ArchiveCommand = new RelayCommand(
-                _ => _parent.ArchiveAd(this),
-                _ => IsOwn);
+            ArchiveCommand = new RelayCommand( 
+                _ => _parent.ArchiveAd(this), //arhiviraj
+                _ => IsOwn); //ako je ovo ispunjeno
         }
 
         public long Id { get; }

@@ -24,7 +24,7 @@ namespace CommunityHub.Ui.Views.Resident.Pages
         {
             InitializeComponent();
 
-            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
+            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>(); 
             var membershipService = App.ServiceProvider.GetRequiredService<IBuildingMembershipService>();
 
             _viewModel = new AdvertisementBoardViewModel(adService, membershipService, userId);
@@ -40,14 +40,14 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             };
         }
 
-        // Category filter – applied client-side on the bound Ads collection
+        // kategorije i filtriranje
         private void CategoryFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
             => ApplyFilter();
 
         private void ApplyCategoryFilter_Click(object sender, RoutedEventArgs e)
             => ApplyFilter();
 
-        private void ApplyFilter()
+        private void ApplyFilter() 
         {
             if (_viewModel == null) return;
             
@@ -75,21 +75,21 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             var window = new CreateAdvertisementWindow(adService, session, buildingId)
             {
                 Owner = Window.GetWindow(this)
-            };
+            };//proveri ovo da li je viska zbog app
 
             if (window.ShowDialog() == true)
             {
                 _viewModel.RefreshAds();
-                ApplyFilter(); // re-apply category filter after refresh
+                ApplyFilter(); 
             }
         }
 
         // Zakazivanje pomoći 
 
         /// <summary>
-        /// Klik na "Zakaži pomoć" dugme sopstvenog oglasa.
+        /// Klik na "Zakaži" dugme 
         /// Tag dugmeta = AdvertisementItemViewModel tog reda.
-        /// Otvara BookHelpWindow s ID-em sopstvenog oglasa kao polaznom tačkom.
+        /// Otvara BookHelpWindow s ID-em oglasa kao polaznom tačkom.
         /// </summary>
         private void BookHelpButton_Click(object sender, RoutedEventArgs e)
         {

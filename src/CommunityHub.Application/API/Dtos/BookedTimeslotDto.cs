@@ -6,6 +6,7 @@ namespace CommunityHub.Application.API.Dtos
 {
     public class BookedTimeslotDto
     {
+        //prenosi rezervisane termine na ui
         public long Id { get; set; }
         public string Date { get; set; } = string.Empty;
         public string StartTime { get; set; } = string.Empty;

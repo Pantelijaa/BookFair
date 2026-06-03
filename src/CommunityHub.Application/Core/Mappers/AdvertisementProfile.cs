@@ -26,10 +26,10 @@ namespace CommunityHub.Application.Core.Mappers
                     endDate: DateOnly.Parse(src.EndDate),
                     category: Enum.Parse<AdvertisementCategory>(src.Category),
                     type: Enum.Parse<AdvertisementType>(src.Type)
-                )).ForAllMembers(opt => opt.Ignore());
+                )).ForAllMembers(opt => opt.Ignore()); //sve je urađeno u konstruktoru, ne treba mapirati pojedinačna svojstva automatski
         }
 
-        private void MapAdvertisementToDto()
+        private void MapAdvertisementToDto  ()
         {
             CreateMap<Advertisement, AdvertisementDto>()
                 .ForMember(dest => dest.ResidentID, opt => opt.MapFrom(src => src.Resident.Id))

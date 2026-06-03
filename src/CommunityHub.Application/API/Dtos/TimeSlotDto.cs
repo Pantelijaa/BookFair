@@ -6,6 +6,7 @@ namespace CommunityHub.Application.API.Dtos
 {
     public class TimeSlotDto
     {
+        //prenosi slobodne termine na ui
         public long Id { get; set; }
         public long AdvertisementId { get; set; }
 

@@ -17,7 +17,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         // Bindings 
 
         /// <summary>Zgrade kojih je stanar član – binding za ComboBox.</summary>
-        public ObservableCollection<ResidentMembershipDto> Buildings { get; } = new();
+        public ObservableCollection<ResidentMembershipDto> Buildings { get; } = new(); 
 
         private ResidentMembershipDto? _selectedBuilding;
         public ResidentMembershipDto? SelectedBuilding
@@ -26,7 +26,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             set
             {
                 if (SetProperty(ref _selectedBuilding, value) && value != null)
-                    LoadAds(value.BuildingId);
+                    LoadAds(value.BuildingId); 
             }
         }
 
@@ -46,7 +46,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
     
         public event Action<long>? OpenCreateAdRequested;
 
-        // Konstruktor 
+        
 
         public AdvertisementBoardViewModel(IAdvertisementService advertisementService,
                                            IBuildingMembershipService membershipService,
@@ -63,7 +63,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             LoadBuildings();
         }
 
-        // Javne metode (poziva code-behind) 
+       
 
         //Ponovo učitava oglase nakon kreiranja ili arhiviranja
         public void RefreshAds()
@@ -89,9 +89,9 @@ namespace CommunityHub.Ui.ViewModels.Resident
             }
         }
 
-        // Privatne metode 
+       
 
-        private void LoadBuildings()
+        private void LoadBuildings() //puni padajuci meni zgradama
         {
             var memberships = _membershipService.GetMembershipsByResident(_residentId);
             Buildings.Clear();
@@ -99,12 +99,12 @@ namespace CommunityHub.Ui.ViewModels.Resident
                 Buildings.Add(m);
 
             if (Buildings.Count > 0)
-                SelectedBuilding = Buildings[0]; // automatski selektuje prvu zgradu
+                SelectedBuilding = Buildings[0]; // automatski selektuje prvu zgradu i učitava njene oglase
         }
 
         private void LoadAds(long buildingId)
         {
-            // ArchiveExpiredAds se poziva unutar servisa prije vraćanja liste
+            // puni listu Ads aktivnim oglasima za odabranu zgradu
             var dtos = _advertisementService.GetActiveByBuildingId(buildingId);
             Ads.Clear();
             foreach (var dto in dtos)

@@ -253,6 +253,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 firstName: reader["name"].ToString()!,
                 lastName: reader["surname"].ToString()!,
                 activityCount: Convert.ToInt32(reader["activity_count"])
-            );
+            );  
     }
 }

@@ -212,16 +212,16 @@ INSERT INTO district_meeting (id, district_id, subject, hold_time, date_range_st
 (-1, -1, 'WelcomingNewCitizens', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, status) VALUES
-(-1, -1, -3, '[2026-06-06, 2026-06-06]', 'Pending'),
-(-2, -1, -4, '[2026-06-07, 2026-06-07]', 'Pending'),
-(-3, -2, -3, '[2026-06-05, 2026-06-07]', 'Pending'),
-(-4, -2, -4, '[2026-06-08, 2026-06-09]', 'Pending'),
-(-5, -2, -3, '[2026-06-10, 2026-06-10]', 'Pending'),
-(-6, -2, -3, '[2026-09-22, 2026-09-26]', 'DateChange'),
-(-7, -1, -4, '[2026-08-10, 2026-08-10]', 'Pending'),
-(-8, -1, -4, '[2026-08-20, 2026-08-20]', 'DateChange'),
-(-9, -2, -3, '[2026-10-01, 2026-10-05]', 'DateChange');
+INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, original_booking_period, status) VALUES
+(-1, -1, -3, '[2026-06-06, 2026-06-06]', NULL,                              'Pending'),
+(-2, -1, -4, '[2026-06-07, 2026-06-07]', NULL,                              'Pending'),
+(-3, -2, -3, '[2026-06-05, 2026-06-07]', NULL,                              'Pending'),
+(-4, -2, -4, '[2026-06-08, 2026-06-09]', NULL,                              'Pending'),
+(-5, -2, -3, '[2026-06-10, 2026-06-10]', NULL,                              'Pending'),
+(-6, -2, -3, '[2026-09-22, 2026-09-26]', '[2026-09-20, 2026-09-24]',        'DateChange'),
+(-7, -1, -4, '[2026-08-10, 2026-08-10]', NULL,                              'Pending'),
+(-8, -1, -4, '[2026-08-15, 2026-08-15]', '[2026-08-20, 2026-08-20]',        'DateChange'),
+(-9, -2, -3, '[2026-10-03, 2026-10-07]', '[2026-10-01, 2026-10-05]',        'DateChange');
 
 INSERT INTO advertisement(id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),

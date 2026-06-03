@@ -9,7 +9,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 
         Advertisement? GetById(long id);// Za dohvatanje jednog oglasa (npr. da bi se generisali TimeSlot-ovi ili pronašao matching)
 
-        List<Advertisement> GetActiveByBuildingId(long buildingId); //pregled svih aktivnih oglasa
+        List<Advertisement> GetActiveByBuildingId(long buildingId); 
         List<Advertisement> GetArchivedByBuildingId(long buildingId);
 
         List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate,  DateOnly endDate, long buildingId, long excludeId, long excludeResidentId);

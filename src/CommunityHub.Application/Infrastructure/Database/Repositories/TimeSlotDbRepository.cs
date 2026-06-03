@@ -14,7 +14,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     {
         public TimeSlotDbRepository(IDbSession dbSession) : base(dbSession) { }
 
-        public void InsertMany(List<Timeslot> timeSlots)
+        public void InsertMany(List<Timeslot> timeSlots) 
         {
             foreach (var slot in timeSlots)
             {
@@ -109,18 +109,19 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             if (timeslotIds.Count == 0) return new List<long>();
 
-            IDbCommand command = CreateCommand(string.Empty);
+            IDbCommand command = CreateCommand(string.Empty); 
             var paramNames = new StringBuilder();
             for (int i = 0; i < timeslotIds.Count; i++)
             {
                 string p = $"@id{i}";
-                if (i > 0) paramNames.Append(", ");
+                if (i > 0) paramNames.Append(", ");//pravi list parametara @id0, @id1, ... za SQL IN
                 paramNames.Append(p);
                 AddParameter(command, p, timeslotIds[i]);
             }
 
+            //DISTINCT jer možda dobijemo duplikate ako se više timeslotova odnosi na isti oglas
             command.CommandText = $@"
-                SELECT DISTINCT advertisement_id
+                SELECT DISTINCT advertisement_id 
                 FROM   time_slot
                 WHERE  id IN ({paramNames});";
 

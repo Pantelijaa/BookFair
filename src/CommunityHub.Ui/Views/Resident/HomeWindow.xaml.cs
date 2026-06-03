@@ -1,4 +1,5 @@
 using System.Windows;
+using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.Views.Resident.Pages;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,13 +19,32 @@ public partial class HomeWindow : Window
         var session = App.ServiceProvider.GetRequiredService<ICurrentUserSession>();
         UserNameText.Text = session.IsLoggedIn ? session.FullName : "—";
 
-        // Početna stranica - PRAZNA (nema navigacije ka BuildingSearchPage)
-        // Frame ostaje prazan dok korisnik ne odabere sekciju
+        // Učitaj badge pri otvaranju prozora
+        RefreshNotificationBadge();
+    }
+
+    /// <summary>
+    /// Ažurira badge sa brojem nepročitanih notifikacija.
+    /// Poziva se iz NotificationsPage nakon označavanja kao pročitano.
+    /// </summary>
+    public void RefreshNotificationBadge()
+    {
+        var notifService = App.ServiceProvider.GetRequiredService<IAdvertisementNotificationService>();
+        int count = notifService.GetUnreadCount(_userId);
+
+        if (count > 0)
+        {
+            NotifBadgeText.Text = count > 99 ? "99+" : count.ToString();
+            NotifBadge.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            NotifBadge.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void HomeButton_Click(object sender, RoutedEventArgs e)
     {
-        // Početna – ne navigira nigde, samo čisti frame
         navframe.Content = null;
     }
 
@@ -60,4 +80,11 @@ public partial class HomeWindow : Window
 
     private void SharedRoomRequestsButton_Click(object sender, RoutedEventArgs e)
         => navframe.Navigate(new MySharedRoomRequestsPage(_userId));
+
+    private void NotificationsButton_Click(object sender, RoutedEventArgs e)
+    {
+        navframe.Navigate(new NotificationsPage(_userId));
+        // Sakrij badge kad korisnik otvori stranicu (osvježava se unutar NotificationsPage)
+        NotifBadge.Visibility = Visibility.Collapsed;
+    }
 }

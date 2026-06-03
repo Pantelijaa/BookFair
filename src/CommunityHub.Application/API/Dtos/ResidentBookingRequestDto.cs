@@ -7,19 +7,23 @@ namespace CommunityHub.Application.API.Dtos
     public class ResidentBookingRequestDto
     {
         public long Id { get; set; }
-        public long RoomId { get; set; }// prostorija za koju je zahtjev napravljen
+        public long RoomId { get; set; }
         public string RoomName { get; set; } = string.Empty;
-        public string RentType { get; set; } = string.Empty;// da li se prostorija iznajmljuje na 1 ili više dana
+        public string RentType { get; set; } = string.Empty;
+
+        // Opseg koji je stanar prvobitno zadao – uvijek prikazivati u koloni "Traženi opseg datuma"
         public string StartDate { get; set; } = string.Empty;
         public string EndDate { get; set; } = string.Empty;
 
-        // Spec 2.5: "kada zahtjev za iznajmljivanje prostorije na 1 dan bude odobren,
-        //            biće prikazan i tačan datum za koji je iznajmljena prostorija"
-        // Ovo polje popunjava DB samo ako je status Approved i RentType == OneDay.
-        public string? ApprovedDate { get; set; }
-        public string Status { get; set; } = string.Empty; // "na čekanju", "na čekanju: promena termina", "odobren", "odbijen"
+        // Predloženi (novi) opseg koji je manager ponudio kad je termin zauzet.
+        // Neprazan samo kad je status DateChange.
+        public string? ProposedStartDate { get; set; }
+        public string? ProposedEndDate { get; set; }
 
-        // Prikaz statusa na srpskom za UI
+        // Spec 2.5: tačan datum za single-day odobrene zahtjeve
+        public string? ApprovedDate { get; set; }
+        public string Status { get; set; } = string.Empty;
+
         public string StatusLabel => Status switch
         {
             "Pending" => "Na čekanju",
@@ -30,7 +34,7 @@ namespace CommunityHub.Application.API.Dtos
         };
 
         public string RentTypeLabel => RentType == "OneDay" ? "Na 1 dan" : "Na više dana";
-        public bool CanCancel => Status is "Pending" or "DateChange"; // stanar može otkazati zahtjev dok je "na čekanju" ili "na čekanju – promena termina"
-        public bool CanAcceptDateChange => Status == "DateChange"; // ako je status "na čekanju – promena termina", stanar može prihvatiti novi termin
+        public bool CanCancel => Status is "Pending" or "DateChange";
+        public bool CanAcceptDateChange => Status == "DateChange";
     }
 }
