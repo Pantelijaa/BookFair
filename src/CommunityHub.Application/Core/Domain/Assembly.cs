@@ -22,23 +22,25 @@ namespace CommunityHub.Application.Core.Domain
         public List<AssemblyTheme> SuggestedThemes { get; private set; }
         public List<ApartmentAssemblyResponse> ApartmentResponses { get; private set; }
 
-        public Assembly(long id, DateTime scheduledTime, AssemblyStatus status, bool isAnySuggestedThemeApproved, List<AssemblyTheme> approvedThemes, List<AssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
+        public Assembly(long id, DateTime scheduledTime, AssemblyStatus status, bool isAnySuggestedThemeApproved, Building heldAt, List<AssemblyTheme> approvedThemes, List<AssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
         {
             Id = id;
             ScheduledTime = scheduledTime;
             Status = status;
             IsAnySuggestedThemeApproved = isAnySuggestedThemeApproved;
+            HeldAt = heldAt;
             ApprovedThemes = approvedThemes;
             SuggestedThemes = suggestedThemes;
             ApartmentResponses = apartmentResponses;
         }
 
-        public Assembly(DateTime scheduledTime, AssemblyStatus status, bool isAnySuggestedThemeApproved, List<AssemblyTheme> approvedThemes, List<AssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
+        public Assembly(DateTime scheduledTime, AssemblyStatus status, bool isAnySuggestedThemeApproved, Building heldAt, List<AssemblyTheme> approvedThemes, List<AssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
         {
             Id = 0;
             ScheduledTime = scheduledTime;
             Status = status;
             IsAnySuggestedThemeApproved = isAnySuggestedThemeApproved;
+            HeldAt = heldAt;
             ApprovedThemes = approvedThemes;
             SuggestedThemes = suggestedThemes;
             ApartmentResponses = apartmentResponses;
