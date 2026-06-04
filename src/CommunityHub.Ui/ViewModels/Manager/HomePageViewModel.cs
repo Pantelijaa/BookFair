@@ -27,6 +27,15 @@ namespace CommunityHub.Ui.ViewModels.Manager
             var dtos = _buildingService.GetAllByManagerId(_userSession.UserId);
             Buildings = new ObservableCollection<BuildingCardViewModel>();
 
+            ManagerName = _userSession.FullName;
+            TotalRequests = 4;
+            TotalMeetings = 2;
+            TotalProblems = 4;
+            PendingRequests = 3;
+            TotalBuildingsBrzeAkcije = 2;
+            ScheduledMeetings = 1;
+            ResolvedProblems = 2;
+
             foreach (var dto in dtos)
             {
                 int residentsCount = _buildingMembershipService.GetResidentCount(dto.Id);
@@ -42,7 +51,19 @@ namespace CommunityHub.Ui.ViewModels.Manager
                     ProblemsCount = 0  // Placeholder
                 });
             }
+
+            TotalBuildings = Buildings.Count;
         }
+
+        public string ManagerName { get; }
+        public int TotalBuildings { get; }
+        public int TotalRequests { get; }
+        public int TotalMeetings { get; }
+        public int TotalProblems { get; }
+        public int PendingRequests { get; }
+        public int TotalBuildingsBrzeAkcije { get; }
+        public int ScheduledMeetings { get; }
+        public int ResolvedProblems { get; }
     }
     public class BuildingCardViewModel
     {

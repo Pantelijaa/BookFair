@@ -11,7 +11,7 @@ using System.Collections.Generic;
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
     /// <summary>
-    /// Interaction logic for AddPage.xaml
+    /// Interaction logic for AddBuildingPage.xaml
     /// </summary>
     public partial class AddBuildingPage : Page
     {
@@ -24,84 +24,98 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             this.DataContext = viewModel;
         }
 
-        /// <summary>
-        /// Prevent non-numeric input into TextBox. Doesn't prevent pasting and spaces.
-        /// </summary>
-        private void NumberTextInput_PreviewTextInput(object sender, TextCompositionEventArgs e) 
+        /// <summary>Prevent non-numeric input into TextBox.</summary>
+        private void NumberTextInput_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             e.Handled = !_numberOnly.IsMatch(e.Text);
         }
-        /// <summary>
-        /// Prevent spaces from being entered into TextBox.
-        /// </summary>
+
+        /// <summary>Prevent spaces from being entered into TextBox.</summary>
         private void NumberTextInput_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Space)
                 e.Handled = true;
         }
-        /// <summary>
-        /// Prevent pasting non-numeric content into TextBox.
-        /// </summary>
+
+        /// <summary>Prevent pasting non-numeric content into TextBox.</summary>
         private void NumberTextInput_Pasting(object sender, DataObjectPastingEventArgs e)
         {
-            if (e.DataObject.GetDataPresent(typeof(String)))
+            if (e.DataObject.GetDataPresent(typeof(string)))
             {
-                var text = (String)e.DataObject.GetData(typeof(String));
+                var text = (string)e.DataObject.GetData(typeof(string));
                 if (!_numberOnly.IsMatch(text))
-                {
                     e.CancelCommand();
-                }
             }
-
         }
 
         /// <summary>
-        /// Change avaialbe floor inputs based on number of floors input.
+        /// Rebuild the floor rows whenever the number-of-floors field changes.
+        /// Each floor row is styled consistently with the rest of the form:
+        /// a SemiBold label above a WrapPanel of apartment-number TextBoxes.
         /// </summary>
         private void NumberOfFloorsTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (FloorsPanel == null) return;
+
             FloorsPanel.Children.Clear();
-            if (int.TryParse(NumberOfFloorsTextBox.Text, out int floors) && floors > 0)
+
+            if (!int.TryParse(NumberOfFloorsTextBox.Text, out int floors) || floors <= 0)
+                return;
+
+            for (int i = 0; i < floors; i++)
             {
-                for (int i = 0; i < floors; i++)
+                var label = new TextBlock
                 {
-                    var floorPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+                    Text = $"Sprat {i + 1} – brojevi stanova *",
+                    FontWeight = FontWeights.SemiBold,
+                    FontSize = 14,
+                    Margin = new Thickness(0, 0, 0, 5)
+                };
 
-                    var textBlock = new TextBlock { Text = $"Floor {i + 1}: ", VerticalAlignment = VerticalAlignment.Top, Width = 100, Margin = new Thickness(0, 0, 10, 0) };
-                    floorPanel.Children.Add(textBlock);
+                var roomsWrap = new WrapPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                };
 
-                    var roomsPanel = new WrapPanel { Orientation = Orientation.Horizontal, MaxWidth = 200 };
-                    floorPanel.Children.Add(roomsPanel);
+                AddRoomTextBox(roomsWrap);
 
-                    AddRoomTextBox(roomsPanel);
+                var floorSection = new StackPanel
+                {
+                    Margin = new Thickness(0, 0, 0, 15)
+                };
+                floorSection.Children.Add(label);
+                floorSection.Children.Add(roomsWrap);
 
-                    FloorsPanel.Children.Add(floorPanel);
-                }
+                FloorsPanel.Children.Add(floorSection);
             }
         }
 
-        /// <summary>
-        /// Generate new TextBox for room number
-        /// </summary>
-        /// <param name="parentPanel">Panel where TextBox will be docked</param>
         private void AddRoomTextBox(Panel parentPanel)
         {
-            var textBox = new TextBox { Width = 25, Margin = new Thickness(0, 0, 5, 5) };
+            var textBox = new TextBox
+            {
+                Width = 50,
+                Height = 35,
+                Margin = new Thickness(0, 0, 8, 8),
+                BorderBrush = System.Windows.Media.Brushes.Black,
+                BorderThickness = new Thickness(1.5),
+                Padding = new Thickness(5, 0, 5, 0),
+                VerticalContentAlignment = VerticalAlignment.Center,
+                TextAlignment = TextAlignment.Center
+            };
+
             textBox.PreviewTextInput += NumberTextInput_PreviewTextInput;
             textBox.PreviewKeyDown += NumberTextInput_PreviewKeyDown;
             DataObject.AddPastingHandler(textBox, NumberTextInput_Pasting);
             textBox.TextChanged += RoomTextBox_TextChanged;
+
             parentPanel.Children.Add(textBox);
         }
 
         private void RoomTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            var textBox = sender as TextBox;
-            if (textBox == null) return;
-
-            var panel = textBox.Parent as Panel;
-            if (panel == null) return;
+            if (sender is not TextBox textBox) return;
+            if (textBox.Parent is not Panel panel) return;
 
             int index = panel.Children.IndexOf(textBox);
             bool isLast = index == panel.Children.Count - 1;
@@ -117,56 +131,63 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         }
 
         /// <summary>
-        /// Manages selection of mulitple images and displays them in gallery.
+        /// Open a multi-select image dialog and display thumbnails in the gallery.
+        /// This handler is bound to the "Dodaj slike" button (line 52 in the XAML).
         /// </summary>
         private void SelectMultipleImagesButton_Click(object sender, RoutedEventArgs e)
         {
-            OpenFileDialog openFileDialog = new OpenFileDialog
+            var dialog = new OpenFileDialog
             {
                 Multiselect = true,
                 Filter = "Image files (*.png;*.jpeg;*.jpg;*.gif;*.bmp)|*.png;*.jpeg;*.jpg;*.gif;*.bmp",
-                Title = "Select Images"
+                Title = "Odaberi slike"
             };
 
-            if (openFileDialog.ShowDialog() == true)
-            {
-                ProcessSelectedImages(openFileDialog.FileNames);
-            }
+            if (dialog.ShowDialog() == true)
+                ProcessSelectedImages(dialog.FileNames);
         }
 
         private void ProcessSelectedImages(string[] filePaths)
         {
-            List<BitmapImage> images = new List<BitmapImage>();
+            var images = new List<BitmapImage>();
             _selectedImages.Clear();
-            
+
             foreach (string filePath in filePaths)
             {
                 try
                 {
-                    BitmapImage bitmap = new BitmapImage();
+                    var bitmap = new BitmapImage();
                     bitmap.BeginInit();
                     bitmap.UriSource = new Uri(filePath);
                     bitmap.CacheOption = BitmapCacheOption.OnLoad;
                     bitmap.EndInit();
                     images.Add(bitmap);
 
-                    string relativePath = System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filePath);
-                    _selectedImages.Add(relativePath);
+                    _selectedImages.Add(
+                        System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filePath));
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Error loading image: {ex.Message}");
+                    MessageBox.Show($"Greška pri učitavanju slike: {ex.Message}");
                 }
             }
-            
+
             ImageGalleryControl.ItemsSource = images;
-            ImageGalleryBorder.Visibility = Visibility.Visible;
+            ImageGalleryBorder.Visibility = images.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService?.GoBack();
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
             var floors = ExtractFloorApartmentDtoInfo();
-            if (this.DataContext is AddBuildingViewModel viewModel && viewModel.RegisterCommand.CanExecute(null))
+
+            if (this.DataContext is AddBuildingViewModel viewModel
+                && viewModel.RegisterCommand.CanExecute(null))
             {
                 viewModel.RegisterCommand.Execute(new object[] { floors, _selectedImages });
             }
@@ -176,25 +197,34 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             var floors = new List<FloorDto>();
             int floorNumber = 1;
-            if (FloorsPanel != null)
+
+            if (FloorsPanel == null) return floors;
+
+            // Each child of FloorsPanel is a StackPanel (label + WrapPanel)
+            foreach (StackPanel floorSection in FloorsPanel.Children)
             {
-                foreach (StackPanel floorPanel in FloorsPanel.Children)
+                var apartmentsOnFloor = new List<int>();
+
+                // Second child is the WrapPanel containing apartment TextBoxes
+                if (floorSection.Children.Count > 1
+                    && floorSection.Children[1] is WrapPanel roomsPanel)
                 {
-                    List<int> apartmentsOnFloor = new();
-                    if (floorPanel.Children.Count > 1 && floorPanel.Children[1] is WrapPanel roomsPanel)
+                    foreach (var child in roomsPanel.Children)
                     {
-                        foreach (var child in roomsPanel.Children)
-                        {
-                            if (child is TextBox textBox && int.TryParse(textBox.Text, out int roomNumber))
-                            {
-                                apartmentsOnFloor.Add(roomNumber);
-                            }
-                        }
+                        if (child is TextBox tb && int.TryParse(tb.Text, out int roomNumber))
+                            apartmentsOnFloor.Add(roomNumber);
                     }
-                    floors.Add(new FloorDto { Number = floorNumber, ApartmentNumbers = apartmentsOnFloor });
-                    floorNumber++;
                 }
+
+                floors.Add(new FloorDto
+                {
+                    Number = floorNumber,
+                    ApartmentNumbers = apartmentsOnFloor
+                });
+
+                floorNumber++;
             }
+
             return floors;
         }
     }
