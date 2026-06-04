@@ -48,12 +48,25 @@ namespace CommunityHub.Application.Core.UseCases
             _reviewRepo.Insert(review);
         }
 
+        public double GetAverageRatingForCoordinator(long coordinatorId)
+        {
+            return _reviewRepo.GetAverageRatingForCoordinator(coordinatorId);
+        }
+
         public List<CoordinatorReviewDto> GetReviewsByDistrict(long districtId)
         {
             var reviews = _reviewRepo.GetByDistrictId(districtId)
                 .Where(r => !r.IsRemoved)
                 .ToList();
             return _mapper.Map<List<CoordinatorReviewDto>>(reviews);
+        }
+
+        public List<AnonymousReveiwDto> GetReviewsForCoordinator(long coordinatorId)
+        {
+            var reviews = _reviewRepo.GetByCoordinatorId(coordinatorId)
+                .Where(r => !r.IsRemoved)
+                .ToList();
+            return _mapper.Map<List<AnonymousReveiwDto>>(reviews);
         }
 
         [Transactional]

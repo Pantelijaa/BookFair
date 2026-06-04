@@ -100,6 +100,8 @@ public partial class HomeWindow : Window
             MainFrame.Navigate(new RequestManagmentPage(_userId));
         else if (pageType == typeof(ServicePage))
             MainFrame.Navigate(new ServicePage(_userId));
+        else if (pageType == typeof(ReviewsPage))
+            MainFrame.Navigate(new ReviewsPage(_userId));
     }
 
 }

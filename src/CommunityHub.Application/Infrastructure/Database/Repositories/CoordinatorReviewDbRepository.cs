@@ -57,6 +57,34 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             AddParameter(command, "@districtId", districtId);
             return ReadList(command, MapReaderToEntity);
         }
+        public Double GetAverageRatingForCoordinator(long coordinatorId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT AVG(rating) 
+                FROM coordinator_review cr JOIN district d ON cr.district_id = d.id
+                WHERE created_at >= NOW() - INTERVAL '1 month' AND is_removed = FALSE AND d.coordinator_id = @coordinatorId");
+            AddParameter(command, "@coordinatorId", coordinatorId);
+            
+            var result = ReadSingle(command, MapReaderToAverageRating);
+
+            return result?.AverageRating ?? 0.0;
+        }
+        public List<CoordinatorReview> GetByCoordinatorId(long coordinatorId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT cr.id, cr.citizen_id, cr.district_id, cr.rating, cr.explanation,
+                       cr.created_at, cr.report_count, cr.is_removed,
+                       u.id AS user_id, u.name, u.surname
+                FROM coordinator_review cr
+                JOIN citizen c ON c.id = cr.citizen_id
+                JOIN users u ON u.id = c.user_id
+                JOIN district d ON d.id = cr.district_id
+                WHERE d.coordinator_id = @coordinatorId
+                ORDER BY cr.created_at DESC");
+
+            AddParameter(command, "@coordinatorId", coordinatorId);
+            return ReadList(command, MapReaderToEntity);
+        }
 
         public CoordinatorReview? GetByCitizenAndDistrictInCurrentMonth(long citizenId, long districtId)
         {
@@ -125,5 +153,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 new Address(0, string.Empty, 0));
             return review;
         }
+        private RatingResult MapReaderToAverageRating(IDataReader reader)
+        {
+            return new RatingResult(reader.IsDBNull(0) ? 0.0 : reader.GetDouble(0));
+        }
+        private record RatingResult(double AverageRating);
     }
 }
