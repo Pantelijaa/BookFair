@@ -8,7 +8,8 @@ namespace CommunityHub.Application.Core.Domain
     public enum AssemblyStatus
     {
         Scheduled,
-        Approved
+        Confirmed,
+        Cancelled,
     }
 
     public class Assembly
@@ -16,44 +17,36 @@ namespace CommunityHub.Application.Core.Domain
         public long Id { get; private set; }
         public DateTime ScheduledTime { get; private set; }
         public AssemblyStatus Status { get; private set; }
-        public bool IsAnySuggestedThemeApproved { get; private set; }
         public Building HeldAt { get; private set; }
-        public List<AssemblyTheme> ApprovedThemes { get; private set; }
-        public List<AssemblyTheme> SuggestedThemes { get; private set; }
+        public List<InitialAssemblyTheme> InitialThemes { get; private set; }
+        public List<SuggestedAssemblyTheme> SuggestedThemes { get; private set; }
         public List<ApartmentAssemblyResponse> ApartmentResponses { get; private set; }
 
-        public Assembly(long id, DateTime scheduledTime, AssemblyStatus status, bool isAnySuggestedThemeApproved, Building heldAt, List<AssemblyTheme> approvedThemes, List<AssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
+        public Assembly(long id, DateTime scheduledTime, AssemblyStatus status, Building heldAt, List<InitialAssemblyTheme> initialThemes, List<SuggestedAssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
         {
             Id = id;
             ScheduledTime = scheduledTime;
             Status = status;
-            IsAnySuggestedThemeApproved = isAnySuggestedThemeApproved;
             HeldAt = heldAt;
-            ApprovedThemes = approvedThemes;
+            InitialThemes = initialThemes;
             SuggestedThemes = suggestedThemes;
             ApartmentResponses = apartmentResponses;
         }
 
-        public Assembly(DateTime scheduledTime, AssemblyStatus status, bool isAnySuggestedThemeApproved, Building heldAt, List<AssemblyTheme> approvedThemes, List<AssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
+        public Assembly(DateTime scheduledTime, AssemblyStatus status, Building heldAt, List<InitialAssemblyTheme> initialThemes, List<SuggestedAssemblyTheme> suggestedThemes, List<ApartmentAssemblyResponse> apartmentResponses)
         {
             Id = 0;
             ScheduledTime = scheduledTime;
             Status = status;
-            IsAnySuggestedThemeApproved = isAnySuggestedThemeApproved;
             HeldAt = heldAt;
-            ApprovedThemes = approvedThemes;
+            InitialThemes = initialThemes;
             SuggestedThemes = suggestedThemes;
             ApartmentResponses = apartmentResponses;
         }
 
         public void ApproveTheme(AssemblyTheme theme)
         {
-            if (SuggestedThemes.Contains(theme))
-            {
-                SuggestedThemes.Remove(theme);
-                ApprovedThemes.Add(theme);
-                IsAnySuggestedThemeApproved = true;
-            }
+            SuggestedThemes.Find(t => t != null && t.Id == theme.Id)?.Approve();
         }
 
         public bool IsWithinDay()
@@ -61,9 +54,14 @@ namespace CommunityHub.Application.Core.Domain
             return (ScheduledTime - DateTime.Now).TotalDays <= 1;
         }
 
-        public bool IsApprovedOrScheduled()
+        public bool IsConfirmedOrScheduled()
         {
-            return Status == AssemblyStatus.Approved || Status == AssemblyStatus.Scheduled;
+            return Status == AssemblyStatus.Confirmed || Status == AssemblyStatus.Scheduled;
+        }
+
+        public bool IsAnySuggestedThemeApproved()
+        {
+            return SuggestedThemes.Exists(t => t.IsApproved);
         }
     }
 }
