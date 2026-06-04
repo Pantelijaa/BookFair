@@ -75,7 +75,7 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool IsAssemblyDuplicate(Assembly assembly)
         {
-            return Assemblies.Any(a => a.ScheduledTime == assembly.ScheduledTime && a.IsApprovedOrScheduled());
+            return Assemblies.Any(a => a.ScheduledTime == assembly.ScheduledTime && a.IsConfirmedOrScheduled());
         }
 
     }
