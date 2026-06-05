@@ -1,0 +1,110 @@
+﻿using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.ViewModels.Base;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Text;
+using System.Windows.Input;
+
+namespace CommunityHub.Ui.ViewModels.Coordinator
+{
+    public class BudgetManagementPageViewModel : ViewModelBase
+    {
+        private readonly IBudgetCategoryService _budgetCategoryService;
+
+        private Dictionary<RegisterDistrictDto, List<BudgetCategoryDto>> _districtData;
+
+        public ObservableCollection<RegisterDistrictDto> Districts { get; } = new();
+
+        public ObservableCollection<BudgetCategoryDto> Categories { get; } = new();
+
+        private RegisterDistrictDto _selectedDistrict;
+        public RegisterDistrictDto SelectedDistrict
+        {
+            get => _selectedDistrict;
+            set
+            {
+                _selectedDistrict = value;
+                OnPropertyChanged();
+
+                LoadCategoriesForDistrict();
+            }
+        }
+
+        private BudgetCategoryDto _selectedCategory;
+        public BudgetCategoryDto SelectedCategory
+        {
+            get => _selectedCategory;
+            set
+            {
+                _selectedCategory = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public decimal TotalCollected =>
+            Categories.Sum(x => x.AmountCollected);
+
+        public decimal TotalSpent =>
+            Categories.Sum(x => x.AmountSpent);
+
+        public decimal FreeFunds =>
+            TotalCollected - TotalSpent;
+
+        public int CategoryCount =>
+            Categories.Count;
+        public ICommand AddExpenseCommand { get; }
+        public BudgetManagementPageViewModel(
+            IBudgetCategoryService budgetCategoryService,
+            long coordinatorId)
+        {
+            _budgetCategoryService = budgetCategoryService;
+
+            LoadData(coordinatorId);
+            AddExpenseCommand = new RelayCommand(AddExpense);
+        }
+
+        public void AddExpense()
+        {
+            if (SelectedCategory == null)
+                return;
+            // Navigate to AddExpensePage with SelectedCategory.Id
+            // This is a placeholder. Implement navigation logic as per your application's structure.
+            Console.WriteLine($"Navigating to AddExpensePage for Category ID: {SelectedCategory.Id}");
+        }
+
+        private void LoadData(long coordinatorId)
+        {
+            _districtData =
+                _budgetCategoryService.GetAllForCoordinator(coordinatorId);
+
+            Districts.Clear();
+
+            foreach (var district in _districtData.Keys)
+            {
+                Districts.Add(district);
+            }
+
+            SelectedDistrict = Districts.FirstOrDefault();
+        }
+
+        private void LoadCategoriesForDistrict()
+        {
+            Categories.Clear();
+
+            if (SelectedDistrict == null)
+                return;
+
+            foreach (var category in _districtData[SelectedDistrict])
+            {
+                Categories.Add(category);
+            }
+
+            OnPropertyChanged(nameof(TotalCollected));
+            OnPropertyChanged(nameof(TotalSpent));
+            OnPropertyChanged(nameof(FreeFunds));
+            OnPropertyChanged(nameof(CategoryCount));
+        }
+    }
+}
