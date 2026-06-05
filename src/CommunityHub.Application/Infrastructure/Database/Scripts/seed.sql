@@ -503,23 +503,24 @@ INSERT INTO district_category (id, district_id, name) VALUES
 ON CONFLICT DO NOTHING;
 
 -- Seed podataka za 4.8 - primeri donacija i troškova (pretpostavlja district_id=1)
-INSERT INTO donation (citizen_id, district_id, amount, category_id, donated_at)
+INSERT INTO donation (citizen_id, amount, category_id, donated_at)
 VALUES
-    (-1, -1, 5000.00, -1, NOW() - INTERVAL '30 days'),
-    (-2, -1, 3000.00, -2, NOW() - INTERVAL '20 days'),
-    (-3, -1, 1500.00, -3, NOW() - INTERVAL '10 days'),
-    (-1, -1, 2000.00, -4, NOW() - INTERVAL '5 days')
+    (-1, 5000.00, -1, NOW() - INTERVAL '30 days'),
+    (-2, 3000.00, -2, NOW() - INTERVAL '20 days'),
+    (-3, 1500.00, -3, NOW() - INTERVAL '10 days'),
+    (-1, 2000.00, -4, NOW() - INTERVAL '5 days')
 ON CONFLICT DO NOTHING;
 
 -- Ažurirati budžet kvarta na osnovu donacija
-UPDATE district SET budget = (
-    SELECT COALESCE(SUM(amount), 0) FROM donation WHERE district_id = 1
-) WHERE id = 1;
 
-INSERT INTO district_expense (district_id, amount, category_id, description, recorded_at)
+--UPDATE district SET budget = ( nzm sta ce ti ovo
+--    SELECT COALESCE(SUM(amount), 0) FROM donation WHERE district_id = 1
+--) WHERE id = 1;
+
+INSERT INTO district_expense (amount, category_id, description, recorded_at)
 VALUES
-    (-1, 2000.00, -1, 'Sadnja cveća i uređenje centralnog parka.',   NOW() - INTERVAL '15 days'),
-    (-1, 1200.00, -2, 'Zamena 8 javnih svetiljki na Ulici Slobode.', NOW() - INTERVAL '7 days');
+    (2000.00, -1, 'Sadnja cveća i uređenje centralnog parka.',   NOW() - INTERVAL '15 days'),
+    (1200.00, -2, 'Zamena 8 javnih svetiljki na Ulici Slobode.', NOW() - INTERVAL '7 days');
 
     -- ============================================================
 -- SEED: Gradski objekti (4.6)

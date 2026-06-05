@@ -9,24 +9,22 @@ namespace CommunityHub.Application.Core.Mappers
         public DonationProfile()
         {
             CreateMap<Donation, DonationDto>()
-                .ForMember(dest => dest.CategoryDisplay,
-                    opt => opt.MapFrom(src => GetCategoryDisplay(src.Category)));
+                .ForMember(dest => dest.CitizenId, opt => opt.MapFrom(src => src.Citizen.Id))
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(dest => dest.Id))
+                .ForMember(dest => dest.DistrictId, opt => opt.MapFrom(src => src.Category.District.Id))
+                .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.Category.Id))
+                .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
+                .ForMember(dest => dest.DonatedAt, opt => opt.MapFrom(src => src.DonatedAt))
+                .ForMember(dest => dest.Amount, opt => opt.MapFrom(src => src.Amount));
 
             CreateMap<DistrictExpense, DistrictExpenseDto>()
-                .ForMember(dest => dest.CategoryDisplay,
-                    opt => opt.MapFrom(src => GetCategoryDisplay(src.Category)));
+                .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.Category.Id))
+                .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
+                .ForMember(dest => dest.DistrictId, opt => opt.MapFrom(src => src.Category.District.Id))
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.Amount, opt => opt.MapFrom(src => src.Amount))
+                .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
+                .ForMember(dest => dest.RecordedAt, opt => opt.MapFrom(src => src.RecordedAt));
         }
-
-        public static string GetCategoryDisplay(DonationCategory category) => category switch
-        {
-            DonationCategory.StreetArrangement => "Uređenje ulica",
-            DonationCategory.ParkArrangement => "Uređenje parkova",
-            DonationCategory.Lighting => "Rasveta",
-            DonationCategory.Cleanliness => "Čistoća",
-            DonationCategory.Greenery => "Zelenilo",
-            DonationCategory.EmergencyRepairs => "Hitne popravke",
-            DonationCategory.Other => "Ostalo",
-            _ => category.ToString()
-        };
     }
 }

@@ -469,7 +469,6 @@ CREATE INDEX idx_district_category_district ON district_category(district_id);
 CREATE TABLE donation (
     id          BIGSERIAL PRIMARY KEY,
     citizen_id  BIGINT NOT NULL REFERENCES citizen(id),
-    district_id BIGINT NOT NULL REFERENCES district(id),
     amount      NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
     category_id BIGINT NOT NULL REFERENCES district_category(id),
     donated_at  TIMESTAMP NOT NULL DEFAULT NOW()
@@ -478,7 +477,6 @@ CREATE TABLE donation (
 -- 4.8: Troškovi kvarta
 CREATE TABLE district_expense (
     id          BIGSERIAL PRIMARY KEY,
-    district_id BIGINT NOT NULL REFERENCES district(id),
     amount      NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
     category_id BIGINT NOT NULL REFERENCES district_category(id),
     description TEXT NOT NULL,
