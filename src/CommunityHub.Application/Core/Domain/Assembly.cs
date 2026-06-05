@@ -9,7 +9,7 @@ namespace CommunityHub.Application.Core.Domain
     {
         Scheduled,
         Confirmed,
-        Cancelled,
+        Canceled,
     }
 
     public class Assembly
