@@ -12,12 +12,16 @@ namespace CommunityHub.Application.Core.Domain
 
         public AssemblyTheme(long id, string description)
         {
+            if (string.IsNullOrWhiteSpace(description))
+                throw new ArgumentException("Opis teme ne može biti prazan.");
             Id = id;
             Description = description;
         }
 
         public AssemblyTheme(string description)
         {
+            if (string.IsNullOrWhiteSpace(description))
+                throw new ArgumentException("Opis teme ne može biti prazan.");
             Id = 0;
             Description = description;
         }

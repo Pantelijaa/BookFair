@@ -7,7 +7,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
     public interface IAssemblyRepository
     {
         List<Assembly> GetAll();
-        List<Assembly> GetByBuildingId(long buildingId);
+        List<Assembly> GetAllByBuildingId(long buildingId);
         public long Insert(Assembly assembly);
         public Assembly Update(Assembly assembly);
 

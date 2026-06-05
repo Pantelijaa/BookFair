@@ -51,7 +51,8 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool IsWithinDay()
         {
-            return (ScheduledTime - DateTime.Now).TotalDays <= 1;
+            var hoursUntil = (ScheduledTime - DateTime.Now).TotalHours;
+            return hoursUntil >= 0 && hoursUntil <= 24;
         }
 
         public bool IsConfirmedOrScheduled()
@@ -62,6 +63,82 @@ namespace CommunityHub.Application.Core.Domain
         public bool IsAnySuggestedThemeApproved()
         {
             return SuggestedThemes.Exists(t => t.IsApproved);
+        }
+
+        public void RegisterAttendance(Apartment apartment, int totalApartmentsInBuilding)
+        {
+            SetAttendance(apartment, totalApartmentsInBuilding, hasAccepted: true);
+        }
+
+        public void CancelAttendance(Apartment apartment, int totalApartmentsInBuilding)
+        {
+            SetAttendance(apartment, totalApartmentsInBuilding, hasAccepted: false);
+        }
+
+        // Zajednička privatna metoda 
+        private void SetAttendance(Apartment apartment, int totalApartmentsInBuilding, bool hasAccepted)
+        {
+            if (Status == AssemblyStatus.Canceled)
+                throw new InvalidOperationException("Skupština je otkazana.");
+
+            if (IsWithinDay())
+            {
+                string akcija = hasAccepted ? "prijaviti" : "otkazati";
+                throw new InvalidOperationException($"Nije moguće {akcija} prisustvo manje od 24h pre skupštine.");
+            }
+
+            // Pronađi i ukloni stari odgovor ako postoji
+            var existing = ApartmentResponses.Find(r => r.Apartment.Id == apartment.Id);
+            if (existing != null)
+                ApartmentResponses.Remove(existing);
+
+            // Dodaj novi odgovor (true ili false)
+            ApartmentResponses.Add(new ApartmentAssemblyResponse(hasAccepted, Id, apartment));
+
+            // Preračunaj status zgrade
+            RecalculateStatus(totalApartmentsInBuilding);
+        }
+
+        // Spec: "Stanar može predložiti teme za skupštinu najkasnije 24h pred održavanje skupštine."
+        public void SuggestTheme(string description, User suggestedBy)
+        {
+            if (Status == AssemblyStatus.Canceled)
+                throw new InvalidOperationException("Skupština je otkazana.");
+            if (IsWithinDay())
+                throw new InvalidOperationException(
+                    "Nije moguće predložiti temu manje od 24h pre skupštine.");
+
+            SuggestedThemes.Add(new SuggestedAssemblyTheme(description, Id, suggestedBy, false));
+        }
+
+        // Spec: "ako 24h pred sastanak nije prikupljeno više od 50% stanova, status skupštine postaje 'otkazana'"
+        // Poziva ga background job iz AssemblyService
+        public void CancelDueToLowAttendance(int totalApartmentsInBuilding)
+        {
+            if (Status == AssemblyStatus.Canceled) return;
+            if (!IsWithinDay()) return; // Još nije dostignut rok
+
+            int acceptedCount = ApartmentResponses.Count(r => r.HasAccepted);
+            double percentage = totalApartmentsInBuilding > 0
+                ? (double)acceptedCount / totalApartmentsInBuilding
+                : 0;
+
+            if (percentage <= 0.5)
+                Status = AssemblyStatus.Canceled;
+        }
+
+        // preračunava status nakon svake promjene prisustva
+        private void RecalculateStatus(int totalApartments)
+        {
+            if (totalApartments == 0) return;
+            int acceptedCount = ApartmentResponses.Count(r => r.HasAccepted);
+            double percentage = (double)acceptedCount / totalApartments;
+
+            if (percentage > 0.5)
+                Status = AssemblyStatus.Confirmed;
+            else if (Status == AssemblyStatus.Confirmed)
+                Status = AssemblyStatus.Scheduled;
+            // Ako je Scheduled i ispod 50% — ostaje Scheduled
         }
     }
 }
