@@ -76,11 +76,12 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Resident.Pages.AdvertisementBoardPage>();
             services.AddTransient<Views.Resident.Pages.MySharedRoomRequestsPage>();
             services.AddTransient<Views.Resident.Pages.NotificationsPage>();
+            services.AddTransient<Views.Resident.Pages.ResidentProblemsPage>();
             services.AddTransient<Views.Resident.Windows.BookHelpWindow>();
             services.AddTransient<Views.Resident.Windows.MyAdBookingsWindow>();
             services.AddTransient<Views.Resident.Windows.CreateAdvertisementWindow>();
             services.AddTransient<Views.Resident.Windows.SubmitRequestWindow>();
-
+                     
 
             services.AddTransient<ViewModels.Resident.AdvertisementBoardViewModel>();
             services.AddTransient<ViewModels.Resident.AdvertisementItemViewModel>();
@@ -90,6 +91,7 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Resident.SharedRoomsViewModel>();
             services.AddTransient<ViewModels.Resident.MySharedRoomRequestsViewModel>();
             services.AddTransient<ViewModels.Resident.NotificationsViewModel>();
+            services.AddTransient<ViewModels.Resident.ResidentProblemsViewModel>();
         }
 
         private void RegisterCoordinatorModules(ServiceCollection services)

@@ -87,4 +87,7 @@ public partial class HomeWindow : Window
         // Sakrij badge kad korisnik otvori stranicu (osvježava se unutar NotificationsPage)
         NotifBadge.Visibility = Visibility.Collapsed;
     }
+
+    private void ProblemsButton_Click(object sender, RoutedEventArgs e)
+    => navframe.Navigate(new ResidentProblemsPage(_userId));
 }

@@ -185,6 +185,18 @@
                             </StackPanel>
                         </Button>
 
+                        <!-- Separator pre Problema i Skupštine -->
+                        <Separator Style="{StaticResource SidebarSep}"/>
+
+                        <!-- Spec 2.7: Prijava problema -->
+                        <Button x:Name="ProblemsButton"
+        Click="ProblemsButton_Click"
+        Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Prijava problema" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
                         <Separator Style="{StaticResource SidebarSep}"/>
 
                         <!-- Obaveštenja -->
