@@ -13,8 +13,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<District> GetAllByCoordinatorId(long coordinatorId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget
+                SELECT d.id, d.coordinator_id, d.name, d.description, d.city_id, d.budget,
+                       u.id, u.username, u.password, u.name, u.surname, u.birthday, u.role,
+                       c.id, c.name, c.country_id,
+                       co.name, co.label
                 FROM district d
+                LEFT JOIN users u ON d.coordinator_id = u.id
+                LEFT JOIN city c ON d.city_id = c.id
+                LEFT JOIN country co ON c.country_id = co.id
                 WHERE d.coordinator_id = @coordinatorId");
             AddParameter(command, "@coordinatorId", coordinatorId);
             return ReadList<District>(command, MapReaderToDistrict);

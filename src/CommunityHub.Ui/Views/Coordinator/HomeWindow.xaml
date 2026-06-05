@@ -59,6 +59,7 @@
                     <local:NavButtonItem TargetPageType="{x:Type pages:StatisticPage}" Text="Statistika"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:ServicePage}" Text="Usluge"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:ReviewsPage}" Text="Recenzije"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:BudgetManagmentPage}" Text="Budžet"/>
                 </ListBox>
 
                 <Button Grid.Column="1"
