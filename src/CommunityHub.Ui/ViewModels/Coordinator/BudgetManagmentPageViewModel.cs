@@ -62,7 +62,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             _budgetCategoryService = budgetCategoryService;
 
             LoadData(coordinatorId);
-          //  AddExpenseCommand = new RelayCommand(AddExpense);
+            //AddExpenseCommand = new RelayCommand(AddExpense);
         }
 
         public void AddExpense()

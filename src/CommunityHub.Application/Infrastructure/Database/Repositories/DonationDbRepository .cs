@@ -12,14 +12,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public long Insert(Donation donation)
         {
             IDbCommand command = CreateCommand(@"
-                INSERT INTO donation (citizen_id, district_id, amount, category, donated_at)
-                VALUES (@citizenId, @districtId, @amount, @category, @donatedAt)
+                INSERT INTO donation (citizen_id, amount, category_id, donated_at)
+                VALUES (@citizenId, @amount, @category_id, @donatedAt)
                 RETURNING id");
 
-            AddParameter(command, "@citizenId", donation.CitizenId);
-            AddParameter(command, "@districtId", donation.DistrictId);
+            AddParameter(command, "@citizenId", donation.Citizen.Id);
             AddParameter(command, "@amount", donation.Amount);
-            AddParameter(command, "@category", donation.Category.ToString());
+            AddParameter(command, "@category_id", donation.Category.Id);
             AddParameter(command, "@donatedAt", donation.DonatedAt);
 
             return Convert.ToInt64(command.ExecuteScalar());
@@ -28,10 +27,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public List<Donation> GetByDistrictId(long districtId)
         {
             IDbCommand command = CreateCommand(@"
-                SELECT id, citizen_id, district_id, amount, category, donated_at
-                FROM donation
-                WHERE district_id = @districtId
-                ORDER BY donated_at DESC");
+                SELECT d.id, d.citizen_id, d.amount, d.category_id, dc.name, d.donated_at, dc.district_id, d2.name
+                FROM donation d
+                JOIN district_category dc ON d.category_id = dc.id
+                JOIN district d2 ON dc.district_id = d2.id
+                WHERE dc.district_id = @districtId
+                ORDER BY d.donated_at DESC");
 
             AddParameter(command, "@districtId", districtId);
             return ReadList(command, MapReaderToEntity);
@@ -43,10 +44,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             long citizenId = reader.GetInt64(1);
             long districtId = reader.GetInt64(2);
             decimal amount = reader.GetDecimal(3);
-            var category = Enum.Parse<DonationCategory>(reader.GetString(4));
-            DateTime donatedAt = reader.GetDateTime(5);
+            long categoryId = reader.GetInt64(4);
+            string categoryName = reader.GetString(5);
+            long districtCategoryId = reader.GetInt64(6);
+            string districtCategoryName = reader.GetString(7);
+            var district = new District(districtId,null!, districtCategoryName,null!,null!,null!,null!);
+            var category = new BudgetCategory(categoryId,district, categoryName,0,0);
+            DateTime donatedAt = reader.GetDateTime(8);
 
-            return new Donation(id, citizenId, districtId, amount, category, donatedAt);
+            return new Donation(id, citizenId, amount, category, donatedAt);
         }
     }
 }

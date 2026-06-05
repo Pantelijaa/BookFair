@@ -8,8 +8,8 @@ namespace CommunityHub.Application.API.Dtos
         public long CitizenId { get; set; }
         public long DistrictId { get; set; }
         public decimal Amount { get; set; }
-        public DonationCategory Category { get; set; }
-        public string CategoryDisplay { get; set; }
+        public long CategoryId { get; set; }
+        public string CategoryName { get; set; }
         public DateTime DonatedAt { get; set; }
     }
 
@@ -18,7 +18,7 @@ namespace CommunityHub.Application.API.Dtos
         public long CitizenId { get; set; }
         public long DistrictId { get; set; }
         public decimal Amount { get; set; }
-        public DonationCategory Category { get; set; }
+        public long CategoryId { get; set; }
     }
 
     public class DistrictBudgetDto
@@ -29,8 +29,8 @@ namespace CommunityHub.Application.API.Dtos
 
     public class CategoryBudgetDto
     {
-        public DonationCategory Category { get; set; }
-        public string CategoryDisplay { get; set; }
+        public long CategoryId { get; set; }
+        public string CategoryName { get; set; }
         public decimal TotalDonated { get; set; }
         public decimal TotalSpent { get; set; }
         public decimal Available => TotalDonated - TotalSpent;
@@ -41,8 +41,8 @@ namespace CommunityHub.Application.API.Dtos
         public long Id { get; set; }
         public long DistrictId { get; set; }
         public decimal Amount { get; set; }
-        public DonationCategory Category { get; set; }
-        public string CategoryDisplay { get; set; }
+        public long CategoryId { get; set; }
+        public string CategoryName { get; set; }
         public string Description { get; set; }
         public DateTime RecordedAt { get; set; }
     }

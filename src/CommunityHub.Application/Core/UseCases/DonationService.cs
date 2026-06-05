@@ -30,7 +30,7 @@ namespace CommunityHub.Application.Core.UseCases
         [Transactional]
         public void Donate(CreateDonationDto dto)
         {
-            var donation = new Donation(dto.CitizenId, dto.DistrictId, dto.Amount, dto.Category);
+            var donation = new Donation(dto.CitizenId, dto.Amount, new BudgetCategory(dto.CategoryId, null, null, 0, 0));// ovde ti bitno da samo imas category id sve ostalo ne mora da popunis
             _donationRepo.Insert(donation);
 
             // Ažuriraj ukupni budžet kvarta
@@ -46,9 +46,9 @@ namespace CommunityHub.Application.Core.UseCases
             {
                 TotalBudget = donations.Sum(d => d.Amount)
             };
-
+            /*
             // Grupiši po kategorijama
-            var allCategories = Enum.GetValues<DonationCategory>();
+            var allCategories = Enum.GetValues<DonationCategory>();// ovde nzm sta radis tkd snadji se
             foreach (var category in allCategories)
             {
                 var donated = donations.Where(d => d.Category == category).Sum(d => d.Amount);
@@ -61,7 +61,7 @@ namespace CommunityHub.Application.Core.UseCases
                     TotalDonated = donated,
                     TotalSpent = spent
                 });
-            }
+            }*/
 
             return budgetDto;
         }
