@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
+using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Coordinator
 {
@@ -53,7 +54,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
 
         public int CategoryCount =>
             Categories.Count;
-
+        public ICommand AddExpenseCommand { get; }
         public BudgetManagementPageViewModel(
             IBudgetCategoryService budgetCategoryService,
             long coordinatorId)
@@ -61,6 +62,16 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             _budgetCategoryService = budgetCategoryService;
 
             LoadData(coordinatorId);
+            AddExpenseCommand = new RelayCommand(AddExpense);
+        }
+
+        public void AddExpense()
+        {
+            if (SelectedCategory == null)
+                return;
+            // Navigate to AddExpensePage with SelectedCategory.Id
+            // This is a placeholder. Implement navigation logic as per your application's structure.
+            Console.WriteLine($"Navigating to AddExpensePage for Category ID: {SelectedCategory.Id}");
         }
 
         private void LoadData(long coordinatorId)
