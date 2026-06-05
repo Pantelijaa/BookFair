@@ -38,7 +38,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 command,
                 MapReaderToAssembly,
                 MapReaderToChildren,
-                 new Action<Assembly, List<object>>((a, l) => { return;})
+                 new Action<Assembly, List<object>>((_a, _l) => { return;})
                  );
         }
 

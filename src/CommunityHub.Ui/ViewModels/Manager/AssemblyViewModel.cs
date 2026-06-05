@@ -5,7 +5,7 @@ using System.Text;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
-    public class MeetingsViewModel : ViewModelBase
+    public class AssemblyViewModel : ViewModelBase
     {
     }
 }
