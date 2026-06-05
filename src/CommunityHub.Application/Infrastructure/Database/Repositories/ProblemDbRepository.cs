@@ -56,6 +56,46 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return problem.Id;
         }
 
+        // Spec 2.7: "Stanar može pregledati probleme koje je prijavio."
+        public List<Problem> GetAllByReporterId(long reporterId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT p.id, p.reporter_id, p.building_id, p.description, p.priority_level, p.status, p.created_at,
+                       u.name AS reporter_name, u.surname AS reporter_surname,
+                       a.street AS address_street, a.number AS address_number
+                FROM problem p
+                JOIN users u ON p.reporter_id = u.id
+                JOIN building b ON p.building_id = b.id
+                JOIN address a ON b.address_id = a.id
+                WHERE p.reporter_id = @reporterId
+                ORDER BY p.created_at DESC");
+
+            AddParameter(command, "@reporterId", reporterId);
+            return ReadList(command, MapReaderToProblem);
+        }
+
+        // Spec 2.7: "Za zgradu u kojoj ima članstvo, stanar može prijaviti problem."
+        // INSERT vraća ID novokreiranog problema
+        public long Insert(Problem problem)
+        {
+            IDbCommand command = CreateCommand(@"
+                INSERT INTO problem (reporter_id, building_id, description, priority_level, status, created_at)
+                VALUES (@reporterId, @buildingId, @description, @priorityLevel::problem_priority_level,
+                        @status::problem_status, @createdAt)
+                RETURNING id;");
+
+            AddParameter(command, "@reporterId", problem.Reporter.Id);
+            AddParameter(command, "@buildingId", problem.Building.Id);
+            AddParameter(command, "@description", problem.Description);
+            AddParameter(command, "@priorityLevel", problem.Priority.ToString());
+            AddParameter(command, "@status", problem.Status.ToString());
+            AddParameter(command, "@createdAt", problem.CreatedAt.ToDateTime(TimeOnly.MinValue));
+
+            return Convert.ToInt64(command.ExecuteScalar());
+        }
+
+
+
         private Problem MapReaderToProblem(IDataReader reader)
         {
             long id = Convert.ToInt64(reader["id"]);
@@ -69,6 +109,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             string reporterSurname = reader["reporter_surname"].ToString()!;
             string addressStreet = reader["address_street"].ToString()!;
             int addressNumber = Convert.ToInt32(reader["address_number"]);
+
             User reporter = new(reporterId, reporterName, reporterSurname);
             Address address = new(addressStreet, addressNumber);
             Building building = new(buildingId, address);

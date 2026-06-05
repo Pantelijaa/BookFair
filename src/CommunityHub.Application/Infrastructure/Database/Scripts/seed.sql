@@ -21,7 +21,8 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-20, 'dejan', 'dejan123', 'Dejan', 'Dejanović', '1994-10-28', 'Citizen'),
 (-21, 'snežana', 'snezana123', 'Snežana', 'Snežanić', '1993-05-15', 'Citizen'),
 (-22, 'vladimir', 'vladimir123', 'Vladimir', 'Vladimirović', '1990-12-01', 'Citizen'),
-(-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer')
+(-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer'),
+(-24, 'maja', 'maja123', 'Maja', 'Majić', '2000-03-15', 'Resident')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO country (id, name, label) VALUES
@@ -95,7 +96,10 @@ INSERT INTO building_access_request(id, user_id, building_id, apartment_number, 
 ON CONFLICT DO NOTHING;
 
 INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
-(-1, -4, -2, 4, 401, '2026-02-15')
+(-1, -4, -2, 4, 401, '2026-02-15'),
+(-2, -3, -1, 1, 101, '2026-01-20'),
+(-3, -4, -1, 2, 201, '2026-01-22'),
+(-4, -24, -1, 3, 301, '2026-02-01')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO street(id, name, start_number, end_number) VALUES
@@ -178,7 +182,10 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO shared_room_booking(id, shared_room_id, booking_period) VALUES
 (-1, -1, '[2026-06-06, 2026-06-06]'),
-(-3, -2, '[2026-06-05, 2026-06-07]')
+(-2, -2, '[2026-06-05, 2026-06-07]'),
+(-3, -1, '[2026-07-10, 2026-07-10]'),
+(-4, -2, '[2026-09-15, 2026-09-19]'),
+(-5, -2, '[2026-10-03, 2026-10-07]')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO district_event (id, organizer_citizen_id, district_id, title, description, date, start_time, duration, min_volunteers, status) VALUES
@@ -205,12 +212,16 @@ INSERT INTO district_meeting (id, district_id, subject, hold_time, date_range_st
 (-1, -1, 'WelcomingNewCitizens', '18:00', '2026-06-01', '2026-06-15', '2026-06-10', 'Scheduled')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, status) VALUES
-(-1, -1, -3, '[2026-06-06, 2026-06-06]', 'Pending'),
-(-2, -1, -4, '[2026-06-07, 2026-06-07]', 'Pending'),
-(-3, -2, -3, '[2026-06-05, 2026-06-07]', 'Pending'),
-(-4, -2, -4, '[2026-06-08, 2026-06-09]', 'Pending'),
-(-5, -3, -3, '[2026-06-10, 2026-06-10]', 'Pending');
+INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, original_booking_period, status) VALUES
+(-1, -1, -3, '[2026-06-06, 2026-06-06]', NULL,                              'Pending'),
+(-2, -1, -4, '[2026-06-07, 2026-06-07]', NULL,                              'Pending'),
+(-3, -2, -3, '[2026-06-05, 2026-06-07]', NULL,                              'Pending'),
+(-4, -2, -4, '[2026-06-08, 2026-06-09]', NULL,                              'Pending'),
+(-5, -2, -3, '[2026-06-10, 2026-06-10]', NULL,                              'Pending'),
+(-6, -2, -3, '[2026-09-22, 2026-09-26]', '[2026-09-20, 2026-09-24]',        'DateChange'),
+(-7, -1, -4, '[2026-08-10, 2026-08-10]', NULL,                              'Pending'),
+(-8, -1, -4, '[2026-08-15, 2026-08-15]', '[2026-08-20, 2026-08-20]',        'DateChange'),
+(-9, -2, -3, '[2026-10-03, 2026-10-07]', '[2026-10-01, 2026-10-05]',        'DateChange');
 
 INSERT INTO advertisement(id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
@@ -218,6 +229,7 @@ INSERT INTO advertisement(id, resident_id, building_id, description, start_date,
 (-3, -4, -2, 'Poklanjam mačku', '2026-06-10', '2026-06-20', 'Lending', 'Requesting', 'Archived'),
 (-4, -3, -2, 'Tražim pomoć oko selidbe', '2026-06-12', '2026-06-18', 'Moving', 'Requesting', 'Active'),
 (-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
+(-6, -3, -1, 'Nudim pomoć za selidbu, imam kombi i snagu', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active');
 
 INSERT INTO time_slot (id, advertisement_id, date, start_time, end_time, is_available) VALUES

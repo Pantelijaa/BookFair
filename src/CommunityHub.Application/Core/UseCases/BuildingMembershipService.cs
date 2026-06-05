@@ -4,6 +4,7 @@ using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.API.Dtos;
 using AutoMapper;
 using CommunityHub.Application.Core.Attributes;
+using System.Diagnostics;
 
 namespace CommunityHub.Application.Core.UseCases
 {
@@ -58,6 +59,18 @@ namespace CommunityHub.Application.Core.UseCases
         public int GetResidentCount(long buildingId)
         {
             return _membershipRepo.CountByBuildingId(buildingId);
+        }
+
+        // Spec 2.3: da bi stanar vidio u kojim zgradama je clan i mogao odabrati tablu za prikaz oglasa
+        public List<ResidentMembershipDto> GetMembershipsByResident(long residentId)
+        {
+            List<BuildingMembership> memberships = _membershipRepo.GetAllByUserId(residentId);
+            return memberships.Select(m => new ResidentMembershipDto
+            {
+                BuildingId = m.Building.Id,
+                BuildingAddress = $"{m.Building.Address?.Street} {m.Building.Address?.Number}",
+                ApartmentNumber = m.ApartmentNumber
+            }).ToList();
         }
     }
 }

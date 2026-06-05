@@ -1,0 +1,148 @@
+﻿<Window x:Class="CommunityHub.Ui.Views.Resident.Windows.BookHelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="Zakaži pomoć" Height="540" Width="580"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="Bold" Foreground="#2C3E50"/>
+            <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="#777" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="6"
+                Visibility="{Binding IsOnMatchingStep, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#F7F9FC" Padding="12,8" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="160"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Opis oglasa" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="1" Text="Tip" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                        <TextBlock Grid.Column="2" Text="Opseg datuma" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                    </Grid>
+                </Border>
+
+                <ListBox Grid.Row="1" ItemsSource="{Binding MatchingAds}" SelectedItem="{Binding SelectedMatchingAd, Mode=TwoWay}" BorderThickness="0">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="12,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="160"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Description}" FontSize="13" Foreground="#2C3E50" TextWrapping="Wrap"/>
+                                        <TextBlock FontSize="11" Foreground="#999" Margin="0,2,0,0">
+                                            <Run Text="{Binding ResidentName}"/>
+                                            <Run Text=" "/>
+                                            <Run Text="{Binding ResidentSurname}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Type}" FontSize="12" Foreground="#E67E22" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" FontSize="12" Foreground="#777" VerticalAlignment="Center">
+                                        <Run Text="{Binding StartDate}"/>
+                                        <Run Text=" – "/>
+                                        <Run Text="{Binding EndDate}"/>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="6"
+                Visibility="{Binding IsOnTimeslotsStep, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#F7F9FC" Padding="12,8" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+                    <TextBlock Text="Slobodni termini (označite željene)" FontWeight="SemiBold" FontSize="12" Foreground="#555"/>
+                </Border>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Timeslots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#EAEAEA" BorderThickness="0,0,0,1" Padding="12,10">
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalContentAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding DateLabel}" FontSize="13" Foreground="#2C3E50" Width="120"/>
+                                            <TextBlock Text="{Binding TimeRange}" FontSize="13" Foreground="#555" Margin="10,0,0,0"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Nazad" 
+                    Command="{Binding BackCommand}" 
+                    Style="{StaticResource ModernButton}" Background="#95A5A6" Foreground="White" Margin="0,0,10,0"
+                    Visibility="{Binding IsOnTimeslotsStep, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+            <Button Content="Odustani" 
+                    Command="{Binding CancelCommand}" 
+                    Style="{StaticResource ModernButton}" Background="#BDC3C7" Foreground="#2C3E50" Margin="0,0,10,0"/>
+
+            <Button Content="Zakaži" 
+                    Command="{Binding ConfirmCommand}" 
+                    Style="{StaticResource ModernButton}" Background="#2980B9" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>

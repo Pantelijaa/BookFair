@@ -56,6 +56,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IMeetingVotingResultRepository, MeetingVotingResultDbRepository>();
             services.AddTransient<IServiceAppointmentRepository, ServiceAppointmentDbRepository>();
             services.AddTransient<IProblemRepository, ProblemDbRepository>();
+            services.AddTransient<IAdvertisementNotificationRepository, AdvertisementNotificationDbRepository>();
 
             return services;
         }
@@ -64,6 +65,7 @@ namespace CommunityHub.Application.Infrastructure
         {
             // AutoMapper
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(BuildingProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(AdvertisementProfile).Assembly));
 
             // Interceptors
             services.AddSingleton<ProxyGenerator>();
@@ -92,6 +94,8 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IDistrictMeetingService, DistrictMeetingService>();
             services.AddProxiedTransient<IServiceAppointmentService, ServiceAppointmentService>();
             services.AddProxiedTransient<IProblemService, ProblemService>();
+            services.AddProxiedTransient<IAdvertisementNotificationService, AdvertisementNotificationService>();
+
             return services;
         }
     }
