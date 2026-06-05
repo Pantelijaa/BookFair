@@ -104,6 +104,30 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
+        public bool HasCitizenReported(long reviewId, long citizenId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT COUNT(*)
+                FROM coordinator_review_report
+                WHERE review_id = @reviewId AND citizen_id = @citizenId");
+
+            AddParameter(command, "@reviewId", reviewId);
+            AddParameter(command, "@citizenId", citizenId);
+            return Convert.ToInt32(command.ExecuteScalar()) > 0;
+        }
+
+        public void InsertReport(long reviewId, long citizenId)
+        {
+            IDbCommand command = CreateCommand(@"
+                INSERT INTO coordinator_review_report (review_id, citizen_id)
+                VALUES (@reviewId, @citizenId)
+                ON CONFLICT DO NOTHING");
+
+            AddParameter(command, "@reviewId", reviewId);
+            AddParameter(command, "@citizenId", citizenId);
+            command.ExecuteNonQuery();
+        }
+
         private CoordinatorReview MapReaderToEntity(IDataReader reader)
         {
             long id = reader.GetInt64(0);

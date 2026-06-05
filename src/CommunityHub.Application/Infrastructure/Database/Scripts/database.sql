@@ -475,3 +475,11 @@ CREATE TABLE district_expense (
     description TEXT NOT NULL,
     recorded_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS coordinator_review_report (
+    id          BIGSERIAL PRIMARY KEY,
+    review_id   BIGINT NOT NULL REFERENCES coordinator_review(id),
+    citizen_id  BIGINT NOT NULL REFERENCES citizen(id),
+    reported_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (review_id, citizen_id)  -- svaki citizen jednom po recenziji
+);

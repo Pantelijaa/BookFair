@@ -65,6 +65,13 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _successMessage, value);
         }
 
+        private string _lastDonationInfo = string.Empty;
+        public string LastDonationInfo
+        {
+            get => _lastDonationInfo;
+            set => SetProperty(ref _lastDonationInfo, value);
+        }
+
         // --- Computed ---
         public List<DonationCategoryItem> AvailableCategories { get; } = new()
         {
@@ -153,7 +160,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
                 _donationService.Donate(dto);
 
-                SuccessMessage = $"Donacija od {DonationAmount:N2} RSD je uspešno evidentirana!";
+                var categoryDisplay = SelectedCategoryItem?.Display ?? "Ostalo";
+                LastDonationInfo = $"Poslednja donacija: {DonationAmount:N2} RSD — {categoryDisplay} — {DateTime.Now:d.M.yyyy. HH:mm}";
+                SuccessMessage = "Donacija je uspešno evidentirana!";
                 ErrorMessage = string.Empty;
                 DonationAmount = 0;
                 LoadData();

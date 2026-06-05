@@ -63,6 +63,13 @@ namespace CommunityHub.Application.Core.UseCases
             if (review == null || review.IsRemoved)
                 return false;
 
+            // Isti citizen ne može prijaviti istu recenziju dva puta
+            if (_reviewRepo.HasCitizenReported(reviewId, reporterCitizenId))
+                throw new InvalidOperationException("Već ste prijavili ovu recenziju.");
+
+            // Evidentiramo prijavu u posebnoj tabeli
+            _reviewRepo.InsertReport(reviewId, reporterCitizenId);
+
             // Dobavi nivo prijavljivača koristeći njegov kvart
             var citizen = _citizenRepo.GetByIdWithAddress(reporterCitizenId);
             CitizenLevel reporterLevel = CitizenLevel.NewInDistrict;

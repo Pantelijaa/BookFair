@@ -8,5 +8,7 @@
         CoordinatorReview? GetByCitizenAndDistrictInCurrentMonth(long citizenId, long districtId);
         int GetRemovedReviewCountByCitizen(long citizenId);
         void Update(CoordinatorReview review);
+        bool HasCitizenReported(long reviewId, long citizenId);
+        void InsertReport(long reviewId, long citizenId);
     }
 }

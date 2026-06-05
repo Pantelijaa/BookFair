@@ -165,24 +165,22 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             if (parameter is not long reviewId) return;
             if (_districtId == 0) return;
+
+            // Uvijek resetuj poruke prije akcije da korisnik vidi svježi status
+            SuccessMessage = string.Empty;
+            ErrorMessage = string.Empty;
+
             try
             {
                 bool removed = _reviewService.ReportReview(reviewId, _citizenId);
-                if (removed)
-                {
-                    SuccessMessage = "Recenzija je uklonjena zbog prevelikog broja prijava.";
-                }
-                else
-                {
-                    SuccessMessage = "Recenzija je prijavljena.";
-                }
-                ErrorMessage = string.Empty;
+                SuccessMessage = removed
+                    ? "Recenzija je uklonjena zbog prevelikog broja prijava."
+                    : "Recenzija je uspešno prijavljena.";
                 LoadReviews();
             }
             catch (Exception ex)
             {
                 ErrorMessage = ex.Message;
-                SuccessMessage = string.Empty;
             }
         }
 

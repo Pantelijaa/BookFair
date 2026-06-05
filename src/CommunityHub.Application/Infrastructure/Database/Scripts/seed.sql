@@ -596,3 +596,103 @@ SELECT setval(pg_get_serial_sequence('city_object_vote', 'id'),
     COALESCE((SELECT MAX(ABS(id)) FROM city_object_vote), 1) + 1);
 SELECT setval(pg_get_serial_sequence('city_object_reservation', 'id'),
     COALESCE((SELECT MAX(ABS(id)) FROM city_object_reservation), 1) + 1);
+
+    -- ============================================================
+-- === 2. SEED SCENARIJI (dodati/zamijeniti u seed.sql) ===
+-- ============================================================
+-- Scenariji koji se pokrivaju:
+--   A) Normalna aktivna recenzija (0 prijava)
+--   B) Recenzija sa ocenom < 3 i obrazloženjem
+--   C) Recenzija uklonjena sa 10 prijava (normalnih citizens)
+--   D) Recenzija uklonjena sa 5 prijava privilegovanih citizens
+--      (-6 je Istaknut, -9 je Istaknut+Poverenja, -12 je Poverenja)
+--   E) Citizen koji ima 4 uklonjene recenzije (ne može više da piše)
+-- ============================================================
+ 
+-- Očisti stare recenzije ako postoje
+DELETE FROM coordinator_review_report WHERE review_id IN (
+    SELECT id FROM coordinator_review WHERE district_id = -1
+);
+DELETE FROM coordinator_review WHERE district_id = -1;
+ 
+-- === AKTIVNE RECENZIJE ===
+INSERT INTO coordinator_review (id, citizen_id, district_id, rating, explanation, created_at, report_count, is_removed)
+VALUES
+-- A) Normalna ocena 5, bez prijava (citizen -1, prošli mesec)
+(-1, -1, -1, 5, NULL,
+    NOW() - INTERVAL '20 days', 0, FALSE),
+ 
+-- B) Ocena 2 sa obrazloženjem, bez prijava (citizen -4)
+(-2, -4, -1, 2, 'Koordinator retko odgovara na zahteve građana.',
+    NOW() - INTERVAL '18 days', 0, FALSE),
+ 
+-- C) Ocena 4, ima 3 prijave ali još nije uklonjena (citizen -15)
+(-3, -15, -1, 4, NULL,
+    NOW() - INTERVAL '15 days', 3, FALSE),
+ 
+-- D) Recenzija uklonjena — 10 normalnih prijava (citizen -30)
+(-4, -30, -1, 1, 'Loš rad koordinatora.',
+    NOW() - INTERVAL '40 days', 10, TRUE),
+ 
+-- E) Recenzija uklonjena — 5 privilegovanih prijava (citizen -31)
+--    (-6 Istaknut, -9 Istaknut+Poverenja, -12 Poverenja + 2 normalna = 5 total)
+(-5, -31, -1, 3, NULL,
+    NOW() - INTERVAL '35 days', 5, TRUE),
+ 
+-- F) Citizen -32 ima 4 uklonjene recenzije — ne može više da piše
+--    (3 stare iz prethodnih meseci, 1 nova)
+(-6,  -32, -1, 2, 'Prva uklonjena recenzija.', NOW() - INTERVAL '120 days', 10, TRUE),
+(-7,  -32, -1, 1, 'Druga uklonjena recenzija.', NOW() - INTERVAL '90 days',  10, TRUE),
+(-8,  -32, -1, 2, 'Treća uklonjena recenzija.', NOW() - INTERVAL '60 days',  10, TRUE),
+(-9,  -32, -1, 1, 'Četvrta uklonjena recenzija.', NOW() - INTERVAL '30 days', 5,  TRUE)
+ 
+ON CONFLICT (id) DO NOTHING;
+ 
+-- === PRIJAVE RECENZIJA ===
+ 
+-- Scenarij C: 3 prijave na recenziji -3 (normalni citizens)
+INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
+VALUES
+(-3, -1,  NOW() - INTERVAL '14 days'),
+(-3, -4,  NOW() - INTERVAL '13 days'),
+(-3, -6,  NOW() - INTERVAL '12 days')
+ON CONFLICT DO NOTHING;
+ 
+-- Scenarij D: 10 prijava na recenziji -4 (uklonjena normalno)
+INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
+VALUES
+(-4, -1,  NOW() - INTERVAL '39 days'),
+(-4, -4,  NOW() - INTERVAL '38 days'),
+(-4, -6,  NOW() - INTERVAL '37 days'),
+(-4, -9,  NOW() - INTERVAL '36 days'),
+(-4, -12, NOW() - INTERVAL '35 days'),
+(-4, -15, NOW() - INTERVAL '34 days'),
+(-4, -33, NOW() - INTERVAL '33 days'),
+(-4, -34, NOW() - INTERVAL '32 days'),
+(-4, -1,  NOW() - INTERVAL '31 days')  -- neće proći zbog UNIQUE, samo za ilustraciju
+ON CONFLICT DO NOTHING;
+ 
+-- Doda preostalih da bude 10 (mora biti unique citizens):
+INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
+SELECT -4, id, NOW() - INTERVAL '30 days'
+FROM citizen
+WHERE id IN (-1,-4,-6,-9,-12,-15,-33,-34,-30,-31)
+  AND current_district_id = -1
+ON CONFLICT DO NOTHING;
+ 
+-- Scenarij E: 5 prijava od privilegovanih na recenziji -5
+INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
+VALUES
+(-5, -6,  NOW() - INTERVAL '34 days'),  -- Istaknut građanin
+(-5, -9,  NOW() - INTERVAL '33 days'),  -- Istaknut + Poverenja
+(-5, -12, NOW() - INTERVAL '32 days'),  -- Poverenja
+(-5, -1,  NOW() - INTERVAL '31 days'),  -- normalan
+(-5, -4,  NOW() - INTERVAL '30 days')   -- normalan (5 ukupno => uklonjena)
+ON CONFLICT DO NOTHING;
+ 
+-- Sinhronizacija sekvenci
+SELECT setval(pg_get_serial_sequence('coordinator_review', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM coordinator_review), 1) + 1);
+SELECT setval(pg_get_serial_sequence('coordinator_review_report', 'id'),
+    COALESCE((SELECT MAX(id) FROM coordinator_review_report), 1) + 1);
+ 
