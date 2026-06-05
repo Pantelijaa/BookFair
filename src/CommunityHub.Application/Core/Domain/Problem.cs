@@ -59,5 +59,15 @@ namespace CommunityHub.Application.Core.Domain
                 throw new InvalidOperationException("Only unresolved problems can be marked as optionally resolved.");
             }
         }
+
+        // Spec 2.7: "Stanar koji je prijavio problem mora potvrditi da je rešen,
+        // pa tek onda prijava problema dobija status 'rešen'."
+        public void ConfirmResolution()
+        {
+            if (Status != Status.OptionallyResolved)
+                throw new InvalidOperationException("Problem mora biti 'potencijalno rešen' da bi stanar mogao da potvrdi.");
+
+            Status = Status.Resolved;
+        }
     }
 }

@@ -37,7 +37,8 @@ namespace CommunityHub.Application.Core.UseCases
             long newId = _advertisementRepository.Insert(advertisement);
 
             List<Timeslot> slots = GenerateTimeSlots(advertisement, newId);
-            _timeSlotRepository.InsertMany(slots); 
+            _timeSlotRepository.InsertMany(slots);
+            SendMatchNotificationsForExistingAds(advertisement, newId);
 
             return newId;// Vraćamo ID novog oglasa da bi UI mogao uradit rezervaciju termina
         }
@@ -181,6 +182,42 @@ namespace CommunityHub.Application.Core.UseCases
                 }
             }
             return slots;
+        }
+
+        private void SendMatchNotificationsForExistingAds(Advertisement newAd, long newAdId)
+        {
+            // Tražimo oglase koji su suprotnog tipa, iste kategorije,
+            // preklapaju se datumima i nalaze se u istoj zgradi — per spec 2.6
+            AdvertisementType oppositeType = newAd.Type == AdvertisementType.Offering
+                ? AdvertisementType.Requesting
+                : AdvertisementType.Offering;
+
+            List<Advertisement> potentialMatches = _advertisementRepository.GetMatchingAds(
+                newAd.Category, oppositeType,
+                newAd.StartDate, newAd.EndDate,
+                newAd.Building.Id,
+                excludeId: newAdId,
+                excludeResidentId: newAd.Resident.Id);
+
+            foreach (var existingAd in potentialMatches)
+            {
+                // Spec 2.6: "Klikom na obaveštenje se otvara prikaz slobodnih termina podudarnog oglasa."
+                // Poruka sadrži ID novog oglasa da bi UI mogao navigovati direktno na njega
+                string typeLabel = newAd.Type == AdvertisementType.Offering ? "nudi" : "traži";
+                string message = $"Pojavio se novi oglas koji {typeLabel} pomoć u kategoriji " +
+                                 $"'{newAd.Category}' i poklapa se sa vašim oglasom. " +
+                                 $"(ID oglasa: {newAdId})";
+
+                var notification = new AdvertisementNotification(
+                    id: 0,
+                    residentId: existingAd.Resident.Id,
+                    advertisementId: newAdId,    // ID novog oglasa — UI otvara njegove timeslotove
+                    message: message,
+                    isRead: false,
+                    createdAt: DateTime.Now
+                );
+                _notificationRepository.Insert(notification);
+            }
         }
     }
 }
