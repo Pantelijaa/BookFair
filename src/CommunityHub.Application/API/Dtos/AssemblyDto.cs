@@ -4,6 +4,7 @@ using System.Text;
 
 namespace CommunityHub.Application.API.Dtos
 {
+    // Koristi se za prikaz skupštine stanaru (2.8)
     public class AssemblyDto
     {
         public long Id { get; set; }

@@ -81,6 +81,9 @@ public partial class HomeWindow : Window
     private void SharedRoomRequestsButton_Click(object sender, RoutedEventArgs e)
         => navframe.Navigate(new MySharedRoomRequestsPage(_userId));
 
+    private void AssembliesButton_Click(object sender, RoutedEventArgs e)
+    => navframe.Navigate(new AssembliesPage(_userId));
+
     private void NotificationsButton_Click(object sender, RoutedEventArgs e)
     {
         navframe.Navigate(new NotificationsPage(_userId));

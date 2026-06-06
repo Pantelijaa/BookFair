@@ -59,6 +59,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IProblemRepository, ProblemDbRepository>();
             services.AddTransient<IAssemblyRepository, AssemblyDbRepository>();
             services.AddTransient<IAdvertisementNotificationRepository, AdvertisementNotificationDbRepository>();
+            services.AddTransient<IAssemblyRepository, AssemblyDbRepository>();
 
             return services;
         }
@@ -99,6 +100,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IAssemblyService, AssemblyService>();
 
             services.AddProxiedTransient<IAdvertisementNotificationService, AdvertisementNotificationService>();
+            services.AddProxiedTransient<IAssemblyService, AssemblyService>();
 
             return services;
         }

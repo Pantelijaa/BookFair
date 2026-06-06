@@ -54,6 +54,21 @@ namespace CommunityHub.Ui.Converters
     }
 
     /// <summary>
+    /// Inverts a bool and maps to Visibility: true → Collapsed, false → Visible
+    /// </summary>
+    public class InverseBoolToVisibilityConverter : IValueConverter
+    {
+        // Explicit public parameterless constructor helps some XAML designers locate types
+        public InverseBoolToVisibilityConverter() { }
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+            value is bool b ? (b ? Visibility.Collapsed : Visibility.Visible) : Visibility.Collapsed;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
     /// DateOnly → formatted string (dd.MM.yyyy by default, or custom via ConverterParameter)
     /// </summary>
     public class DateOnlyConverter : IValueConverter

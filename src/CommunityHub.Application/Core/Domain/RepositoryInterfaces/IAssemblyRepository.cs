@@ -8,7 +8,11 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
     {
         List<Assembly> GetAllByManagerId(long managerId);
         public Assembly Insert(Assembly assembly);
+        List<Assembly> GetAllByBuildingId(long buildingId);
+        public long Insert(Assembly assembly);
         public Assembly Update(Assembly assembly);
+
+        
 
     }
 }

@@ -13,6 +13,8 @@ namespace CommunityHub.Application.Core.Domain
 
         public AssemblyTheme(long id, string description, long assemblyId)
         {
+            if (string.IsNullOrWhiteSpace(description))
+                throw new ArgumentException("Opis teme ne može biti prazan.");
             Id = id;
             Description = description;
             AssemblyId = assemblyId;
@@ -27,6 +29,8 @@ namespace CommunityHub.Application.Core.Domain
 
         public AssemblyTheme(string description)
         {
+            if (string.IsNullOrWhiteSpace(description))
+                throw new ArgumentException("Opis teme ne može biti prazan.");
             Id = 0;
             Description = description;
             AssemblyId = 0;
