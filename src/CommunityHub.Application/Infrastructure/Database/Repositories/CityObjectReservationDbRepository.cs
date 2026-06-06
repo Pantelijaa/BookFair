@@ -61,6 +61,19 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, reader => MapReaderToEntity(reader));
         }
 
+        public List<CityObjectReservation> GetAllByDistrict(long districtId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT cor.id, cor.city_object_id, co.name, cor.district_id, d.name, cor.reservation_date_start, cor.reservation_date_end, cor.created_at
+                FROM city_object_reservation cor
+                INNER JOIN city_object co ON cor.city_object_id = co.id
+                INNER JOIN district d ON cor.district_id = d.id
+                WHERE cor.district_id = @districtId
+                ORDER BY cor.reservation_date_start");
+            AddParameter(command, "@districtId", districtId);
+            return ReadList(command, reader => MapReaderToEntity(reader));
+        }
+
         public List<CityObjectReservation> GetHistoryForCityObject(long cityObjectId, long districtId)
         {
             IDbCommand command = CreateCommand(@"

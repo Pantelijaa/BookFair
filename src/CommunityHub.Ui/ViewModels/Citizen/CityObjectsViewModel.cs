@@ -52,7 +52,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _reservationHistory, value);
         }
 
-        // --- Statistics Filter ---
+        // --- Statistics Filter: "месечно" ili "годишње" ---
         private string _statisticsFilter = "месечно";
         public string StatisticsFilter
         {
@@ -61,31 +61,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             {
                 if (SetProperty(ref _statisticsFilter, value))
                     LoadStatistics();
-            }
-        }
-
-        private int _selectedYear = DateTime.Now.Year;
-        public int SelectedYear
-        {
-            get => _selectedYear;
-            set
-            {
-                if (SetProperty(ref _selectedYear, value))
-                    LoadStatistics();
-            }
-        }
-
-        private int _selectedMonth = DateTime.Now.Month;
-        public int SelectedMonth
-        {
-            get => _selectedMonth;
-            set
-            {
-                if (SetProperty(ref _selectedMonth, value))
-                {
-                    if (_statisticsFilter == "месечно")
-                        LoadStatistics();
-                }
             }
         }
 
@@ -114,9 +89,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         // --- Computed State ---
         public bool CanVote => SelectedCityObject != null;
-
-        public List<int> AvailableYears => Enumerable.Range(DateTime.Now.Year - 5, 6).ToList();
-        public List<int> AvailableMonths => Enumerable.Range(1, 12).ToList();
 
         // --- Commands ---
         public ICommand VoteCommand { get; }
@@ -193,12 +165,10 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 ReservationHistory = new ObservableCollection<CityObjectReservationDto>();
                 return;
             }
-
             try
             {
                 var history = _cityObjectService.GetReservationHistory(
-                    SelectedCityObject.Id,
-                    _districtId);
+                    SelectedCityObject.Id, _districtId);
                 ReservationHistory = new ObservableCollection<CityObjectReservationDto>(history);
             }
             catch (Exception ex)
@@ -214,13 +184,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             {
                 CityObjectReservationStatisticsDto stats;
                 if (StatisticsFilter == "месечно")
-                {
-                    stats = _cityObjectService.GetMonthlyStatistics(_districtId, SelectedYear, SelectedMonth);
-                }
+                    stats = _cityObjectService.GetMonthlyStatistics(_districtId, 0, 0);
                 else
-                {
-                    stats = _cityObjectService.GetYearlyStatistics(_districtId, SelectedYear);
-                }
+                    stats = _cityObjectService.GetYearlyStatistics(_districtId, 0);
 
                 Statistics = stats;
                 ErrorMessage = string.Empty;
@@ -234,7 +200,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         private void ExecuteVote(object? parameter)
         {
             if (SelectedCityObject == null) return;
-
             try
             {
                 bool success = _cityObjectService.VoteForCityObject(_citizenId, SelectedCityObject.Id);
@@ -242,7 +207,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 {
                     SuccessMessage = "Uspešno ste glasali za gradski objekat!";
                     ErrorMessage = string.Empty;
-                    LoadCityObjects(); // Osveži listu da vidiš nove glasove
+                    LoadCityObjects();
                 }
                 else
                 {
@@ -255,26 +220,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 ErrorMessage = ex.Message;
                 SuccessMessage = string.Empty;
             }
-        }
-
-        public string GetMonthName(int month)
-        {
-            return month switch
-            {
-                1 => "Januar",
-                2 => "Februar",
-                3 => "Mart",
-                4 => "April",
-                5 => "Maj",
-                6 => "Jun",
-                7 => "Jul",
-                8 => "Avgust",
-                9 => "Septembar",
-                10 => "Oktobar",
-                11 => "Novembar",
-                12 => "Decembar",
-                _ => ""
-            };
         }
     }
 }

@@ -58,14 +58,43 @@ namespace CommunityHub.Application.Core.UseCases
 
         public CityObjectReservationStatisticsDto GetMonthlyStatistics(long districtId, int year, int month)
         {
-            var reservations = _reservationRepo.GetByDistrictAndMonth(districtId, year, month);
-            return BuildStatistics(reservations);
+            var reservations = _reservationRepo.GetAllByDistrict(districtId);
+            var stats = BuildStatistics(reservations);
+
+            // Grupisi po mesecima (Jan=1..Dec=12), prikazuj sve mesece
+            var monthNames = new[] { "", "Januar", "Februar", "Mart", "April", "Maj", "Jun",
+                                         "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar" };
+            for (int m = 1; m <= 12; m++)
+            {
+                stats.PeriodBreakdown.Add(new PeriodVisitCountDto
+                {
+                    PeriodLabel = monthNames[m],
+                    VisitCount = reservations.Count(r => r.ReservationDateStart.Month == m)
+                });
+            }
+            return stats;
         }
 
         public CityObjectReservationStatisticsDto GetYearlyStatistics(long districtId, int year)
         {
-            var reservations = _reservationRepo.GetByDistrictAndYear(districtId, year);
-            return BuildStatistics(reservations);
+            var reservations = _reservationRepo.GetAllByDistrict(districtId);
+            var stats = BuildStatistics(reservations);
+
+            // Grupisi po godinama koje postoje u podacima
+            var years = reservations
+                .Select(r => r.ReservationDateStart.Year)
+                .Distinct()
+                .OrderBy(y => y);
+
+            foreach (var y in years)
+            {
+                stats.PeriodBreakdown.Add(new PeriodVisitCountDto
+                {
+                    PeriodLabel = y.ToString(),
+                    VisitCount = reservations.Count(r => r.ReservationDateStart.Year == y)
+                });
+            }
+            return stats;
         }
 
         public List<CityObjectReservationDto> GetReservationHistory(long cityObjectId, long districtId)

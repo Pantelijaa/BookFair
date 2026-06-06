@@ -491,31 +491,54 @@ VALUES
     ON CONFLICT DO NOTHING;
 
 
+-- Obrisi stare kategorije i resetuj (zbog ON CONFLICT DO NOTHING koji ne update-uje)
+DELETE FROM district_expense WHERE category_id IN (SELECT id FROM district_category);
+DELETE FROM donation WHERE category_id IN (SELECT id FROM district_category WHERE id < 0);
+DELETE FROM district_category WHERE id < 0;
+
 INSERT INTO district_category (id, district_id, name) VALUES
-(-1, -1, 'ParkArrangement'),
-(-2, -1, 'Lighting'),
-(-3, -1, 'Cleanliness'),
-(-4, -1, 'Greenery'),
-(-5, -2, 'Infrastructure'),
-(-6, -2, 'Events'),
-(-7, -3, 'Maintenance'),
-(-8, -3, 'Equipment')
+-- Kvart -1: sve 6 kategorija iz specifikacije
+(-1,  -1, 'Uređenje ulica'),
+(-2,  -1, 'Uređenje parkova'),
+(-3,  -1, 'Rasveta'),
+(-4,  -1, 'Čistoća'),
+(-5,  -1, 'Zelenilo'),
+(-6,  -1, 'Hitne popravke'),
+-- Kvart -2
+(-7,  -2, 'Uređenje ulica'),
+(-8,  -2, 'Uređenje parkova'),
+(-9,  -2, 'Rasveta'),
+(-10, -2, 'Čistoća'),
+(-11, -2, 'Zelenilo'),
+(-12, -2, 'Hitne popravke'),
+-- Kvart -3
+(-13, -3, 'Uređenje ulica'),
+(-14, -3, 'Uređenje parkova'),
+(-15, -3, 'Rasveta'),
+(-16, -3, 'Čistoća'),
+(-17, -3, 'Zelenilo'),
+(-18, -3, 'Hitne popravke')
 ON CONFLICT DO NOTHING;
 
--- Seed podataka za 4.8 - primeri donacija i troškova (pretpostavlja district_id=1)
+-- Seed podataka za 4.8 - donacije za kvart -1
 INSERT INTO donation (citizen_id, amount, category_id, donated_at)
 VALUES
-    (-1, 5000.00, -1, NOW() - INTERVAL '30 days'),
-    (-2, 3000.00, -2, NOW() - INTERVAL '20 days'),
-    (-3, 1500.00, -3, NOW() - INTERVAL '10 days'),
-    (-1, 2000.00, -4, NOW() - INTERVAL '5 days')
+    (-1, 5000.00,  -1, NOW() - INTERVAL '30 days'),
+    (-2, 3000.00,  -2, NOW() - INTERVAL '20 days'),
+    (-3, 1500.00,  -3, NOW() - INTERVAL '10 days'),
+    (-1, 2000.00,  -4, NOW() - INTERVAL '5 days'),
+    (-2, 1000.00,  -5, NOW() - INTERVAL '3 days'),
+    (-3,  800.00,  -6, NOW() - INTERVAL '1 days')
 ON CONFLICT DO NOTHING;
 
--- Ažurirati budžet kvarta na osnovu donacija
-
---UPDATE district SET budget = ( nzm sta ce ti ovo
---    SELECT COALESCE(SUM(amount), 0) FROM donation WHERE district_id = 1
---) WHERE id = 1;
+-- Ažurirati budžet kvarta na osnovu donacija (po kvartu, kroz kategoriju)
+UPDATE district SET budget = (
+    SELECT COALESCE(SUM(d.amount), 0)
+    FROM donation d
+    JOIN district_category dc ON d.category_id = dc.id
+    WHERE dc.district_id = district.id
+)
+WHERE id IN (-1, -2, -3);
 
 INSERT INTO district_expense (amount, category_id, description, recorded_at)
 VALUES
@@ -708,4 +731,10 @@ SELECT setval(pg_get_serial_sequence('coordinator_review', 'id'),
     COALESCE((SELECT MAX(ABS(id)) FROM coordinator_review), 1) + 1);
 SELECT setval(pg_get_serial_sequence('coordinator_review_report', 'id'),
     COALESCE((SELECT MAX(id) FROM coordinator_review_report), 1) + 1);
+SELECT setval(pg_get_serial_sequence('district_category', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM district_category), 1) + 1);
+SELECT setval(pg_get_serial_sequence('donation', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM donation), 1) + 1);
+SELECT setval(pg_get_serial_sequence('district_expense', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM district_expense), 1) + 1);
  

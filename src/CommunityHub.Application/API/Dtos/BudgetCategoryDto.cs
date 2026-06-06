@@ -8,5 +8,6 @@
         public string DistrictName { get; set; }
         public decimal AmountCollected { get; set; }
         public decimal AmountSpent { get; set; }
+        public decimal FreeFunds => AmountCollected - AmountSpent;
     }
 }

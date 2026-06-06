@@ -4,8 +4,6 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
-using CommunityHub.Application.Core.Domain;
-using CommunityHub.Application.Core.Mappers;
 using CommunityHub.Ui.ViewModels.Base;
 
 namespace CommunityHub.Ui.ViewModels.Citizen
@@ -14,6 +12,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
     {
         private readonly IDonationService _donationService;
         private readonly ICitizenService _citizenService;
+        private readonly IBudgetCategoryService _budgetCategoryService;
         private readonly long _userId;
 
         private long _citizenId;
@@ -43,11 +42,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _donationAmount, value);
         }
 
-        private DonationCategoryItem _selectedCategoryItem;
-        public DonationCategoryItem SelectedCategoryItem
+        // Kategorije se učitavaju iz baze (district_category)
+        public ObservableCollection<BudgetCategoryDto> AvailableCategories { get; } = new();
+
+        private BudgetCategoryDto? _selectedCategory;
+        public BudgetCategoryDto? SelectedCategory
         {
-            get => _selectedCategoryItem;
-            set => SetProperty(ref _selectedCategoryItem, value);
+            get => _selectedCategory;
+            set => SetProperty(ref _selectedCategory, value);
         }
 
         // --- Poruke ---
@@ -72,18 +74,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _lastDonationInfo, value);
         }
 
-        // --- Computed ---
-        public List<DonationCategoryItem> AvailableCategories { get; } = new()
-        {
-            new(DonationCategory.StreetArrangement, "Uređenje ulica"),
-            new(DonationCategory.ParkArrangement,   "Uređenje parkova"),
-            new(DonationCategory.Lighting,           "Rasveta"),
-            new(DonationCategory.Cleanliness,        "Čistoća"),
-            new(DonationCategory.Greenery,           "Zelenilo"),
-            new(DonationCategory.EmergencyRepairs,   "Hitne popravke"),
-            new(DonationCategory.Other,              "Ostalo"),
-        };
-
         // --- Commands ---
         public ICommand DonateCommand { get; }
         public ICommand RefreshCommand { get; }
@@ -91,13 +81,13 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public DonationViewModel(
             IDonationService donationService,
             ICitizenService citizenService,
+            IBudgetCategoryService budgetCategoryService,
             long userId)
         {
             _donationService = donationService;
             _citizenService = citizenService;
+            _budgetCategoryService = budgetCategoryService;
             _userId = userId;
-
-            _selectedCategoryItem = AvailableCategories[0];
 
             DonateCommand = new RelayCommand(_ => ExecuteDonate());
             RefreshCommand = new RelayCommand(_ => LoadData());
@@ -135,6 +125,15 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             if (_districtId == 0) return;
             try
             {
+                // Učitaj kategorije iz baze
+                var categories = _budgetCategoryService.GetCategoriesForDistrict(_districtId);
+                AvailableCategories.Clear();
+                foreach (var cat in categories)
+                    AvailableCategories.Add(cat);
+
+                if (AvailableCategories.Count > 0 && _selectedCategory == null)
+                    SelectedCategory = AvailableCategories[0];
+
                 Budget = _donationService.GetBudget(_districtId);
                 var expenses = _donationService.GetExpenseHistory(_districtId);
                 Expenses = new ObservableCollection<DistrictExpenseDto>(expenses);
@@ -150,18 +149,23 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             try
             {
+                if (SelectedCategory == null)
+                {
+                    ErrorMessage = "Odaberite kategoriju donacije.";
+                    return;
+                }
+
                 var dto = new CreateDonationDto
                 {
                     CitizenId = _citizenId,
                     DistrictId = _districtId,
                     Amount = DonationAmount,
-                    Category = SelectedCategoryItem?.Value ?? DonationCategory.Other
+                    CategoryId = SelectedCategory.Id
                 };
 
                 _donationService.Donate(dto);
 
-                var categoryDisplay = SelectedCategoryItem?.Display ?? "Ostalo";
-                LastDonationInfo = $"Poslednja donacija: {DonationAmount:N2} RSD — {categoryDisplay} — {DateTime.Now:d.M.yyyy. HH:mm}";
+                LastDonationInfo = $"Poslednja donacija: {DonationAmount:N2} RSD — {SelectedCategory.Name} — {DateTime.Now:d.M.yyyy. HH:mm}";
                 SuccessMessage = "Donacija je uspešno evidentirana!";
                 ErrorMessage = string.Empty;
                 DonationAmount = 0;
@@ -172,17 +176,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 ErrorMessage = ex.Message;
                 SuccessMessage = string.Empty;
             }
-        }
-    }
-
-    public class DonationCategoryItem
-    {
-        public DonationCategory Value { get; }
-        public string Display { get; }
-        public DonationCategoryItem(DonationCategory value, string display)
-        {
-            Value = value;
-            Display = display;
         }
     }
 }

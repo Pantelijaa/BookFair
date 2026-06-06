@@ -93,7 +93,7 @@
                                             <ColumnDefinition Width="110"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="0" Text="{Binding CategoryDisplay}"
+                                        <TextBlock Grid.Column="0" Text="{Binding CategoryName}"
                                                Foreground="#424242" FontSize="13" VerticalAlignment="Center"/>
 
                                         <TextBlock Grid.Column="1"
@@ -141,8 +141,8 @@
                             <TextBlock Text="Kategorija" FontWeight="Bold" Foreground="#424242"
                                    FontSize="12" Margin="0,0,0,6"/>
                             <ComboBox ItemsSource="{Binding AvailableCategories}"
-                                  SelectedItem="{Binding SelectedCategoryItem}"
-                                  DisplayMemberPath="Display"
+                                  SelectedItem="{Binding SelectedCategory}"
+                                  DisplayMemberPath="Name"
                                   Padding="8,6"/>
                         </StackPanel>
                     </Grid>
@@ -210,7 +210,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <!-- Red 1: kategorija badge + iznos + datum -->
+                                        <!-- Red 1: kategorija badge + datum + iznos -->
                                         <Grid Grid.Row="0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -220,7 +220,7 @@
 
                                             <Border Grid.Column="0" Background="#E3F2FD" CornerRadius="4"
                                                 Padding="8,3" Margin="0,0,10,0">
-                                                <TextBlock Text="{Binding CategoryDisplay}"
+                                                <TextBlock Text="{Binding CategoryName}"
                                                        Foreground="#1565C0" FontSize="11" FontWeight="Bold"/>
                                             </Border>
 

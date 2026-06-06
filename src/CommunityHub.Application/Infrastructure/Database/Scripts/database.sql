@@ -490,4 +490,4 @@ CREATE TABLE IF NOT EXISTS coordinator_review_report (
     reported_at TIMESTAMP NOT NULL DEFAULT NOW(),
     UNIQUE (review_id, citizen_id)  -- svaki citizen jednom po recenziji
 );
-);
+

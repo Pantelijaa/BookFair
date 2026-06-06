@@ -13,8 +13,9 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
             var donationService = App.ServiceProvider.GetRequiredService<IDonationService>();
             var citizenService = App.ServiceProvider.GetRequiredService<ICitizenService>();
+            var budgetCategoryService = App.ServiceProvider.GetRequiredService<IBudgetCategoryService>();
 
-            DataContext = new DonationViewModel(donationService, citizenService, userId);
+            DataContext = new DonationViewModel(donationService, citizenService, budgetCategoryService, userId);
         }
     }
 }

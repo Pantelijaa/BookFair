@@ -32,5 +32,11 @@ namespace CommunityHub.Application.Core.UseCases
             }
             return budgetCategories;
         }
+
+        public List<BudgetCategoryDto> GetCategoriesForDistrict(long districtId)
+        {
+            var categories = _budgetCategoryRepository.GetAllForDistrict(districtId);
+            return _mapper.Map<List<BudgetCategoryDto>>(categories);
+        }
     }
 }

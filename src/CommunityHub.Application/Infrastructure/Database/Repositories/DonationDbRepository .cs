@@ -26,6 +26,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public List<Donation> GetByDistrictId(long districtId)
         {
+            // Kolone: 0=d.id  1=d.citizen_id  2=d.amount  3=d.category_id
+            //         4=dc.name  5=d.donated_at  6=dc.district_id  7=d2.name
             IDbCommand command = CreateCommand(@"
                 SELECT d.id, d.citizen_id, d.amount, d.category_id, dc.name, d.donated_at, dc.district_id, d2.name
                 FROM donation d
@@ -42,15 +44,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             long id = reader.GetInt64(0);
             long citizenId = reader.GetInt64(1);
-            long districtId = reader.GetInt64(2);
-            decimal amount = reader.GetDecimal(3);
-            long categoryId = reader.GetInt64(4);
-            string categoryName = reader.GetString(5);
-            long districtCategoryId = reader.GetInt64(6);
-            string districtCategoryName = reader.GetString(7);
-            var district = new District(districtId,null!, districtCategoryName,null!,null!,null!,null!);
-            var category = new BudgetCategory(categoryId,district, categoryName,0,0);
-            DateTime donatedAt = reader.GetDateTime(8);
+            decimal amount = reader.GetDecimal(2);
+            long categoryId = reader.GetInt64(3);
+            string categoryName = reader.GetString(4);
+            DateTime donatedAt = reader.GetDateTime(5);
+            long districtId = reader.GetInt64(6);
+            string districtName = reader.GetString(7);
+
+            var district = new District(districtId, null!, districtName, null!, null!, null!, null!);
+            var category = new BudgetCategory(categoryId, district, categoryName, 0, 0);
 
             return new Donation(id, citizenId, amount, category, donatedAt);
         }
