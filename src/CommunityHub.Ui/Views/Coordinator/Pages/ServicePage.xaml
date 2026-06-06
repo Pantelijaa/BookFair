@@ -6,6 +6,7 @@
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -64,5 +65,30 @@
                 Padding="10"
                 MinHeight="35"
                 Margin="10,0,0,0"/>
+
+        <TextBlock Grid.Column="2" Grid.Row="0" Text="Ocenjeni servisi" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
+        <DataGrid Grid.Column="2" Grid.Row="1"
+           Name="ReviewsDataGrid" 
+           ItemsSource="{Binding ServiceReviews}"
+           AutoGenerateColumns="False"
+           CanUserAddRows="False"
+           Margin="10,0,0,10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Kvalitet" Binding="{Binding QualityRating}" Width="*"/>
+                <DataGridTextColumn Header="Komunikacija" Binding="{Binding CommunicationRating}" Width="*"/>
+                <DataGridTextColumn Header="Komentar" Binding="{Binding Comment}" Width="*"/>
+                <DataGridTextColumn Header="Naziv" Binding="{Binding ServiceName}" Width="*"/>
+                <DataGridTextColumn Header="Ime" Binding="{Binding ProviderName}" Width="*"/>
+                <DataGridTextColumn Header="Prezime" Binding="{Binding ProviderSurname}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Button Grid.Column="2" Grid.Row="2"
+         Command="{Binding ReRateProviderCommand}" 
+         CommandParameter="{Binding SelectedItem, ElementName=ReviewsDataGrid}"
+         Content="Promeni recenziju"
+         Padding="10"
+         MinHeight="35"
+         Margin="10,0,0,0"/>
     </Grid>
 </Page>

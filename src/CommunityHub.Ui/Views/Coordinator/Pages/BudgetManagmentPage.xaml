@@ -111,7 +111,7 @@
                                         Binding="{Binding AmountSpent,StringFormat=N2}"/>
 
                     <DataGridTextColumn Header="Free"
-                                        Binding="{Binding AmountCollected,StringFormat=N2}">
+                                        Binding="{Binding FreeFunds,StringFormat=N2}">
                     </DataGridTextColumn>
 
                 </DataGrid.Columns>
@@ -170,6 +170,8 @@
                                 <Button Grid.Row="1"
                 Content="Add Expense"
                 Margin="0,10,0,0"
+                MinWidth="120" 
+                MinHeight="35" 
                 HorizontalAlignment="Right"
                 Command="{Binding AddExpenseCommand}"
                 IsEnabled="{Binding SelectedCategory}" />

@@ -10,6 +10,32 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public BudgetCategoryDbRepository(IDbSession dbSession) : base(dbSession)
         {
         }
+        public BudgetCategory? GetById(long id)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT  dc.id,
+                        dc.name,
+                        d.id,
+                        d.name,
+                        COALESCE(don.total, 0) AS total_donations,
+                        COALESCE(de.total, 0)  AS total_expenses
+                    FROM district_category dc 
+                    LEFT JOIN district d ON dc.district_id = d.id 
+                    LEFT JOIN (
+                        SELECT category_id, SUM(amount) AS total
+                        FROM donation
+                        GROUP BY category_id
+                    ) don ON dc.id = don.category_id 
+                    LEFT JOIN (
+                        SELECT category_id, SUM(amount) AS total
+                        FROM district_expense
+                        GROUP BY category_id
+                    ) de ON dc.id = de.category_id
+                    WHERE dc.id = @id
+            ");
+            AddParameter(command, "@id", id);
+            return ReadSingle<BudgetCategory>(command, MapReaderToEntity);
+        }
         public List<BudgetCategory> GetAllForDistrict(long districtId)
         {
             IDbCommand command = CreateCommand(@"

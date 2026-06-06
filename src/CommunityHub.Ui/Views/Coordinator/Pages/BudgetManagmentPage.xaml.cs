@@ -28,5 +28,6 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             var viewModel = new ViewModels.Coordinator.BudgetManagementPageViewModel(budgetCategoryService, donationService, userId);
             DataContext = viewModel;
         }
+
     }
 }

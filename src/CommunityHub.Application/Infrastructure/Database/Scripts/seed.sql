@@ -25,7 +25,7 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-21, 'snežana', 'snezana123', 'Snežana', 'Snežanić', '1993-05-15', 'Citizen'),
 (-22, 'vladimir', 'vladimir123', 'Vladimir', 'Vladimirović', '1990-12-01', 'Citizen'),
 (-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer'),
-(-24, 'maja', 'maja123', 'Maja', 'Majić', '2000-03-15', 'Resident')
+(-24, 'maja', 'maja123', 'Maja', 'Majić', '2000-03-15', 'Resident'),
 (-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer'),
 (-30, 'novi_gradjanin',  'novi123',  'Novi',     'Novković',   '1999-01-10', 'Citizen'),
 (-31, 'neaktivan1',      'neakt123', 'Neaktivan', 'Neaktivić', '1988-03-15', 'Citizen'),
@@ -109,7 +109,7 @@ INSERT INTO building_membership(id, user_id, building_id, floor_number, apartmen
 (-1, -4, -2, 4, 401, '2026-02-15'),
 (-2, -3, -1, 1, 101, '2026-01-20'),
 (-3, -4, -1, 2, 201, '2026-01-22'),
-(-4, -24, -1, 3, 301, '2026-02-01')
+(-4, -24, -1, 3, 301, '2026-02-01');
 INSERT INTO building_membership (id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
 (-1, -4, -2, 4, 401, '2026-02-15')
 ON CONFLICT DO NOTHING;
@@ -463,7 +463,7 @@ INSERT INTO advertisement (id, resident_id, building_id, description, start_date
 (-4, -3, -2, 'Tražim pomoć oko selidbe', '2026-06-12', '2026-06-18', 'Moving', 'Requesting', 'Active'),
 (-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
 (-6, -3, -1, 'Nudim pomoć za selidbu, imam kombi i snagu', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
-(-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active');
+(-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active'),
 (-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active')
 ON CONFLICT DO NOTHING;
 

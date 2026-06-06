@@ -1,6 +1,7 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views.Coordinator.Pages;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -89,16 +90,20 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             _donationService = donationService;
 
             LoadData(coordinatorId);
-            //AddExpenseCommand = new RelayCommand(AddExpense);
+            AddExpenseCommand = new RelayCommand(
+                execute: _ => AddExpense(),
+                canExecute: _ => SelectedCategory != null
+            );
         }
 
         public void AddExpense()
         {
             if (SelectedCategory == null)
                 return;
-            // Navigate to AddExpensePage with SelectedCategory.Id
-            // This is a placeholder. Implement navigation logic as per your application's structure.
-            Console.WriteLine($"Navigating to AddExpensePage for Category ID: {SelectedCategory.Id}");
+            NewExpensesDialog NewExpensesDialog = new NewExpensesDialog(_donationService, SelectedCategory);
+            NewExpensesDialog.ShowDialog();
+            LoadExpensesForCategory();
+
         }
 
         private void LoadData(long coordinatorId)

@@ -63,7 +63,19 @@ namespace CommunityHub.Application.Core.UseCases
 
             return budgetDto;
         }
-
+        [Transactional]
+        public bool AddExpense(DistrictExpenseDto dto)
+        {
+            dto.RecordedAt = DateTime.UtcNow;
+            var expense = _mapper.Map<DistrictExpense>(dto);
+            var category = _budgetCategoryRepo.GetById(dto.CategoryId);
+            bool canAdd = expense.CanAdd(category);
+            if (canAdd)
+            {
+                long expenseId = _expenseRepo.Insert(expense);
+            }
+            return canAdd;
+        }
         public List<DistrictExpenseDto> GetExpenseHistory(long districtId)
         {
             var expenses = _expenseRepo.GetByDistrictId(districtId);
