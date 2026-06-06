@@ -11,6 +11,8 @@ namespace CommunityHub.Application.Core.Domain
         public List<Floor> Floors { get; private set; }
         public int TotalApartments { get; private set; }
         public List<BuildingImage> Images { get; private set; }
+        public List<Assembly> Assemblies { get; private set; } = new List<Assembly>();
+
 
         //Koristi se prilikom citanja kompletne zgrade iz baze podataka(npr.od strane menadzera)
         public Building(long id, User manager, Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<Floor> floors, List<BuildingImage> pathToImages)
@@ -64,6 +66,16 @@ namespace CommunityHub.Application.Core.Domain
             Floors = new List<Floor>();
             Images = new List<BuildingImage>();
 
+        }
+
+        public void ScheduleAssembly(Assembly assembly)
+        {
+            Assemblies.Add(assembly);
+        }
+
+        public bool IsAssemblyDuplicate(Assembly assembly)
+        {
+            return Assemblies.Any(a => a.ScheduledTime == assembly.ScheduledTime && a.IsConfirmedOrScheduled());
         }
 
     }

@@ -9,5 +9,11 @@ namespace CommunityHub.Application.API.Public
         void Reject(long requestId);
         void AutoApproveMultiDayRequestIfAvailable(long requestId, DateOnly startDate, DateOnly endDate);
         void AutoRejectSingleDayRequestIfNotAvailable(long requestId, DateOnly startDate, DateOnly endDate);
+
+        //2.5
+        long CreateRequest(long sharedRoomId, long residentId, DateOnly startDate, DateOnly endDate);
+        List<ResidentBookingRequestDto> GetAllByResident(long residentId);
+        void Cancel(long requestId);
+        void AcceptDateChange(long requestId);
     }
 }

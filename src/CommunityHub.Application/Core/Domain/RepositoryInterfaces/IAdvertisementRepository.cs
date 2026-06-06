@@ -1,4 +1,5 @@
-﻿using CommunityHub.Application.Core.ReadModels;
+﻿using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.Core.ReadModels;
 
 namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 {
@@ -8,14 +9,14 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 
         Advertisement? GetById(long id);// Za dohvatanje jednog oglasa (npr. da bi se generisali TimeSlot-ovi ili pronašao matching)
 
-        List<Advertisement> GetActiveByBuildingId(long buildingId); //pregled svih aktivnih oglasa
+        List<Advertisement> GetActiveByBuildingId(long buildingId); 
         List<Advertisement> GetArchivedByBuildingId(long buildingId);
 
-        List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate,  DateOnly endDate, long buildingId, long excludeId);
+        List<Advertisement> GetMatchingAds(AdvertisementCategory category, AdvertisementType oppositeType, DateOnly startDate,  DateOnly endDate, long buildingId, long excludeId, long excludeResidentId);
 
         MostActiveResidentReadModel GetMostActiveResidentByBuildingId(long buildingId);
 
-        public int GetActiveCountForCategory(long buildingId, string category);
+        int GetActiveCountForCategory(long buildingId, string category);
 
         DateOnly? GetOldestStartDateInBuilding(long buildingId);
         void UpdateStatus(long Id, AdvertisementStatus status); //arhiviranje jednog oglasa
@@ -23,6 +24,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         void ArchiveExpiredAds(); //poziva se pri svakom ucitavanju oglasne table
 
         int GetCountByTypeInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type);
+
         int GetCountByTypeAndCategoryInRange(long buildingId, DateOnly startDate, DateOnly endDate, AdvertisementType type, AdvertisementCategory category);
     }
 }

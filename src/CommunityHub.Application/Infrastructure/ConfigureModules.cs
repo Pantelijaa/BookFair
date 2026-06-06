@@ -63,6 +63,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IDonationRepository, DonationDbRepository>();
             services.AddTransient<IDistrictExpenseRepository, DistrictExpenseDbRepository>();
             services.AddTransient<IBudgetCategoryRepository, BudgetCategoryDbRepository>();
+            services.AddTransient<IAdvertisementNotificationRepository, AdvertisementNotificationDbRepository>();
 
             return services;
         }
@@ -71,6 +72,7 @@ namespace CommunityHub.Application.Infrastructure
         {
             // AutoMapper
             services.AddAutoMapper(cfg => cfg.AddMaps(typeof(BuildingProfile).Assembly));
+            services.AddAutoMapper(cfg => cfg.AddMaps(typeof(AdvertisementProfile).Assembly));
 
             // Interceptors
             services.AddSingleton<ProxyGenerator>();
@@ -105,6 +107,8 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<ICoordinatorReviewService, CoordinatorReviewService>();
             services.AddProxiedTransient<IDonationService, DonationService>();
             services.AddProxiedTransient<IBudgetCategoryService, BudgetCategoryService>();
+            services.AddProxiedTransient<IAdvertisementNotificationService, AdvertisementNotificationService>();
+
             return services;
         }
     }

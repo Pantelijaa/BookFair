@@ -1,10 +1,11 @@
-using System.Windows;
-using Microsoft.Extensions.DependencyInjection;
-using CommunityHub.Ui.Views;
 using CommunityHub.Application.API;
-using Microsoft.Extensions.Logging;
-using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.Services;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Resident;
+using CommunityHub.Ui.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System.Windows;
 
 namespace CommunityHub.Ui
 {
@@ -71,6 +72,26 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Resident.HomeWindow>();
             services.AddTransient<Views.Resident.Pages.BuildingSearchPage>();
             services.AddTransient<Views.Resident.Pages.MyRequestsPage>();
+            services.AddTransient<Views.Resident.Pages.SharedRoomsPage>();
+            services.AddTransient<Views.Resident.Pages.AdvertisementBoardPage>();
+            services.AddTransient<Views.Resident.Pages.MySharedRoomRequestsPage>();
+            services.AddTransient<Views.Resident.Pages.NotificationsPage>();
+            services.AddTransient<Views.Resident.Pages.ResidentProblemsPage>();
+            services.AddTransient<Views.Resident.Windows.BookHelpWindow>();
+            services.AddTransient<Views.Resident.Windows.MyAdBookingsWindow>();
+            services.AddTransient<Views.Resident.Windows.CreateAdvertisementWindow>();
+            services.AddTransient<Views.Resident.Windows.SubmitRequestWindow>();
+                     
+
+            services.AddTransient<ViewModels.Resident.AdvertisementBoardViewModel>();
+            services.AddTransient<ViewModels.Resident.AdvertisementItemViewModel>();
+            services.AddTransient<ViewModels.Resident.CreateAdvertisementViewModel>();
+            services.AddTransient<ViewModels.Resident.BookHelpViewModel>();
+            services.AddTransient<ViewModels.Resident.MyAdBookingsViewModel>();
+            services.AddTransient<ViewModels.Resident.SharedRoomsViewModel>();
+            services.AddTransient<ViewModels.Resident.MySharedRoomRequestsViewModel>();
+            services.AddTransient<ViewModels.Resident.NotificationsViewModel>();
+            services.AddTransient<ViewModels.Resident.ResidentProblemsViewModel>();
         }
 
         private void RegisterCoordinatorModules(ServiceCollection services)
