@@ -2,7 +2,6 @@
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
-using System.Reflection.Metadata.Ecma335;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
@@ -83,7 +82,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand dbCommand = CreateCommand(@"
                 INSERT INTO assembly (scheduled_time, status, building_id)
-                VALUES (@scheduled_time::timestamp, @status, @building_id)
+                VALUES (@scheduled_time::timestamp, @status::assembly_status, @building_id)
                 RETURNING id;");
             AddParameter(dbCommand, "@scheduled_time", assembly.ScheduledTime);
             AddParameter(dbCommand, "@status", assembly.Status.ToString());
@@ -103,7 +102,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             IDbCommand dbCommand = CreateCommand(@"
                 UPDATE assembly
                 SET scheduled_time = @scheduled_time::timestamp,
-                    status = @status,
+                    status = @status::assembly_status,
                     building_id = @building_id
                 WHERE id = @id;");
 
@@ -192,30 +191,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             if (responses == null) return;
 
-            foreach (var response in responses)
-            {
-                IDbCommand cmd = CreateCommand(@"
-                    UPDATE apartment_assembly_response 
-                    SET has_accepted = @has_accepted
-                    WHERE assembly_id = @assembly_id AND apartment_id = @apartment_id;");
+            // Čišćenje i ponovni unos je znatno sigurniji kod relacija "više prema više"
+            IDbCommand deleteCmd = CreateCommand(@"DELETE FROM apartment_assembly_response WHERE assembly_id = @assembly_id;");
+            AddParameter(deleteCmd, "@assembly_id", assemblyId);
+            deleteCmd.ExecuteNonQuery();
 
-                AddParameter(cmd, "@assembly_id", assemblyId);
-                AddParameter(cmd, "@apartment_id", response.Apartment.Id);
-                AddParameter(cmd, "@has_accepted", response.HasAccepted);
-
-                int rowsAffected = cmd.ExecuteNonQuery();
-
-                if (rowsAffected == 0)
-                {
-                    IDbCommand insertCmd = CreateCommand(@"
-                        INSERT INTO apartment_assembly_response (assembly_id, apartment_id, has_accepted)
-                        VALUES (@assembly_id, @apartment_id, @has_accepted);");
-                    AddParameter(insertCmd, "@assembly_id", assemblyId);
-                    AddParameter(insertCmd, "@apartment_id", response.Apartment.Id);
-                    AddParameter(insertCmd, "@has_accepted", response.HasAccepted);
-                    insertCmd.ExecuteNonQuery();
-                }
-            }
+            InsertApartmentResponses(responses, assemblyId);
         }
 
         private Assembly MapReaderToAssembly(IDataReader reader)

@@ -25,7 +25,7 @@ namespace CommunityHub.Application.API.Dtos
             (ScheduledTime - DateTime.Now).TotalHours <= 24 && ScheduledTime > DateTime.Now;
 
         public bool CanRegisterOrCancel =>
-            Status == "Scheduled" || Status == "Confirmed";
+            (Status == "Scheduled" || Status == "Confirmed") && ScheduledTime > DateTime.Now;
     }
 
     public class SuggestedThemeDto

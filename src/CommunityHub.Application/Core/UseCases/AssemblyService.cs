@@ -110,8 +110,6 @@ namespace CommunityHub.Application.Core.UseCases
 
             _assemblyRepo.Update(assembly);
         }
-
-        [Transactional]
         private void CancelUnconfirmedAssembliesApproachingDeadline()
         {
             var allAssemblies = _assemblyRepo.GetAll();

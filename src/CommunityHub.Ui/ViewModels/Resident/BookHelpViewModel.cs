@@ -60,6 +60,31 @@ namespace CommunityHub.Ui.ViewModels.Resident
             private set => SetProperty(ref _hasNoTimeslots, value);
         }
 
+        public void JumpToTimeslots(long targetAdId)
+        {
+            // Pronađi oglas u listi matching oglasa (ako postoji)
+            var targetAd = MatchingAds.FirstOrDefault(a => a.Id == targetAdId);
+
+            if (targetAd != null)
+            {
+                // Selektuj oglas kao da ga je korisnik ručno odabrao
+                SelectedMatchingAd = targetAd;
+            }
+            else
+            {
+                // Oglas možda nije u listi (arhiviran, ili GetMatchingForAd() ga nije vratio)
+                // Ipak možemo učitati timeslotove direktno
+            }
+
+            // Spec 2.6: Idemo direktno na korak B — prikaz slobodnih termina
+            Title = "Odaberi slobodne termine";
+            Subtitle = targetAd != null
+                ? $"Oglas: {targetAd.Description}"
+                : "Slobodni termini matching oglasa";
+            IsOnTimeslotsStep = true;
+            LoadTimeslots(targetAdId);
+        }  
+
         // ── Navigacija između koraka ───────────────────────────────────────────
 
         private bool _isOnTimeslotsStep;

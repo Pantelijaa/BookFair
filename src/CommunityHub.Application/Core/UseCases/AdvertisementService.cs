@@ -212,6 +212,7 @@ namespace CommunityHub.Application.Core.UseCases
                     id: 0,
                     residentId: existingAd.Resident.Id,
                     advertisementId: newAdId,    // ID novog oglasa — UI otvara njegove timeslotove
+                    sourceAdId: existingAd.Id,      // Moj oglas — proslijeđujemo BookHelpWindow-u
                     message: message,
                     isRead: false,
                     createdAt: DateTime.Now

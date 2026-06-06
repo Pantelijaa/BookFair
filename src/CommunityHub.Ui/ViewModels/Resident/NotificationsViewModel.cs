@@ -14,6 +14,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
     public class NotificationsViewModel : ViewModelBase
     {
         private readonly IAdvertisementNotificationService _notificationService;
+        private readonly IAdvertisementService _adService;
         private readonly long _residentId;
 
         public ObservableCollection<AdvertisementNotificationDto> Notifications { get; } = new();
@@ -40,21 +41,24 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
         // ── Komande ───────────────────────────────────────────────────────
 
-        /// <summary>Označava selektovano obaveštenje kao pročitano.</summary>
-        public ICommand MarkReadCommand { get; }
-
-        /// <summary>Označava SVA obaveštenja kao pročitana.</summary>
+        /// <summary>
+        /// Spec 2.6: Klik na notifikaciju.
+        /// Ako je SourceAdId popunjen → otvori BookHelpWindow (spec 2.6).
+        /// Inače samo označi kao pročitano (spec 2.4).
+        /// CommandParameter = AdvertisementNotificationDto objekat.
+        /// </summary>
+        public ICommand NotificationClickCommand { get; }
         public ICommand MarkAllReadCommand { get; }
-
         public ICommand RefreshCommand { get; }
 
-        public NotificationsViewModel(IAdvertisementNotificationService notificationService, long residentId)
+        public NotificationsViewModel(IAdvertisementNotificationService notificationService, IAdvertisementService adService, long residentId)
         {
             _notificationService = notificationService;
+            _adService = adService;
             _residentId = residentId;
 
-            MarkReadCommand = new RelayCommand(
-                param => MarkRead(param),
+            NotificationClickCommand = new RelayCommand(
+                param => HandleNotificationClick(param),
                 param => param != null);
 
             MarkAllReadCommand = new RelayCommand(
@@ -78,6 +82,53 @@ namespace CommunityHub.Ui.ViewModels.Resident
             HasNoNotifications = Notifications.Count == 0;
         }
 
+        // ── Spec 2.6: Obrada klika na obaveštenje ────────────────────────────
+        private void HandleNotificationClick(object? param)
+        {
+            if (param is not AdvertisementNotificationDto notification) return;
+
+            // Spec 2.6: "Klikom na obaveštenje se otvara prikaz slobodnih termina
+            //            podudarnog oglasa koji se pojavio."
+            if (notification.IsMatchingAdNotification && notification.SourceAdId.HasValue)
+            {
+                OpenBookHelpWindow(notification);
+            }
+
+            // Uvijek označi kao pročitano (bez obzira na tip)
+            MarkReadAndRefresh(notification.Id);
+        }
+
+        // Spec 2.6: Otvara BookHelpWindow direktno na koraku B (slobodne termine)
+        // bookHelpWindow prima myAdId = SourceAdId (moj oglas koji je čekao na matching)
+        // BookHelpWindow interno poziva GetAvailableTimeSlotsForMatchingAd(targetAdId, myAdId)
+        //   → targetAdId = notification.AdvertisementId (novi matching oglas)
+        //   → myAdId = notification.SourceAdId (moj oglas)
+        private void OpenBookHelpWindow(AdvertisementNotificationDto notification)
+        {
+            try
+            {
+                // BookHelpWindow(adService, myAdId) — prikazuje KORAK A (odabir matching oglasa)
+                // ali pošto mi je matching oglas već poznat iz notifikacije,
+                // preskačemo Korak A i direktno idemo na Korak B.
+                // KAKO: kreiramo BookHelpWindow s myAdId=sourceAdId, a zatim
+                //       PROGRAMSKI selektujemo targetAd i skočimo na timeslotove.
+
+                var window = new Views.Resident.Windows.BookHelpWindow(_adService,
+                    myAdId: notification.SourceAdId!.Value);
+
+                // Spec 2.6: "otvara prikaz slobodnih termina podudarnog oglasa"
+                // Direktno skačemo na Korak B za konkretni oglas iz notifikacije
+                window.ViewModel.JumpToTimeslots(notification.AdvertisementId);
+
+                window.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Greška pri otvaranju prozora za zakazivanje: {ex.Message}",
+                    "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void MarkRead(object? param)
         {
             if (param is not long id) return;
@@ -85,6 +136,20 @@ namespace CommunityHub.Ui.ViewModels.Resident
             try
             {
                 _notificationService.MarkAsRead(id);
+                Load();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Greška: {ex.Message}", "Greška",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void MarkReadAndRefresh(long notificationId)
+        {
+            try
+            {
+                _notificationService.MarkAsRead(notificationId);
                 Load();
             }
             catch (Exception ex)

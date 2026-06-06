@@ -21,6 +21,7 @@ namespace CommunityHub.Application.Core.UseCases
                 {
                     Id = n.Id,
                     AdvertisementId = n.AdvertisementId,
+                    SourceAdId = n.SourceAdId,  
                     Message = n.Message,
                     IsRead = n.IsRead,
                     CreatedAt = n.CreatedAt.ToString("dd.MM.yyyy. HH:mm")

@@ -6,17 +6,18 @@ namespace CommunityHub.Ui.Views.Resident.Windows
 {   
     public partial class BookHelpWindow : Window
     {
-        private readonly BookHelpViewModel _viewModel;
+        // Public umjesto private — da NotificationsViewModel može pozvati ViewModel.JumpToTimeslots()
+        public BookHelpViewModel ViewModel { get; }
 
         public BookHelpWindow(IAdvertisementService adService, long myAdId)
         {
             InitializeComponent();
 
-            _viewModel = new BookHelpViewModel(adService, myAdId);
-            DataContext = _viewModel;
+            ViewModel = new BookHelpViewModel(adService, myAdId);
+            DataContext = ViewModel;
 
             // Zatvaramo prozor kada ViewModel signalizira da je zakazivanje završeno ili da je korisnik odustao.
-            _viewModel.BookingCompleted += () => DialogResult = true;
+            ViewModel.BookingCompleted += () => DialogResult = true;
         }
     }
 }

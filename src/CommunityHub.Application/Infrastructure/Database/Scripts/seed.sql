@@ -252,3 +252,48 @@ INSERT INTO problem(id, reporter_id, building_id, description, priority_level, c
 (-6, -3, -2, 'Problem sa parkiranjem', 'Medium', '2026-06-06', 'OptionallyResolved'),
 (-7, -4, -1, 'Problem sa buđavim zidovima', 'Low', '2026-06-07', 'Unresolved'),
 (-8, -3, -1, 'Problem sa bukom', 'Medium', '2026-06-08', 'Unresolved');
+
+INSERT INTO assembly (id, scheduled_time, status, building_id)
+VALUES
+    -- Buduća skupština (>24h) — za testiranje RegisterAttendance i SuggestTheme
+    (-1, NOW() + INTERVAL '10 days', 'Scheduled', -1),
+
+    -- Skupština unutar 24h sa malo prisustva — testira auto-otkazivanje
+    -- (pri prvom učitavanju stranice treba postati Canceled jer nema >50%)
+    (-2, NOW() + INTERVAL '12 hours', 'Scheduled', -1),
+
+    -- Skupština za zgradu -2
+    (-3, NOW() + INTERVAL '5 days', 'Scheduled', -2),
+
+    -- Prošla skupština — za prikaz historije
+    (-4, NOW() - INTERVAL '7 days', 'Confirmed', -1)
+ON CONFLICT DO NOTHING;
+
+-- Inicijalne teme skupština
+INSERT INTO initial_assembly_theme (id, assembly_id, description)
+VALUES
+    (-1, -1, 'Uređenje zajedničkih prostorija'),
+    (-2, -1, 'Popravka lifta'),
+    (-3, -2, 'Hitna sanacija krovišta'),
+    (-4, -3, 'Parking prostor'),
+    (-5, -4, 'Usvajanje kućnog reda 2026.')
+ON CONFLICT DO NOTHING;
+
+-- Predložene teme od stanara (is_approved=false)
+-- user_id -3 i -4 su stanari u zgradi -1 (vidi building_membership u seed-u)
+INSERT INTO suggested_assembly_theme (id, assembly_id, description, user_id, is_approved)
+VALUES
+    (-1, -1, 'Problem sa bukom u prizemlju', -3, false),
+    (-2, -1, 'Zamena interfona',             -4, false),
+    (-3, -4, 'Renovacija ulaznih vrata',     -3, true)   -- odobrena od menadžera
+ON CONFLICT DO NOTHING;
+
+-- Registracije prisustva za skupštinu -4 (Confirmed — historija)
+-- apartment_id -1 = stan 101 (building -1, floor -1), apartment_id -3 = stan 201, -5 = 301
+INSERT INTO apartment_assembly_response (assembly_id, apartment_id, has_accepted)
+VALUES
+    (-4, -1, true),
+    (-4, -3, true),
+    (-1, -3, true),
+    (-4, -5, true)
+ON CONFLICT (assembly_id, apartment_id) DO NOTHING;

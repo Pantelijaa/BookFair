@@ -78,9 +78,10 @@ namespace CommunityHub.Application.Core.Domain
         // Zajednička privatna metoda 
         private void SetAttendance(Apartment apartment, int totalApartmentsInBuilding, bool hasAccepted)
         {
+            if (ScheduledTime <= DateTime.Now)
+                throw new InvalidOperationException("Skupština je već održana.");
             if (Status == AssemblyStatus.Canceled)
                 throw new InvalidOperationException("Skupština je otkazana.");
-
             if (IsWithinDay())
             {
                 string akcija = hasAccepted ? "prijaviti" : "otkazati";
@@ -102,6 +103,8 @@ namespace CommunityHub.Application.Core.Domain
         // Spec: "Stanar može predložiti teme za skupštinu najkasnije 24h pred održavanje skupštine."
         public void SuggestTheme(string description, User suggestedBy)
         {
+            if (ScheduledTime <= DateTime.Now)
+                throw new InvalidOperationException("Skupština je već održana.");
             if (Status == AssemblyStatus.Canceled)
                 throw new InvalidOperationException("Skupština je otkazana.");
             if (IsWithinDay())
@@ -116,7 +119,11 @@ namespace CommunityHub.Application.Core.Domain
         public void CancelDueToLowAttendance(int totalApartmentsInBuilding)
         {
             if (Status == AssemblyStatus.Canceled) return;
-            if (!IsWithinDay()) return; // Još nije dostignut rok
+            if (Status == AssemblyStatus.Confirmed) return; // Confirmed = prešao 50%, ne otkazuje se
+
+            // Rok je prošao ako je skupština unutar 24h ILI već je prošla
+            bool deadlineReached = (ScheduledTime - DateTime.Now).TotalHours <= 24;
+            if (!deadlineReached) return;
 
             int acceptedCount = ApartmentResponses.Count(r => r.HasAccepted);
             double percentage = totalApartmentsInBuilding > 0
