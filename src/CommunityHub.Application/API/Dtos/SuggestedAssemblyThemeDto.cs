@@ -10,6 +10,7 @@ namespace CommunityHub.Application.API.Dtos
         public string Description { get; set; }
         public long AssemblyId { get; set; }
         public long SuggestorId { get; set; }
+        public string SuggestedByName { get; set; } = string.Empty;
         public bool IsApproved { get; set; }
     }
 }
