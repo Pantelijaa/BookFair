@@ -4,6 +4,7 @@ using CommunityHub.Ui.ViewModels.Base;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Text;
 using System.Windows.Input;
 
@@ -12,12 +13,34 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
     public class BudgetManagementPageViewModel : ViewModelBase
     {
         private readonly IBudgetCategoryService _budgetCategoryService;
+        private readonly IDonationService _donationService;
 
         private Dictionary<RegisterDistrictDto, List<BudgetCategoryDto>> _districtData;
+        private ObservableCollection<DonationDto> _donations;
+        private ObservableCollection<DistrictExpenseDto> _expenses;
 
         public ObservableCollection<RegisterDistrictDto> Districts { get; } = new();
 
         public ObservableCollection<BudgetCategoryDto> Categories { get; } = new();
+
+        public ObservableCollection<DonationDto> Donations
+        {
+            get => _donations;
+            set
+            {
+                _donations = value;
+                OnPropertyChanged();
+            }
+        } 
+        public ObservableCollection<DistrictExpenseDto> Expenses
+        {
+            get => _expenses;
+            set
+            {
+                _expenses = value;
+                OnPropertyChanged();
+            }
+        }
 
         private RegisterDistrictDto _selectedDistrict;
         public RegisterDistrictDto SelectedDistrict
@@ -40,6 +63,8 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             {
                 _selectedCategory = value;
                 OnPropertyChanged();
+                LoadExpensesForCategory();
+                LoadDonationsForCategory();
             }
         }
 
@@ -57,9 +82,11 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         public ICommand AddExpenseCommand { get; }
         public BudgetManagementPageViewModel(
             IBudgetCategoryService budgetCategoryService,
+            IDonationService donationService,
             long coordinatorId)
         {
             _budgetCategoryService = budgetCategoryService;
+            _donationService = donationService;
 
             LoadData(coordinatorId);
             //AddExpenseCommand = new RelayCommand(AddExpense);
@@ -87,6 +114,20 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             }
 
             SelectedDistrict = Districts.FirstOrDefault();
+        }
+        private void LoadDonationsForCategory()
+        {
+            if (SelectedCategory == null)
+                return;
+            Donations = new ObservableCollection<DonationDto>(
+                _donationService.GetDonationsForCategory(SelectedCategory.Id));
+        }
+        private void LoadExpensesForCategory()
+        {
+            if (SelectedCategory == null)
+                return;
+            Expenses = new ObservableCollection<DistrictExpenseDto>(
+                _donationService.GetExpensesForCategory(SelectedCategory.Id));
         }
 
         private void LoadCategoriesForDistrict()

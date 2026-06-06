@@ -24,7 +24,8 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         {
             InitializeComponent();
             var budgetCategoryService = App.ServiceProvider.GetRequiredService<IBudgetCategoryService>();
-            var viewModel = new ViewModels.Coordinator.BudgetManagementPageViewModel(budgetCategoryService, userId);
+            var donationService = App.ServiceProvider.GetRequiredService<IDonationService>();
+            var viewModel = new ViewModels.Coordinator.BudgetManagementPageViewModel(budgetCategoryService, donationService, userId);
             DataContext = viewModel;
         }
     }

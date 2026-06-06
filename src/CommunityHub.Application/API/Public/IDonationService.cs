@@ -12,5 +12,8 @@ namespace CommunityHub.Application.API.Public
 
         /// <summary>Vraća istoriju troškova za dati kvart.</summary>
         List<DistrictExpenseDto> GetExpenseHistory(long districtId);
+
+        List<DonationDto> GetDonationsForCategory(long categoryId);
+        List<DistrictExpenseDto> GetExpensesForCategory(long categoryId);
     }
 }

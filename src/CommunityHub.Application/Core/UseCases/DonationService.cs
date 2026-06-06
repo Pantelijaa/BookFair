@@ -69,5 +69,15 @@ namespace CommunityHub.Application.Core.UseCases
             var expenses = _expenseRepo.GetByDistrictId(districtId);
             return _mapper.Map<List<DistrictExpenseDto>>(expenses);
         }
+        public List<DonationDto> GetDonationsForCategory(long categoryId)
+        {
+            var donations = _donationRepo.GetByCategoryId(categoryId);
+            return _mapper.Map<List<DonationDto>>(donations);
+        }
+        public List<DistrictExpenseDto> GetExpensesForCategory(long categoryId)
+        {
+            var expenses = _expenseRepo.GetByCategoryId(categoryId);
+            return _mapper.Map<List<DistrictExpenseDto>>(expenses);
+        }
     }
 }
