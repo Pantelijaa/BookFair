@@ -56,7 +56,7 @@
                 throw new InvalidOperationException(
                     $"Cannot schedule a meeting that is in {Status} status. Meeting must be in Preparation status.");
 
-            if (scheduledDate < DateRangeStart || scheduledDate > DateRangeEnd)
+            if (scheduledDate.HasValue && (scheduledDate.Value < DateRangeStart || scheduledDate.Value > DateRangeEnd))
                 throw new ArgumentException(
                     $"Scheduled date must be within the date range ({DateRangeStart} to {DateRangeEnd}).",
                     nameof(scheduledDate));
@@ -86,7 +86,9 @@
 
         public bool IsVotingDeadlineReached()
         {
-            return DateRangeStart.ToDateTime(MeetingTime) <= DateTime.Now.AddHours(24);
+            // Glasanje je zaključeno ako je prošlo manje od 24 sata pre početka prvog dana opsega datuma
+            DateTime votingDeadline = DateRangeStart.ToDateTime(MeetingTime).AddHours(-24);
+            return DateTime.Now >= votingDeadline;
         }
         public string GetTimeOrRange()
         {

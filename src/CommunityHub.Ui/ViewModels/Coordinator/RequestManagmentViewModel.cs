@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
@@ -9,6 +10,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
     public class RequestManagmentViewModel : ViewModelBase
     {
         private readonly IDistrictAccessRequestService _requestService;
+        private readonly IDistrictMembershipService _membershipService;
         private readonly long _coordinatorId;
 
         private ObservableCollection<DistrictAccessRequestDto> _requests;
@@ -18,28 +20,113 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             set => SetProperty(ref _requests, value);
         }
 
+        private ObservableCollection<DistrictMembershipDto> _memberships;
+        public ObservableCollection<DistrictMembershipDto> Memberships
+        {
+            get => _memberships;
+            set => SetProperty(ref _memberships, value);
+        }
+
+        private string _selectedStatus;
+        public string SelectedStatus
+        {
+            get => _selectedStatus;
+            set => SetProperty(ref _selectedStatus, value);
+        }
+
+        private string _selectedSortOrder;
+        public string SelectedSortOrder
+        {
+            get => _selectedSortOrder;
+            set => SetProperty(ref _selectedSortOrder, value);
+        }
+
+        private string _rejectionReason;
+        public string RejectionReason
+        {
+            get => _rejectionReason;
+            set => SetProperty(ref _rejectionReason, value);
+        }
+
+        private RelayCommand _applyFiltersCommand;
+        public ICommand ApplyFiltersCommand
+        {
+            get => _applyFiltersCommand ??= new RelayCommand(_ => ApplyFilters());
+        }
+
+        private RelayCommand _approveCommand;
+        public ICommand ApproveCommand
+        {
+            get => _approveCommand ??= new RelayCommand(param => 
+            {
+                if (param is DistrictAccessRequestDto request)
+                {
+                    Approve(request);
+                }
+            });
+        }
+
+        private RelayCommand _rejectCommand;
+        public ICommand RejectCommand
+        {
+            get => _rejectCommand ??= new RelayCommand(param =>
+            {
+                if (param is DistrictAccessRequestDto request)
+                {
+                    Reject(request);
+                }
+            });
+        }
+
         public RequestManagmentViewModel(
             IDistrictAccessRequestService requestService,
+            IDistrictMembershipService membershipService,
             long coordinatorId)
         {
             _requestService = requestService;
+            _membershipService = membershipService;
             _coordinatorId = coordinatorId;
 
             _requests = new ObservableCollection<DistrictAccessRequestDto>();
+            _memberships = new ObservableCollection<DistrictMembershipDto>();
+            _selectedStatus = "All";
+            _selectedSortOrder = "Newest First";
+            _rejectionReason = string.Empty;
+
+            LoadRequests();
+            LoadMemberships();
         }
 
-        public void LoadRequests(string? status, string sortOrder)
+        public void LoadRequests()
         {
+            var status = _selectedStatus == "All" ? null : _selectedStatus;
+            var sortOrder = _selectedSortOrder == "Newest First" ? "desc" : "asc";
             var requests = _requestService.GetAll(_coordinatorId, status, sortOrder);
             Requests = new ObservableCollection<DistrictAccessRequestDto>(requests);
         }
 
-        public bool Approve(long requestId)
+        private void LoadMemberships()
         {
+            var memberships = _membershipService.GetDistrictMembershipsByCoordinatorId(_coordinatorId);
+            Memberships = new ObservableCollection<DistrictMembershipDto>(memberships);
+        }
+
+        public void ApplyFilters()
+        {
+            LoadRequests();
+        }
+
+        public void Approve(DistrictAccessRequestDto request)
+        {
+            if (request.Status != "Pending")
+            {
+                throw new InvalidOperationException("Only pending requests can be approved.");
+            }
+
             try
             {
-                _requestService.Approve(requestId);
-                return true;
+                _requestService.Approve(request.Id);
+                LoadRequests();
             }
             catch (Exception ex)
             {
@@ -47,12 +134,18 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             }
         }
 
-        public bool Reject(long requestId, string reason)
+        public void Reject(DistrictAccessRequestDto request)
         {
+            if (request.Status == "Approved")
+            {
+                throw new InvalidOperationException("Once approved a request can't be rejected.");
+            }
+
             try
             {
-                _requestService.Reject(requestId, reason);
-                return true;
+                _requestService.Reject(request.Id, _rejectionReason);
+                _rejectionReason = string.Empty;
+                LoadRequests();
             }
             catch (Exception ex)
             {

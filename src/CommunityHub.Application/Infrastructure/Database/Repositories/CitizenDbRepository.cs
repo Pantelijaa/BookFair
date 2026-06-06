@@ -20,31 +20,31 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         /// </summary>
         private Citizen MapReaderToCitizen(IDataReader reader)
         {
-            // Citizen columns (0-3)
             long citizenId = reader.GetInt64(0);
             long? currentDistrictId = reader.IsDBNull(3) ? null : reader.GetInt64(3);
+            var user = ReadUser(reader, startIndex: 4);
+            var address = ReadAddress(reader, startIndex: 11);
+            return new Citizen(citizenId, user, address, currentDistrictId);
+        }
 
-            // User columns (4-10)
-            long userId = reader.GetInt64(4);
-            string username = reader.GetString(5);
-            string password = reader.GetString(6);
-            string name = reader.GetString(7);
-            string surname = reader.GetString(8);
-            // Npgsql 10: birthday DATE column returns DateOnly
-            var bdRaw = reader.GetValue(9);
-            DateTime birthDay = bdRaw is DateOnly bd ? bd.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(bdRaw);
-            string roleString = reader.GetString(10);
+        private static User ReadUser(IDataReader reader, int startIndex)
+        {
+            long userId = reader.GetInt64(startIndex);
+            string username = reader.GetString(startIndex + 1);
+            string password = reader.GetString(startIndex + 2);
+            string name = reader.GetString(startIndex + 3);
+            string surname = reader.GetString(startIndex + 4);
+            DateTime birthday = reader.GetDateTime(startIndex + 5);
+            var role = Enum.Parse<Role>(reader.GetString(startIndex + 6));
+            return new User(userId, username, password, name, surname, birthday, role);
+        }
 
-            // Address columns (11-13)
-            long addressId = reader.GetInt64(11);
-            string street = reader.GetString(12);
-            int number = reader.GetInt32(13);
-
-            var user = new User(userId, username, password, name, surname, birthDay, Enum.Parse<Role>(roleString));
-            var address = new Address(addressId, street, number);
-            var citizen = new Citizen(citizenId, user, address, currentDistrictId);
-
-            return citizen;
+        private static Address ReadAddress(IDataReader reader, int startIndex)
+        {
+            long addressId = reader.GetInt64(startIndex);
+            string street = reader.GetString(startIndex + 1);
+            int number = reader.GetInt32(startIndex + 2);
+            return new Address(addressId, street, number);
         }
 
         /// <summary>

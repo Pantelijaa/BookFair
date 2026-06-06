@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace CommunityHub.Application.Core.Domain
+﻿namespace CommunityHub.Application.Core.Domain
 {
     public class Citizen
     {
@@ -18,8 +14,17 @@ namespace CommunityHub.Application.Core.Domain
             Id = id;
             User = user;
             Address = address;
-            AddressId = address.Id;
+            AddressId = address?.Id ?? 0;
             CurrentDistrictId = currentDistrictId;
+        }
+
+        /// <summary>
+        /// Koristi se samo za rekonstrukciju iz baze kada je potreban samo CitizenId
+        /// (npr. u Donation, bez potrebe za punjenjem Address/User).
+        /// </summary>
+        internal Citizen(long id)
+        {
+            Id = id;
         }
 
         public Citizen(User user, Address address)
@@ -33,19 +38,7 @@ namespace CommunityHub.Application.Core.Domain
 
         public bool IsMemberOfAnyDistrict()
         {
-            
             return CurrentDistrictId != null;
-        }
-
-        public void JoinDistrict(long districtId)
-        {
-            CurrentDistrictId = districtId;
-        }
-
-        public void LeaveDistrict()
-        {
-            CurrentDistrictId = null;
-            CurrentDistrict = null;
         }
     }
 }

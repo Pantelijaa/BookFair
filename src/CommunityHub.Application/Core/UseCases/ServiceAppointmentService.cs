@@ -27,27 +27,26 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
-        public (bool, bool) ScheduleAppointment(ServiceAppointmentDto dto)
+        private const int AvailabilitySearchDays = 30;
+
+        public ScheduleAppointmentResultDto ScheduleAppointment(ServiceAppointmentDto dto)
         {
-            DateOnly date = DateOnly.FromDateTime(DateTime.UtcNow);
-            bool isProviderAvailable = false;
-            for (int i = 0; i < 30; i++)
-            {
-                if (CheckIfProviderAvailable(dto.ProviderId, date))
-                {
-                    isProviderAvailable = true;
-                    break;
-                }
-                date = date.AddDays(1);
-            }
-            bool isPriceChanged = false;
-            if (isProviderAvailable) 
-            {
-                isPriceChanged = HasPriceChanged(dto.ServiceId, date);
-                var appointment = new ServiceAppointment(dto.Id, dto.ServiceId, dto.CoordinatorId, date, dto.DurationHours,0);
-                _serviceAppointmentRepository.Insert(appointment);
-            }
-            return (isProviderAvailable, isPriceChanged);
+            var existingAppointments = _serviceAppointmentRepository.GetByProviderId(dto.ProviderId);
+            var availableDate = ServiceAppointment.FindAvailableDate(existingAppointments,dto.DurationHours, AvailabilitySearchDays);
+            var service = _serviceRepository.GetByProviderId(dto.ServiceId);
+            var prices = _priceRepository.GetByServiceId(dto.ServiceId);
+            if (availableDate is null)
+                return new ScheduleAppointmentResultDto { IsProviderAvailable = false };
+
+            bool isPriceChanged = ServiceAppointment.HasPriceChanged(availableDate.Value, service, prices);
+            var appointment = new ServiceAppointment(dto.Id, dto.ServiceId, dto.CoordinatorId, availableDate.Value, dto.DurationHours, 0);
+            _serviceAppointmentRepository.Insert(appointment);
+
+            return new ScheduleAppointmentResultDto 
+            { 
+                IsProviderAvailable = true, 
+                IsPriceChanged = isPriceChanged 
+            };
         }
 
         public List<ServiceAppointmentDto> GetAppointmentsForCoordinator(long coordinatorId)
@@ -56,42 +55,10 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<ServiceAppointmentDto>>(appointments);
         }
 
-        private bool CheckIfProviderAvailable(long providerId, DateOnly date)
+        public ServiceAppointmentDto GetById(long id)
         {
-            var existingAppointments = _serviceAppointmentRepository.GetByProviderAndDate(providerId, date);
-            
-            // For per-service appointments, provider can only have one per day
-            if (HasPerServiceAppointmentOnDate(existingAppointments))
-                return false;
-            
-            // Check if total hours don't exceed the daily limit
-            const int MaxHoursPerDay = 12;
-            return GetTotalHoursForDate(existingAppointments) < MaxHoursPerDay;
-        }
-
-        private bool HasPerServiceAppointmentOnDate(List<ServiceAppointment> appointments)
-        {
-            return appointments.Any(a => a.Service.PaymentType == PaymentType.PerService);
-        }
-
-        private int GetTotalHoursForDate(List<ServiceAppointment> appointments)
-        {
-            return appointments.Sum(a => a.DurationHours ?? 0);
-        }
-
-        private bool HasPriceChanged(long serviceId, DateOnly date)
-        {
-            var service = _serviceRepository.GetByProviderId(serviceId);
-            if (service == null)
-                return true; // Consider it changed if service not found
-
-            var prices = _priceRepository.GetByServiceId(serviceId);
-            var validPrice = prices.FirstOrDefault(p => p.ValidFrom <= date && p.ValidTo >= date);
-            
-            if (validPrice == null)
-                return true; // Price changed if no valid price found
-            
-            return false;
+            var appointment = _serviceAppointmentRepository.GetById(id);
+            return _mapper.Map<ServiceAppointmentDto>(appointment);
         }
     }
 }

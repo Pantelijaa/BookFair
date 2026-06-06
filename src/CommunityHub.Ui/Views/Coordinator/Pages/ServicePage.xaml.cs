@@ -16,7 +16,8 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             InitializeComponent();
             var serviceService = ServiceProviderServiceExtensions.GetRequiredService<IServiceService>(App.ServiceProvider);
             var serviceAppointmentService = ServiceProviderServiceExtensions.GetRequiredService<IServiceAppointmentService>(App.ServiceProvider);
-            this.DataContext = new ServicePageViewModel(serviceService, serviceAppointmentService, userId);
+            var reviewService = ServiceProviderServiceExtensions.GetRequiredService<IServiceReviewService>(App.ServiceProvider);
+            this.DataContext = new ServicePageViewModel(serviceService, serviceAppointmentService, reviewService, userId);
         }
 
     }

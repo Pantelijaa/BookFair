@@ -125,26 +125,34 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
 
         private TextBox CreateStreetNameTextBox()
         {
-            var textBox = new TextBox
-            {
-                Width = 150,
-                Margin = new Thickness(0, 0, 10, 0)
-            };
-            textBox.TextChanged += StreetTextBox_TextChanged;
-            return textBox;
+            return CreateStyledTextBox(width: 150, margin: new Thickness(0, 0, 10, 0), isNumeric: false);
         }
 
         private TextBox CreateNumberTextBox(double width = 50, Thickness? margin = null)
         {
+            return CreateStyledTextBox(width: width, margin: margin ?? new Thickness(0, 0, 10, 0), isNumeric: true);
+        }
+
+        private TextBox CreateStyledTextBox(double width, Thickness margin, bool isNumeric)
+        {
             var textBox = new TextBox
             {
                 Width = width,
-                Margin = margin ?? new Thickness(0, 0, 10, 0)
+                Margin = margin,
+                Padding = new Thickness(8),
+                Height = 32,
+                VerticalContentAlignment = VerticalAlignment.Center
             };
-            textBox.PreviewTextInput += NumberTextInput_PreviewTextInput;
-            textBox.PreviewKeyDown += NumberTextInput_PreviewKeyDown;
-            DataObject.AddPastingHandler(textBox, NumberTextInput_Pasting);
+
             textBox.TextChanged += StreetTextBox_TextChanged;
+
+            if (isNumeric)
+            {
+                textBox.PreviewTextInput += NumberTextInput_PreviewTextInput;
+                textBox.PreviewKeyDown += NumberTextInput_PreviewKeyDown;
+                DataObject.AddPastingHandler(textBox, NumberTextInput_Pasting);
+            }
+
             return textBox;
         }
 
