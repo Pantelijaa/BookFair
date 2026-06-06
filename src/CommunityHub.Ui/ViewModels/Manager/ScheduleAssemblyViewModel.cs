@@ -13,6 +13,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
     public class ScheduleAssemblyViewModel : ViewModelBase
     {
         private readonly IBuildingService _buildingService;
+        private readonly IAssemblyService _assemblyService;
         private readonly INavigationService _navigationService;
         private readonly ICurrentUserSession _currentUserSession;
 
@@ -94,10 +95,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public ICommand CancelCommand { get; }
         public ICommand ScheduleCommand { get; }
 
-        public ScheduleAssemblyViewModel(IBuildingService buildingService, INavigationService navigationService, ICurrentUserSession currentUserSession)
+        public ScheduleAssemblyViewModel(IBuildingService buildingService, IAssemblyService assemblyService, INavigationService navigationService, ICurrentUserSession currentUserSession)
         {
 
             _buildingService = buildingService;
+            _assemblyService = assemblyService;
             _navigationService = navigationService;
             _currentUserSession = currentUserSession;
 
@@ -128,7 +130,15 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void Schedule()
         {
-            
+            var scheduleDto = new ScheduleAssemblyDto
+            {
+                ManagerId = _currentUserSession.UserId,
+                BuildingId = SelectedBuilding!.Id,
+                ScheduledTime = ScheduledDateTime!.Value,
+                Themes = Themes.ToList()
+            };
+
+            _assemblyService.Schedule(scheduleDto);
         }
 
         private bool CanSchedule()

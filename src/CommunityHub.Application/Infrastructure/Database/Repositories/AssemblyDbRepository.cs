@@ -11,11 +11,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         public AssemblyDbRepository(IDbSession dbSession) : base(dbSession) { }
 
 
-        public List<Assembly> GetAll()
+        public List<Assembly> GetAllByManagerId(long managerId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT 
-                    a.id, a.scheduled_time, a.status, a.building_id,
+                    a.id, a.scheduled_time, a.status::assembly_status, a.building_id,
                     ia.id AS initial_theme_id, ia.description AS initial_theme_description,
                     sa.id AS suggested_theme_id, sa.description AS suggested_theme_description, sa.user_id AS suggested_theme_user_id, sa.is_approved AS suggested_theme_is_approved,
                     su.name AS suggested_theme_user_name, su.surname AS suggested_theme_user_surname,
@@ -32,6 +32,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 LEFT JOIN users su ON sa.user_id = su.id
                 LEFT JOIN apartment_assembly_response ar ON a.id = ar.assembly_id
                 LEFT JOIN apartment ap ON ar.apartment_id = ap.id
+                WHERE a.manager_id = @manager_id
                 ORDER BY a.id");
 
             return ReadListGrouped(
@@ -42,11 +43,11 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                  );
         }
 
-        public long Insert(Assembly assembly)
+        public Assembly Insert(Assembly assembly)
         {
             IDbCommand dbCommand = CreateCommand(@"
                 INSERT INTO assembly (scheduled_time, status, building_id)
-                VALUES (@scheduled_time::timestamp, @status, @building_id)
+                VALUES (@scheduled_time::timestamp, @status::assembly_status, @building_id)
                 RETURNING id;");
             AddParameter(dbCommand, "@scheduled_time", assembly.ScheduledTime);
             AddParameter(dbCommand, "@status", assembly.Status.ToString());
@@ -57,7 +58,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             InsertSuggestedThemes(assembly.SuggestedThemes, assemblyId);
             InsertApartmentResponses(assembly.ApartmentResponses, assemblyId);
 
-            return assemblyId;
+            Assembly insertedAssembly = new Assembly(assemblyId, assembly.ScheduledTime, assembly.Status, assembly.HeldAt, assembly.InitialThemes, assembly.SuggestedThemes, assembly.ApartmentResponses);
+
+            return insertedAssembly;
         }
 
 
@@ -66,7 +69,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             IDbCommand dbCommand = CreateCommand(@"
                 UPDATE assembly
                 SET scheduled_time = @scheduled_time::timestamp,
-                    status = @status,
+                    status = @status::assembly_status,
                     building_id = @building_id
                 WHERE id = @id;");
 

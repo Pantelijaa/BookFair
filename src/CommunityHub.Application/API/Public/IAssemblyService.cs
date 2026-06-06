@@ -7,6 +7,7 @@ namespace CommunityHub.Application.API.Public
 {
     public interface IAssemblyService
     {
+        List<AssemblyDto> GetAssembliesForManager(long managerId);
         long Schedule(ScheduleAssemblyDto scheduleAssemblyDto);
     }
 }

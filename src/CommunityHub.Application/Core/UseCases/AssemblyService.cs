@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Application.Core.Attributes;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 
@@ -19,17 +20,25 @@ namespace CommunityHub.Application.Core.UseCases
             _mapper = mapper;
         }
 
+        public List<AssemblyDto> GetAssembliesForManager(long managerId)
+        {
+            List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
+            List<AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
+            return assemblyDtos;
+        }
+
+        [Transactional]
         public long Schedule(ScheduleAssemblyDto scheduleAssemblyDto)
         {
             Assembly assembly = _mapper.Map<Assembly>(scheduleAssemblyDto);
-            long assemblyId = _assemblyRepository.Insert(assembly);
+            assembly = _assemblyRepository.Insert(assembly);
 
             List<Apartment> floors = _apartmentRepository.GetAllByBuildingId(scheduleAssemblyDto.BuildingId);
-            List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(floors, assemblyId);
+            List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(floors, assembly.Id);
             UpdateApartmentAssemblyResponses(assembly, apartmentAssemblyResponses);
             _assemblyRepository.Update(assembly);
 
-            return assemblyId;
+            return assembly.Id;
         }
 
         private void UpdateApartmentAssemblyResponses(Assembly assembly, List<ApartmentAssemblyResponse> apartmentAssemblyResponses)
