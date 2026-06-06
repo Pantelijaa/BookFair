@@ -21,6 +21,35 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             command.ExecuteNonQuery();
         }
 
+        public List<Apartment> GetAllByBuildingId(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT a.id, a.number, f.id, f.number
+                FROM apartment a
+                JOIN floor f ON a.floor_id = f.id
+                WHERE f.building_id = @buildingId;");
+            AddParameter(command, "@buildingId", buildingId);
+            List<Apartment> apartments = new List<Apartment>();
+            using (IDataReader reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    long apartmentId = reader.GetInt64(0);
+                    int apartmentNumber = reader.GetInt32(1);
+                    long floorId = reader.GetInt64(2);
+                    int floorNumber = reader.GetInt32(3);
+                    Apartment apt = new Apartment
+                    (
+                        apartmentId,
+                        new Floor(floorId, floorNumber),
+                        apartmentNumber
+                    );
+                    apartments.Add(apt);
+                }
+            }
+            return apartments;
+        }
+
         public int? GetFloorNumber(long buildingId, int apartmentNumber)
         {
             IDbCommand command = CreateCommand(@"
