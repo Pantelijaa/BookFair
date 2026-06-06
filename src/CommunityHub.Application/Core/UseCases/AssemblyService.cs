@@ -16,7 +16,7 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IApartmentRepository _apartmentRepository;
         private readonly IBuildingManagerRepository _buildingManagerRepository;
         private readonly IMapper _mapper;
-        private readonly IBuildingMembershipRepository _membershipRepo;
+        private readonly IBuildingMembershipRepository _membershipRepository;
 
         public AssemblyService(
             IAssemblyRepository assemblyRepository,
@@ -28,29 +28,21 @@ namespace CommunityHub.Application.Core.UseCases
             _assemblyRepository = assemblyRepository;
             _apartmentRepository = apartmentRepository;
             _buildingManagerRepository = buildingManagerRepository;
-            _membershipRepo = membershipRepository;
+            _membershipRepository = membershipRepository;
             _mapper = mapper;
         }
 
         public List<AssemblyDto> GetAssembliesForBuilding(long buildingId, int apartmentNumber)
-        {
-            List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
-            List<AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
-            return assemblyDtos;
-        }
-
-
-        public List<AssemblyDto> GetAssembliesForManager(long managerId)
         // Spec 2.8: "Za zgradu u kojoj ima članstvo, stanar može videti skupštine stanara:
         //            datum i vreme održavanja, teme, status."
         // Prvo proverimo i otkazemo one koje su prešle rok
         {
             CancelUnconfirmedAssembliesApproachingDeadline();
 
-            var assemblies = _assemblyRepo.GetAllByBuildingId(buildingId);
+            var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);
 
             // Ukupan broj stanova u zgradi (za prikaz procenta)
-            int totalApartments = _membershipRepo.CountByBuildingId(buildingId);
+            int totalApartments = _membershipRepository.CountByBuildingId(buildingId);
 
             return assemblies.Select(a =>
             {
@@ -80,6 +72,14 @@ namespace CommunityHub.Application.Core.UseCases
             }).ToList();
         }
 
+
+        public List<AssemblyDto> GetAssembliesForManager(long managerId)
+        {
+            List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
+            List<AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
+            return assemblyDtos;
+        }
+
         [Transactional]
         public long Schedule(ScheduleAssemblyDto scheduleAssemblyDto)
         {
@@ -97,56 +97,51 @@ namespace CommunityHub.Application.Core.UseCases
                 List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(apartments, assembly.Id);
                 UpdateApartmentAssemblyResponses(assembly, apartmentAssemblyResponses);
                 _assemblyRepository.Update(assembly);
-                if (dto.IsAttending)
-                    assembly.RegisterAttendance(apartment, totalApartments);
-                else
-                    assembly.CancelAttendance(apartment, totalApartments);
 
                 return assembly.Id;
-                _assemblyRepo.Update(assembly);
             }
             // Spec 2.8: "Za skupštine sa statusom 'zakazana', stanar može prijaviti prisustvo,
             //            čime se beleži da je za njegov stan prijavljeno prisustvo."
             //           "Najkasnije 24h pred sastanak, stanar može prijaviti prisustvo ili ga otkazati."
-            [Transactional]
+        [Transactional]
         public void RegisterAttendance(RegisterAttendanceDto dto)
         {
             // Proveri da li je u međuvremenu prošao rok i otkaži je ako jeste
             CancelUnconfirmedAssembliesApproachingDeadline();
 
-            var assemblies = _assemblyRepo.GetAllByBuildingId(dto.BuildingId);
+            var assemblies = _assemblyRepository.GetAllByBuildingId(dto.BuildingId);
             var assembly = assemblies.FirstOrDefault(a => a.Id == dto.AssemblyId)
                 ?? throw new InvalidOperationException("Skupština nije pronađena.");
 
-            var myMembership = _membershipRepo.GetAllByUserId(dto.UserId)
+            var myMembership = _membershipRepository.GetAllByUserId(dto.UserId)
                 .FirstOrDefault(m => m.Building.Id == dto.BuildingId)
                 ?? throw new InvalidOperationException("Niste član ove zgrade.");
 
-            long apartmentId = _apartmentRepo.GetIdByBuildingAndNumber(dto.BuildingId, myMembership.ApartmentNumber)
+            long apartmentId = _apartmentRepository.GetIdByBuildingAndNumber(dto.BuildingId, myMembership.ApartmentNumber)
                 ?? throw new InvalidOperationException("Stan nije pronađen u bazi.");
 
-            int totalApartments = _membershipRepo.CountByBuildingId(dto.BuildingId);
+            int totalApartments = _membershipRepository.CountByBuildingId(dto.BuildingId);
             var apartment = new Apartment(apartmentId, null!, myMembership.ApartmentNumber);
+
+            if (dto.IsAttending)
+                assembly.RegisterAttendance(apartment, totalApartments);
+            else
+                assembly.CancelAttendance(apartment, totalApartments);
+
+            _assemblyRepository.Update(assembly);
         }
 
-
-        private void UpdateApartmentAssemblyResponses(Assembly assembly, List<ApartmentAssemblyResponse> apartmentAssemblyResponses)
-        {
-            foreach (ApartmentAssemblyResponse apartmentAssemblyResponse in apartmentAssemblyResponses)
-                assembly.AddApartmentResponse(apartmentAssemblyResponse);
-            }
-        }
         [Transactional]
         public void SuggestTheme(SuggestThemeDto dto)
         {
-            var assemblies = _assemblyRepo.GetAllByBuildingId(dto.BuildingId); 
+            var assemblies = _assemblyRepository.GetAllByBuildingId(dto.BuildingId); 
             var assembly = assemblies.FirstOrDefault(a => a.Id == dto.AssemblyId)
                 ?? throw new InvalidOperationException("Skupština nije pronađena.");
 
             var user = new User(dto.UserId, string.Empty, string.Empty);
 
             assembly.SuggestTheme(dto.Description, user);
-            _assemblyRepo.Update(assembly);
+            _assemblyRepository.Update(assembly);
         }
 
         private List<ApartmentAssemblyResponse> InitializeAllApartmentAssemblyResponse(List<Apartment> apartments, long assemblyId)
@@ -164,18 +159,26 @@ namespace CommunityHub.Application.Core.UseCases
             }
             return apartmentAssemblyResponses;
         }
+
+        private void UpdateApartmentAssemblyResponses(Assembly assembly, List<ApartmentAssemblyResponse> apartmentAssemblyResponses)
+        {
+            foreach (ApartmentAssemblyResponse apartmentAssemblyResponse in apartmentAssemblyResponses)
+            {
+                assembly.AddApartmentResponse(apartmentAssemblyResponse);
+            }
+        }
+
         private void CancelUnconfirmedAssembliesApproachingDeadline()
         {
-            var allAssemblies = _assemblyRepo.GetAll();
+            var allAssemblies = _assemblyRepository.GetAll();
             foreach (var assembly in allAssemblies)
             {
-                int total = _membershipRepo.CountByBuildingId(assembly.HeldAt.Id);
+                int total = _membershipRepository.CountByBuildingId(assembly.HeldAt.Id);
                 assembly.CancelDueToLowAttendance(total);
                 // Update samo ako je status promijenjen
                 if (assembly.Status == AssemblyStatus.Canceled)
-                    _assemblyRepo.Update(assembly);
+                    _assemblyRepository.Update(assembly);
             }
-            return apartmentAssemblyResponses;
         }
 
 
