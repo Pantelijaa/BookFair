@@ -32,8 +32,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 LEFT JOIN users su ON sa.user_id = su.id
                 LEFT JOIN apartment_assembly_response ar ON a.id = ar.assembly_id
                 LEFT JOIN apartment ap ON ar.apartment_id = ap.id
-                WHERE a.manager_id = @manager_id
+                WHERE b.manager_id = @manager_id
                 ORDER BY a.id");
+
+            AddParameter(command, "@manager_id", managerId);
 
             return ReadListGrouped(
                 command,
@@ -210,7 +212,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 if (!assembly.InitialThemes.Any(t => t.Id == initialThemeId))
                 {
                     string description = reader["initial_theme_description"].ToString()!;
-                    assembly.InitialThemes.Add(new InitialAssemblyTheme(initialThemeId, description));
+                    assembly.InitialThemes.Add(new InitialAssemblyTheme(initialThemeId, description, assembly.Id));
                 }
             }
 

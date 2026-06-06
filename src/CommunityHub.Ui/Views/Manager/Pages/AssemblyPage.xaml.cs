@@ -1,4 +1,4 @@
-﻿using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Manager;
 using System.Windows;
 using System.Windows.Controls;

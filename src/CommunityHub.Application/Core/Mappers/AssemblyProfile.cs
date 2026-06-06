@@ -36,10 +36,10 @@ namespace CommunityHub.Application.Core.Mappers
 
             CreateMap<SuggestedAssemblyTheme, SuggestedAssemblyThemeDto>()
                 .ForMember(dest => dest.SuggestorId, opt => opt.MapFrom(src => src.SuggestedBy.Id));
-                
+
             CreateMap<ApartmentAssemblyResponse, ApartmentAssemblyResponseDto>()
                 .ForMember(dest => dest.ApartmentId, opt => opt.MapFrom(src => src.Apartment.Id))
-                .ForMember(dest => dest.ApartmentNumber, opt => opt.MapFrom(src => src.Apartment.Number))
+                .ForMember(dest => dest.ApartmentNumber, opt => opt.MapFrom(src => src.Apartment.Number));
 
         }
     }
