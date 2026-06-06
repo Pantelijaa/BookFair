@@ -52,7 +52,8 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.SettingsPage>();
             services.AddTransient<Views.Manager.Pages.AddSharedRoomPage>();
             services.AddTransient<Views.Manager.Pages.AdvertisementsPage>();
-            services.AddTransient<Views.Manager.Pages.MeetingsPage>();
+            services.AddTransient<Views.Manager.Pages.AssemblyPage>();
+            services.AddTransient<Views.Manager.Pages.ScheduleAssemblyPage>();
             services.AddTransient<Views.Manager.Pages.ProblemPage>();
 
             services.AddTransient<ViewModels.Manager.HomePageViewModel>();
@@ -62,7 +63,8 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Manager.SettingsPageViewModel>();
             services.AddTransient<ViewModels.Manager.AddSharedRoomViewModel>();
             services.AddTransient<ViewModels.Manager.AdvertisementsViewModel>();
-            services.AddTransient<ViewModels.Manager.MeetingsViewModel>();
+            services.AddTransient<ViewModels.Manager.AssemblyViewModel>();
+            services.AddTransient<ViewModels.Manager.ScheduleAssemblyViewModel>();
             services.AddTransient<ViewModels.Manager.ProblemViewModel>();
         }
 

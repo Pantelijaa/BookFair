@@ -40,7 +40,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
 
         private void Meetings_Click(object sender, RoutedEventArgs e)
         {
-            _navigationService.NavigateTo(typeof(MeetingsPage));
+            _navigationService.NavigateTo(typeof(AssemblyPage));
         }
 
         private void Problems_Click(object sender, RoutedEventArgs e)

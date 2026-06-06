@@ -19,6 +19,7 @@ namespace CommunityHub.Application.Infrastructure
 
             // Repositories
             services.AddTransient<IUserRepository, UserDbRepository>();
+            services.AddTransient<IBuildingManagerRepository, BuildingManagerDbRepository>();
             services.AddTransient<IAddressRepository, AddressDbRepository>();
             services.AddTransient<IFloorRepository, FloorDbRepository>();
             services.AddTransient<IApartmentRepository, ApartmentDbRepository>();
@@ -56,6 +57,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IMeetingVotingResultRepository, MeetingVotingResultDbRepository>();
             services.AddTransient<IServiceAppointmentRepository, ServiceAppointmentDbRepository>();
             services.AddTransient<IProblemRepository, ProblemDbRepository>();
+            services.AddTransient<IAssemblyRepository, AssemblyDbRepository>();
             services.AddTransient<IAdvertisementNotificationRepository, AdvertisementNotificationDbRepository>();
             services.AddTransient<IAssemblyRepository, AssemblyDbRepository>();
 
@@ -95,6 +97,8 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IDistrictMeetingService, DistrictMeetingService>();
             services.AddProxiedTransient<IServiceAppointmentService, ServiceAppointmentService>();
             services.AddProxiedTransient<IProblemService, ProblemService>();
+            services.AddProxiedTransient<IAssemblyService, AssemblyService>();
+
             services.AddProxiedTransient<IAdvertisementNotificationService, AdvertisementNotificationService>();
             services.AddProxiedTransient<IAssemblyService, AssemblyService>();
 

@@ -6,22 +6,19 @@ namespace CommunityHub.Application.Core.Domain
 {
     public class SuggestedAssemblyTheme : AssemblyTheme
     {
-        public long AssemblyId { get; private set; }
         public User SuggestedBy { get; private set; }
         public bool IsApproved { get; private set; }
 
         public SuggestedAssemblyTheme(long id, string description, long assemblyId, User suggestedBy, bool isApproved)
-            : base(id, description)
+            : base(id, description, assemblyId)
         {
-            AssemblyId = assemblyId;
             SuggestedBy = suggestedBy;
             IsApproved = isApproved;
         }
 
         public SuggestedAssemblyTheme(string description, long assemblyId, User suggestedBy, bool isApproved)
-            : base(description)
+            : base(description, assemblyId)
         {
-            AssemblyId = assemblyId;
             SuggestedBy = suggestedBy;
             IsApproved = isApproved;
         }

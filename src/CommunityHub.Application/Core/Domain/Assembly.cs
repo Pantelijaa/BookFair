@@ -65,6 +65,18 @@ namespace CommunityHub.Application.Core.Domain
             return SuggestedThemes.Exists(t => t.IsApproved);
         }
 
+        public void AddApartmentResponse(ApartmentAssemblyResponse response)
+        {
+            if (ApartmentResponses == null)
+            {
+                ApartmentResponses = new List<ApartmentAssemblyResponse>();
+            }
+            if (response != null)
+            {
+                ApartmentResponses.Add(response);
+            }
+        }
+
         public void RegisterAttendance(Apartment apartment, int totalApartmentsInBuilding)
         {
             SetAttendance(apartment, totalApartmentsInBuilding, hasAccepted: true);
