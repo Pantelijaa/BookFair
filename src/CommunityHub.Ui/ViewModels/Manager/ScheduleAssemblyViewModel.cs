@@ -139,6 +139,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             };
 
             _assemblyService.Schedule(scheduleDto);
+            NaviagteBack();
         }
 
         private bool CanSchedule()

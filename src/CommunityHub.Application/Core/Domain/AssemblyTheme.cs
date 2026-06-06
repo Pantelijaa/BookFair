@@ -24,5 +24,12 @@ namespace CommunityHub.Application.Core.Domain
             Description = description;
             AssemblyId = assemblyId;
         }
+
+        public AssemblyTheme(string description)
+        {
+            Id = 0;
+            Description = description;
+            AssemblyId = 0;
+        }
     }
 }

@@ -13,5 +13,9 @@ namespace CommunityHub.Application.Core.Domain
         public InitialAssemblyTheme(string description, long assemblyId) : base(description, assemblyId)
         {
         }
+
+        public InitialAssemblyTheme(string description) : base(description)
+        {
+        }
     }
 }

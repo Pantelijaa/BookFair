@@ -19,6 +19,7 @@ namespace CommunityHub.Application.Infrastructure
 
             // Repositories
             services.AddTransient<IUserRepository, UserDbRepository>();
+            services.AddTransient<IBuildingManagerRepository, BuildingManagerDbRepository>();
             services.AddTransient<IAddressRepository, AddressDbRepository>();
             services.AddTransient<IFloorRepository, FloorDbRepository>();
             services.AddTransient<IApartmentRepository, ApartmentDbRepository>();

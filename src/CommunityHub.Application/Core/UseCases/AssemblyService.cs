@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Attributes;
@@ -11,12 +11,18 @@ namespace CommunityHub.Application.Core.UseCases
     {
         private readonly IAssemblyRepository _assemblyRepository;
         private readonly IApartmentRepository _apartmentRepository;
+        private readonly IBuildingManagerRepository _buildingManagerRepository;
         private readonly IMapper _mapper;
 
-        public AssemblyService(IAssemblyRepository assemblyRepository, IApartmentRepository apartmentRepository, IMapper mapper)
+        public AssemblyService(
+            IAssemblyRepository assemblyRepository,
+            IApartmentRepository apartmentRepository,
+            IBuildingManagerRepository buildingManagerRepository,
+            IMapper mapper)
         {
             _assemblyRepository = assemblyRepository;
             _apartmentRepository = apartmentRepository;
+            _buildingManagerRepository = buildingManagerRepository;
             _mapper = mapper;
         }
 
@@ -30,11 +36,19 @@ namespace CommunityHub.Application.Core.UseCases
         [Transactional]
         public long Schedule(ScheduleAssemblyDto scheduleAssemblyDto)
         {
+            BuildingManager manager = _buildingManagerRepository.GetById(scheduleAssemblyDto.ManagerId)
+                ?? throw new InvalidOperationException("Manager sa datim ID-em ne postoji.");
+
+            if (manager.HasConflictingAssembly(scheduleAssemblyDto.ScheduledTime))
+            {
+                throw new InvalidOperationException("Nije moguće zakazati skupštinu: već postoji zakazana ili potvrđena skupština u isto vreme.");
+            }
+
             Assembly assembly = _mapper.Map<Assembly>(scheduleAssemblyDto);
             assembly = _assemblyRepository.Insert(assembly);
 
-            List<Apartment> floors = _apartmentRepository.GetAllByBuildingId(scheduleAssemblyDto.BuildingId);
-            List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(floors, assembly.Id);
+            List<Apartment> apartments = _apartmentRepository.GetAllByBuildingId(scheduleAssemblyDto.BuildingId);
+            List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(apartments, assembly.Id);
             UpdateApartmentAssemblyResponses(assembly, apartmentAssemblyResponses);
             _assemblyRepository.Update(assembly);
 
