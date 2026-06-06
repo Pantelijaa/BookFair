@@ -108,40 +108,46 @@ namespace CommunityHub.Application.Core.UseCases
             if (intersectionStart > intersectionEnd)
                 return new List<TimeSlotDto>();
 
-            List<Timeslot> slots = _timeSlotRepository.GetAvailableByAdInDateRange( 
-                targetAdId, intersectionStart, intersectionEnd);
+            long offeringAdId = targetAd.Type == AdvertisementType.Offering
+                     ? targetAdId
+                     : myAdId;
+
+            List<Timeslot> slots = _timeSlotRepository.GetAvailableByAdInDateRange(
+                offeringAdId, intersectionStart, intersectionEnd);
 
             return _mapper.Map<List<TimeSlotDto>>(slots);
         }
 
         [Transactional]
-        public void BookTimeslots(List<long> timeslotIds, long myAdvertisementId)
+        public void BookTimeslots(List<long> timeslotIds, long myAdvertisementId, long partnerAdvertisementId)
         {
             if (timeslotIds.Count == 0)
                 throw new ArgumentException("Nije odabran nijedan termin.");
 
-            _timeSlotRepository.BookTimeslots(timeslotIds, myAdvertisementId); 
+            _timeSlotRepository.BookTimeslots(timeslotIds, myAdvertisementId);
 
-            // Spec 2.4: "Stanar prima obaveštenje kada neko odabere termine iz njegovog oglasa."
-            // Pronalazimo termini koji su upravo rezervisani da bismo znali čiji su oglasi
-            // i kreiramo notifikaciju vlasniku SVAKOG ciljnog oglasa.
-            var bookerAd = _advertisementRepository.GetById(myAdvertisementId);
-            if (bookerAd == null) return;
+            var myAd = _advertisementRepository.GetById(myAdvertisementId);
+            var partnerAd = _advertisementRepository.GetById(partnerAdvertisementId);
+            if (myAd == null || partnerAd == null) return;
 
-            // Grupišemo timeslotIds po advertisement_id ciljnog oglas
+            // Notifikacija uvijek ide partneru (onaj ko NIJE zakazao)
+            string myName = $"{myAd.Resident.Name} {myAd.Resident.Surname}";
+
+            // Pronađi čiji su termini zauzeti (uvijek Offering strana)
+            // Da bi poruka bila smislena — navedi opis oglasa od kojeg su termini
             var targetAdIds = _timeSlotRepository.GetAdvertisementIdsByTimeslotIds(timeslotIds);
-            foreach (var targetAdId in targetAdIds.Distinct()) // Distinct da ne šaljemo duplikat notifikacija ako više termina ide na isti oglas
+            foreach (var targetAdId in targetAdIds.Distinct())
             {
                 var targetAd = _advertisementRepository.GetById(targetAdId);
                 if (targetAd == null) continue;
 
-                // Kreiramo poruku notifikacije sa imenom i prezimenom stanara koji je rezervisao termine i brojem rezervisanih termina
-                string bookerName = $"{bookerAd.Resident.Name} {bookerAd.Resident.Surname}"; 
-                string message = $"Korisnik {bookerName} je rezervisao {timeslotIds.Count} termin(a) na vašem oglasu \"{targetAd.Description}\".";
+                // Primatelj notifikacije je PARTNER (ne booker)
+                string message = $"Korisnik {myName} je rezervisao {timeslotIds.Count} " +
+                                 $"termin(a) na oglasu \"{targetAd.Description}\".";
 
                 var notification = new AdvertisementNotification(
                     id: 0,
-                    residentId: targetAd.Resident.Id,
+                    residentId: partnerAd.Resident.Id,   // ← partner prima, ne booker
                     advertisementId: targetAdId,
                     message: message,
                     isRead: false,

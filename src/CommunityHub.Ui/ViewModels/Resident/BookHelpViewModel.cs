@@ -74,6 +74,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             {
                 // Oglas možda nije u listi (arhiviran, ili GetMatchingForAd() ga nije vratio)
                 // Ipak možemo učitati timeslotove direktno
+                SelectedMatchingAd = new AdvertisementDto { Id = targetAdId };
             }
 
             // Spec 2.6: Idemo direktno na korak B — prikaz slobodnih termina
@@ -234,7 +235,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
             try
             {
-                _adService.BookTimeslots(selectedIds, _myAdId);
+                _adService.BookTimeslots(selectedIds, _myAdId, SelectedMatchingAd.Id);
                 MessageBox.Show($"Uspješno zakazano {selectedIds.Count} termin(a)!",
                                 "Uspjeh", MessageBoxButton.OK, MessageBoxImage.Information);
                 BookingCompleted?.Invoke();

@@ -230,14 +230,19 @@ INSERT INTO advertisement(id, resident_id, building_id, description, start_date,
 (-4, -3, -2, 'Tražim pomoć oko selidbe', '2026-06-12', '2026-06-18', 'Moving', 'Requesting', 'Active'),
 (-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
 (-6, -3, -1, 'Nudim pomoć za selidbu, imam kombi i snagu', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
-(-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active');
+(-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active'),
+(-8, -4, -1, 'Trebam pomoć sa selidbom nameštaja', '2026-06-01', '2026-06-10', 'Moving', 'Requesting', 'Active');
 
 INSERT INTO time_slot (id, advertisement_id, date, start_time, end_time, is_available) VALUES
 (-1, -1, '2026-06-01', '09:00', '10:00', TRUE),
 (-2, -1, '2026-06-01', '10:00', '11:00', TRUE),
 (-3, -2, '2026-06-05', '08:00', '09:00', TRUE),
 (-4, -2, '2026-06-05', '09:00', '10:00', TRUE),
-(-5, -7, '2026-06-25', '09:00', '10:00', TRUE);
+(-5, -7, '2026-06-25', '09:00', '10:00', TRUE),
+(-6, -6, '2026-06-02', '16:00', '17:00', TRUE),
+(-7, -6, '2026-06-02', '17:00', '18:00', TRUE),
+(-8, -6, '2026-06-03', '16:00', '17:00', TRUE),
+(-9, -6, '2026-06-03', '17:00', '18:00', TRUE);
 
 INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
 (-1, -1, -1, '2026-06-10')
@@ -288,7 +293,7 @@ VALUES
     (-3, -4, 'Renovacija ulaznih vrata',     -3, true)   -- odobrena od menadžera
 ON CONFLICT DO NOTHING;
 
--- Registracije prisustva za skupštinu -4 (Confirmed — historija)
+-- Registracije prisustva za skupštinu -4 (Confirmed — istorija)
 -- apartment_id -1 = stan 101 (building -1, floor -1), apartment_id -3 = stan 201, -5 = 301
 INSERT INTO apartment_assembly_response (assembly_id, apartment_id, has_accepted)
 VALUES
