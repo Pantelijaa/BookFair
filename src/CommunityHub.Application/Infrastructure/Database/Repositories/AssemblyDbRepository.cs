@@ -42,7 +42,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                  );
         }
 
-        public List<Assembly> GetByBuildingId(long buildingId)
+        public List<Assembly> GetAllByBuildingId(long buildingId)
         {
             IDbCommand command = CreateCommand(@"
                 SELECT 
