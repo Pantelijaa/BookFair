@@ -15,8 +15,8 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 INSERT INTO shared_room_booking (shared_room_id, booking_period)
-                VALUES (@roomId, @bookingPeriod);
-                SELECT CAST(SCOPE_IDENTITY() as bigint);");
+                VALUES (@roomId, @bookingPeriod)
+                RETURNING id;");
             var range = new NpgsqlRange<DateOnly>(booking.StartDate, booking.EndDate);
             AddParameter(command, "@roomId", booking.SharedRoom.Id);
             AddParameter(command, "@bookingPeriod", range);

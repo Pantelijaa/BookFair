@@ -95,6 +95,22 @@ public partial class MyRequestsPage : Page, INotifyPropertyChanged
         cvs.View.SortDescriptions.Add(new SortDescription("CreatedAt", direction));
     }
 
+    private void SearchButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Apply current filters and sorting to the view
+        RefreshView();
+    }
+
+    // "Novi zahtev" – navigates to BuildingSearchPage
+    private void NewRequestButton_Click(object sender, RoutedEventArgs e)
+    {
+        var homeWindow = System.Windows.Application.Current.Windows
+            .OfType<HomeWindow>().FirstOrDefault();
+        homeWindow?.navframe.Navigate(
+            new Uri("/Views/Resident/Pages/BuildingSearchPage.xaml", UriKind.Relative));
+    }
+
+
     private void CancelRequestButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button btn || btn.Tag is not BuildingAccessRequestDto request) return;

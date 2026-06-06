@@ -9,5 +9,10 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         List<SharedRoomBookingRequest> GetAllByBuildingId(long buildingId);
         SharedRoomBookingRequest? GetById(long id);
         long Update(SharedRoomBookingRequest request);
+
+        //2.5
+        long Insert(SharedRoomBookingRequest request); 
+        List<SharedRoomBookingRequest> GetAllByResidentId(long residentId);
+        void Delete(long requestId);
     }
 }

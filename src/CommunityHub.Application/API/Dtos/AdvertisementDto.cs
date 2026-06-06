@@ -6,6 +6,7 @@ namespace CommunityHub.Application.API.Dtos
 {
     public class AdvertisementDto
     {
+        //koristi se za prikaz oglasa na ui, sadrzi i neke dodatne informacije o rezidentu koje su potrebne za prikaz
         public long Id { get; set; }
 
         public long ResidentID { get; set; }
