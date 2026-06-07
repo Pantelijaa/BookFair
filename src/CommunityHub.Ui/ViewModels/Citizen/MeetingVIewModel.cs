@@ -10,6 +10,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
     public class MeetingViewModel : ViewModelBase
     {
         private readonly IDistrictMeetingService _meetingService;
+        private readonly IVotingService _votingService;
         private readonly ICitizenService _citizenService;
         private readonly long _userId;
 
@@ -34,27 +35,60 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set
             {
                 if (SetProperty(ref _selectedMeeting, value))
+                    NotifyMeetingDependents(value);
+            }
+        }
+
+        private void NotifyMeetingDependents(DistrictMeetingDto? meeting)
+        {
+            if (meeting == null)
+            {
+                SelectedVoteDate = DateOnly.FromDateTime(DateTime.Today);
+                _lastPersistedVoteDate = DateOnly.FromDateTime(DateTime.Today);
+                HasVoted = false;
+            }
+            else
+            {
+                // Ucitaj postojeci glas iz baze — ako je glasao, prikazi taj datum
+                var existingVote = _votingService.GetExistingVote(_citizenId, meeting.Id);
+                if (existingVote.HasValue)
                 {
-                    SelectedVoteDate = value?.DateRangeStart ?? DateOnly.FromDateTime(DateTime.Today);
-                    OnPropertyChanged(nameof(CanVote));
-                    OnPropertyChanged(nameof(IsPreparation));
-                    OnPropertyChanged(nameof(IsScheduled));
-                    OnPropertyChanged(nameof(DateRangeStart));
-                    OnPropertyChanged(nameof(DateRangeEnd));
+                    SelectedVoteDate = existingVote.Value;
+                    _lastPersistedVoteDate = existingVote.Value;  // Spremi kao sačuvani glas
+                    HasVoted = true;
+                }
+                else
+                {
+                    SelectedVoteDate = meeting.DateRangeStart;
+                    _lastPersistedVoteDate = meeting.DateRangeStart;
+                    HasVoted = false;
+                }
+            }
+            OnPropertyChanged(nameof(CanVote));
+            OnPropertyChanged(nameof(IsPreparation));
+            OnPropertyChanged(nameof(IsScheduled));
+            OnPropertyChanged(nameof(DateRangeStart));
+            OnPropertyChanged(nameof(DateRangeEnd));
+        }
+
+        // --- Voting date ---
+
+        private DateOnly _selectedVoteDate;
+        private DateOnly _lastPersistedVoteDate;  // Čuva zadnji uspješno sačuvani glas
+
+        public DateOnly SelectedVoteDate
+        {
+            get => _selectedVoteDate;
+            set
+            {
+                if (SetProperty(ref _selectedVoteDate, value))
+                {
+                    OnPropertyChanged(nameof(SelectedVoteDateAsDateTime));
+                    OnPropertyChanged(nameof(CurrentVoteDisplay));
                 }
             }
         }
 
-        // --- Selected preferred date for voting ---
-
-        private DateOnly _selectedVoteDate;
-        public DateOnly SelectedVoteDate
-        {
-            get => _selectedVoteDate;
-            set => SetProperty(ref _selectedVoteDate, value);
-        }
-
-        // Convenience for DatePicker binding (uses DateTime)
         public DateTime SelectedVoteDateAsDateTime
         {
             get => SelectedVoteDate.ToDateTime(TimeOnly.MinValue);
@@ -75,10 +109,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         public bool IsPreparation => SelectedMeeting?.Status == "Preparation";
         public bool IsScheduled => SelectedMeeting?.Status == "Scheduled";
+        public bool CanVote => SelectedMeeting != null
+            && SelectedMeeting.Status == "Preparation"
+            && !SelectedMeeting.IsVotingDeadlinePassed;
 
-        public bool CanVote =>
-            SelectedMeeting != null &&
-            SelectedMeeting.Status == "Preparation";
+        public string CurrentVoteDisplay =>
+            SelectedVoteDate == default
+                ? "Nije odabran"
+                : SelectedVoteDate.ToString("dd.MM.yyyy");
 
         private bool _hasVoted;
         public bool HasVoted
@@ -113,9 +151,10 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public ICommand ChangeVoteCommand { get; }
         public ICommand RefreshCommand { get; }
 
-        public MeetingViewModel(IDistrictMeetingService meetingService, ICitizenService citizenService, long userId)
+        public MeetingViewModel(IDistrictMeetingService meetingService, IVotingService votingService, ICitizenService citizenService, long userId)
         {
             _meetingService = meetingService;
+            _votingService = votingService;
             _citizenService = citizenService;
             _userId = userId;
 
@@ -130,27 +169,19 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             try
             {
-                var citizen = _citizenService.GetByUserId(_userId);
-                if (citizen == null)
-                {
-                    ErrorMessage = "Nije moguće učitati podatke o građaninu.";
-                    return;
-                }
-                _citizenId = citizen.Id;
-                _districtId = citizen.CurrentDistrictId ?? 0;
-
-                if (_districtId == 0)
-                {
-                    ErrorMessage = "Niste član nijednog kvarta.";
-                    return;
-                }
-
-                LoadMeetings();
+                ResolveCitizenContext();
+                if (string.IsNullOrEmpty(ErrorMessage)) LoadMeetings();
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; }
+        }
+
+        private void ResolveCitizenContext()
+        {
+            var citizen = _citizenService.GetByUserId(_userId);
+            if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
+            _citizenId = citizen.Id;
+            _districtId = citizen.CurrentDistrictId ?? 0;
+            if (_districtId == 0) ErrorMessage = "Niste član nijednog kvarta.";
         }
 
         public void LoadMeetings()
@@ -162,53 +193,58 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 Meetings = new ObservableCollection<DistrictMeetingDto>(list);
                 ErrorMessage = string.Empty;
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; }
         }
 
         private void CastVote()
         {
             if (SelectedMeeting == null) return;
-            try
+            ExecuteVoteAction(() => _votingService.CastVote(new CastVoteDto
             {
-                _meetingService.CastVote(new CastVoteDto
-                {
-                    CitizenId = _citizenId,
-                    MeetingId = SelectedMeeting.Id,
-                    PreferredDate = SelectedVoteDate
-                });
+                CitizenId = _citizenId,
+                MeetingId = SelectedMeeting.Id,
+                PreferredDate = SelectedVoteDate
+            }));
+            if (string.IsNullOrEmpty(ErrorMessage))
+            {
                 HasVoted = true;
-                SuccessMessage = "Glas je uspešno zabeležen.";
-                ErrorMessage = string.Empty;
-            }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-                SuccessMessage = string.Empty;
+                _lastPersistedVoteDate = SelectedVoteDate;  // Spremi kao sačuvani glas nakon uspjeha
             }
         }
 
         private void ChangeVote()
         {
             if (SelectedMeeting == null) return;
+
+            // Spremi zadnji sačuvani glas - ako promjena neće uspjeti, vratićemo se na njega
+            var oldVoteDate = _lastPersistedVoteDate;
+
             try
             {
-                _meetingService.ChangeVote(new ChangeVoteDto
+                _votingService.ChangeVote(new ChangeVoteDto
                 {
                     CitizenId = _citizenId,
                     MeetingId = SelectedMeeting.Id,
                     NewPreferredDate = SelectedVoteDate
                 });
-                SuccessMessage = "Glas je uspešno promenjen.";
+                // Promjena je uspješna - spremi novi datum kao sačuvani
+                _lastPersistedVoteDate = SelectedVoteDate;
+                SuccessMessage = "Glas je uspešno izmenjen.";
                 ErrorMessage = string.Empty;
             }
             catch (Exception ex)
             {
+                // Vrati stari glas ako promjena nije uspjela
+                SelectedVoteDate = oldVoteDate;
                 ErrorMessage = ex.Message;
                 SuccessMessage = string.Empty;
             }
+        }
+
+        private void ExecuteVoteAction(Action action)
+        {
+            try { action(); SuccessMessage = "Operacija je uspešno izvršena."; ErrorMessage = string.Empty; }
+            catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
         }
     }
 }

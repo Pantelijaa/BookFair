@@ -1,4 +1,4 @@
-﻿<Application x:Class="CommunityHub.Ui.App"
+﻿    <Application x:Class="CommunityHub.Ui.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="clr-namespace:CommunityHub.Ui.Converters">
@@ -8,14 +8,17 @@
                 <ResourceDictionary Source="Themes/LightTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- Converters available in all pages -->
             <conv:NullToVisibilityConverter    x:Key="NullToVisibilityConverter"/>
+            <conv:NullToVisibilityConverterInverted x:Key="NullToVisibilityConverterInverted"/>
             <conv:BoolToVisibilityConverter    x:Key="BoolToVisibilityConverter"/>
             <conv:StringToVisibilityConverter  x:Key="StringToVisibilityConverter"/>
+            <conv:StringEqualityToVisibilityConverter x:Key="StringEqualityToVisibilityConverter"/>
             <conv:InverseBoolConverter         x:Key="InverseBoolConverter"/>
             <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
             <conv:DateOnlyConverter            x:Key="DateOnlyConverter"/>
             <conv:NullableDateOnlyConverter    x:Key="NullableDateOnlyConverter"/>
+            <conv:MonthConverter               x:Key="MonthConverter"/>
+            <conv:ZeroToVisibilityConverter    x:Key="ZeroToVisibilityConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
