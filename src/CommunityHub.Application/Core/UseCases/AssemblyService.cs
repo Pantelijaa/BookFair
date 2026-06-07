@@ -37,9 +37,10 @@ namespace CommunityHub.Application.Core.UseCases
         //            datum i vreme održavanja, teme, status."
         // Prvo proverimo i otkazemo one koje su prešle rok
         {
-            CancelUnconfirmedAssembliesApproachingDeadline();
+            CancelUnconfirmedAssembliesApproachingDeadline(buildingId);
 
             var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);
+            int totalApartments = _membershipRepository.CountByBuildingId(buildingId);
 
             return assemblies.Select(a =>
             {
@@ -49,6 +50,7 @@ namespace CommunityHub.Application.Core.UseCases
                     ScheduledTime = a.ScheduledTime,
                     Status = a.Status.ToString(),
                     HeldAtAddress = a.HeldAt?.Address?.ToString() ?? "", // Dodato jer kolegin novi DTO ovo traži
+                    TotalApartments = totalApartments,
 
                     // Kolega koristi listu objekata InitalThemes (sa tipfelerom), a ne List<string>
                     InitalThemes = a.InitialThemes.Select(t => new InitialAssemblyThemeDto
@@ -67,7 +69,7 @@ namespace CommunityHub.Application.Core.UseCases
                     }).ToList(),
 
                     // Mapiranje odgovora stanara u novu klasu: ApartmentAssemblyResponseDto
-                    // Ovo je ključno jer tvoj AssemblyItemViewModel na UI-ju koristi ove podatke da izračuna prisustvo!
+                    // AssemblyItemViewModel na UI-ju koristi ove podatke da izračuna prisustvo
                     ApartmentResponses = a.ApartmentResponses.Select(r => new ApartmentAssemblyResponseDto
                     {
                         Id = r.Id,
@@ -114,7 +116,7 @@ namespace CommunityHub.Application.Core.UseCases
         public void RegisterAttendance(RegisterAttendanceDto dto)
         {
             // Proveri da li je u međuvremenu prošao rok i otkaži je ako jeste
-            CancelUnconfirmedAssembliesApproachingDeadline();
+            CancelUnconfirmedAssembliesApproachingDeadline(dto.BuildingId);
 
             var assemblies = _assemblyRepository.GetAllByBuildingId(dto.BuildingId);
             var assembly = assemblies.FirstOrDefault(a => a.Id == dto.AssemblyId)
@@ -175,15 +177,16 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
-        private void CancelUnconfirmedAssembliesApproachingDeadline()
+        private void CancelUnconfirmedAssembliesApproachingDeadline(long buildingId)
         {
-            var allAssemblies = _assemblyRepository.GetAll();
-            foreach (var assembly in allAssemblies)
+            var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);
+            int total = _membershipRepository.CountByBuildingId(buildingId);
+
+            foreach (var assembly in assemblies)
             {
-                int total = _membershipRepository.CountByBuildingId(assembly.HeldAt.Id);
+                var statusBefore = assembly.Status;
                 assembly.CancelDueToLowAttendance(total);
-                // Update samo ako je status promijenjen
-                if (assembly.Status == AssemblyStatus.Canceled)
+                if (assembly.Status != statusBefore)
                     _assemblyRepository.Update(assembly);
             }
         }

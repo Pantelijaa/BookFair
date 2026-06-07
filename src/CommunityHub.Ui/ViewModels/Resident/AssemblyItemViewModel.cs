@@ -14,7 +14,6 @@ namespace CommunityHub.Ui.ViewModels.Resident
         public List<InitialAssemblyThemeDto> InitialThemes { get; set; }
         public List<SuggestedAssemblyThemeDto> SuggestedThemes { get; set; }
 
-        // --- IZRAČUNATA POLJA KOJA SU TI FALILA ZA PROPERTIJE ---
         public bool MyApartmentHasResponded { get; set; }
         public bool MyApartmentAccepted { get; set; }
         public int TotalApartments { get; set; }
@@ -23,8 +22,10 @@ namespace CommunityHub.Ui.ViewModels.Resident
         public bool IsWithin24Hours =>
             (ScheduledTime - DateTime.Now).TotalHours <= 24 && ScheduledTime > DateTime.Now;
 
+        public bool IsAssemblyPast => ScheduledTime <= DateTime.Now;
+
         public bool CanRegisterOrCancel =>
-            Status == "Scheduled" || Status == "Confirmed";
+            (Status == "Scheduled" || Status == "Confirmed") && !IsAssemblyPast && !IsWithin24Hours;  
 
         public AssemblyItemViewModel(AssemblyDto dto, int currentApartmentNumber)
         {
@@ -33,16 +34,16 @@ namespace CommunityHub.Ui.ViewModels.Resident
             Status = dto.Status;
             HeldAtAddress = dto.HeldAtAddress;
 
-            // Kolega ima tipfeler u DTO-u ("InitalThemes" umesto "InitialThemes")
             InitialThemes = dto.InitalThemes ?? new();
             SuggestedThemes = dto.SuggestedThemes ?? new();
+
+            TotalApartments = dto.TotalApartments;
 
             if (dto.ApartmentResponses != null)
             {
                 AcceptedCount = dto.ApartmentResponses.Count(r => r.HasAccepted);
 
                 // Ovde pronalazimo odgovor za stan trenutnog korisnika preko broja stana
-                // (Prilagodi poređenje ako tvoj odgovor DTO sadrži ApartmentNumber ili ApartmentId)
                 var myResponse = dto.ApartmentResponses.FirstOrDefault(r => r.ApartmentNumber == currentApartmentNumber);
                 if (myResponse != null)
                 {
