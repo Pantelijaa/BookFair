@@ -1,0 +1,186 @@
+<Page x:Class="CommunityHub.Ui.Views.Manager.Pages.AssemblyPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
+      xmlns:conv="clr-namespace:CommunityHub.Ui.Converters"
+      mc:Ignorable="d"
+      d:DesignHeight="700" d:DesignWidth="430"
+      Title="AssemblyPage" Background="White">
+
+    <Page.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <conv:InverseBoolConverter x:Key="InverseBool"/>
+
+        <Style x:Key="AcceptedIconStyle" TargetType="Grid">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasAccepted}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DeclinedIconStyle" TargetType="Grid">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasAccepted}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+            <StackPanel Margin="15,15,15,15">
+
+                <Button Content="+ Zakažite novu skupštinu"
+                        Click="ScheduleButton_Click"
+                        Height="38"
+                        Background="Transparent"
+                        BorderBrush="Black"
+                        BorderThickness="1.5"
+                        FontWeight="SemiBold"
+                        FontSize="14"
+                        Margin="0,0,0,15"
+                        Cursor="Hand"/>
+
+                <ItemsControl ItemsSource="{Binding Assemblies}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="8"
+                                    Background="White" Padding="12" Margin="0,0,0,15">
+                                <StackPanel>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Address, Mode=OneWay}"
+                                                       FontWeight="SemiBold" FontSize="14"/>
+                                            <TextBlock Text="{Binding FormattedDateTime, Mode=OneWay}"
+                                                       FontSize="12" Foreground="#666" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1"
+                                                BorderBrush="Black" BorderThickness="1"
+                                                CornerRadius="4" Padding="8,3"
+                                                VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="12"/>
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock Text="TEME SKUPŠTINE"
+                                               FontWeight="Bold" FontSize="11"
+                                               Margin="0,12,0,5"/>
+
+                                    <ItemsControl ItemsSource="{Binding InitialThemes}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock FontSize="12" Margin="0,1">
+                                                        <Run Text="· "/><Run Text="{Binding Description, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <TextBlock Text="DODATNE TEME"
+                                               FontWeight="Bold" FontSize="11"
+                                               Margin="0,10,0,5"/>
+                                    <ItemsControl ItemsSource="{Binding SuggestedThemes}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                    <CheckBox IsChecked="{Binding IsApproved, Mode=TwoWay}"
+                                                              VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Description, Mode=OneWay}"
+                                                               FontSize="12" VerticalAlignment="Center"
+                                                               Margin="5,0,0,0"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Separator Margin="0,10,0,8" Background="#CCCCCC"/>
+
+                                    <Grid Margin="0,0,0,5">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="Potvrđeno prisustvo"
+                                                   FontWeight="SemiBold" FontSize="12"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding AttendanceSummary}"
+                                                   FontSize="12" Foreground="#555"/>
+                                    </Grid>
+
+                                    <ProgressBar Height="6" Margin="0,0,0,8"
+                                                 BorderThickness="0"
+                                                 Foreground="#999" Background="#E0E0E0"
+                                                 Value="{Binding AttendancePercent}"
+                                                 Maximum="100"/>
+
+                                    <ItemsControl ItemsSource="{Binding ApartmentResponses}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="26"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding Label}"
+                                                               FontSize="13"
+                                                               VerticalAlignment="Center"/>
+
+                                                    <Grid Grid.Column="1"
+                                                          Style="{StaticResource AcceptedIconStyle}">
+                                                        <Ellipse Width="22" Height="22"
+                                                                 Stroke="Black" StrokeThickness="1.5"
+                                                                 Fill="Transparent"/>
+                                                        <TextBlock Text="✓" FontSize="11"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Grid>
+
+                                                    <Grid Grid.Column="1"
+                                                          Style="{StaticResource DeclinedIconStyle}">
+                                                        <Ellipse Width="22" Height="22"
+                                                                 Stroke="Black" StrokeThickness="1.5"
+                                                                 Fill="Transparent"/>
+                                                        <TextBlock Text="✕" FontSize="10"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Grid>
+
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Button Content="Generiši izveštaj"
+                                            Command="{Binding DataContext.GenerateReportCommand,
+                                                      RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding Id}"
+                                            Height="36"
+                                            Background="White"
+                                            BorderBrush="Black"
+                                            BorderThickness="1.5"
+                                            FontSize="13"
+                                            Cursor="Hand"
+                                            Margin="0,12,0,0"/>
+
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

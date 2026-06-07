@@ -6,7 +6,11 @@ namespace CommunityHub.Application.Core.Domain
 {
     public class InitialAssemblyTheme : AssemblyTheme
     {
-        public InitialAssemblyTheme(long id, string description) : base(id, description)
+        public InitialAssemblyTheme(long id, string description, long assemblyId) : base(id, description, assemblyId)
+        {
+        }
+
+        public InitialAssemblyTheme(string description, long assemblyId) : base(description, assemblyId)
         {
         }
 

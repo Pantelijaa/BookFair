@@ -448,6 +448,7 @@ INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking
 (-7, -1, -4, '[2026-08-10, 2026-08-10]', NULL,                              'Pending'),
 (-8, -1, -4, '[2026-08-15, 2026-08-15]', '[2026-08-20, 2026-08-20]',        'DateChange'),
 (-9, -2, -3, '[2026-10-03, 2026-10-07]', '[2026-10-01, 2026-10-05]',        'DateChange');
+
 -- ===== REZERVACIJE PROSTORIJA =====
 INSERT INTO shared_room_booking_request (id, shared_room_id, resident_id, booking_period, status) VALUES
 (-1, -1, -3, '[2026-06-06, 2026-06-06]', 'Pending'),
@@ -466,7 +467,7 @@ INSERT INTO advertisement (id, resident_id, building_id, description, start_date
 (-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
 (-6, -3, -1, 'Nudim pomoć za selidbu, imam kombi i snagu', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active'),
-(-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active')
+(-8, -4, -1, 'Trebam pomoć sa selidbom nameštaja', '2026-06-01', '2026-06-10', 'Moving', 'Requesting', 'Active');
 ON CONFLICT DO NOTHING;
 
 -- ===== GLASOVI ZA SASTANCE =====
@@ -758,7 +759,69 @@ VALUES
 (-5, -12, NOW() - INTERVAL '32 days'),  -- Poverenja
 (-5, -1,  NOW() - INTERVAL '31 days'),  -- normalan
 (-5, -4,  NOW() - INTERVAL '30 days')   -- normalan (5 ukupno => uklonjena)
+(-5, -7, '2026-06-25', '09:00', '10:00', TRUE),
+(-6, -6, '2026-06-02', '16:00', '17:00', TRUE),
+(-7, -6, '2026-06-02', '17:00', '18:00', TRUE),
+(-8, -6, '2026-06-03', '16:00', '17:00', TRUE),
+(-9, -6, '2026-06-03', '17:00', '18:00', TRUE);
+
+INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
+(-1, -1, -1, '2026-06-10')
 ON CONFLICT DO NOTHING;
+
+INSERT INTO problem(id, reporter_id, building_id, description, priority_level, created_at, status) VALUES
+(-1, -3, -1, 'Problem sa liftom', 'Low', '2026-06-01', 'Unresolved'),
+(-2, -4, -1, 'Problem sa grejanjem', 'High', '2026-06-02', 'Resolved'),
+(-3, -3, -1, 'Problem sa vodom', 'Medium', '2026-06-03', 'OptionallyResolved'),
+(-4, -3, -2, 'Problem sa prozorima', 'Low', '2026-06-04', 'Unresolved'),
+(-5, -4, -2, 'Problem sa strujom', 'High', '2026-06-05', 'Resolved'),
+(-6, -3, -2, 'Problem sa parkiranjem', 'Medium', '2026-06-06', 'OptionallyResolved'),
+(-7, -4, -1, 'Problem sa buđavim zidovima', 'Low', '2026-06-07', 'Unresolved'),
+(-8, -3, -1, 'Problem sa bukom', 'Medium', '2026-06-08', 'Unresolved');
+
+INSERT INTO assembly (id, scheduled_time, status, building_id)
+VALUES
+    -- Buduća skupština (>24h) — za testiranje RegisterAttendance i SuggestTheme
+    (-1, NOW() + INTERVAL '10 days', 'Scheduled', -1),
+
+    -- Skupština unutar 24h sa malo prisustva — testira auto-otkazivanje
+    -- (pri prvom učitavanju stranice treba postati Canceled jer nema >50%)
+    (-2, NOW() + INTERVAL '12 hours', 'Scheduled', -1),
+
+    -- Skupština za zgradu -2
+    (-3, NOW() + INTERVAL '5 days', 'Scheduled', -2),
+
+    -- Prošla skupština — za prikaz historije
+    (-4, NOW() - INTERVAL '7 days', 'Confirmed', -1)
+ON CONFLICT DO NOTHING;
+
+-- Inicijalne teme skupština
+INSERT INTO initial_assembly_theme (id, assembly_id, description)
+VALUES
+    (-1, -1, 'Uređenje zajedničkih prostorija'),
+    (-2, -1, 'Popravka lifta'),
+    (-3, -2, 'Hitna sanacija krovišta'),
+    (-4, -3, 'Parking prostor'),
+    (-5, -4, 'Usvajanje kućnog reda 2026.')
+ON CONFLICT DO NOTHING;
+
+-- Predložene teme od stanara (is_approved=false)
+-- user_id -3 i -4 su stanari u zgradi -1 (vidi building_membership u seed-u)
+INSERT INTO suggested_assembly_theme (id, assembly_id, description, user_id, is_approved)
+VALUES
+    (-1, -1, 'Problem sa bukom u prizemlju', -3, false),
+    (-2, -1, 'Zamena interfona',             -4, false),
+    (-3, -4, 'Renovacija ulaznih vrata',     -3, true)   -- odobrena od menadžera
+ON CONFLICT DO NOTHING;
+
+-- Registracije prisustva za skupštinu -4 (Confirmed — istorija)
+-- apartment_id -1 = stan 101 (building -1, floor -1), apartment_id -3 = stan 201, -5 = 301
+INSERT INTO apartment_assembly_response (assembly_id, apartment_id, has_accepted)
+VALUES
+    (-4, -1, true),
+    (-4, -3, true),
+    (-1, -3, true),
+    (-4, -5, true);
 
 -- Scenarij G: 9 prijava na recenziji -9 (jedna prijavom normalnog citizena → 10 → uklonjena)
 -- Ovih 9 su već ubrojane u seed; ti se uloguješ kao citizen -15 (normalan) i prijaviš -9

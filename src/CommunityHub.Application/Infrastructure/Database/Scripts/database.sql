@@ -407,14 +407,17 @@ CREATE TABLE problem (
 );
 
 CREATE TABLE advertisement_notification (
-    id              BIGSERIAL PRIMARY KEY,
-    resident_id     BIGINT NOT NULL,
+    id               BIGSERIAL PRIMARY KEY,
+    resident_id      BIGINT NOT NULL,
     advertisement_id BIGINT NOT NULL,
-    message         TEXT NOT NULL,
-    is_read         BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at      TIMESTAMP NOT NULL DEFAULT NOW(),
+    source_ad_id     BIGINT NULL, 
+    message          TEXT NOT NULL,
+    is_read          BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
     FOREIGN KEY (resident_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (advertisement_id) REFERENCES advertisement(id) ON DELETE CASCADE
+    FOREIGN KEY (advertisement_id) REFERENCES advertisement(id) ON DELETE CASCADE,
+    CONSTRAINT fk_notif_source_ad 
+    FOREIGN KEY (source_ad_id) REFERENCES advertisement(id) ON DELETE SET NULL
 );
 
 CREATE INDEX idx_adnotif_resident ON advertisement_notification(resident_id, is_read);

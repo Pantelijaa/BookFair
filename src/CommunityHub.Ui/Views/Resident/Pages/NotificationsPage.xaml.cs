@@ -15,7 +15,9 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             InitializeComponent();
 
             var notifService = App.ServiceProvider.GetRequiredService<IAdvertisementNotificationService>();
-            var vm = new NotificationsViewModel(notifService, userId);
+            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
+
+            var vm = new NotificationsViewModel(notifService, adService, userId);
             DataContext = vm;
 
             // Ažuriraj badge u HomeWindow-u

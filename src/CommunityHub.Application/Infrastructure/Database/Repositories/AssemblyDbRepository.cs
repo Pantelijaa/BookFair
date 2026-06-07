@@ -2,7 +2,6 @@
 using CommunityHub.Application.Core.Domain.RepositoryInterfaces;
 using CommunityHub.Application.Infrastructure.Session;
 using System.Data;
-using System.Reflection.Metadata.Ecma335;
 
 namespace CommunityHub.Application.Infrastructure.Database.Repositories
 {
@@ -10,7 +9,40 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     {
         public AssemblyDbRepository(IDbSession dbSession) : base(dbSession) { }
 
+        public Assembly? GetById(long id)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT 
+                    a.id, a.scheduled_time, a.status, a.building_id,
+                    ia.id AS initial_theme_id, ia.description AS initial_theme_description,
+                    sa.id AS suggested_theme_id, sa.description AS suggested_theme_description, sa.user_id AS suggested_theme_user_id, sa.is_approved AS suggested_theme_is_approved,
+                    su.name AS suggested_theme_user_name, su.surname AS suggested_theme_user_surname,
+                    ar.id AS apartment_response_id, ar.has_accepted AS apartment_response_has_accepted, ar.apartment_id AS apartment_response_apartment_id,
+                    ap.number AS apartment_response_apartment_number,
+                    b.id AS held_at_building_id,
+                    b.number_of_floors AS building_number_of_floors,
+                    ba.id AS building_address_id, ba.street AS building_address_street, ba.number AS building_address_number
+                FROM assembly a
+                LEFT JOIN building b ON a.building_id = b.id
+                LEFT JOIN address ba ON b.address_id = ba.id
+                LEFT JOIN initial_assembly_theme ia ON a.id = ia.assembly_id
+                LEFT JOIN suggested_assembly_theme sa ON a.id = sa.assembly_id
+                LEFT JOIN users su ON sa.user_id = su.id
+                LEFT JOIN apartment_assembly_response ar ON a.id = ar.assembly_id
+                LEFT JOIN apartment ap ON ar.apartment_id = ap.id
+                WHERE a.id = @id
+                ORDER BY a.id");
 
+            AddParameter(command, "@id", id);
+
+            return ReadSingleGrouped(
+                command,
+                MapReaderToAssembly,
+                MapReaderToChildren,
+                new Action<Assembly, List<object>>((a, l) => { return; })
+            );
+
+        }
         public List<Assembly> GetAll()
         {
             IDbCommand command = CreateCommand(@"
@@ -38,15 +70,86 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 command,
                 MapReaderToAssembly,
                 MapReaderToChildren,
-                 new Action<Assembly, List<object>>((a, l) => { return;})
+                 new Action<Assembly, List<object>>((a, l) => { return; })
                  );
         }
 
-        public long Insert(Assembly assembly)
+        public List<Assembly> GetAllByManagerId(long managerId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT 
+                    a.id, a.scheduled_time, a.status::assembly_status, a.building_id,
+                    ia.id AS initial_theme_id, ia.description AS initial_theme_description,
+                    sa.id AS suggested_theme_id, sa.description AS suggested_theme_description, sa.user_id AS suggested_theme_user_id, sa.is_approved AS suggested_theme_is_approved,
+                    su.name AS suggested_theme_user_name, su.surname AS suggested_theme_user_surname,
+                    ar.id AS apartment_response_id, ar.has_accepted AS apartment_response_has_accepted, ar.apartment_id AS apartment_response_apartment_id,
+                    ap.number AS apartment_response_apartment_number,
+                    b.id AS held_at_building_id,
+                    b.number_of_floors AS building_number_of_floors,
+                    ba.id AS building_address_id, ba.street AS building_address_street, ba.number AS building_address_number
+                FROM assembly a
+                LEFT JOIN building b ON a.building_id = b.id
+                LEFT JOIN address ba ON b.address_id = ba.id
+                LEFT JOIN initial_assembly_theme ia ON a.id = ia.assembly_id
+                LEFT JOIN suggested_assembly_theme sa ON a.id = sa.assembly_id
+                LEFT JOIN users su ON sa.user_id = su.id
+                LEFT JOIN apartment_assembly_response ar ON a.id = ar.assembly_id
+                LEFT JOIN apartment ap ON ar.apartment_id = ap.id
+                WHERE b.manager_id = @manager_id
+                ORDER BY a.id");
+
+            AddParameter(command, "@manager_id", managerId);
+
+            return ReadListGrouped(
+                command,
+                MapReaderToAssembly,
+                MapReaderToChildren,
+                 new Action<Assembly, List<object>>((_a, _l) => { return;})
+                 );
+        }
+
+        public List<Assembly> GetAllByBuildingId(long buildingId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT 
+                    a.id, a.scheduled_time, a.status, a.building_id,
+                    ia.id AS initial_theme_id, ia.description AS initial_theme_description,
+                    sa.id AS suggested_theme_id, sa.description AS suggested_theme_description,
+                    sa.user_id AS suggested_theme_user_id, sa.is_approved AS suggested_theme_is_approved,
+                    su.name AS suggested_theme_user_name, su.surname AS suggested_theme_user_surname,
+                    ar.id AS apartment_response_id, ar.has_accepted AS apartment_response_has_accepted,
+                    ar.apartment_id AS apartment_response_apartment_id,
+                    ap.number AS apartment_response_apartment_number,
+                    b.id AS held_at_building_id,
+                    b.number_of_floors AS building_number_of_floors,
+                    ba.id AS building_address_id, ba.street AS building_address_street,
+                    ba.number AS building_address_number
+                FROM assembly a
+                LEFT JOIN building b ON a.building_id = b.id
+                LEFT JOIN address ba ON b.address_id = ba.id
+                LEFT JOIN initial_assembly_theme ia ON a.id = ia.assembly_id
+                LEFT JOIN suggested_assembly_theme sa ON a.id = sa.assembly_id
+                LEFT JOIN users su ON sa.user_id = su.id
+                LEFT JOIN apartment_assembly_response ar ON a.id = ar.assembly_id
+                LEFT JOIN apartment ap ON ar.apartment_id = ap.id
+                WHERE a.building_id = @buildingId
+                ORDER BY a.id");
+
+            AddParameter(command, "@buildingId", buildingId);
+
+            return ReadListGrouped(
+                command,
+                MapReaderToAssembly,
+                MapReaderToChildren,
+                new Action<Assembly, List<object>>((a, l) => { return; })
+            );
+        }
+
+        public Assembly Insert(Assembly assembly)
         {
             IDbCommand dbCommand = CreateCommand(@"
                 INSERT INTO assembly (scheduled_time, status, building_id)
-                VALUES (@scheduled_time::timestamp, @status, @building_id)
+                VALUES (@scheduled_time::timestamp, @status::assembly_status, @building_id)
                 RETURNING id;");
             AddParameter(dbCommand, "@scheduled_time", assembly.ScheduledTime);
             AddParameter(dbCommand, "@status", assembly.Status.ToString());
@@ -57,7 +160,9 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             InsertSuggestedThemes(assembly.SuggestedThemes, assemblyId);
             InsertApartmentResponses(assembly.ApartmentResponses, assemblyId);
 
-            return assemblyId;
+            Assembly insertedAssembly = new Assembly(assemblyId, assembly.ScheduledTime, assembly.Status, assembly.HeldAt, assembly.InitialThemes, assembly.SuggestedThemes, assembly.ApartmentResponses);
+
+            return insertedAssembly;
         }
 
 
@@ -66,7 +171,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             IDbCommand dbCommand = CreateCommand(@"
                 UPDATE assembly
                 SET scheduled_time = @scheduled_time::timestamp,
-                    status = @status,
+                    status = @status::assembly_status,
                     building_id = @building_id
                 WHERE id = @id;");
 
@@ -155,30 +260,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             if (responses == null) return;
 
-            foreach (var response in responses)
-            {
-                IDbCommand cmd = CreateCommand(@"
-                    UPDATE apartment_assembly_response 
-                    SET has_accepted = @has_accepted
-                    WHERE assembly_id = @assembly_id AND apartment_id = @apartment_id;");
+            // Čišćenje i ponovni unos je znatno sigurniji kod relacija "više prema više"
+            IDbCommand deleteCmd = CreateCommand(@"DELETE FROM apartment_assembly_response WHERE assembly_id = @assembly_id;");
+            AddParameter(deleteCmd, "@assembly_id", assemblyId);
+            deleteCmd.ExecuteNonQuery();
 
-                AddParameter(cmd, "@assembly_id", assemblyId);
-                AddParameter(cmd, "@apartment_id", response.Apartment.Id);
-                AddParameter(cmd, "@has_accepted", response.HasAccepted);
-
-                int rowsAffected = cmd.ExecuteNonQuery();
-
-                if (rowsAffected == 0)
-                {
-                    IDbCommand insertCmd = CreateCommand(@"
-                        INSERT INTO apartment_assembly_response (assembly_id, apartment_id, has_accepted)
-                        VALUES (@assembly_id, @apartment_id, @has_accepted);");
-                    AddParameter(insertCmd, "@assembly_id", assemblyId);
-                    AddParameter(insertCmd, "@apartment_id", response.Apartment.Id);
-                    AddParameter(insertCmd, "@has_accepted", response.HasAccepted);
-                    insertCmd.ExecuteNonQuery();
-                }
-            }
+            InsertApartmentResponses(responses, assemblyId);
         }
 
         private Assembly MapReaderToAssembly(IDataReader reader)
@@ -207,7 +294,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 if (!assembly.InitialThemes.Any(t => t.Id == initialThemeId))
                 {
                     string description = reader["initial_theme_description"].ToString()!;
-                    assembly.InitialThemes.Add(new InitialAssemblyTheme(initialThemeId, description));
+                    assembly.InitialThemes.Add(new InitialAssemblyTheme(initialThemeId, description, assembly.Id));
                 }
             }
 
