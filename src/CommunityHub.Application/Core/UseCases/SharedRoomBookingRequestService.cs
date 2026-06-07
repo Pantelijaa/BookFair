@@ -54,6 +54,26 @@ namespace CommunityHub.Application.Core.UseCases
         }
 
         [Transactional]
+        public void AssignSlotForSingleDayRequest(long requestId, DateOnly date)
+        {
+            SharedRoomBookingRequest request = _sharedRoomBookingRequestRepository.GetById(requestId)
+                ?? throw new InvalidOperationException("Request not found");
+
+            request.ApproveSingleDayRoomWithNewDate(date);
+
+            _sharedRoomBookingRequestRepository.Update(request);
+        }
+
+        [Transactional]
+        public void ChangeDatesForMultiDayRequest(long requestId, DateOnly newStartDate, DateOnly newEndDate)
+        {
+            SharedRoomBookingRequest request = _sharedRoomBookingRequestRepository.GetById(requestId)
+                ?? throw new InvalidOperationException("Request not found");
+            request.ProposeNewDates(newStartDate, newEndDate);
+            _sharedRoomBookingRequestRepository.Update(request);
+        }
+
+        [Transactional]
         public void Reject(long requestId)
         {
             SharedRoomBookingRequest request = _sharedRoomBookingRequestRepository.GetById(requestId) 

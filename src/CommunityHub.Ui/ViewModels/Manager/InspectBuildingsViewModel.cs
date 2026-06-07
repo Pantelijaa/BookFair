@@ -229,16 +229,22 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public void AssignSlot(BookingRequestItemViewModel request)
         {
-            DateOnly startDate = DateOnly.Parse(request.StartDate);
-            DateOnly endDate = DateOnly.Parse(request.EndDate);
-            if (request.RoomType == "SingleDay")
+            if (request.SelectedWindow == null) return;
+
+            DateOnly startDate = request.SelectedWindow.StartDate;
+            DateOnly endDate = request.SelectedWindow.EndDate;
+
+            if (request.RoomType == "OneDay")
             {
-                
+                _sharedRoomBookingRequestService.AssignSlotForSingleDayRequest(request.Id, startDate);
             }
             else
             {
-
+                _sharedRoomBookingRequestService.ChangeDatesForMultiDayRequest(request.Id, startDate, endDate);
             }
+
+            List<SharedRoomBookingRequestDTO> updated = _sharedRoomBookingRequestService.GetAllInBuilding(_selectedBuilding.Id);
+            LoadRequestsData(updated);
         }
 
         public void RejectRequest(BookingRequestItemViewModel request)
@@ -248,19 +254,16 @@ namespace CommunityHub.Ui.ViewModels.Manager
             LoadRequestsData(sharedRooomBookingRequestsDtos);
         }
 
-        public List<string> LoadAvailableBookingDatesForRequest(BookingRequestItemViewModel request)
+        public ObservableCollection<AvailableWindow> LoadAvailableBookingDatesForRequest(BookingRequestItemViewModel request)
         {
             DateOnly startDate = DateOnly.Parse(request.StartDate);
             DateOnly endDate = DateOnly.Parse(request.EndDate);
             var availableDateRanges = _sharedRoomBookingRequestService.GetRecommendedDays(request.RoomId, startDate, endDate);
-            List<string> availableDates = availableDateRanges.Select(d => $"{d.StartDate}{GenerateEndDate(d.StartDate, d.EndDate)}").ToList();
-            return availableDates;
-        }
-
-        private string GenerateEndDate(string startDate, string endDate)
-        {
-            if (startDate == endDate) return "";
-            return $" - {endDate}";
+            var windows = availableDateRanges.Select(d => new AvailableWindow(
+                DateOnly.Parse(d.StartDate),
+                DateOnly.Parse(d.EndDate)
+            ));
+            return new ObservableCollection<AvailableWindow>(windows);
         }
     }
 
@@ -298,8 +301,14 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public string RequesterSurname => _dto.RequesterSurname;
         public string StartDate => _dto.StartDate;
         public string EndDate => _dto.EndDate;
-        public List<string> AvailableBookingDates => _parent.LoadAvailableBookingDatesForRequest(this);
-        public string SelectedBookingDate { get; set; }
+        public ObservableCollection<AvailableWindow> AvailableBookingDates => _parent.LoadAvailableBookingDatesForRequest(this);
+
+        private AvailableWindow? _selectedWindow;
+        public AvailableWindow? SelectedWindow
+        {
+            get => _selectedWindow;
+            set { _selectedWindow = value; OnPropertyChanged(); }
+        }
 
         public ICommand RejectCommand { get; }
         public ICommand AssignSlotCommand { get; }
@@ -309,6 +318,22 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         public int FloorNumber { get; set; }
         public ObservableCollection<ApartmentDisplayItem> Apartments { get; set; }
+    }
+
+    public class AvailableWindow
+    {
+        public DateOnly StartDate { get; }
+        public DateOnly EndDate { get; }
+
+        public AvailableWindow(DateOnly startDate, DateOnly endDate)
+        {
+            StartDate = startDate;
+            EndDate = endDate;
+        }
+
+        public string DisplayText => StartDate == EndDate
+            ? StartDate.ToString("dd.MM.yyyy.")
+            : $"{StartDate:dd.MM.yyyy.} - {EndDate:dd.MM.yyyy.}";
     }
 
     public class ApartmentDisplayItem

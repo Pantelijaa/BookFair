@@ -62,6 +62,10 @@ namespace CommunityHub.Application.Core.Domain
         /// </summary>
         public void ProposeNewDates(DateOnly newStart, DateOnly newEnd)
         {
+            if (!SharedRoom.IsMultipleDaysRent())
+            {
+                throw new InvalidOperationException("Cannot propose new dates for a single-day booking request.");
+            }
             // Sačuvaj original samo prvi put (može biti više predloga)
             if (OriginalStartDate == null)
             {
@@ -71,6 +75,21 @@ namespace CommunityHub.Application.Core.Domain
             StartDate = newStart;
             EndDate = newEnd;
             Status = SharedRoomBookingRequestStatus.DateChange;
+        }
+
+        public void ApproveSingleDayRoomWithNewDate(DateOnly date)
+        {
+            if (SharedRoom.IsSingleDayRent())
+            {
+                CheckDateValidity(date, date);
+                StartDate = date;
+                EndDate = date;
+                Status = SharedRoomBookingRequestStatus.Approved;
+            }
+            else
+            {
+                throw new InvalidOperationException("Cannot assign single day date to a multi-day booking request.");
+            }
         }
 
         public void Approve()
