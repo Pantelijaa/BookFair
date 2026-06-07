@@ -85,6 +85,10 @@ namespace CommunityHub.Application.Core.UseCases
         public List<AssemblyDto> GetAllForManager(long managerId)
         {
             List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
+            foreach (Assembly assembly in assemblies)
+            {
+                AutoApproveSuggestedThemeIfNotApproved(assembly);
+            }
             List<AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
             return assemblyDtos;
         }
@@ -153,6 +157,17 @@ namespace CommunityHub.Application.Core.UseCases
             _assemblyRepository.Update(assembly);
         }
 
+        [Transactional]
+        public bool ApproveSuggestedTheme(long assemblyId, long themeId)
+        {
+            var assembly = _assemblyRepository.GetById(assemblyId)
+                ?? throw new InvalidOperationException("Skupština nije pronađena.");
+            bool result = assembly.ApproveSuggestedTheme(themeId);
+            if (result)
+                _assemblyRepository.Update(assembly);
+            return result;
+        }
+
         private List<ApartmentAssemblyResponse> InitializeAllApartmentAssemblyResponse(List<Apartment> apartments, long assemblyId)
         {
             List<ApartmentAssemblyResponse> apartmentAssemblyResponses = new List<ApartmentAssemblyResponse>();
@@ -177,6 +192,16 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
+        [Transactional]
+        private void AutoApproveSuggestedThemeIfNotApproved(Assembly assembly)
+        {
+            if (assembly.IsWithinDay() && !assembly.IsAnySuggestedThemeApproved())
+            {
+                bool isApproved = assembly.AutoApproveFirstUnapprovedTheme();
+                if (isApproved)
+                    _assemblyRepository.Update(assembly);
+            }
+        }
         private void CancelUnconfirmedAssembliesApproachingDeadline(long buildingId)
         {
             var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);

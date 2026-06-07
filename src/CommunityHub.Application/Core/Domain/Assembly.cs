@@ -44,9 +44,13 @@ namespace CommunityHub.Application.Core.Domain
             ApartmentResponses = apartmentResponses;
         }
 
-        public void ApproveTheme(AssemblyTheme theme)
+        public bool ApproveSuggestedTheme(long themeId)
         {
-            SuggestedThemes.Find(t => t != null && t.Id == theme.Id)?.Approve();
+            if (IsWithinDay()) {
+                return false;
+            }
+
+            return SuggestedThemes.Find(t => t != null && t.Id == themeId)?.Approve() ?? false;
         }
 
         public bool IsWithinDay()
@@ -75,6 +79,16 @@ namespace CommunityHub.Application.Core.Domain
             {
                 ApartmentResponses.Add(response);
             }
+        }
+
+        public bool AutoApproveFirstUnapprovedTheme()
+        {
+            var themeToApprove = SuggestedThemes.FirstOrDefault(t => !t.IsApproved);
+            if (themeToApprove != null)
+            {
+                return themeToApprove.Approve();
+            }
+            return false;
         }
 
         public void RegisterAttendance(Apartment apartment, int totalApartmentsInBuilding)

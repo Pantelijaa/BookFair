@@ -12,6 +12,7 @@ namespace CommunityHub.Application.API.Public
         List<AssemblyDto> GetAssembliesForBuilding(long buildingId, int apartmentNumber);
         void RegisterAttendance(RegisterAttendanceDto dto);
         void SuggestTheme(SuggestThemeDto dto);
+        bool ApproveSuggestedTheme(long assemblyId, long themeId);
         List<AssemblyDto> GetAllForManager(long managerId);
         long Schedule(ScheduleAssemblyDto scheduleAssemblyDto);
     }

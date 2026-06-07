@@ -68,7 +68,6 @@ namespace CommunityHub.Ui.ViewModels.Manager
                     Description = suggested.Description,
                     OnApprovalChanged = OnThemeApprovalChanged
                 };
-                // Set after wiring OnApprovalChanged so the initial assignment doesn't fire the callback
                 themeVm.SetApprovedSilently(suggested.IsApproved);
                 item.SuggestedThemes.Add(themeVm);
             }
@@ -90,9 +89,17 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void OnThemeApprovalChanged(long assemblyId, long themeId, bool isApproved)
         {
-            if (isApproved)
-            {
-            }
+            if (!isApproved) return;
+
+            bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
+            if (success) return;
+
+            var theme = Assemblies
+                .SelectMany(a => a.SuggestedThemes)
+                .FirstOrDefault(t => t.Id == themeId);
+
+            theme?.SetApprovedSilently(!isApproved);
+            theme?.RaiseIsApprovedChanged();
         }
     }
 
@@ -128,12 +135,14 @@ namespace CommunityHub.Ui.ViewModels.Manager
             get => _isApproved;
             set
             {
+                if (!value) return;
                 if (!SetProperty(ref _isApproved, value)) return;
                 OnApprovalChanged?.Invoke(AssemblyId, Id, value);
             }
         }
 
         public void SetApprovedSilently(bool value) => _isApproved = value;
+        public void RaiseIsApprovedChanged() => OnPropertyChanged(nameof(IsApproved));
     }
 
     public class ApartmentAttendanceViewModel
