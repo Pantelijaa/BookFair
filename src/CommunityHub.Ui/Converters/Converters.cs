@@ -65,6 +65,16 @@ namespace CommunityHub.Ui.Converters
             value is bool b ? !b : value;
     }
 
+    /// bool → Visibility (false = Visible, true = Collapsed)
+    public class InverseBoolToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+            value is bool b && b ? Visibility.Collapsed : Visibility.Visible;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
     /// <summary>
     /// DateOnly → formatted string (dd.MM.yyyy by default, or custom via ConverterParameter)
     /// </summary>

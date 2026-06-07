@@ -33,9 +33,9 @@ namespace CommunityHub.Application.Core.UseCases
         {
             // Provjera: građanin nije previše puta uklonjen
             int removedCount = _reviewRepo.GetRemovedReviewCountByCitizen(dto.CitizenId);
-            if (removedCount > MaxRemovedReviews)
+            if (removedCount >= MaxRemovedReviews)
                 throw new InvalidOperationException(
-                    "Ne možete ostavljati recenzije jer vam je uklonjeno više od 3 recenzije.");
+                    "Ne možete ostavljati recenzije jer su vam uklonjene 3 ili više recenzija.");
 
             // Provjera: samo jednom mesečno
             var existing = _reviewRepo.GetByCitizenAndDistrictInCurrentMonth(dto.CitizenId, dto.DistrictId);
