@@ -87,7 +87,7 @@ namespace CommunityHub.Application.Core.UseCases
             List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
             foreach (Assembly assembly in assemblies)
             {
-                AutoApproveSuggestedThemeIfNotApproved(assembly);
+                AutoApproveSuggestedThemeIfZeroAreApproved(assembly);
             }
             List<AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
             return assemblyDtos;
@@ -192,8 +192,7 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
-        [Transactional]
-        private void AutoApproveSuggestedThemeIfNotApproved(Assembly assembly)
+        private void AutoApproveSuggestedThemeIfZeroAreApproved(Assembly assembly)
         {
             if (assembly.IsWithinDay() && !assembly.IsAnySuggestedThemeApproved())
             {
