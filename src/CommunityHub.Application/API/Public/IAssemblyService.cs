@@ -7,7 +7,13 @@ namespace CommunityHub.Application.API.Public
 {
     public interface IAssemblyService
     {
-        List<AssemblyDto> GetAssembliesForManager(long managerId);
+        // Vraća skupštine za određenu zgradu, sa informacijom da li je
+        // OVAJ stan (apartmentNumber) prijavio prisustvo
+        List<AssemblyDto> GetAssembliesForBuilding(long buildingId, int apartmentNumber);
+        void RegisterAttendance(RegisterAttendanceDto dto);
+        void SuggestTheme(SuggestThemeDto dto);
+        bool ApproveSuggestedTheme(long assemblyId, long themeId);
+        List<AssemblyDto> GetAllForManager(long managerId);
         long Schedule(ScheduleAssemblyDto scheduleAssemblyDto);
     }
 }

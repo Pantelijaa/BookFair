@@ -68,6 +68,23 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             }
             return null;
         }
+        // proverava da li postoji stan sa datim brojem u zgradi i vraca njegov id, ili null ako ne postoji
+        public long? GetIdByBuildingAndNumber(long buildingId, int apartmentNumber)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT a.id
+                FROM apartment a
+                JOIN floor f ON a.floor_id = f.id
+                WHERE f.building_id = @buildingId AND a.number = @apartmentNumber;");
+
+            AddParameter(command, "@buildingId", buildingId);
+            AddParameter(command, "@apartmentNumber", apartmentNumber);
+
+            object? result = command.ExecuteScalar();
+            if (result != null && result != DBNull.Value)
+                return Convert.ToInt64(result);
+            return null;
+        }
     }
 }
 

@@ -34,7 +34,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void LoadAssemblies()
         {
-            var dtos = _assemblyService.GetAssembliesForManager(_currentUserSession.UserId);
+            var dtos = _assemblyService.GetAllForManager(_currentUserSession.UserId);
             var items = new ObservableCollection<AssemblyItemViewModel>();
 
             foreach (var dto in dtos)
@@ -43,7 +43,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             Assemblies = items;
         }
 
-        private static AssemblyItemViewModel MapToViewModel(AssemblyDto dto)
+        private AssemblyItemViewModel MapToViewModel(AssemblyDto dto)
         {
             var item = new AssemblyItemViewModel
             {
@@ -60,11 +60,17 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 });
 
             foreach (var suggested in dto.SuggestedThemes)
-                item.SuggestedThemes.Add(new SuggestedThemeItemViewModel
+            {
+                var themeVm = new SuggestedThemeItemViewModel
                 {
+                    Id = suggested.Id,
+                    AssemblyId = dto.Id,
                     Description = suggested.Description,
-                    IsApproved = suggested.IsApproved
-                });
+                    OnApprovalChanged = OnThemeApprovalChanged
+                };
+                themeVm.SetApprovedSilently(suggested.IsApproved);
+                item.SuggestedThemes.Add(themeVm);
+            }
 
             int total = dto.ApartmentResponses.Count;
             int accepted = dto.ApartmentResponses.Count(r => r.HasAccepted);
@@ -79,6 +85,21 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 });
 
             return item;
+        }
+
+        private void OnThemeApprovalChanged(long assemblyId, long themeId, bool isApproved)
+        {
+            if (!isApproved) return;
+
+            bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
+            if (success) return;
+
+            var theme = Assemblies
+                .SelectMany(a => a.SuggestedThemes)
+                .FirstOrDefault(t => t.Id == themeId);
+
+            theme?.SetApprovedSilently(!isApproved);
+            theme?.RaiseIsApprovedChanged();
         }
     }
 
@@ -100,10 +121,28 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public string Description { get; set; } = string.Empty;
     }
 
-    public class SuggestedThemeItemViewModel
+    public class SuggestedThemeItemViewModel : ViewModelBase
     {
+        public long Id { get; set; }
+        public long AssemblyId { get; set; }
         public string Description { get; set; } = string.Empty;
-        public bool IsApproved { get; set; }
+
+        public Action<long, long, bool>? OnApprovalChanged { get; set; }
+
+        private bool _isApproved;
+        public bool IsApproved
+        {
+            get => _isApproved;
+            set
+            {
+                if (!value) return;
+                if (!SetProperty(ref _isApproved, value)) return;
+                OnApprovalChanged?.Invoke(AssemblyId, Id, value);
+            }
+        }
+
+        public void SetApprovedSilently(bool value) => _isApproved = value;
+        public void RaiseIsApprovedChanged() => OnPropertyChanged(nameof(IsApproved));
     }
 
     public class ApartmentAttendanceViewModel

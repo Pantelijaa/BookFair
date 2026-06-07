@@ -66,6 +66,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddTransient<IBudgetCategoryRepository, BudgetCategoryDbRepository>();
             services.AddTransient<IAssemblyRepository, AssemblyDbRepository>();
             services.AddTransient<IAdvertisementNotificationRepository, AdvertisementNotificationDbRepository>();
+            services.AddTransient<IAssemblyRepository, AssemblyDbRepository>();
             services.AddTransient<IServicerReviewRepository, ServicerReviewDbRepository>();
 
             return services;
@@ -113,6 +114,7 @@ namespace CommunityHub.Application.Infrastructure
             services.AddProxiedTransient<IAssemblyService, AssemblyService>();
 
             services.AddProxiedTransient<IAdvertisementNotificationService, AdvertisementNotificationService>();
+            services.AddProxiedTransient<IAssemblyService, AssemblyService>();
             services.AddProxiedTransient<IServiceReviewService, ServiceReviewService>();
 
             return services;

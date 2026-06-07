@@ -6,9 +6,12 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
 {
     public interface IAssemblyRepository
     {
+        Assembly? GetById(long id);
         List<Assembly> GetAllByManagerId(long managerId);
-        public Assembly Insert(Assembly assembly);
-        public Assembly Update(Assembly assembly);
+        List<Assembly> GetAll();
+        Assembly Insert(Assembly assembly);
+        List<Assembly> GetAllByBuildingId(long buildingId);
+        Assembly Update(Assembly assembly);
 
     }
 }

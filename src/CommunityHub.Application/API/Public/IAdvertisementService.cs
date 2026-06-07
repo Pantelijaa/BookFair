@@ -16,7 +16,7 @@ namespace CommunityHub.Application.API.Public
         //2.4
 
         List<TimeSlotDto> GetAvailableTimeSlotsForMatchingAd(long targetAdId, long myAdId); //Slobodni termini ciljnog oglasa u preseku opsega datuma oba oglasa
-        void BookTimeslots(List<long> timeslotIds, long myAdvertisementId);//Zauzima odabrane termine i vezuje ih za oglas koji zakazuje
+        void BookTimeslots(List<long> timeslotIds, long myAdvertisementId, long partnerAdvertisementId);//Zauzima odabrane termine i vezuje ih za oglas koji zakazuje
         List<BookedTimeslotDto> GetBookedTimeslotsForMyAd(long myAdvertisementId); //Zauzeti termini na MOJem oglasu s infom o tome ko ih je rezervisao
 
     }
