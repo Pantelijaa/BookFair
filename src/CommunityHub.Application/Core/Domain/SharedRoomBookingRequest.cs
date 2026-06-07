@@ -77,7 +77,7 @@ namespace CommunityHub.Application.Core.Domain
             Status = SharedRoomBookingRequestStatus.DateChange;
         }
 
-        public void ApproveSingleDayRoomWithNewDate(DateOnly date)
+        public void ApproveSingleDayRequestOnNewDate(DateOnly date)
         {
             if (SharedRoom.IsSingleDayRent())
             {

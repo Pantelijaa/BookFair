@@ -314,6 +314,7 @@
                                             </Border>
                                         </Grid>
 
+                                            <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" Margin="0,5,0,2"/>
                                             <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0}'}" FontSize="12" Margin="0,5,0,2"/>
 
                                             <TextBlock x:Name="RequestedRange" Text="{Binding StartDate, Mode=OneWay, StringFormat='Traženi opseg: {0}-'}" FontSize="12">
@@ -382,7 +383,7 @@
                                                     <ColumnDefinition Width="2*" />
                                                 </Grid.ColumnDefinitions>
                                                     <Button Grid.Column="0" Content="Odbij" Command="{Binding RejectCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
-                                                <Button Grid.Column="1" Content="Odobri" Command="{Binding AssignSlotCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
+                                                    <Button Grid.Column="1" Content="Odobri" Command="{Binding ProccessRequestCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
                                             </Grid>
                                         </StackPanel>
 
@@ -393,10 +394,8 @@
                                         <Setter TargetName="PendingActionsPanel" Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Status}" Value="Approved">
-                                        <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
-                                        <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
-                                        <Setter TargetName="ReasonInfo" Property="Text" Value="Automatski odobren - dostupan opseg" />
-                                    </DataTrigger>
+                                            <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
+                                        </DataTrigger>
                                      <DataTrigger Binding="{Binding Status}" Value="Rejected">
                                         <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
                                         <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />

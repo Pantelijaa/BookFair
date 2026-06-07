@@ -227,7 +227,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
-        public void AssignSlot(BookingRequestItemViewModel request)
+        public void ProccessRequest(BookingRequestItemViewModel request)
         {
             if (request.SelectedWindow == null) return;
 
@@ -236,7 +236,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             if (request.RoomType == "OneDay")
             {
-                _sharedRoomBookingRequestService.AssignSlotForSingleDayRequest(request.Id, startDate);
+                _sharedRoomBookingRequestService.ApproveSingleDayRequestForDate(request.Id, startDate);
             }
             else
             {
@@ -277,7 +277,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             _dto = dto ?? throw new ArgumentNullException(nameof(dto));
             _parent = parent ?? throw new ArgumentNullException(nameof(parent));
 
-            AssignSlotCommand = new RelayCommand(param => _parent.AssignSlot(this));
+            ProccessRequestCommand = new RelayCommand(param => _parent.ProccessRequest(this));
             RejectCommand = new RelayCommand(_ => _parent.RejectRequest(this));
         }
 
@@ -311,7 +311,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         }
 
         public ICommand RejectCommand { get; }
-        public ICommand AssignSlotCommand { get; }
+        public ICommand ProccessRequestCommand { get; }
     }
 
     public class FloorDisplayItem

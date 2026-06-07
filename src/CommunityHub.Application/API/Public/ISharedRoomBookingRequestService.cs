@@ -9,7 +9,7 @@ namespace CommunityHub.Application.API.Public
         void Reject(long requestId);
         void AutoApproveMultiDayRequestIfAvailable(long requestId, DateOnly startDate, DateOnly endDate);
         void AutoRejectSingleDayRequestIfNotAvailable(long requestId, DateOnly startDate, DateOnly endDate);
-        void AssignSlotForSingleDayRequest(long requestId, DateOnly date);
+        void ApproveSingleDayRequestForDate(long requestId, DateOnly date);
         void ChangeDatesForMultiDayRequest(long requestId, DateOnly newStartDate, DateOnly newEndDate);
         //2.5
         long CreateRequest(long sharedRoomId, long residentId, DateOnly startDate, DateOnly endDate);
