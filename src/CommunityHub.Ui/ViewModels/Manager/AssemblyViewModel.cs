@@ -34,7 +34,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void LoadAssemblies()
         {
-            var dtos = _assemblyService.GetAssembliesForManager(_currentUserSession.UserId);
+            var dtos = _assemblyService.GetAllForManager(_currentUserSession.UserId);
             var items = new ObservableCollection<AssemblyItemViewModel>();
 
             foreach (var dto in dtos)

@@ -73,7 +73,7 @@ namespace CommunityHub.Application.Core.UseCases
         }
 
 
-        public List<AssemblyDto> GetAssembliesForManager(long managerId)
+        public List<AssemblyDto> GetAllForManager(long managerId)
         {
             List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
             List<AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
@@ -86,20 +86,20 @@ namespace CommunityHub.Application.Core.UseCases
             BuildingManager manager = _buildingManagerRepository.GetById(scheduleAssemblyDto.ManagerId)
                     ?? throw new InvalidOperationException("Manager sa datim ID-em ne postoji.");
 
-                if (manager.HasConflictingAssembly(scheduleAssemblyDto.ScheduledTime))
-                {
-                    throw new InvalidOperationException("Nije moguće zakazati skupštinu: već postoji zakazana ili potvrđena skupština u isto vreme.");
-                }
-
-                Assembly assembly = _mapper.Map<Assembly>(scheduleAssemblyDto);
-                assembly = _assemblyRepository.Insert(assembly);
-                List<Apartment> apartments = _apartmentRepository.GetAllByBuildingId(scheduleAssemblyDto.BuildingId);
-                List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(apartments, assembly.Id);
-                UpdateApartmentAssemblyResponses(assembly, apartmentAssemblyResponses);
-                _assemblyRepository.Update(assembly);
-
-                return assembly.Id;
+            if (manager.HasConflictingAssembly(scheduleAssemblyDto.ScheduledTime))
+            {
+                throw new InvalidOperationException("Nije moguće zakazati skupštinu: već postoji zakazana ili potvrđena skupština u isto vreme.");
             }
+
+            Assembly assembly = _mapper.Map<Assembly>(scheduleAssemblyDto);
+            assembly = _assemblyRepository.Insert(assembly);
+            List<Apartment> apartments = _apartmentRepository.GetAllByBuildingId(scheduleAssemblyDto.BuildingId);
+            List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(apartments, assembly.Id);
+            AddAllApartmentAssemblyResponses(assembly, apartmentAssemblyResponses);
+            _assemblyRepository.Update(assembly);
+
+            return assembly.Id;
+         }
             // Spec 2.8: "Za skupštine sa statusom 'zakazana', stanar može prijaviti prisustvo,
             //            čime se beleži da je za njegov stan prijavljeno prisustvo."
             //           "Najkasnije 24h pred sastanak, stanar može prijaviti prisustvo ili ga otkazati."
@@ -160,7 +160,7 @@ namespace CommunityHub.Application.Core.UseCases
             return apartmentAssemblyResponses;
         }
 
-        private void UpdateApartmentAssemblyResponses(Assembly assembly, List<ApartmentAssemblyResponse> apartmentAssemblyResponses)
+        private void AddAllApartmentAssemblyResponses(Assembly assembly, List<ApartmentAssemblyResponse> apartmentAssemblyResponses)
         {
             foreach (ApartmentAssemblyResponse apartmentAssemblyResponse in apartmentAssemblyResponses)
             {
