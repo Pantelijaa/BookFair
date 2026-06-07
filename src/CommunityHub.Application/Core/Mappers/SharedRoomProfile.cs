@@ -26,6 +26,7 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToString("yyyy-MM-dd")));
 
             CreateMap<SharedRoomBookingRequest, SharedRoomBookingRequestDTO>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.SharedRoom.Name))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
                 .ForMember(dest => dest.RoomId, opt => opt.MapFrom(src => src.SharedRoom.Id))
                 .ForMember(dest => dest.RoomType, opt => opt.MapFrom(src => src.SharedRoom.RentType.ToString()))

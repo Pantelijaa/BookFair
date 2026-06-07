@@ -314,6 +314,7 @@
                                             </Border>
                                         </Grid>
 
+                                            <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" Margin="0,5,0,2"/>
                                             <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0}'}" FontSize="12" Margin="0,5,0,2"/>
 
                                             <TextBlock x:Name="RequestedRange" Text="{Binding StartDate, Mode=OneWay, StringFormat='Traženi opseg: {0}-'}" FontSize="12">
@@ -330,18 +331,50 @@
                                                         Margin="0,0,0,10">
                                                     <StackPanel>
                                                         <TextBlock Text="Opseg nije slobodan - predloženi termini:" FontSize="12" Margin="0,0,0,5"/>
-                                                        <ItemsControl ItemsSource="{Binding AvailableBookingDates}">
-                                                            <ItemsControl.ItemsPanel>
+                                                        <ListBox ItemsSource="{Binding AvailableBookingDates}"
+                                                                 SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
+                                                                 SelectionMode="Single"
+                                                                 BorderThickness="0"
+                                                                 Background="Transparent">
+                                                            <ListBox.ItemsPanel>
                                                                 <ItemsPanelTemplate>
                                                                     <WrapPanel Orientation="Horizontal"/>
                                                                 </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
+                                                            </ListBox.ItemsPanel>
+                                                            <ListBox.ItemContainerStyle>
+                                                                <Style TargetType="ListBoxItem">
+                                                                    <Setter Property="Padding" Value="0"/>
+                                                                    <Setter Property="Margin" Value="0"/>
+                                                                    <Setter Property="Background" Value="Transparent"/>
+                                                                    <Setter Property="Template">
+                                                                        <Setter.Value>
+                                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                                <Border x:Name="ItemBorder"
+                                                                                        BorderBrush="Black"
+                                                                                        BorderThickness="1.5"
+                                                                                        CornerRadius="4"
+                                                                                        Margin="0,3,6,3"
+                                                                                        Padding="10,5"
+                                                                                        Background="White">
+                                                                                    <ContentPresenter/>
+                                                                                </Border>
+                                                                                <ControlTemplate.Triggers>
+                                                                                    <Trigger Property="IsSelected" Value="True">
+                                                                                        <Setter TargetName="ItemBorder" Property="Background" Value="Black"/>
+                                                                                        <Setter TargetName="ItemBorder" Property="TextElement.Foreground" Value="White"/>
+                                                                                    </Trigger>
+                                                                                </ControlTemplate.Triggers>
+                                                                            </ControlTemplate>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </Style>
+                                                            </ListBox.ItemContainerStyle>
+                                                            <ListBox.ItemTemplate>
                                                                 <DataTemplate>
-                                                                    <Button Content="{Binding}" Command="{Binding AssignSlotCommand}" CommandParameter="{Binding}" Margin="0,3,3,3" Padding="10,5" Background="White" BorderBrush="Black" BorderThickness="1.5"/>
+                                                                    <TextBlock Text="{Binding DisplayText}" FontSize="12"/>
                                                                 </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
+                                                            </ListBox.ItemTemplate>
+                                                        </ListBox>
                                                     </StackPanel>
                                                 </Border>
                                                 <Grid>
@@ -350,7 +383,7 @@
                                                     <ColumnDefinition Width="2*" />
                                                 </Grid.ColumnDefinitions>
                                                     <Button Grid.Column="0" Content="Odbij" Command="{Binding RejectCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
-                                                <Button Grid.Column="1" Content="Odobri" Command="{Binding AssignSlotCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
+                                                    <Button Grid.Column="1" Content="Odobri" Command="{Binding ProccessRequestCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
                                             </Grid>
                                         </StackPanel>
 
@@ -361,10 +394,8 @@
                                         <Setter TargetName="PendingActionsPanel" Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Status}" Value="Approved">
-                                        <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
-                                        <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
-                                        <Setter TargetName="ReasonInfo" Property="Text" Value="Automatski odobren - dostupan opseg" />
-                                    </DataTrigger>
+                                            <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
+                                        </DataTrigger>
                                      <DataTrigger Binding="{Binding Status}" Value="Rejected">
                                         <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
                                         <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
