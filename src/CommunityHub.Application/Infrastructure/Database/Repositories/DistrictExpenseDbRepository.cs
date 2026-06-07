@@ -53,6 +53,19 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToEntity);
         }
 
+        public List<DistrictExpense> GetByCategoryId(long categoryId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT de.id, de.amount, de.category_id,dc.name, de.description, de.recorded_at, dc.district_id, d.name
+                FROM district_expense de
+                JOIN district_category dc ON de.category_id = dc.id
+                JOIN district d ON dc.district_id = d.id
+                WHERE de.category_id = @categoryId
+                ORDER BY de.recorded_at DESC");
+            AddParameter(command, "@categoryId", categoryId);
+            return ReadList(command, MapReaderToEntity);
+        }
+
         private DistrictExpense MapReaderToEntity(IDataReader reader)
         {
             long id = reader.GetInt64(0);

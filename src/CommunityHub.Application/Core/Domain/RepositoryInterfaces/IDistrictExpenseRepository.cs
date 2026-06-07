@@ -5,5 +5,6 @@
         long Insert(DistrictExpense expense);
         List<DistrictExpense> GetByDistrictId(long districtId);
         List<DistrictExpense> GetByDistrictAndCategory(long districtId, long categoryId);
+        List<DistrictExpense> GetByCategoryId(long categoryId);
     }
 }

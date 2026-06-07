@@ -29,5 +29,12 @@
             Description = description;
             RecordedAt = DateTime.UtcNow;
         }
+        public bool CanAdd(BudgetCategory category)
+        {
+            if (category == null)
+                throw new ArgumentNullException(nameof(category));
+            decimal available = category.AmountCollected - category.AmountSpent;
+            return Amount <= available;
+        }
     }
 }

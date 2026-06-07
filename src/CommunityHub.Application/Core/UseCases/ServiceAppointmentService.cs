@@ -54,5 +54,11 @@ namespace CommunityHub.Application.Core.UseCases
             var appointments = _serviceAppointmentRepository.GetAllForCoordinator(coordinatorId);
             return _mapper.Map<List<ServiceAppointmentDto>>(appointments);
         }
+
+        public ServiceAppointmentDto GetById(long id)
+        {
+            var appointment = _serviceAppointmentRepository.GetById(id);
+            return _mapper.Map<ServiceAppointmentDto>(appointment);
+        }
     }
 }

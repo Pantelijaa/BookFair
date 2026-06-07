@@ -543,3 +543,13 @@ CREATE TABLE IF NOT EXISTS coordinator_review_report (
     UNIQUE (review_id, citizen_id)  -- svaki citizen jednom po recenziji
 );
 
+CREATE TABLE servicer_review (
+    id                  BIGSERIAL PRIMARY KEY,
+    appointment_id      BIGINT NOT NULL REFERENCES service_appointment(id) ON DELETE CASCADE,
+    quality_rating      INT NOT NULL CHECK (quality_rating BETWEEN 1 AND 5),
+    communication_rating INT NOT NULL CHECK (communication_rating BETWEEN 1 AND 5),
+    comment             TEXT,
+    created_at          TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (appointment_id)
+);
+

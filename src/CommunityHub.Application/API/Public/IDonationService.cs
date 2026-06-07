@@ -9,8 +9,12 @@ namespace CommunityHub.Application.API.Public
 
         /// <summary>Vraća stanje budžeta po kategorijama za dati kvart.</summary>
         DistrictBudgetDto GetBudget(long districtId);
+        bool AddExpense(DistrictExpenseDto dto);
 
         /// <summary>Vraća istoriju troškova za dati kvart.</summary>
         List<DistrictExpenseDto> GetExpenseHistory(long districtId);
+
+        List<DonationDto> GetDonationsForCategory(long categoryId);
+        List<DistrictExpenseDto> GetExpensesForCategory(long categoryId);
     }
 }
