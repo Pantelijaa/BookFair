@@ -104,7 +104,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 command,
                 MapReaderToAssembly,
                 MapReaderToChildren,
-                 new Action<Assembly, List<object>>((_a, _l) => { return;})
+                 new Action<Assembly, List<object>>((_a, _l) => { return; })
                  );
         }
 
@@ -288,6 +288,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private object? MapReaderToChildren(IDataReader reader, Assembly assembly)
         {
+            MapReaderToInitialTheme(reader, assembly);
+            MapReaderToSuggestedTheme(reader, assembly);
+            MapReaderToApartmentResponse(reader, assembly);
+
+            return null;
+        }
+
+        private void MapReaderToInitialTheme(IDataReader reader, Assembly assembly)
+        {
             if (reader["initial_theme_id"] != DBNull.Value)
             {
                 long initialThemeId = Convert.ToInt64(reader["initial_theme_id"]);
@@ -297,7 +306,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     assembly.InitialThemes.Add(new InitialAssemblyTheme(initialThemeId, description, assembly.Id));
                 }
             }
+        }
 
+        private void MapReaderToSuggestedTheme(IDataReader reader, Assembly assembly)
+        {
             if (reader["suggested_theme_id"] != DBNull.Value)
             {
                 long suggestedThemeId = Convert.ToInt64(reader["suggested_theme_id"]);
@@ -313,7 +325,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     assembly.SuggestedThemes.Add(new SuggestedAssemblyTheme(suggestedThemeId, description, assembly.Id, suggestedBy, isApproved));
                 }
             }
+        }
 
+        private void MapReaderToApartmentResponse(IDataReader reader, Assembly assembly)
+        {
             if (reader["apartment_response_id"] != DBNull.Value)
             {
                 long responseId = Convert.ToInt64(reader["apartment_response_id"]);
@@ -327,8 +342,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     assembly.ApartmentResponses.Add(new ApartmentAssemblyResponse(responseId, hasAccepted, assembly.Id, apartment));
                 }
             }
-
-            return null;
         }
     }
 }
