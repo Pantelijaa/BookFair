@@ -81,7 +81,7 @@ namespace CommunityHub.Application.Core.UseCases
             }).ToList();
         }
 
-
+        [Transactional]
         public List<AssemblyDto> GetAllForManager(long managerId)
         {
             List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
