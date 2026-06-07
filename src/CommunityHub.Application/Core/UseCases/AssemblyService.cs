@@ -37,37 +37,46 @@ namespace CommunityHub.Application.Core.UseCases
         //            datum i vreme održavanja, teme, status."
         // Prvo proverimo i otkazemo one koje su prešle rok
         {
-            CancelUnconfirmedAssembliesApproachingDeadline();
+            CancelUnconfirmedAssembliesApproachingDeadline(buildingId);
 
             var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);
-
-            // Ukupan broj stanova u zgradi (za prikaz procenta)
             int totalApartments = _membershipRepository.CountByBuildingId(buildingId);
 
             return assemblies.Select(a =>
             {
-                // Da li je OVAJ stan odgovorio?
-                var myResponse = a.ApartmentResponses
-                    .FirstOrDefault(r => r.Apartment.Number == apartmentNumber);
-                int acceptedCount = a.ApartmentResponses.Count(r => r.HasAccepted);
-
                 return new AssemblyDto
                 {
                     Id = a.Id,
                     ScheduledTime = a.ScheduledTime,
                     Status = a.Status.ToString(),
-                    InitialThemes = a.InitialThemes.Select(t => t.Description).ToList(),
-                    SuggestedThemes = a.SuggestedThemes.Select(t => new SuggestedThemeDto
+                    HeldAtAddress = a.HeldAt?.Address?.ToString() ?? "", // Dodato jer kolegin novi DTO ovo traži
+                    TotalApartments = totalApartments,
+
+                    // Kolega koristi listu objekata InitalThemes (sa tipfelerom), a ne List<string>
+                    InitalThemes = a.InitialThemes.Select(t => new InitialAssemblyThemeDto
+                    {
+                        Id = t.Id,
+                        Description = t.Description
+                    }).ToList(),
+
+                    // Mapiranje u novu klasu koju je kolega uveo: SuggestedAssemblyThemeDto
+                    SuggestedThemes = a.SuggestedThemes.Select(t => new SuggestedAssemblyThemeDto
                     {
                         Id = t.Id,
                         Description = t.Description,
                         SuggestedByName = t.SuggestedBy?.Name ?? "",
                         IsApproved = t.IsApproved
                     }).ToList(),
-                    MyApartmentHasResponded = myResponse != null,
-                    MyApartmentAccepted = myResponse?.HasAccepted ?? false,
-                    TotalApartments = totalApartments,
-                    AcceptedCount = acceptedCount
+
+                    // Mapiranje odgovora stanara u novu klasu: ApartmentAssemblyResponseDto
+                    // AssemblyItemViewModel na UI-ju koristi ove podatke da izračuna prisustvo
+                    ApartmentResponses = a.ApartmentResponses.Select(r => new ApartmentAssemblyResponseDto
+                    {
+                        Id = r.Id,
+                        HasAccepted = r.HasAccepted,
+                        ApartmentId = r.Apartment?.Id ?? 0,
+                        ApartmentNumber = r.Apartment?.Number ?? 0 // Proveri da li je u r.Apartment.Number tip int ili string, prilagodi ako treba sa Convert.ToInt32
+                    }).ToList()
                 };
             }).ToList();
         }
@@ -107,7 +116,7 @@ namespace CommunityHub.Application.Core.UseCases
         public void RegisterAttendance(RegisterAttendanceDto dto)
         {
             // Proveri da li je u međuvremenu prošao rok i otkaži je ako jeste
-            CancelUnconfirmedAssembliesApproachingDeadline();
+            CancelUnconfirmedAssembliesApproachingDeadline(dto.BuildingId);
 
             var assemblies = _assemblyRepository.GetAllByBuildingId(dto.BuildingId);
             var assembly = assemblies.FirstOrDefault(a => a.Id == dto.AssemblyId)
@@ -168,15 +177,16 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
-        private void CancelUnconfirmedAssembliesApproachingDeadline()
+        private void CancelUnconfirmedAssembliesApproachingDeadline(long buildingId)
         {
-            var allAssemblies = _assemblyRepository.GetAll();
-            foreach (var assembly in allAssemblies)
+            var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);
+            int total = _membershipRepository.CountByBuildingId(buildingId);
+
+            foreach (var assembly in assemblies)
             {
-                int total = _membershipRepository.CountByBuildingId(assembly.HeldAt.Id);
+                var statusBefore = assembly.Status;
                 assembly.CancelDueToLowAttendance(total);
-                // Update samo ako je status promijenjen
-                if (assembly.Status == AssemblyStatus.Canceled)
+                if (assembly.Status != statusBefore)
                     _assemblyRepository.Update(assembly);
             }
         }

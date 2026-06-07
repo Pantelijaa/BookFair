@@ -3,6 +3,10 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Title="Skupštine stanara">
 
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Page.Resources>
+
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -17,7 +21,6 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
             <TextBlock Text="Skupštine stanara"
                        FontSize="22" FontWeight="Bold" Foreground="#1E2D3D" Margin="0,0,0,12"/>
-
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="Zgrada:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <ComboBox ItemsSource="{Binding UserMemberships}"
@@ -40,42 +43,112 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
+
                             <StackPanel Grid.Column="0">
                                 <!-- Datum i vreme -->
-                                <TextBlock FontWeight="Bold" FontSize="14" Foreground="#1E2D3D">
-                                    <Run Text="{Binding ScheduledTime, StringFormat='dd.MM.yyyy HH:mm'}"/>
-                                </TextBlock>
+                                <TextBlock FontWeight="Bold" FontSize="14" Foreground="#1E2D3D"
+                                           Text="{Binding ScheduledTime, StringFormat='dd.MM.yyyy HH:mm'}"/>
+
                                 <!-- Status -->
                                 <TextBlock Margin="0,4,0,4">
                                     <Run Text="Status: "/>
                                     <Run Text="{Binding Status}" FontWeight="SemiBold"/>
                                 </TextBlock>
-                                <!-- Teme -->
+
+                              
                                 <TextBlock Text="Teme:" FontWeight="SemiBold" Margin="0,4,0,2"/>
                                 <ItemsControl ItemsSource="{Binding InitialThemes}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding}" Margin="8,0,0,0" Foreground="#444"/>
+                                           
+                                            <TextBlock Text="{Binding Description}"
+                                                       Margin="8,0,0,0" Foreground="#444"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <!-- Procenat -->
-                                <TextBlock Margin="0,4,0,0" Foreground="#666">
+
+                                <!-- Predložene teme stanara -->
+                                <ItemsControl ItemsSource="{Binding SuggestedThemes}"
+                                              Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="" Foreground="#2471A3"/>
+                                                <TextBlock Text="{Binding Description}"
+                                                           Foreground="#2471A3" FontStyle="Italic"/>
+                                                <!-- Oznaka "odobrena" ako je menadžer odobrio -->
+                                                <TextBlock Text="" Foreground="#27AE60"
+                                                           FontWeight="Bold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsApproved}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text=" (predložena)" Foreground="#9AACBA"
+                                                           FontSize="11">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsApproved}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Margin="0,6,0,0" Foreground="#666">
                                     <Run Text="Potvrđeno: "/>
                                     <Run Text="{Binding AcceptedCount}"/>
                                     <Run Text=" / "/>
                                     <Run Text="{Binding TotalApartments}"/>
                                     <Run Text=" stanova"/>
                                 </TextBlock>
+
+                                <!-- Upozorenje za prošle skupštine -->
+                                <TextBlock Text="(Skupština je završena)"
+                                           Foreground="#999" FontSize="11" Margin="0,4,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAssemblyPast}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
-                            <!-- Moj status -->
+
+                            <!-- Moj status — prijavljen/nije prijavljen -->
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
                                 <TextBlock Text="✔ Prijavljen" Foreground="Green" FontWeight="Bold"
                                            Visibility="{Binding MyApartmentAccepted,
                                                Converter={StaticResource BoolToVisibilityConverter}}"/>
-                                <TextBlock Text="✘ Nije prijavljen" Foreground="#999"
-                                           Visibility="{Binding MyApartmentAccepted,
-                                               Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+                                <TextBlock Text="✘ Nije prijavljen" Foreground="#999">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding MyApartmentAccepted}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -83,13 +156,12 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <!-- Panel akcija (za izabranu skupštinu) -->
+        <!-- Panel akcija -->
         <Border Grid.Row="2" Background="#F0F4F8" Padding="16" CornerRadius="6">
             <StackPanel>
                 <TextBlock Text="Akcije za izabranu skupštinu"
                            FontWeight="SemiBold" Margin="0,0,0,12"/>
 
-                <!-- Prijava / otkaz prisustva -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <Button Content="✔ Prijavi prisustvo"
                             Command="{Binding RegisterAttendanceCommand}"
@@ -112,9 +184,24 @@
                             Background="#2980B9" Foreground="White"/>
                 </StackPanel>
 
-                <!-- Upozorenje o roku -->
+                <!-- Spec 2.8: Upozorenje o roku -->
                 <TextBlock Text="⚠ Prijava i predlaganje tema nije moguće manje od 24h pred skupštinu."
                            Foreground="#E67E22" FontSize="11" Margin="0,10,0,0"/>
+
+                <!-- Poruka za prošle skupštine — kad je selected prošla skupština -->
+                <TextBlock Text="Ova skupština je već završena — akcije nisu dostupne."
+                           Foreground="#C0392B" FontSize="11" Margin="0,4,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedAssembly.IsAssemblyPast}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </StackPanel>
         </Border>
     </Grid>

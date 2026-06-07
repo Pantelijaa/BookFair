@@ -49,6 +49,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         /// </summary>
         public ICommand NotificationClickCommand { get; }
         public ICommand MarkAllReadCommand { get; }
+        public ICommand MarkReadCommand { get; }
         public ICommand RefreshCommand { get; }
 
         public NotificationsViewModel(IAdvertisementNotificationService notificationService, IAdvertisementService adService, long residentId)
@@ -64,6 +65,10 @@ namespace CommunityHub.Ui.ViewModels.Resident
             MarkAllReadCommand = new RelayCommand(
                 _ => MarkAllRead(),
                 _ => Notifications.Count > 0);
+
+            MarkReadCommand = new RelayCommand(
+                param => MarkReadAndRefresh(((AdvertisementNotificationDto)param!).Id),
+                param => param != null);
 
             RefreshCommand = new RelayCommand(_ => Load());
 
@@ -129,6 +134,8 @@ namespace CommunityHub.Ui.ViewModels.Resident
             }
         }
 
+
+        //ne koristi se 
         private void MarkRead(object? param)
         {
             if (param is not long id) return;

@@ -1,7 +1,9 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 
@@ -27,14 +29,20 @@ namespace CommunityHub.Ui.ViewModels.Resident
             }
         }
 
-        // Lista skupština za odabranu zgradu
-        public ObservableCollection<AssemblyDto> Assemblies { get; } = new();
+        // PROMENJENO: Sada je lista novih ViewModela, a ne sirovih DTO-ova
+        public ObservableCollection<AssemblyItemViewModel> Assemblies { get; } = new();
 
-        private AssemblyDto? _selectedAssembly;
-        public AssemblyDto? SelectedAssembly
+        private AssemblyItemViewModel? _selectedAssembly;
+        public AssemblyItemViewModel? SelectedAssembly
         {
             get => _selectedAssembly;
-            set { SetProperty(ref _selectedAssembly, value); OnPropertyChanged(nameof(CanRegister)); OnPropertyChanged(nameof(CanCancel)); OnPropertyChanged(nameof(CanSuggestTheme)); }
+            set
+            {
+                SetProperty(ref _selectedAssembly, value);
+                OnPropertyChanged(nameof(CanRegister));
+                OnPropertyChanged(nameof(CanCancel));
+                OnPropertyChanged(nameof(CanSuggestTheme));
+            }
         }
 
         // Predlaganje teme
@@ -45,6 +53,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             set { SetProperty(ref _suggestedThemeText, value); OnPropertyChanged(nameof(CanSuggestTheme)); }
         }
 
+        // Propertiji sada rade savršeno jer pozivaju izračunata polja iz našeg pod-ViewModel-a
         public bool CanRegister => SelectedAssembly != null
             && SelectedAssembly.CanRegisterOrCancel
             && !SelectedAssembly.IsWithin24Hours
@@ -94,11 +103,17 @@ namespace CommunityHub.Ui.ViewModels.Resident
             if (SelectedMembership == null) return;
             try
             {
+                // Pozivamo kolegin servis koji vraća sirovu listu DTO-ova
                 var list = _assemblyService.GetAssembliesForBuilding(
                     SelectedMembership.BuildingId,
                     SelectedMembership.ApartmentNumber);
+
+                // PROMENJENO: Mapiramo svaki DTO iz baze u naš novokreirani ViewModel
                 foreach (var a in list)
-                    Assemblies.Add(a);
+                {
+                    var assemblyItemVm = new AssemblyItemViewModel(a, SelectedMembership.ApartmentNumber);
+                    Assemblies.Add(assemblyItemVm);
+                }
             }
             catch (Exception ex)
             {

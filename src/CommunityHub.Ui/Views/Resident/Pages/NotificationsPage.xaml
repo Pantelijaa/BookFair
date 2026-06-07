@@ -120,7 +120,7 @@
                                     <!-- Spec 2.6: Hint za klik vidljiv samo za matching notifikacije -->
                                     <TextBlock FontSize="11" FontFamily="Segoe UI"
                                                Foreground="#3498DB" Margin="0,3,0,0"
-                                               Text="👆 Kliknite da vidite slobodne termine">
+                                               Text="Kliknite da vidite slobodne termine">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -174,7 +174,7 @@
 
                                     <!-- Pročitano dugme uvijek vidljivo -->
                                     <Button Content="Pročitano"
-                                            Command="{Binding DataContext.NotificationClickCommand,
+                                            Command="{Binding DataContext.MarkReadCommand,
                                                       RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding}"
                                             Padding="10,5" FontSize="11" FontFamily="Segoe UI"
