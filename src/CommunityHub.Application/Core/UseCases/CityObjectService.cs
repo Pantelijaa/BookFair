@@ -31,6 +31,7 @@ namespace CommunityHub.Application.Core.UseCases
             var objects = _cityObjectRepo.GetByDistrictId(districtId);
             return _mapper.Map<List<CityObjectDto>>(objects);
         }
+
         public List<CityObjectDto> GetCityObjectsByCoordinator(long coordinatorId)
         {
             var objects = _cityObjectRepo.GetByCoordinatorId(coordinatorId);
@@ -46,11 +47,12 @@ namespace CommunityHub.Application.Core.UseCases
             var vote = new CityObjectVote(citizenId, cityObjectId);
             _voteRepo.Insert(vote);
 
-            // Update vote count
+            // Koristimo domensku metodu UpdateVoteCount
             var cityObject = _cityObjectRepo.GetById(cityObjectId);
             if (cityObject != null)
             {
-                _cityObjectRepo.UpdateVoteCount(cityObjectId, cityObject.VoteCount + 1);
+                cityObject.UpdateVoteCount(cityObject.VoteCount + 1);
+                _cityObjectRepo.UpdateVoteCount(cityObjectId, cityObject.VoteCount);
             }
 
             return true;
@@ -61,7 +63,6 @@ namespace CommunityHub.Application.Core.UseCases
             var reservations = _reservationRepo.GetAllByDistrict(districtId);
             var stats = BuildStatistics(reservations);
 
-            // Grupisi po mesecima (Jan=1..Dec=12), prikazuj sve mesece
             var monthNames = new[] { "", "Januar", "Februar", "Mart", "April", "Maj", "Jun",
                                          "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar" };
             for (int m = 1; m <= 12; m++)
@@ -80,7 +81,6 @@ namespace CommunityHub.Application.Core.UseCases
             var reservations = _reservationRepo.GetAllByDistrict(districtId);
             var stats = BuildStatistics(reservations);
 
-            // Grupisi po godinama koje postoje u podacima
             var years = reservations
                 .Select(r => r.ReservationDateStart.Year)
                 .Distinct()
@@ -110,20 +110,18 @@ namespace CommunityHub.Application.Core.UseCases
                 TotalReservations = reservations.Count
             };
 
-            var groupedByObject = reservations.GroupBy(r => r.CityObject.Id);
+            // Grupisemo direktno po podacima iz rezervacije (ne idemo ponovo u bazu)
+            var groupedByObject = reservations
+                .GroupBy(r => new { r.CityObject.Id, r.CityObject.Name });
 
             foreach (var group in groupedByObject)
             {
-                var cityObject = _cityObjectRepo.GetById(group.Key);
-                if (cityObject != null)
+                stats.ObjectVisitCounts.Add(new CityObjectVisitCountDto
                 {
-                    stats.ObjectVisitCounts.Add(new CityObjectVisitCountDto
-                    {
-                        CityObjectId = cityObject.Id,
-                        CityObjectName = cityObject.Name,
-                        VisitCount = group.Count()
-                    });
-                }
+                    CityObjectId = group.Key.Id,
+                    CityObjectName = group.Key.Name,
+                    VisitCount = group.Count()
+                });
             }
 
             return stats;

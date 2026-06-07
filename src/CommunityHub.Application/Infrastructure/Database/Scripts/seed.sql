@@ -109,8 +109,7 @@ INSERT INTO building_membership(id, user_id, building_id, floor_number, apartmen
 (-1, -4, -2, 4, 401, '2026-02-15'),
 (-2, -3, -1, 1, 101, '2026-01-20'),
 (-3, -4, -1, 2, 201, '2026-01-22'),
-(-4, -24, -1, 3, 301, '2026-02-01');
-INSERT INTO building_membership (id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
+(-4, -24, -1, 3, 301, '2026-02-01'),
 (-1, -4, -2, 4, 401, '2026-02-15')
 ON CONFLICT DO NOTHING;
 
@@ -148,13 +147,13 @@ INSERT INTO district_membership (id, citizen_id, district_id, join_date, last_ac
 (-3, -3, -3, '2025-06-10', NULL, FALSE, FALSE),
 (-4, -4, -1, '2026-01-20', NULL, FALSE, FALSE),
 (-5, -5, -2, '2023-11-05', NULL, FALSE, FALSE),
-(-6, -6, -1, '2026-03-01', '2026-05-06', TRUE, FALSE),
-(-7, -7, -2, '2026-03-02', '2026-05-04', FALSE, TRUE),
-(-8, -8, -3, '2026-03-03', '2026-04-20', FALSE, FALSE),
-(-9, -9, -1, '2026-03-04', NULL, TRUE, TRUE),
-(-10, -10, -2, '2026-03-05', '2026-04-28', FALSE, FALSE),
-(-11, -11, -3, '2026-03-06', '2026-05-01', TRUE, FALSE),
-(-12, -12, -1, '2026-03-07', '2026-04-15', FALSE, TRUE),
+(-6, -6, -1, '2023-03-01', '2026-05-06', TRUE, FALSE),
+(-7, -7, -2, '2023-03-02', '2026-05-04', FALSE, TRUE),
+(-8, -8, -3, '2023-03-03', '2026-04-20', FALSE, FALSE),
+(-9, -9, -1, '2023-03-04', NULL, TRUE, TRUE),
+(-10, -10, -2, '2023-03-05', '2026-04-28', FALSE, FALSE),
+(-11, -11, -3, '2023-03-06', '2026-05-01', TRUE, FALSE),
+(-12, -12, -1, '2023-03-07', '2026-04-15', FALSE, TRUE),
 (-13, -13, -2, '2026-03-08', NULL, FALSE, FALSE),
 (-14, -14, -3, '2026-03-09', '2026-04-25', TRUE, TRUE),
 (-15, -15, -1, '2026-03-10', '2026-05-07', FALSE, FALSE),
@@ -249,6 +248,9 @@ INSERT INTO district_event (id, organizer_citizen_id, district_id, title, descri
 (-244, -34, -1, 'Akcija -34 org #5', 'Čišćenje fasade',       '2023-07-05', '08:00', '05:00:00', 1, 'Finished'),
 (-245, -34, -1, 'Akcija -34 org #6', 'Reciklažna akcija',     '2023-08-20', '09:00', '03:00:00', 1, 'Finished'),
 (-246, -34, -1, 'Akcija -34 org #7', 'Montaža info table',    '2023-09-15', '10:00', '02:00:00', 1, 'Finished'),
+(-247, -34, -1, 'Akcija -34 org #8', 'Postavljanje klupa',   '2023-10-10', '09:00', '02:00:00', 1, 'Finished'),
+(-248, -34, -1, 'Akcija -34 org #9', 'Farbanje ograde 2',    '2023-11-05', '09:00', '03:00:00', 1, 'Finished'),
+(-249, -34, -1, 'Akcija -34 org #10','Čišćenje kanala',      '2023-12-01', '08:00', '04:00:00', 1, 'Finished'),
 (-300, -1, -1, 'Priprema - nema vol. niti stavki', 'Događaj u pripremi...', '2026-07-10', '10:00', '03:00:00', 3, 'Preparation'),
 (-301, -1, -1, 'Priprema - dovoljno vol., čeka se poslednja stavka', 'Ima dovoljno volontera...', '2026-07-15', '09:00', '02:00:00', 3, 'Preparation'),
 (-302, -1, -1, 'Priprema - sve stavke ok, čekaju se volonteri', 'Sve stavke preuzete...', '2026-07-20', '11:00', '02:00:00', 2, 'Preparation'),
@@ -565,8 +567,17 @@ WHERE id IN (-1, -2, -3);
 
 INSERT INTO district_expense (amount, category_id, description, recorded_at)
 VALUES
-    (2000.00, -1, 'Sadnja cveća i uređenje centralnog parka.',   NOW() - INTERVAL '15 days'),
-    (1200.00, -2, 'Zamena 8 javnih svetiljki na Ulici Slobode.', NOW() - INTERVAL '7 days');
+-- Uređenje ulica (-1): trošak 2000 (donacija 5000 → ostaje 3000)
+(2000.00, -1, 'Asfaltiranje trotoara u Ulici Kneza Miloša.',         NOW() - INTERVAL '25 days'),
+-- Uređenje parkova (-2): trošak 1200 (donacija 3000 → ostaje 1800)
+(1200.00, -2, 'Postavljanje novih klupa i staza u parku.',           NOW() - INTERVAL '15 days'),
+-- Rasveta (-3): trošak 800 (donacija 1500 → ostaje 700)
+( 800.00, -3, 'Zamena 8 javnih svetiljki na Bulevaru Oslobođenja.',  NOW() - INTERVAL '7 days'),
+-- Čistoća (-4): bez troška (donacija 2000 → ostaje 2000) — testiranje kategorije sa 0 troška
+-- Zelenilo (-5): trošak 600 (donacija 1000 → ostaje 400)
+( 600.00, -5, 'Sadnja 20 novih stabala duž ulice.',                  NOW() - INTERVAL '2 days')
+-- Hitne popravke (-6): bez troška (donacija 800 → ostaje 800) — prikazuje pun iznos
+ON CONFLICT DO NOTHING;
 
     -- ============================================================
 -- SEED: Gradski objekti (4.6)
@@ -698,13 +709,20 @@ VALUES
 (-5, -31, -1, 3, NULL,
     NOW() - INTERVAL '35 days', 5, TRUE),
  
--- F) Citizen -32 ima 4 uklonjene recenzije — ne može više da piše
---    (3 stare iz prethodnih meseci, 1 nova)
-(-6,  -32, -1, 2, 'Prva uklonjena recenzija.', NOW() - INTERVAL '120 days', 10, TRUE),
-(-7,  -32, -1, 1, 'Druga uklonjena recenzija.', NOW() - INTERVAL '90 days',  10, TRUE),
-(-8,  -32, -1, 2, 'Treća uklonjena recenzija.', NOW() - INTERVAL '60 days',  10, TRUE),
-(-9,  -32, -1, 1, 'Četvrta uklonjena recenzija.', NOW() - INTERVAL '30 days', 5,  TRUE)
- 
+-- F) Citizen -32 ima 3 uklonjene recenzije — ne može više da piše (>= 3)
+(-6,  -32, -1, 2, 'Prva uklonjena recenzija.',  NOW() - INTERVAL '120 days', 10, TRUE),
+(-7,  -32, -1, 1, 'Druga uklonjena recenzija.',  NOW() - INTERVAL '90 days',  10, TRUE),
+(-8,  -32, -1, 2, 'Treća uklonjena recenzija.',  NOW() - INTERVAL '60 days',  10, TRUE),
+
+-- G) Recenzija sa 9 prijava — još nije uklonjena, prijavom normalnog citizena dostiže 10 → uklonjena
+(-9, -33, -1, 2, 'Koordinator ignoriše pritužbe.', NOW() - INTERVAL '25 days', 9, FALSE),
+
+-- H) Recenzija sa 4 privilegovane prijave — nije uklonjena, prijavom privilegovanog dostiže 5 → uklonjena
+(-10, -34, -1, 1, 'Nikad nije dostupan.', NOW() - INTERVAL '22 days', 4, FALSE),
+
+-- I) Citizen -9 ima recenziju iz prošlog meseca — može da napravi novu (ovaj mesec slobodan)
+(-11, -9, -1, 4, NULL, NOW() - INTERVAL '35 days', 0, FALSE)
+
 ON CONFLICT (id) DO NOTHING;
  
 -- === PRIJAVE RECENZIJA ===
@@ -718,6 +736,7 @@ VALUES
 ON CONFLICT DO NOTHING;
  
 -- Scenarij D: 10 prijava na recenziji -4 (uklonjena normalno)
+-- 10 razlicitih citizens iz kvarta -1
 INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
 VALUES
 (-4, -1,  NOW() - INTERVAL '39 days'),
@@ -728,15 +747,8 @@ VALUES
 (-4, -15, NOW() - INTERVAL '34 days'),
 (-4, -33, NOW() - INTERVAL '33 days'),
 (-4, -34, NOW() - INTERVAL '32 days'),
-(-4, -1,  NOW() - INTERVAL '31 days')  -- neće proći zbog UNIQUE, samo za ilustraciju
-ON CONFLICT DO NOTHING;
- 
--- Doda preostalih da bude 10 (mora biti unique citizens):
-INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
-SELECT -4, id, NOW() - INTERVAL '30 days'
-FROM citizen
-WHERE id IN (-1,-4,-6,-9,-12,-15,-33,-34,-30,-31)
-  AND current_district_id = -1
+(-4, -30, NOW() - INTERVAL '31 days'),
+(-4, -31, NOW() - INTERVAL '30 days')
 ON CONFLICT DO NOTHING;
  
 -- Scenarij E: 5 prijava od privilegovanih na recenziji -5
@@ -810,3 +822,41 @@ VALUES
     (-4, -3, true),
     (-1, -3, true),
     (-4, -5, true);
+
+-- Scenarij G: 9 prijava na recenziji -9 (jedna prijavom normalnog citizena → 10 → uklonjena)
+-- Ovih 9 su već ubrojane u seed; ti se uloguješ kao citizen -15 (normalan) i prijaviš -9
+INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
+VALUES
+(-9, -1,  NOW() - INTERVAL '24 days'),
+(-9, -4,  NOW() - INTERVAL '23 days'),
+(-9, -6,  NOW() - INTERVAL '22 days'),
+(-9, -12, NOW() - INTERVAL '21 days'),
+(-9, -30, NOW() - INTERVAL '20 days'),
+(-9, -31, NOW() - INTERVAL '19 days'),
+(-9, -32, NOW() - INTERVAL '18 days'),
+(-9, -34, NOW() - INTERVAL '17 days'),
+(-9, -9, NOW() - INTERVAL '16 days')
+ON CONFLICT DO NOTHING;
+
+-- Scenarij H: 4 privilegovane prijave na recenziji -10 (jedna prijavom privilegovanog → 5 → uklonjena)
+-- Ovih 4 su već ubrojane u seed; ti se uloguješ kao citizen -9 (Istaknut) i prijaviš -10
+INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
+VALUES
+(-10, -6,  NOW() - INTERVAL '21 days'),  -- Istaknut
+(-10, -12, NOW() - INTERVAL '20 days'),  -- Poverenja
+(-10, -1,  NOW() - INTERVAL '19 days'),  -- normalan
+(-10, -4,  NOW() - INTERVAL '18 days')   -- normalan
+ON CONFLICT DO NOTHING;
+ 
+-- Sinhronizacija sekvenci
+SELECT setval(pg_get_serial_sequence('coordinator_review', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM coordinator_review), 1) + 1);
+SELECT setval(pg_get_serial_sequence('coordinator_review_report', 'id'),
+    COALESCE((SELECT MAX(id) FROM coordinator_review_report), 1) + 1);
+SELECT setval(pg_get_serial_sequence('district_category', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM district_category), 1) + 1);
+SELECT setval(pg_get_serial_sequence('donation', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM donation), 1) + 1);
+SELECT setval(pg_get_serial_sequence('district_expense', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM district_expense), 1) + 1);
+ 

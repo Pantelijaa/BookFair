@@ -90,9 +90,13 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         // --- Computed State ---
         public bool CanVote => SelectedCityObject != null;
 
+        public bool HasReservationHistory => ReservationHistory.Count > 0;
+        public bool HasStatisticsObjects => Statistics?.ObjectVisitCounts?.Count > 0;
+
         // --- Commands ---
         public ICommand VoteCommand { get; }
         public ICommand RefreshCommand { get; }
+        public ICommand SelectObjectCommand { get; }
 
         public CityObjectsViewModel(
             ICityObjectService cityObjectService,
@@ -105,6 +109,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
             VoteCommand = new RelayCommand(ExecuteVote);
             RefreshCommand = new RelayCommand(_ => LoadCityObjects());
+            SelectObjectCommand = new RelayCommand(obj => SelectedCityObject = obj as CityObjectDto);
 
             InitializeCitizen();
         }
@@ -170,6 +175,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 var history = _cityObjectService.GetReservationHistory(
                     SelectedCityObject.Id, _districtId);
                 ReservationHistory = new ObservableCollection<CityObjectReservationDto>(history);
+                OnPropertyChanged(nameof(HasReservationHistory));
             }
             catch (Exception ex)
             {
@@ -189,6 +195,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                     stats = _cityObjectService.GetYearlyStatistics(_districtId, 0);
 
                 Statistics = stats;
+                OnPropertyChanged(nameof(HasStatisticsObjects));
                 ErrorMessage = string.Empty;
             }
             catch (Exception ex)

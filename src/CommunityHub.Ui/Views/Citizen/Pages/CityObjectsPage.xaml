@@ -5,12 +5,7 @@
       Title="Gradski objekti i interesovanja"
       Background="#F4F6F8">
 
-    <Grid Margin="24">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="20"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -18,12 +13,12 @@
         </Grid.RowDefinitions>
 
         <!-- Naslov -->
-        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
-            <TextBlock Text="Gradski objekti i interesovanja" Style="{StaticResource PageTitleStyle}"/>
-        </StackPanel>
+        <TextBlock Grid.Row="0" Margin="24,16,24,0"
+                   Text="Gradski objekti i interesovanja"
+                   Style="{StaticResource PageTitleStyle}"/>
 
         <!-- Poruke -->
-        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+        <StackPanel Grid.Row="1" Margin="24,8,24,0">
             <Border Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"
                     Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
                     CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
@@ -36,261 +31,283 @@
             </Border>
         </StackPanel>
 
-        <!-- ===== LEVO: Lista objekata + Statistika ===== -->
-        <Grid Grid.Row="2" Grid.Column="0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+        <!-- Glavni sadržaj: levo + desno -->
+        <Grid Grid.Row="2" Margin="24,12,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <!-- Lista objekata -->
-            <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,16">
-                <DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
-                        <TextBlock Text="Gradski objekti kvarta"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   Foreground="#1976D2" FontSize="14"/>
-                        <Button Content="🔄 Osveži"
-                                HorizontalAlignment="Right"
-                                Command="{Binding RefreshCommand}"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Padding="8,4" FontSize="11"/>
-                    </Grid>
-
-                    <TextBlock DockPanel.Dock="Bottom"
-                               Visibility="{Binding CityObjects.Count, Converter={StaticResource ZeroToVisibilityConverter}}"
-                               Text="Nema gradskih objekata u vašem kvartu."
-                               Foreground="#999999" FontStyle="Italic"
-                               TextAlignment="Center" Padding="12"/>
-
-                    <ListBox ItemsSource="{Binding CityObjects}"
-                             SelectedItem="{Binding SelectedCityObject}"
-                             Background="Transparent" BorderThickness="0"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                <Setter Property="Padding" Value="0"/>
-                                <Setter Property="Margin" Value="0"/>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1" Padding="12,10">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-
-                                        <!-- Naziv -->
-                                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                                   Text="{Binding Name}"
-                                                   FontWeight="Bold" FontSize="13"
-                                                   Foreground="#212121"/>
-
-                                        <!-- Glasovi badge -->
-                                        <Border Grid.Row="0" Grid.Column="1"
-                                                Background="#FFF3E0" CornerRadius="10"
-                                                Padding="8,2">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="👥 " FontSize="11"/>
-                                                <TextBlock Text="{Binding VoteCount}"
-                                                           FontWeight="Bold" FontSize="11"
-                                                           Foreground="#E65100"/>
-                                            </StackPanel>
-                                        </Border>
-
-                                        <!-- Opis -->
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                                                   Text="{Binding Description}"
-                                                   TextWrapping="Wrap"
-                                                   Foreground="#757575" FontSize="12"
-                                                   Margin="0,4,0,4"/>
-
-                                        <!-- Poslednja poseta -->
-                                        <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                                                   Foreground="#BDBDBD" FontSize="11">
-                                            <TextBlock.Text>
-                                                <Binding Path="LastVisitDate"
-                                                         StringFormat="{}📅 Poslednja poseta: {0:d.M.yyyy}"/>
-                                            </TextBlock.Text>
-                                        </TextBlock>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
-            </Border>
-
-            <!-- Statistika -->
-            <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+            <!-- ===== LEVO: Lista + Statistika u ScrollViewer-u ===== -->
+            <ScrollViewer Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <TextBlock Text="Statistika rezervacija"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   Foreground="#1976D2" FontSize="14"
-                                   VerticalAlignment="Center"/>
-                        <ComboBox HorizontalAlignment="Right"
-                                  SelectedItem="{Binding StatisticsFilter}" Width="110">
-                            <sys:String>месечно</sys:String>
-                            <sys:String>годишње</sys:String>
-                        </ComboBox>
-                    </Grid>
 
-                    <!-- Ukupno -->
-                    <Border Background="#E3F2FD" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                    <!-- Lista objekata -->
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <TextBlock Text="Gradski objekti kvarta"
+                                           Style="{StaticResource SectionTitleStyle}"
+                                           Foreground="#1976D2" FontSize="14"/>
+                                <Button Content="🔄 Osveži"
+                                        HorizontalAlignment="Right"
+                                        Command="{Binding RefreshCommand}"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Padding="8,4" FontSize="11"/>
+                            </Grid>
+
+                            <TextBlock DockPanel.Dock="Bottom"
+                                       Visibility="{Binding CityObjects.Count, Converter={StaticResource ZeroToVisibilityConverter}}"
+                                       Text="Nema gradskih objekata u vašem kvartu."
+                                       Foreground="#999999" FontStyle="Italic"
+                                       TextAlignment="Center" Padding="12"/>
+
+                            <ListBox ItemsSource="{Binding CityObjects}"
+                                     SelectedItem="{Binding SelectedCityObject}"
+                                     Background="Transparent" BorderThickness="0">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="#E3F2FD"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1"
+                                                Padding="12,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <TextBlock Grid.Row="0" Grid.Column="0"
+                                                           Text="{Binding Name}"
+                                                           FontWeight="Bold" FontSize="13"
+                                                           Foreground="#212121"/>
+
+                                                <Border Grid.Row="0" Grid.Column="1"
+                                                        Background="#FFF3E0" CornerRadius="10"
+                                                        Padding="8,2">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="👥 " FontSize="11"/>
+                                                        <TextBlock Text="{Binding VoteCount}"
+                                                                   FontWeight="Bold" FontSize="11"
+                                                                   Foreground="#E65100"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                                           Text="{Binding Description}"
+                                                           TextWrapping="Wrap"
+                                                           Foreground="#757575" FontSize="12"
+                                                           Margin="0,4,0,4"/>
+
+                                                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                                           Foreground="#BDBDBD" FontSize="11"
+                                                           Text="{Binding LastVisitDate, StringFormat='{}📅 Poslednja poseta: {0:d.M.yyyy}'}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Statistika -->
+                    <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <TextBlock Text="Ukupno rezervacija" Foreground="#1565C0"
-                                       FontSize="11" FontWeight="Bold"/>
-                            <TextBlock Text="{Binding Statistics.TotalReservations, StringFormat='{}📊 {0}'}"
-                                       FontSize="18" Foreground="#1976D2" FontWeight="Bold" Margin="0,4,0,0"/>
+                            <!-- Header sa filterom -->
+                            <Grid Margin="0,0,0,12">
+                                <TextBlock Text="Statistika rezervacija"
+                                           Style="{StaticResource SectionTitleStyle}"
+                                           Foreground="#1976D2" FontSize="14"
+                                           VerticalAlignment="Center"/>
+                                <ComboBox HorizontalAlignment="Right"
+                                          SelectedItem="{Binding StatisticsFilter}"
+                                          Width="110">
+                                    <sys:String>месечно</sys:String>
+                                    <sys:String>годишње</sys:String>
+                                </ComboBox>
+                            </Grid>
+
+                            <!-- Ukupno -->
+                            <Border Background="#E3F2FD" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Ukupno rezervacija u kvartu"
+                                               Foreground="#1565C0" FontSize="11" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Statistics.TotalReservations, StringFormat='{}📊 {0}'}"
+                                               FontSize="18" Foreground="#1976D2" FontWeight="Bold"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Period breakdown -->
+                            <TextBlock FontWeight="Bold" Foreground="#424242" FontSize="12" Margin="0,0,0,6">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Posete po periodu:"/>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <ItemsControl ItemsSource="{Binding Statistics.PeriodBreakdown}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1" Padding="4,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding PeriodLabel}"
+                                                           Foreground="#424242" FontSize="12"/>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding VisitCount, StringFormat='{}🎯 {0}'}"
+                                                           FontWeight="Bold" Foreground="#F57C00" FontSize="12"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Posete po objektima -->
+                            <TextBlock Text="Posete po objektima:" FontWeight="Bold"
+                                       Foreground="#424242" FontSize="12" Margin="0,12,0,6"/>
+
+                            <TextBlock Visibility="{Binding HasStatisticsObjects,
+                                                   Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                                       Text="Nema poseta u ovom periodu."
+                                       Foreground="#999" FontStyle="Italic" FontSize="12"/>
+
+                            <ItemsControl ItemsSource="{Binding Statistics.ObjectVisitCounts}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1" Padding="4,6">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding CityObjectName}"
+                                                           Foreground="#424242" FontSize="12"/>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding VisitCount, StringFormat='{}🎯 {0}'}"
+                                                           FontWeight="Bold" Foreground="#F57C00" FontSize="12"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
                         </StackPanel>
                     </Border>
 
-                    <!-- Breakdown po periodu (mesec/godina) -->
-                    <TextBlock Text="Posete po periodu:" FontWeight="Bold"
-                               Foreground="#424242" FontSize="12" Margin="0,0,0,6"/>
-                    <ItemsControl ItemsSource="{Binding Statistics.PeriodBreakdown}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1" Padding="4,6">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding PeriodLabel}"
-                                                   Foreground="#424242" FontSize="12"/>
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding VisitCount, StringFormat='{}🎯 {0}'}"
-                                                   FontWeight="Bold" Foreground="#F57C00" FontSize="12"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Breakdown po objektima -->
-                    <TextBlock Text="Posete po objektima:" FontWeight="Bold"
-                               Foreground="#424242" FontSize="12" Margin="0,12,0,6"/>
-                    <ItemsControl ItemsSource="{Binding Statistics.ObjectVisitCounts}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1" Padding="4,6">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding CityObjectName}"
-                                                   Foreground="#424242" FontSize="12"/>
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding VisitCount, StringFormat='{}🎯 {0}'}"
-                                                   FontWeight="Bold" Foreground="#F57C00" FontSize="12"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
                 </StackPanel>
-            </Border>
-        </Grid>
+            </ScrollViewer>
 
-        <!-- ===== DESNO: Detalji + Glasanje + Istorija rezervacija ===== -->
-        <ScrollViewer Grid.Row="2" Grid.Column="2"
-                      VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+            <!-- ===== DESNO: Detalji + Glasanje + Istorija ===== -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
 
-                <!-- Placeholder kad ništa nije selektovano -->
-                <Border Style="{StaticResource CardStyle}"
-                        Visibility="{Binding SelectedCityObject,
-                            Converter={StaticResource NullToVisibilityConverterInverted}}">
-                    <TextBlock Text="← Izaberite gradski objekat sa leve strane"
-                               Foreground="#9E9E9E" FontStyle="Italic"
-                               TextAlignment="Center" Padding="12" FontSize="13"/>
-                </Border>
+                    <!-- Placeholder -->
+                    <Border Style="{StaticResource CardStyle}"
+                            Visibility="{Binding SelectedCityObject,
+                                Converter={StaticResource NullToVisibilityConverterInverted}}">
+                        <TextBlock Text="← Izaberite gradski objekat sa leve strane"
+                                   Foreground="#9E9E9E" FontStyle="Italic"
+                                   TextAlignment="Center" Padding="12" FontSize="13"/>
+                    </Border>
 
-                <!-- Detalji + Glasanje (vidljivo kad je objekat selektovan) -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16"
-                        Visibility="{Binding SelectedCityObject,
-                            Converter={StaticResource NullToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Detalji objekta"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   Foreground="#1976D2" FontSize="14" Margin="0,0,0,12"/>
+                    <!-- Detalji + Glasanje -->
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16"
+                            Visibility="{Binding SelectedCityObject,
+                                Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="Detalji objekta"
+                                       Style="{StaticResource SectionTitleStyle}"
+                                       Foreground="#1976D2" FontSize="14" Margin="0,0,0,12"/>
 
-                        <!-- Naziv -->
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="Naziv:" FontWeight="Bold" Foreground="#424242"
-                                       FontSize="12" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding SelectedCityObject.Name}"
-                                       TextWrapping="Wrap" Foreground="#212121" FontSize="14"
-                                       FontWeight="Bold"/>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Naziv:" FontWeight="Bold" Foreground="#424242"
+                                           FontSize="12" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding SelectedCityObject.Name}"
+                                           TextWrapping="Wrap" Foreground="#212121"
+                                           FontSize="14" FontWeight="Bold"/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="Opis:" FontWeight="Bold" Foreground="#424242"
+                                           FontSize="12" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding SelectedCityObject.Description}"
+                                           TextWrapping="Wrap" Foreground="#616161"/>
+                            </StackPanel>
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="#FFF3E0" CornerRadius="6"
+                                        Padding="12,8" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Glasovi" Foreground="#E65100"
+                                                   FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding SelectedCityObject.VoteCount, StringFormat='{}👥 {0}'}"
+                                                   FontSize="20" Foreground="#E65100"
+                                                   FontWeight="Bold" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="1" Background="#E8F5E9" CornerRadius="6"
+                                        Padding="12,8" Margin="8,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Poslednja poseta" Foreground="#2E7D32"
+                                                   FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding SelectedCityObject.LastVisitDate, StringFormat='{}📅 {0:d.M.yyyy}'}"
+                                                   FontSize="13" Foreground="#388E3C"
+                                                   FontWeight="Bold" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Button Content="👍  Glasaj za ovaj objekat"
+                                    Command="{Binding VoteCommand}"
+                                    Style="{StaticResource SuccessButtonStyle}"
+                                    Padding="0,10" FontSize="14" FontWeight="Bold"/>
                         </StackPanel>
+                    </Border>
 
-                        <!-- Opis -->
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="Opis:" FontWeight="Bold" Foreground="#424242"
-                                       FontSize="12" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding SelectedCityObject.Description}"
-                                       TextWrapping="Wrap" Foreground="#616161"/>
-                        </StackPanel>
+                    <!-- Istorija rezervacija -->
+                    <Border Style="{StaticResource CardStyle}"
+                            Visibility="{Binding SelectedCityObject,
+                                Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="Istorija poseta"
+                                       Style="{StaticResource SectionTitleStyle}"
+                                       Foreground="#1976D2" FontSize="14" Margin="0,0,0,12"/>
 
-                        <!-- Glasovi + Poseta u jednom redu -->
-                        <Grid Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                            <TextBlock Visibility="{Binding HasReservationHistory,
+                                                   Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                                       Text="Nema evidentiranih poseta za ovaj objekat."
+                                       Foreground="#999" FontStyle="Italic" FontSize="12"
+                                       Margin="0,0,0,8"/>
 
-                            <Border Grid.Column="0" Background="#FFF3E0" CornerRadius="6"
-                                    Padding="12,8" Margin="0,0,8,0">
-                                <StackPanel>
-                                    <TextBlock Text="Glasovi" Foreground="#E65100"
-                                               FontSize="11" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding SelectedCityObject.VoteCount, StringFormat='{}👥 {0}'}"
-                                               FontSize="20" Foreground="#E65100" FontWeight="Bold"
-                                               Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Grid.Column="1" Background="#E8F5E9" CornerRadius="6"
-                                    Padding="12,8" Margin="8,0,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="Poslednja poseta" Foreground="#2E7D32"
-                                               FontSize="11" FontWeight="Bold"/>
-                                    <TextBlock Text="{Binding SelectedCityObject.LastVisitDate, StringFormat='{}📅 {0:d.M.yyyy}'}"
-                                               FontSize="13" Foreground="#388E3C" FontWeight="Bold"
-                                               Margin="0,4,0,0"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <!-- Dugme za glasanje -->
-                        <Button Content="👍  Glasaj za ovaj objekat"
-                                Command="{Binding VoteCommand}"
-                                Style="{StaticResource SuccessButtonStyle}"
-                                Padding="0,10" FontSize="14" FontWeight="Bold"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Istorija rezervacija (vidljiva kad je objekat selektovan) -->
-                <Border Style="{StaticResource CardStyle}"
-                        Visibility="{Binding SelectedCityObject,
-                            Converter={StaticResource NullToVisibilityConverter}}">
-                    <StackPanel>
-                        <TextBlock Text="Istorija poseta"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   Foreground="#1976D2" FontSize="14" Margin="0,0,0,12"/>
-
-                        <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding ReservationHistory}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -302,12 +319,10 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0"
-                                                           Text="{Binding ReservationDateStart,
-                                                               StringFormat='{}📅 {0:d.M.yyyy}'}"
+                                                           Text="{Binding ReservationDateStart, StringFormat='{}📅 {0:d.M.yyyy}'}"
                                                            Foreground="#424242" FontSize="13"/>
                                                 <TextBlock Grid.Column="1"
-                                                           Text="{Binding CreatedAt,
-                                                               StringFormat='{}Zakazano: {0:d.M.yyyy}'}"
+                                                           Text="{Binding CreatedAt, StringFormat='{}Zakazano: {0:d.M.yyyy}'}"
                                                            Foreground="#BDBDBD" FontSize="11"
                                                            VerticalAlignment="Center"/>
                                             </Grid>
@@ -315,17 +330,16 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </ScrollViewer>
 
-                        <TextBlock Text="{Binding ReservationHistory.Count,
-                                       StringFormat='{}Ukupno poseta: {0}'}"
-                                   Foreground="#9E9E9E" FontSize="12"
-                                   Margin="0,10,0,0" TextAlignment="Center"/>
-                    </StackPanel>
-                </Border>
+                            <TextBlock Text="{Binding ReservationHistory.Count, StringFormat='{}Ukupno poseta: {0}'}"
+                                       Foreground="#9E9E9E" FontSize="12"
+                                       Margin="0,10,0,0" TextAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
 
-            </StackPanel>
-        </ScrollViewer>
+                </StackPanel>
+            </ScrollViewer>
 
+        </Grid>
     </Grid>
 </Page>
