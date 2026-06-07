@@ -300,5 +300,4 @@ VALUES
     (-4, -1, true),
     (-4, -3, true),
     (-1, -3, true),
-    (-4, -5, true)
-ON CONFLICT (assembly_id, apartment_id) DO NOTHING;
+    (-4, -5, true);
