@@ -39,11 +39,11 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
         public bool CanMarkRead => SelectedNotification != null;
 
-        // ── Komande ───────────────────────────────────────────────────────
+        // Komande 
 
         /// <summary>
         /// Spec 2.6: Klik na notifikaciju.
-        /// Ako je SourceAdId popunjen → otvori BookHelpWindow (spec 2.6).
+        /// Ako je SourceAdId popunjen - otvori BookHelpWindow (spec 2.6).
         /// Inače samo označi kao pročitano (spec 2.4).
         /// CommandParameter = AdvertisementNotificationDto objekat.
         /// </summary>
@@ -75,7 +75,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             Load();
         }
 
-        // ── Metode ────────────────────────────────────────────────────────
+        // Metode 
 
         public void Load()
         {
@@ -87,13 +87,11 @@ namespace CommunityHub.Ui.ViewModels.Resident
             HasNoNotifications = Notifications.Count == 0;
         }
 
-        // ── Spec 2.6: Obrada klika na obaveštenje ────────────────────────────
+        // Spec 2.6: Obrada klika na obaveštenje 
         private void HandleNotificationClick(object? param)
         {
             if (param is not AdvertisementNotificationDto notification) return;
 
-            // Spec 2.6: "Klikom na obaveštenje se otvara prikaz slobodnih termina
-            //            podudarnog oglasa koji se pojavio."
             if (notification.IsMatchingAdNotification && notification.SourceAdId.HasValue)
             {
                 OpenBookHelpWindow(notification);
@@ -106,22 +104,16 @@ namespace CommunityHub.Ui.ViewModels.Resident
         // Spec 2.6: Otvara BookHelpWindow direktno na koraku B (slobodne termine)
         // bookHelpWindow prima myAdId = SourceAdId (moj oglas koji je čekao na matching)
         // BookHelpWindow interno poziva GetAvailableTimeSlotsForMatchingAd(targetAdId, myAdId)
-        //   → targetAdId = notification.AdvertisementId (novi matching oglas)
-        //   → myAdId = notification.SourceAdId (moj oglas)
+        //   targetAdId = notification.AdvertisementId (novi matching oglas)
+        //   myAdId = notification.SourceAdId (moj oglas)
         private void OpenBookHelpWindow(AdvertisementNotificationDto notification)
         {
             try
             {
-                // BookHelpWindow(adService, myAdId) — prikazuje KORAK A (odabir matching oglasa)
-                // ali pošto mi je matching oglas već poznat iz notifikacije,
-                // preskačemo Korak A i direktno idemo na Korak B.
-                // KAKO: kreiramo BookHelpWindow s myAdId=sourceAdId, a zatim
-                //       PROGRAMSKI selektujemo targetAd i skočimo na timeslotove.
 
                 var window = new Views.Resident.Windows.BookHelpWindow(_adService,
                     myAdId: notification.SourceAdId!.Value);
 
-                // Spec 2.6: "otvara prikaz slobodnih termina podudarnog oglasa"
                 // Direktno skačemo na Korak B za konkretni oglas iz notifikacije
                 window.ViewModel.JumpToTimeslots(notification.AdvertisementId);
 
@@ -131,24 +123,6 @@ namespace CommunityHub.Ui.ViewModels.Resident
             {
                 MessageBox.Show($"Greška pri otvaranju prozora za zakazivanje: {ex.Message}",
                     "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-
-        //ne koristi se 
-        private void MarkRead(object? param)
-        {
-            if (param is not long id) return;
-
-            try
-            {
-                _notificationService.MarkAsRead(id);
-                Load();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Greška: {ex.Message}", "Greška",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

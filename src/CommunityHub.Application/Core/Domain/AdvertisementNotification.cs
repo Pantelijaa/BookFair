@@ -10,6 +10,7 @@
         public bool IsRead { get; private set; } //jedino polje koje se menja nakon kreiranja notifikacije
         public DateTime CreatedAt { get; }
 
+        //notifikacija za rezervaciju termina
         public AdvertisementNotification(long id, long residentId, long advertisementId,
                                          string message, bool isRead, DateTime createdAt)
         {
@@ -22,7 +23,7 @@
             CreatedAt = createdAt;
         }
 
-        // Konstruktor za 2.6 notifikacije 
+        // (2.6) notifikacije gdje mi treba i sourceAdId da bih znao koji oglas je izazvao notifikaciju
         public AdvertisementNotification(long id, long residentId, long advertisementId,
                                          long sourceAdId,
                                          string message, bool isRead, DateTime createdAt)

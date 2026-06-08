@@ -10,7 +10,7 @@
         public bool IsRead { get; set; }
         public string CreatedAt { get; set; } = string.Empty;
 
-        // Computed property za XAML DataTrigger — lakše nego null check u XAML-u
-        public bool IsMatchingAdNotification => SourceAdId.HasValue;
+        // Computed property za XAML DataTrigger 
+        public bool IsMatchingAdNotification => SourceAdId.HasValue; 
     }
 }

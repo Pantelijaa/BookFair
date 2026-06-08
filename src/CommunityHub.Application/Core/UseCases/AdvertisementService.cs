@@ -78,7 +78,7 @@ namespace CommunityHub.Application.Core.UseCases
                 _advertisementRepository.GetArchivedByBuildingId(buildingId));
         }
 
-        //[Transactional]
+        
         public void Archive(long advertisementId) // Spec 2.3: "Stanari mogu arhivirati svoje oglase."
         {
             _advertisementRepository.UpdateStatus(advertisementId, AdvertisementStatus.Archived);
@@ -134,7 +134,7 @@ namespace CommunityHub.Application.Core.UseCases
             string myName = $"{myAd.Resident.Name} {myAd.Resident.Surname}";
 
             // Pronađi čiji su termini zauzeti (uvijek Offering strana)
-            // Da bi poruka bila smislena — navedi opis oglasa od kojeg su termini
+            // Da bi poruka bila smislena imamo opis oglasa od kojeg su termini
             var targetAdIds = _timeSlotRepository.GetAdvertisementIdsByTimeslotIds(timeslotIds);
             foreach (var targetAdId in targetAdIds.Distinct())
             {
@@ -147,7 +147,7 @@ namespace CommunityHub.Application.Core.UseCases
 
                 var notification = new AdvertisementNotification(
                     id: 0,
-                    residentId: partnerAd.Resident.Id,   // ← partner prima, ne booker
+                    residentId: partnerAd.Resident.Id,   // partner prima, ne booker
                     advertisementId: targetAdId,
                     message: message,
                     isRead: false,

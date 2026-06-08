@@ -49,14 +49,8 @@ namespace CommunityHub.Application.Core.UseCases
             // Parsiramo prioritet iz stringa koji dolazi iz UI-a
             if (!Enum.TryParse<PriorityLevel>(dto.Priority, out var priority))
                 throw new ArgumentException($"Nepoznat prioritet: {dto.Priority}");
-
-            // Reporter i Building su thin objekti (samo ID) — repo ih čita po IDu
-            var reporter = new User(dto.ReporterUserId, string.Empty, string.Empty);
-            var building = new Building(dto.BuildingId, null!);
-
-            // Problem se kreira sa statusom Unresolved i datumom danas 
-            var problem = new Problem(reporter, building, dto.Description, priority,
-                                      Status.Unresolved, DateOnly.FromDateTime(DateTime.Today));
+            
+            Problem problem = _mapper.Map<Problem>(dto);
 
             return _problemRepository.Insert(problem);
         }
