@@ -23,9 +23,14 @@ namespace CommunityHub.Application.Core.Domain
             IsApproved = isApproved;
         }
 
-        public void Approve()
+        public bool Approve()
         {
-            IsApproved = true;
+            if (!IsApproved)
+            {
+                IsApproved = true;
+                return true;
+            }
+            return false;
         }
     }
 }

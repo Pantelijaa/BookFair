@@ -82,7 +82,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         public List<DistrictAccessRequest> GetByCoordinatorId(long coordinatorId, string? statusFilter = null, string sortOrder = "desc")
         {
-            var baseQuery = @"
+            bool hasStatusFilter = !string.IsNullOrEmpty(statusFilter) && statusFilter != "All";
+            string statusClause = hasStatusFilter ? " AND r.status = @status::access_request_status" : string.Empty;
+            string orderClause = sortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase)
+                ? " ORDER BY r.created_at ASC"
+                : " ORDER BY r.created_at DESC";
+
+            var query = @"
         SELECT r.id, r.citizen_id, r.district_id, r.created_at, r.status, r.rejection_reason,
                c.id, u1.id, u1.username, u1.password, u1.name, u1.surname, u1.birthday, u1.role,
                a.id, a.number, a.street,
@@ -96,31 +102,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         JOIN city ci ON d.city_id = ci.id
         JOIN country co ON ci.country_id = co.id
         JOIN users u2 ON d.coordinator_id = u2.id
-        WHERE d.coordinator_id = @coordinatorId";
+        WHERE d.coordinator_id = @coordinatorId" + statusClause + orderClause;
 
-            var command = CreateCommand(baseQuery + BuildWhereClause(statusFilter) + BuildOrderBy(sortOrder));
+            var command = CreateCommand(query);
             AddParameter(command, "@coordinatorId", coordinatorId);
 
-            if (!string.IsNullOrEmpty(statusFilter) && statusFilter != "All")
-            {
-                AddParameter(command, "@status", statusFilter.ToLower());
-            }
+            if (hasStatusFilter)
+                AddParameter(command, "@status", statusFilter!.ToLower());
 
             return ReadList(command, MapReaderToEntity);
-        }
-
-        private string BuildWhereClause(string? statusFilter)
-        {
-            return !string.IsNullOrEmpty(statusFilter) && statusFilter != "All"
-                ? " AND r.status = @status::access_request_status"
-                : string.Empty;
-        }
-
-        private string BuildOrderBy(string sortOrder)
-        {
-            return sortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase)
-                ? " ORDER BY r.created_at ASC"
-                : " ORDER BY r.created_at DESC";
         }
 
         /// <summary>
@@ -168,7 +158,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
 
         private (long id, DateTime createdAt, string status, string? rejectionReason) ExtractRequestData(IDataReader reader)
-            => (reader.GetInt64(0), (reader.GetValue(3) is DateOnly dca ? dca.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(3))), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5));
+            => (reader.GetInt64(0), reader.GetDateTime(3), reader.GetString(4), reader.IsDBNull(5) ? null : reader.GetString(5));
 
         private User ExtractUser(IDataReader reader, int startIndex)
         {
@@ -179,7 +169,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 reader.GetString(startIndex + 2),
                 reader.GetString(startIndex + 3),
                 reader.GetString(startIndex + 4),
-                (reader.GetValue(startIndex + 5) is DateOnly bdr ? bdr.ToDateTime(TimeOnly.MinValue) : Convert.ToDateTime(reader.GetValue(startIndex + 5))),
+                reader.GetDateTime(startIndex + 5),
                 role
             );
         }

@@ -92,8 +92,7 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" Margin="0,2">
-                                                    <CheckBox IsChecked="{Binding IsApproved, Mode=OneWay}"
-                                                              IsEnabled="False"
+                                                    <CheckBox IsChecked="{Binding IsApproved, Mode=TwoWay}"
                                                               VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding Description, Mode=OneWay}"
                                                                FontSize="12" VerticalAlignment="Center"

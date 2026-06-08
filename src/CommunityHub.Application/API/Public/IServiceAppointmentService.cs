@@ -7,7 +7,8 @@ namespace CommunityHub.Application.API.Public
 {
     public interface IServiceAppointmentService
     {
-        (bool, bool) ScheduleAppointment(ServiceAppointmentDto dto);
+        ScheduleAppointmentResultDto ScheduleAppointment(ServiceAppointmentDto dto);
         List<ServiceAppointmentDto> GetAppointmentsForCoordinator(long coordinatorId);
+        ServiceAppointmentDto GetById(long id);
     }
 }

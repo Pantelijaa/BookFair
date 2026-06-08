@@ -9,6 +9,40 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
     {
         public AssemblyDbRepository(IDbSession dbSession) : base(dbSession) { }
 
+        public Assembly? GetById(long id)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT 
+                    a.id, a.scheduled_time, a.status, a.building_id,
+                    ia.id AS initial_theme_id, ia.description AS initial_theme_description,
+                    sa.id AS suggested_theme_id, sa.description AS suggested_theme_description, sa.user_id AS suggested_theme_user_id, sa.is_approved AS suggested_theme_is_approved,
+                    su.name AS suggested_theme_user_name, su.surname AS suggested_theme_user_surname,
+                    ar.id AS apartment_response_id, ar.has_accepted AS apartment_response_has_accepted, ar.apartment_id AS apartment_response_apartment_id,
+                    ap.number AS apartment_response_apartment_number,
+                    b.id AS held_at_building_id,
+                    b.number_of_floors AS building_number_of_floors,
+                    ba.id AS building_address_id, ba.street AS building_address_street, ba.number AS building_address_number
+                FROM assembly a
+                LEFT JOIN building b ON a.building_id = b.id
+                LEFT JOIN address ba ON b.address_id = ba.id
+                LEFT JOIN initial_assembly_theme ia ON a.id = ia.assembly_id
+                LEFT JOIN suggested_assembly_theme sa ON a.id = sa.assembly_id
+                LEFT JOIN users su ON sa.user_id = su.id
+                LEFT JOIN apartment_assembly_response ar ON a.id = ar.assembly_id
+                LEFT JOIN apartment ap ON ar.apartment_id = ap.id
+                WHERE a.id = @id
+                ORDER BY a.id");
+
+            AddParameter(command, "@id", id);
+
+            return ReadSingleGrouped(
+                command,
+                MapReaderToAssembly,
+                MapReaderToChildren,
+                new Action<Assembly, List<object>>((a, l) => { return; })
+            );
+
+        }
         public List<Assembly> GetAll()
         {
             IDbCommand command = CreateCommand(@"
@@ -70,7 +104,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 command,
                 MapReaderToAssembly,
                 MapReaderToChildren,
-                 new Action<Assembly, List<object>>((_a, _l) => { return;})
+                 new Action<Assembly, List<object>>((_a, _l) => { return; })
                  );
         }
 
@@ -254,6 +288,15 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
 
         private object? MapReaderToChildren(IDataReader reader, Assembly assembly)
         {
+            MapReaderToInitialTheme(reader, assembly);
+            MapReaderToSuggestedTheme(reader, assembly);
+            MapReaderToApartmentResponse(reader, assembly);
+
+            return null;
+        }
+
+        private void MapReaderToInitialTheme(IDataReader reader, Assembly assembly)
+        {
             if (reader["initial_theme_id"] != DBNull.Value)
             {
                 long initialThemeId = Convert.ToInt64(reader["initial_theme_id"]);
@@ -263,7 +306,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     assembly.InitialThemes.Add(new InitialAssemblyTheme(initialThemeId, description, assembly.Id));
                 }
             }
+        }
 
+        private void MapReaderToSuggestedTheme(IDataReader reader, Assembly assembly)
+        {
             if (reader["suggested_theme_id"] != DBNull.Value)
             {
                 long suggestedThemeId = Convert.ToInt64(reader["suggested_theme_id"]);
@@ -279,7 +325,10 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     assembly.SuggestedThemes.Add(new SuggestedAssemblyTheme(suggestedThemeId, description, assembly.Id, suggestedBy, isApproved));
                 }
             }
+        }
 
+        private void MapReaderToApartmentResponse(IDataReader reader, Assembly assembly)
+        {
             if (reader["apartment_response_id"] != DBNull.Value)
             {
                 long responseId = Convert.ToInt64(reader["apartment_response_id"]);
@@ -293,8 +342,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                     assembly.ApartmentResponses.Add(new ApartmentAssemblyResponse(responseId, hasAccepted, assembly.Id, apartment));
                 }
             }
-
-            return null;
         }
     }
 }

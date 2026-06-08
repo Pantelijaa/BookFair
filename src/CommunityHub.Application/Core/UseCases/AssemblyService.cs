@@ -81,10 +81,14 @@ namespace CommunityHub.Application.Core.UseCases
             }).ToList();
         }
 
-
-        public List<AssemblyDto> GetAssembliesForManager(long managerId)
+        [Transactional]
+        public List<AssemblyDto> GetAllForManager(long managerId)
         {
             List<Assembly> assemblies = _assemblyRepository.GetAllByManagerId(managerId);
+            foreach (Assembly assembly in assemblies)
+            {
+                AutoApproveSuggestedThemeIfZeroAreApproved(assembly);
+            }
             List<AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
             return assemblyDtos;
         }
@@ -95,20 +99,20 @@ namespace CommunityHub.Application.Core.UseCases
             BuildingManager manager = _buildingManagerRepository.GetById(scheduleAssemblyDto.ManagerId)
                     ?? throw new InvalidOperationException("Manager sa datim ID-em ne postoji.");
 
-                if (manager.HasConflictingAssembly(scheduleAssemblyDto.ScheduledTime))
-                {
-                    throw new InvalidOperationException("Nije moguće zakazati skupštinu: već postoji zakazana ili potvrđena skupština u isto vreme.");
-                }
-
-                Assembly assembly = _mapper.Map<Assembly>(scheduleAssemblyDto);
-                assembly = _assemblyRepository.Insert(assembly);
-                List<Apartment> apartments = _apartmentRepository.GetAllByBuildingId(scheduleAssemblyDto.BuildingId);
-                List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(apartments, assembly.Id);
-                UpdateApartmentAssemblyResponses(assembly, apartmentAssemblyResponses);
-                _assemblyRepository.Update(assembly);
-
-                return assembly.Id;
+            if (manager.HasConflictingAssembly(scheduleAssemblyDto.ScheduledTime))
+            {
+                throw new InvalidOperationException("Nije moguće zakazati skupštinu: već postoji zakazana ili potvrđena skupština u isto vreme.");
             }
+
+            Assembly assembly = _mapper.Map<Assembly>(scheduleAssemblyDto);
+            assembly = _assemblyRepository.Insert(assembly);
+            List<Apartment> apartments = _apartmentRepository.GetAllByBuildingId(scheduleAssemblyDto.BuildingId);
+            List<ApartmentAssemblyResponse> apartmentAssemblyResponses = InitializeAllApartmentAssemblyResponse(apartments, assembly.Id);
+            AddAllApartmentAssemblyResponses(assembly, apartmentAssemblyResponses);
+            _assemblyRepository.Update(assembly);
+
+            return assembly.Id;
+         }
             // Spec 2.8: "Za skupštine sa statusom 'zakazana', stanar može prijaviti prisustvo,
             //            čime se beleži da je za njegov stan prijavljeno prisustvo."
             //           "Najkasnije 24h pred sastanak, stanar može prijaviti prisustvo ili ga otkazati."
@@ -153,6 +157,17 @@ namespace CommunityHub.Application.Core.UseCases
             _assemblyRepository.Update(assembly);
         }
 
+        [Transactional]
+        public bool ApproveSuggestedTheme(long assemblyId, long themeId)
+        {
+            var assembly = _assemblyRepository.GetById(assemblyId)
+                ?? throw new InvalidOperationException("Skupština nije pronađena.");
+            bool result = assembly.ApproveSuggestedTheme(themeId);
+            if (result)
+                _assemblyRepository.Update(assembly);
+            return result;
+        }
+
         private List<ApartmentAssemblyResponse> InitializeAllApartmentAssemblyResponse(List<Apartment> apartments, long assemblyId)
         {
             List<ApartmentAssemblyResponse> apartmentAssemblyResponses = new List<ApartmentAssemblyResponse>();
@@ -169,7 +184,7 @@ namespace CommunityHub.Application.Core.UseCases
             return apartmentAssemblyResponses;
         }
 
-        private void UpdateApartmentAssemblyResponses(Assembly assembly, List<ApartmentAssemblyResponse> apartmentAssemblyResponses)
+        private void AddAllApartmentAssemblyResponses(Assembly assembly, List<ApartmentAssemblyResponse> apartmentAssemblyResponses)
         {
             foreach (ApartmentAssemblyResponse apartmentAssemblyResponse in apartmentAssemblyResponses)
             {
@@ -177,6 +192,15 @@ namespace CommunityHub.Application.Core.UseCases
             }
         }
 
+        private void AutoApproveSuggestedThemeIfZeroAreApproved(Assembly assembly)
+        {
+            if (assembly.IsWithinDay() && !assembly.IsAnySuggestedThemeApproved())
+            {
+                bool isApproved = assembly.AutoApproveFirstUnapprovedTheme();
+                if (isApproved)
+                    _assemblyRepository.Update(assembly);
+            }
+        }
         private void CancelUnconfirmedAssembliesApproachingDeadline(long buildingId)
         {
             var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);

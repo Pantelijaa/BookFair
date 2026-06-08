@@ -92,7 +92,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                                               new List<Floor>(), new List<BuildingImage>()),
                 floorNumber: Convert.ToInt32(reader["floor_number"]),
                 apartmentNumber: Convert.ToInt32(reader["apartment_number"]),
-                joinDate: DateOnly.FromDateTime(Convert.ToDateTime(reader["join_date"]))
+                joinDate: DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("join_date")))
             );
         }
 

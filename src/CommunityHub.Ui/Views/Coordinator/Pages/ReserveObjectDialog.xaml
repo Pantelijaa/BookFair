@@ -1,0 +1,73 @@
+﻿<Window x:Class="CommunityHub.Ui.Views.Coordinator.Pages.ReserveObjectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CommunityHub.Ui.Views.Coordinator.Pages"
+        mc:Ignorable="d"
+        Title="Zakaži rezervaciju" Height="350" Width="300">
+    <Grid Background="#F5F5F5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" Text="Zakaži gradski objekat:" 
+               FontSize="18" 
+               FontWeight="Bold" 
+               Margin="20,20,20,20"
+               Foreground="#333"/>
+        <TextBlock Grid.Row="1" Text="{Binding CityObjectName, Mode=OneWay}" 
+               FontSize="18" 
+               FontWeight="Bold" 
+               Margin="20,0,20,20"
+               Foreground="#333"/>
+
+        <!-- Form Fields -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,0,20,20">
+                <!-- District Selection -->
+                
+
+                <!-- Start Date -->
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Početni datum:" FontWeight="Bold" Foreground="#333" Padding="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding StartDate}"
+                           Height="35"
+                           Padding="10,8"
+                           FontSize="12"/>
+                </StackPanel>
+
+                <!-- End Date -->
+                <StackPanel Margin="0,0,0,15">
+                    <Label Content="Završni datum:" FontWeight="Bold" Foreground="#333" Padding="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding EndDate}"
+                           Height="35"
+                           Padding="10,8"
+                           FontSize="12"/>
+                </StackPanel>
+
+                <!-- Meeting Time -->
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,20,20,20">
+            <Button Content="Zakaži" 
+                Command="{Binding ScheduleCommand}"
+                MinHeight="35"
+                MinWidth="120"
+                Margin="0,0,10,0"
+                Cursor="Hand" Click="Button_Click"/>
+            <Button Content="Otkaži" 
+                Command="{Binding CancelCommand}"
+                MinHeight="35"
+                MinWidth="120"
+                Cursor="Hand"
+                Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

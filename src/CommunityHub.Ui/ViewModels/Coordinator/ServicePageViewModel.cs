@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
@@ -7,6 +8,7 @@ using CommunityHub.Application.API.Public;
 using CommunityHub.Application.Core.Domain;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Views.Coordinator;
+using CommunityHub.Ui.Views.Coordinator.Pages;
 
 namespace CommunityHub.Application.ViewModels
 {
@@ -14,6 +16,7 @@ namespace CommunityHub.Application.ViewModels
     {
         private readonly IServiceService _serviceService;
         private readonly IServiceAppointmentService _serviceAppointmentService;
+        private readonly IServiceReviewService _reviewService;
         private readonly long _userId;
         
         private ObservableCollection<ServiceDto> _services;
@@ -29,23 +32,32 @@ namespace CommunityHub.Application.ViewModels
             get => _scheduledAppointments;
             set => SetProperty(ref _scheduledAppointments, value);
         }
-        
+        private ObservableCollection<ServiceReviewDto> _serviceReviews;
+        public ObservableCollection<ServiceReviewDto> ServiceReviews
+        {
+            get => _serviceReviews;
+            set => SetProperty(ref _serviceReviews, value);
+        }
+
         public ICommand ScheduleProviderCommand { get; set; }
         public ICommand RateProviderCommand { get; set; }
+        public ICommand ReRateProviderCommand { get; set; }
 
-        public ServicePageViewModel(IServiceService serviceService, IServiceAppointmentService serviceAppointmentService, long userId)
+        public ServicePageViewModel(IServiceService serviceService, IServiceAppointmentService serviceAppointmentService, IServiceReviewService reviewService, long userId)
         {
             _serviceService = serviceService;
             _serviceAppointmentService = serviceAppointmentService;
+            _reviewService = reviewService;
             _userId = userId;
             _services = new ObservableCollection<ServiceDto>();
             _scheduledAppointments = new ObservableCollection<ServiceAppointmentDto>();
-            
+            _serviceReviews = new ObservableCollection<ServiceReviewDto>();
             ScheduleProviderCommand = new RelayCommand(ScheduleProvider);
             RateProviderCommand = new RelayCommand(RateProvider);
-            
+            ReRateProviderCommand = new RelayCommand(ReRateProvider);
             LoadServices();
             LoadScheduledAppointments();
+            LoadServiceReviews();
         }
 
         private void LoadServices()
@@ -73,7 +85,18 @@ namespace CommunityHub.Application.ViewModels
                 // Handle error
             }
         }
-
+        private void LoadServiceReviews()
+        {
+            try
+            {
+                var reviews = _reviewService.GetReviewsForCoordinator(_userId);
+                ServiceReviews = new ObservableCollection<ServiceReviewDto>(reviews);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
         private void ScheduleProvider(object parameter)
         {
             if (parameter is not ServiceDto service)
@@ -110,7 +133,7 @@ namespace CommunityHub.Application.ViewModels
         {
             try
             {
-                var (isProviderAvailable, hasPriceChanged) = _serviceAppointmentService.ScheduleAppointment(
+                var scheduleAppointmentResult = _serviceAppointmentService.ScheduleAppointment(
                     new ServiceAppointmentDto
                     {
                         ServiceId = service.Id,
@@ -119,8 +142,8 @@ namespace CommunityHub.Application.ViewModels
                         DurationHours = durationHours
                     });
 
-                if (isProviderAvailable)
-                    HandleSchedulingSuccess(hasPriceChanged);
+                if (scheduleAppointmentResult.IsProviderAvailable)
+                    HandleSchedulingSuccess(scheduleAppointmentResult.IsPriceChanged);
                 else
                     ShowError("Nije moguće zakazati servis.");
             }
@@ -154,7 +177,19 @@ namespace CommunityHub.Application.ViewModels
         {
             if (parameter is ServiceAppointmentDto appointment)
             {
-                // TODO: Implement rating logic
+                var dialog = new ReviewServicerDialog(_reviewService, _serviceAppointmentService, appointment.Id);
+                dialog.ShowDialog();
+                LoadServiceReviews(); // Refresh reviews after rating
+            }
+        }
+
+        private void ReRateProvider(object parameter)
+        {
+            if (parameter is ServiceReviewDto review)
+            {
+                var dialog = new ReReviewServiceDialog(_reviewService,_serviceAppointmentService, review.ServiceAppointmentId, review.Id);
+                dialog.ShowDialog();
+                LoadServiceReviews(); // Refresh reviews after rating
             }
         }
     }

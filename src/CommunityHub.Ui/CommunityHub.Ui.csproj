@@ -19,6 +19,13 @@
     <None Remove="Images\BuildingManager\retracted.png" />
     <None Remove="Images\BuildingManager\Settings.png" />
     <None Remove="Images\BuildingManager\User.png" />
+    <None Remove="Images\Coordinator\ProfilePicture.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Images\Coordinator\ProfilePicture.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
