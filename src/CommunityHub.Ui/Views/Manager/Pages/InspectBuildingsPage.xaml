@@ -290,11 +290,20 @@
             <TabItem Header="{loc:Translate InspectBuildingsPageRequests}">
                 <StackPanel Margin="10,15,10,10">
 
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                        <Button Content="{Binding TotalCount, StringFormat='Svi ({0})'}" Command="{Binding FilterAllCommand}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
-                        <Button Content="{Binding PendingCount, StringFormat='Nerešeni ({0})'}" Command="{Binding FilterPendingCommand}" Margin="0,0,10,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
-                        <Button Content="{Binding ResolvedCount, StringFormat='Rešeni ({0})'}" Command="{Binding FilterResolvedCommand}" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5" Width="50"/>
-                    </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                            <Button Command="{Binding FilterAllCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
+                                <TextBlock Text="{Binding TotalCount, StringFormat='Svi ({0})'}"/>
+                            </Button>
+                            <Button Command="{Binding FilterPendingCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
+                                <TextBlock Text="{Binding PendingCount, StringFormat='Nerešeni ({0})'}"/>
+                            </Button>
+                            <Button Command="{Binding FilterResolvedCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
+                                <TextBlock Text="{Binding ResolvedCount, StringFormat='Rešeni ({0})'}"/>
+                            </Button>
+                            <Button Command="{Binding FilterDateChangeCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
+                                <TextBlock Text="{Binding DateChangeCount, StringFormat='Promenjeni ({0})'}"/>
+                            </Button>
+                        </StackPanel>
 
                         <ItemsControl ItemsSource="{Binding FilteredRequests}">
                         <ItemsControl.ItemTemplate>
