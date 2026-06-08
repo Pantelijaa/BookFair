@@ -16,5 +16,6 @@ namespace CommunityHub.Application.API.Public
 
         List<DonationDto> GetDonationsForCategory(long categoryId);
         List<DistrictExpenseDto> GetExpensesForCategory(long categoryId);
+        DonationDto? GetLastDonationForCitizen(long citizenId, long districtId);
     }
 }
