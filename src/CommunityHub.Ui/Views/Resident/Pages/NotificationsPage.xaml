@@ -8,7 +8,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
@@ -20,7 +19,6 @@
             <StackPanel Grid.Column="0">
                 <TextBlock Text="Obaveštenja" FontSize="22" FontWeight="Bold"
                            Foreground="#1E2D3D" FontFamily="Segoe UI"/>
-                <!-- Opisuje oba tipa: 2.4 i 2.6 -->
                 <TextBlock Text="Rezervacije termina i novi podudarni oglasi"
                            FontSize="13" Foreground="#6B8296" FontFamily="Segoe UI" Margin="0,3,0,0"/>
             </StackPanel>
@@ -40,7 +38,7 @@
             </Button>
         </Grid>
 
-        <!-- Empty state -->
+        <!-- Prazno stanje -->
         <TextBlock Grid.Row="1" Text="Nema novih obaveštenja."
                    FontSize="14" Foreground="#6B8296" FontFamily="Segoe UI"
                    HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -72,13 +70,12 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Margin="0,0,0,10" Padding="16,14"
-                                Background="White" CornerRadius="8"
-                                BorderThickness="1">
-                            <!-- Spec 2.6: LijevaBorda je plava za matching oglas, siva za rezervaciju -->
+                                Background="White" CornerRadius="8" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="BorderBrush" Value="#E0E7EF"/>
                                     <Style.Triggers>
+                                        <!-- Spec 2.6: plavi border za matching notifikacije -->
                                         <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
                                             <Setter Property="BorderBrush" Value="#3498DB"/>
                                         </DataTrigger>
@@ -89,22 +86,17 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
-                                    <!-- Ikona -->
                                     <ColumnDefinition Width="*"/>
-                                    <!-- Tekst -->
                                     <ColumnDefinition Width="Auto"/>
-                                    <!-- Dugmad -->
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Ikona razlikuje tip notifikacije -->
+                                <!-- Ikona: 📋 za 2.4, 🔔 za 2.6 -->
                                 <TextBlock Grid.Column="0" VerticalAlignment="Center"
                                            Margin="0,0,10,0" FontSize="20">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
-                                            <!-- Spec 2.4: Rezervacija termina -->
                                             <Setter Property="Text" Value="📋"/>
                                             <Style.Triggers>
-                                                <!-- Spec 2.6: Matching oglas pronađen — plava ikona -->
                                                 <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
                                                     <Setter Property="Text" Value="🔔"/>
                                                 </DataTrigger>
@@ -117,10 +109,10 @@
                                     <TextBlock Text="{Binding Message}"
                                                FontSize="13" FontFamily="Segoe UI"
                                                Foreground="#1E2D3D" TextWrapping="Wrap"/>
-                                    <!-- Spec 2.6: Hint za klik vidljiv samo za matching notifikacije -->
-                                    <TextBlock FontSize="11" FontFamily="Segoe UI"
-                                               Foreground="#3498DB" Margin="0,3,0,0"
-                                               Text="Kliknite da vidite slobodne termine">
+                                    <!-- Hint samo za spec 2.6 notifikacije -->
+                                    <TextBlock Text="Kliknite 'Zakaži' da vidite slobodne termine"
+                                               FontSize="11" FontFamily="Segoe UI"
+                                               Foreground="#3498DB" Margin="0,3,0,0">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -137,11 +129,11 @@
                                                Foreground="#9AACBA" Margin="0,5,0,0"/>
                                 </StackPanel>
 
-                                <!-- Dugmad -->
+                                <!-- Dugmad: "Zakaži" (samo 2.6) + "Pročitano" (uvijek) -->
                                 <StackPanel Grid.Column="2" Orientation="Horizontal"
                                             VerticalAlignment="Center" Margin="12,0,0,0">
 
-                                    <!-- Spec 2.6: Dugme "Zakaži" vidljivo samo za matching notifikacije -->
+                                    <!-- Spec 2.6: samo za matching notifikacije -->
                                     <Button Content="Zakaži pomoć"
                                             Command="{Binding DataContext.NotificationClickCommand,
                                                       RelativeSource={RelativeSource AncestorType=Page}}"
@@ -172,17 +164,15 @@
                                         </Button.Style>
                                     </Button>
 
-                                    <!-- Pročitano dugme uvijek vidljivo -->
+                                    <!-- Uvijek vidljivo -->
                                     <Button Content="Pročitano"
                                             Command="{Binding DataContext.MarkReadCommand,
                                                       RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding}"
                                             Padding="10,5" FontSize="11" FontFamily="Segoe UI"
-                                            Background="#27AE60" Foreground="White"
-                                            BorderThickness="0" Cursor="Hand">
+                                            Foreground="White" BorderThickness="0" Cursor="Hand">
                                         <Button.Style>
                                             <Style TargetType="Button">
-                                                <!-- Za matching notifikacije, "Pročitano" je sivo (sekundarno) -->
                                                 <Setter Property="Background" Value="#27AE60"/>
                                                 <Setter Property="Template">
                                                     <Setter.Value>
@@ -194,10 +184,10 @@
                                                         </ControlTemplate>
                                                     </Setter.Value>
                                                 </Setter>
+                                                <!-- Za 2.6 notifikacije "Pročitano" je sivo — sekundarno -->
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
                                                         <Setter Property="Background" Value="#95A5A6"/>
-                                                        <Setter Property="Content" Value="Zatvori"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -210,22 +200,5 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
-
-        <!-- Osvježi -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal"
-                    HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Osvježi" Command="{Binding RefreshCommand}"
-                    Padding="12,7" FontSize="12" FontFamily="Segoe UI"
-                    Background="#95A5A6" Foreground="White" BorderThickness="0" Cursor="Hand">
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}" CornerRadius="5">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Button.Template>
-            </Button>
-        </StackPanel>
     </Grid>
 </Page>

@@ -84,25 +84,6 @@ namespace CommunityHub.Ui.Views.Resident.Pages
             }
         }
 
-        // Zakazivanje pomoći 
-
-        /// <summary>
-        /// Klik na "Zakaži" dugme 
-        /// Tag dugmeta = AdvertisementItemViewModel tog reda.
-        /// Otvara BookHelpWindow s ID-em oglasa kao polaznom tačkom.
-        /// </summary>
-        private void BookHelpButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is not Button { Tag: AdvertisementItemViewModel item }) return;
-
-            var adService = App.ServiceProvider.GetRequiredService<IAdvertisementService>();
-            var window = new BookHelpWindow(adService, item.Id)
-            {
-                Owner = Window.GetWindow(this)
-            };
-            window.ShowDialog();
-        }
-
         /// <summary>
         /// Klik na "Zauzeti" dugme sopstvenog oglasa.
         /// Otvara MyAdBookingsWindow sa listom zauzetih termina i info o rezervantima.

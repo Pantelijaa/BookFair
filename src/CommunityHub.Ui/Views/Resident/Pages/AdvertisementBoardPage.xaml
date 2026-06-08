@@ -217,10 +217,10 @@
                                         <!-- Actions -->
                                         <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
 
-                                            <!-- Zakaži – for others' ads (same BookHelpButton_Click handler) -->
+                                            <!-- Zakaži – Command se izvršava u AdvertisementItemViewModel.BookCommand
+                                                 koji poziva _parent.BookHelp(this) s ispravnim myAdId -->
                                             <Button Content="Zakaži"
-                                                    Tag="{Binding}"
-                                                    Click="BookHelpButton_Click"
+                                                    Command="{Binding BookCommand}"
                                                     Padding="10,5" FontSize="11"
                                                     Background="#2C3E50" Foreground="White"
                                                     BorderThickness="0" Cursor="Hand"
