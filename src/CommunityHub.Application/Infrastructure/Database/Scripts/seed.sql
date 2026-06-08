@@ -27,11 +27,18 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer'),
 (-24, 'maja', 'maja123', 'Maja', 'Majić', '2000-03-15', 'Resident'),
 (-23, 'andrej', 'andrej123', 'Andrej', 'Andrejović', '1992-07-19', 'Servicer'),
-(-30, 'novi_gradjanin',  'novi123',  'Novi',     'Novković',   '1999-01-10', 'Citizen'),
-(-31, 'neaktivan1',      'neakt123', 'Neaktivan', 'Neaktivić', '1988-03-15', 'Citizen'),
-(-32, 'aktivan1',        'aktiv123', 'Aktivan',  'Aktivović',  '1990-06-20', 'Citizen'),
-(-33, 'istaknut1',       'istaknuti123','Istaknut','Istaknović','1985-09-05', 'Citizen'),
-(-34, 'poverenje1',      'pover123', 'Poverenje','Poverović',  '1982-12-01', 'Citizen')
+(-30, 'novi_gradjanin', 'novi123',  'Novi',     'Novković',   '1999-01-10', 'Citizen'),
+(-31, 'neaktivan1', 'neakt123', 'Neaktivan', 'Neaktivić', '1988-03-15', 'Citizen'),
+(-32, 'aktivan1', 'aktiv123', 'Aktivan',  'Aktivović',  '1990-06-20', 'Citizen'),
+(-33, 'istaknut1', 'istaknuti123','Istaknut','Istaknović','1985-09-05', 'Citizen'),
+(-34, 'poverenje1', 'pover123', 'Poverenje','Poverović',  '1982-12-01', 'Citizen'),
+(-35, 'stanar', 'stanar123', 'Stanar',   'Stanarović', '1995-04-20', 'Resident'),
+(-36, 'andrej123', 'andrej1234', 'Andrej',   'Andrejović', '1992-07-19', 'Resident'),
+(-37, 'aleksa', 'aleksa123', 'Aleksa',   'Aleksandrovic', '1990-01-01', 'Resident'),
+(-38, 'milan123', 'milan1234', 'Milan',    'Milanović',  '1994-02-13', 'Resident'),
+(-39, 'jovana123', 'jovana1234', 'Jovana',   'Jovanović', '1999-11-30', 'Resident'),
+(-40, 'lana','lana123', 'Lana', 'Lanić', '1997-05-10', 'Resident'),
+(-41, 'milos' , 'milos123', 'Milos', 'Milović', '1993-08-25', 'Resident')
 ON CONFLICT DO NOTHING;
 
 -- ===== DRZAVE / GRADOVI / ADRESE =====
@@ -78,14 +85,39 @@ INSERT INTO building (id, manager_id, address_id, neighborhood_id, city_id, numb
 ON CONFLICT DO NOTHING;
 
 INSERT INTO floor (id, building_id, number) VALUES
-(-1, -1, 1), (-2, -1, 2), (-3, -1, 3),
-(-4, -2, 1), (-5, -2, 2), (-6, -2, 3), (-7, -2, 4)
+(-1, -1, 1), 
+(-2, -1, 2), 
+(-3, -1, 3),
+(-4, -2, 1), 
+(-5, -2, 2), 
+(-6, -2, 3), 
+(-7, -2, 4)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO apartment (id, floor_id, number) VALUES
-(-1, -1, 101), (-2, -1, 102), (-3, -2, 201), (-4, -2, 202), (-5, -3, 301), (-6, -3, 302),
-(-7, -4, 101), (-8, -4, 102), (-9, -5, 201), (-10, -5, 202), (-11, -5, 203), (-12, -6, 301),
-(-13, -6, 302), (-14, -7, 401)
+(-1, -1, 101),
+(-2, -1, 102),
+(-3, -2, 201),
+(-4, -2, 202),
+(-5, -3, 301),
+(-6, -3, 302),
+(-7, -4, 101),
+(-8, -4, 102),
+(-9, -5, 201),
+(-10, -5, 202),
+(-11, -5, 203),
+(-12, -6, 301),
+(-13, -6, 302),
+(-14, -7, 401),
+(-15, -1, 103),
+(-16, -1, 104),
+(-17, -1, 105),
+(-16, -2, 203),
+(-18, -2, 204),
+(-19, -2, 205),
+(-20, -3, 303),
+(-21, -3, 304),
+(-22, -3, 305)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO building_image (id, building_id, url) VALUES
@@ -102,7 +134,17 @@ INSERT INTO building_access_request (id, user_id, building_id, apartment_number,
 (-4, -3, -2, 401, '2025-12-15', 'pending'),
 (-5, -3, -2, 301, '2026-01-16', 'pending'),
 (-6, -4, -2, 302, '2026-01-18', 'pending'),
-(-7, -4, -2, 401, '2026-01-20', 'approved')
+(-7, -4, -2, 401, '2026-01-20', 'approved'),
+(-8, -3, -1, 101, '2026-01-18', 'approved'),
+(-9, -4, -1, 201, '2026-01-19', 'approved'),
+(-10, -24, -1, 301, '2026-01-20', 'approved'),
+(-11, -35, -1, 102, '2026-01-21', 'pending'),
+(-12, -36, -1, 105, '2026-01-22', 'pending'),
+(-13, -37, -1, 203, '2026-01-23', 'pending'),
+(-14, -38, -1, 204, '2026-01-24', 'pending'),
+(-15, -39, -1, 205, '2026-01-25', 'pending'),
+(-16, -40, -1, 303, '2026-01-26', 'approved'),
+(-17, -41, -1, 304, '2026-01-27', 'approved')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO building_membership(id, user_id, building_id, floor_number, apartment_number, join_date) VALUES
@@ -110,7 +152,8 @@ INSERT INTO building_membership(id, user_id, building_id, floor_number, apartmen
 (-2, -3, -1, 1, 101, '2026-01-20'),
 (-3, -4, -1, 2, 201, '2026-01-22'),
 (-4, -24, -1, 3, 301, '2026-02-01'),
-(-1, -4, -2, 4, 401, '2026-02-15')
+(-5, -40, -1, 3, 303, '2026-02-10'),
+(-6, -41, -1, 3, 304, '2026-02-12')
 ON CONFLICT DO NOTHING;
 
 -- ===== ULICE =====
@@ -206,16 +249,35 @@ ON CONFLICT DO NOTHING;
 -- ===== ZAJEDNICKE PROSTORIJE =====
 INSERT INTO shared_room (id, name, description, floor_id, building_id, rent_type) VALUES
 (-1, 'Soba za sastanke', 'Opis...', -1, -1, 'OneDay'),
-(-2, 'Teretana', 'Opis...', -3, -1, 'MultipleDays')
+(-2, 'Teretana', 'Opis...', -3, -1, 'MultipleDays'),
+(-3, 'ostava 2', 'Opis...', -3, -1, 'OneDay'),
+(-4, 'Soba za sastanke', 'Opis...', -7, -2, 'OneDay'),
+(-5, 'Ostava', 'Opis...', -2, -1, 'MultipleDays')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO shared_room_booking (id, shared_room_id, booking_period) VALUES
 (-1, -1, '[2026-06-06, 2026-06-06]'),
 (-2, -2, '[2026-06-05, 2026-06-07]'),
 (-3, -1, '[2026-07-10, 2026-07-10]'),
-(-4, -2, '[2026-09-15, 2026-09-19]'),
-(-5, -2, '[2026-10-03, 2026-10-07]')
+(-4, -2, '[2026-06-15, 2026-06-19]'),
+(-5, -2, '[2026-06-03, 2026-06-07]'),
+(-6, -1, '[2026-08-20, 2026-08-20]'),
+(-7, -1, '[2026-06-12, 2026-06-12]'),
+(-8, -1, '[2026-06-15, 2026-06-15]'),
+(-9, -4, '[2026-10-01, 2026-10-01]'),
+(-10, -1, '[2026-06-08, 2026-06-08]')
 ON CONFLICT DO NOTHING;
+
+INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, original_booking_period, status) VALUES
+(-1, -1, -3, '[2026-06-06, 2026-06-09]', NULL,                              'Pending'),
+(-2, -1, -4, '[2026-06-07, 2026-06-10]', NULL,                              'Pending'),
+(-3, -2, -3, '[2026-06-05, 2026-06-07]', NULL,                              'Pending'),
+(-4, -2, -4, '[2026-06-08, 2026-06-09]', NULL,                              'Pending'),
+(-5, -2, -3, '[2026-06-10, 2026-06-12]', NULL,                              'Pending'),
+(-6, -2, -3, '[2026-09-22, 2026-09-26]', '[2026-09-20, 2026-09-24]',        'DateChange'),
+(-7, -1, -4, '[2026-08-10, 2026-08-15]', NULL,                              'Pending'),
+(-8, -1, -4, '[2026-08-15, 2026-08-15]', '[2026-08-20, 2026-08-20]',        'DateChange'),
+(-9, -2, -3, '[2026-10-03, 2026-10-07]', '[2026-10-01, 2026-10-05]',        'DateChange');
 
 -- ===== DOGAĐAJI =====
 INSERT INTO district_event (id, organizer_citizen_id, district_id, title, description, date, start_time, duration, min_volunteers, status) VALUES
@@ -438,26 +500,6 @@ INSERT INTO district_meeting (id, district_id, subject, hold_time, date_range_st
 (-204, -1, 'WelcomingNewCitizens',       '10:00', '2026-04-01', '2026-04-10', NULL, 'Canceled')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, original_booking_period, status) VALUES
-(-1, -1, -3, '[2026-06-06, 2026-06-06]', NULL,                              'Pending'),
-(-2, -1, -4, '[2026-06-07, 2026-06-07]', NULL,                              'Pending'),
-(-3, -2, -3, '[2026-06-05, 2026-06-07]', NULL,                              'Pending'),
-(-4, -2, -4, '[2026-06-08, 2026-06-09]', NULL,                              'Pending'),
-(-5, -2, -3, '[2026-06-10, 2026-06-10]', NULL,                              'Pending'),
-(-6, -2, -3, '[2026-09-22, 2026-09-26]', '[2026-09-20, 2026-09-24]',        'DateChange'),
-(-7, -1, -4, '[2026-08-10, 2026-08-10]', NULL,                              'Pending'),
-(-8, -1, -4, '[2026-08-15, 2026-08-15]', '[2026-08-20, 2026-08-20]',        'DateChange'),
-(-9, -2, -3, '[2026-10-03, 2026-10-07]', '[2026-10-01, 2026-10-05]',        'DateChange');
-
--- ===== REZERVACIJE PROSTORIJA =====
-INSERT INTO shared_room_booking_request (id, shared_room_id, resident_id, booking_period, status) VALUES
-(-1, -1, -3, '[2026-06-06, 2026-06-06]', 'Pending'),
-(-2, -1, -4, '[2026-06-07, 2026-06-07]', 'Pending'),
-(-3, -2, -3, '[2026-06-05, 2026-06-07]', 'Pending'),
-(-4, -2, -4, '[2026-06-08, 2026-06-09]', 'Pending'),
-(-5, -2, -3, '[2026-06-10, 2026-06-10]', 'Pending')
-ON CONFLICT DO NOTHING;
-
 -- ===== OGLASI =====
 INSERT INTO advertisement (id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
@@ -467,7 +509,7 @@ INSERT INTO advertisement (id, resident_id, building_id, description, start_date
 (-5, -3, -1, 'Poklanjam knjige', '2026-06-15', '2026-06-25', 'Lending', 'Offering', 'Active'),
 (-6, -3, -1, 'Nudim pomoć za selidbu, imam kombi i snagu', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active'),
-(-8, -4, -1, 'Trebam pomoć sa selidbom nameštaja', '2026-06-01', '2026-06-10', 'Moving', 'Requesting', 'Active');
+(-8, -4, -1, 'Trebam pomoć sa selidbom nameštaja', '2026-06-01', '2026-06-10', 'Moving', 'Requesting', 'Active')
 ON CONFLICT DO NOTHING;
 
 -- ===== GLASOVI ZA SASTANCE =====
@@ -499,13 +541,6 @@ INSERT INTO time_slot (id, advertisement_id, date, start_time, end_time, is_avai
 (-4, -2, '2026-06-05', '09:00', '10:00', TRUE),
 (-5, -7, '2026-06-25', '09:00', '10:00', TRUE)
 ON CONFLICT DO NOTHING;
-
--- ===== PROBLEMI =====
-INSERT INTO problem(id, reporter_id, building_id, description, priority_level, created_at, status) VALUES
-(-1, -3, -1, 'Problem sa cevi u podrumu zgrade.', 'High', '2026-06-01', 'Unresolved')
-ON CONFLICT DO NOTHING;
-
-
 
 -- Seed podataka za 4.7 - primeri recenzija (pretpostavlja da postoje citizen_id=1,2,3 i district_id=1)
 INSERT INTO coordinator_review (citizen_id, district_id, rating, explanation, created_at, report_count, is_removed)
@@ -758,12 +793,7 @@ VALUES
 (-5, -9,  NOW() - INTERVAL '33 days'),  -- Istaknut + Poverenja
 (-5, -12, NOW() - INTERVAL '32 days'),  -- Poverenja
 (-5, -1,  NOW() - INTERVAL '31 days'),  -- normalan
-(-5, -4,  NOW() - INTERVAL '30 days')   -- normalan (5 ukupno => uklonjena)
-(-5, -7, '2026-06-25', '09:00', '10:00', TRUE),
-(-6, -6, '2026-06-02', '16:00', '17:00', TRUE),
-(-7, -6, '2026-06-02', '17:00', '18:00', TRUE),
-(-8, -6, '2026-06-03', '16:00', '17:00', TRUE),
-(-9, -6, '2026-06-03', '17:00', '18:00', TRUE);
+(-5, -4,  NOW() - INTERVAL '30 days');   -- normalan (5 ukupno => uklonjena)
 
 INSERT INTO district_meeting_vote (id, citizen_id, meeting_id, preferred_date) VALUES
 (-1, -1, -1, '2026-06-10')
@@ -802,7 +832,10 @@ VALUES
     (-2, -1, 'Popravka lifta'),
     (-3, -2, 'Hitna sanacija krovišta'),
     (-4, -3, 'Parking prostor'),
-    (-5, -4, 'Usvajanje kućnog reda 2026.')
+    (-5, -4, 'Usvajanje kućnog reda 2026.'),
+    (-6, -2, 'Test tema 1'),
+    (-7, -3, 'Test tema 2'),
+    (-8, -4, 'Test tema 3')
 ON CONFLICT DO NOTHING;
 
 -- Predložene teme od stanara (is_approved=false)
@@ -810,8 +843,13 @@ ON CONFLICT DO NOTHING;
 INSERT INTO suggested_assembly_theme (id, assembly_id, description, user_id, is_approved)
 VALUES
     (-1, -1, 'Problem sa bukom u prizemlju', -3, false),
-    (-2, -1, 'Zamena interfona',             -4, false),
-    (-3, -4, 'Renovacija ulaznih vrata',     -3, true)   -- odobrena od menadžera
+    (-2, -1, 'Zamena interfona', -4, false),
+    (-3, -4, 'Renovacija ulaznih vrata', -3, true),   -- odobrena od menadžera
+    (-4, -2, 'Predlozena test tema 1', -36, false),
+    (-5, -3, 'Predlozena test tema 2', -37, false),
+    (-6, -3, 'Predlozena test tema 3', -38, false),
+    (-7, -4, 'Predlozena test tema 4', -39, false),
+    (-8, -4, 'Predlozena test tema 5', -40, false)
 ON CONFLICT DO NOTHING;
 
 -- Registracije prisustva za skupštinu -4 (Confirmed — istorija)

@@ -62,6 +62,9 @@ namespace CommunityHub.Application.Core.UseCases
             request.ApproveSingleDayRequestOnNewDate(date);
 
             _sharedRoomBookingRequestRepository.Update(request);
+
+            SharedRoomBooking booking = GenerateBooking(request);
+            _sharedRoomBookingRepository.Insert(booking);
         }
 
         [Transactional]

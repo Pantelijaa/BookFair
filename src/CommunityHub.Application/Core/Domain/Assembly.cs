@@ -56,7 +56,7 @@ namespace CommunityHub.Application.Core.Domain
         public bool IsWithinDay()
         {
             var hoursUntil = (ScheduledTime - DateTime.Now).TotalHours;
-            return hoursUntil >= 0 && hoursUntil <= 24;
+            return hoursUntil <= 24;
         }
 
         public bool IsConfirmedOrScheduled()
