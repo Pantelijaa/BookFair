@@ -38,6 +38,10 @@ public partial class LogInForm : Window
 
     private void OpenRoleWindow(Role? role, long userId)
     {
+        var userDto = _userService.GetById(userId);
+        string fullName = userDto != null ? $"{userDto.Name} {userDto.Surname}" : "Unknown User";
+        _currentUserSession.Login(userId, fullName);
+
         switch (role)
         {
             case Role.BuildingManager:
@@ -46,7 +50,8 @@ public partial class LogInForm : Window
                 break;
             case Role.Resident:
                 MessageBox.Show("Dobrodošli, stanovnice!");
-                new Resident.HomeWindow(userId).Show(); 
+                new Resident.HomeWindow(userId).Show();
+                this.Close();
                 break;
             case Role.NeighborhoodCoordinator:
                 MessageBox.Show("Dobrodošli, koordinatoru!");

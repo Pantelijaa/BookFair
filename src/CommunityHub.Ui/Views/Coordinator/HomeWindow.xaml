@@ -3,8 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CommunityHub.Ui.Views.Coordinator"
+        xmlns:pages="clr-namespace:CommunityHub.Ui.Views.Coordinator.Pages"
         mc:Ignorable="d"
-        Title="Početna" Height="600" Width="900"
+        Title="Početna" Height="900" Width="1600"
         WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
@@ -15,62 +17,59 @@
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="3*"/>
-                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="12*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <Button Content="Registracija kvarta"
+                <ListBox x:Name="NavBar" 
                         Grid.Column="0"
-                        Padding="15,8"
-                        Margin="0,0,5,0"
-                        FontSize="14"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Click="RegisterDistrictButton_Click"/>
-                <Button Content="Zahtevi"
-                        Grid.Column="1"
-                        Padding="15,8"
-                        Margin="0,0,5,0"
-                        FontSize="14"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Click="RequestsButton_Click"/>
-                <Button Content="Članstvo u kvartu"
-                        Grid.Column="2"
-                        Padding="15,8"
-                        Margin="0,0,5,0"
-                        FontSize="14"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Click="MembershipButton_Click"/>
-                <Button Content="Statistika"
-                        Grid.Column="3"
-                        Padding="15,8"
-                        Margin="0,0,5,0"
-                        FontSize="14"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Click="StatisticButton_Click"/>
-                <Button Content="Odjavi se"
-                        Grid.Column="5"
+                        SelectionChanged="NavBar_SelectionChanged"
+                        SelectionMode="Single"
+                        BorderThickness="0"
+                        Background="Transparent"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="local:NavButtonItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,0,5,0"/>
+                            <Setter Property="Height" Value="Auto"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="local:NavButtonItem">
+                                        <Button Content="{TemplateBinding Text}" 
+                                                Padding="15,8"
+                                                FontSize="14"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Stretch"
+                                                Click="NavButton_Click"/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+                    <local:NavButtonItem TargetPageType="{x:Type pages:AddDistrictPage}" Text="Registracija kvarta"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:CityObjects}" Text="Gradski objekti"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:RequestManagmentPage}" Text="Zahtevi"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:StatisticPage}" Text="Statistika"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:ServicePage}" Text="Usluge"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:ReviewsPage}" Text="Recenzije"/>
+                    <local:NavButtonItem TargetPageType="{x:Type pages:BudgetManagmentPage}" Text="Budžet"/>
+                </ListBox>
+
+                <Button Grid.Column="1"
+                        Content="Odjavi se"
                         Padding="15,8"
                         Margin="0,0,0,0"
                         FontSize="14"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         Click="LogoutButton_Click"/>
-                <Button Content="Usluge"
-                        Grid.Column="4"
-                        Padding="15,8"
-                        Margin="0,0,0,0"
-                        FontSize="14"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Click="ServicesButton_Click"/>
             </Grid>
         </Border>
 

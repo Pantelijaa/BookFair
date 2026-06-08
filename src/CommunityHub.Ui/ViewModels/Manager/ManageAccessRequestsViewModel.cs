@@ -44,12 +44,52 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
+        private int _allCount;
+        public int AllCount
+        {
+            get => _allCount;
+            set => SetProperty(ref _allCount, value);
+        }
+
+        private int _pendingCount;
+        public int PendingCount
+        {
+            get => _pendingCount;
+            set => SetProperty(ref _pendingCount, value);
+        }
+
+        private int _approvedCount;
+        public int ApprovedCount
+        {
+            get => _approvedCount;
+            set => SetProperty(ref _approvedCount, value);
+        }
+
+        private int _rejectedCount;
+        public int RejectedCount
+        {
+            get => _rejectedCount;
+            set => SetProperty(ref _rejectedCount, value);
+        }
+
         public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService, ICurrentUserSession userSession)
         {
             _buildingAccessRequestService = buildingAccessRequestService;
             _managerId = userSession.UserId;
 
+            SetFilterCommand = new RelayCommand(ExecuteSetFilter);
+
             LoadData();
+        }
+
+        public ICommand SetFilterCommand { get; }
+
+        private void ExecuteSetFilter(object? parameter)
+        {
+            if (parameter is string filter)
+            {
+                SelectedFilter = filter;
+            }
         }
 
         private void LoadData()
@@ -68,6 +108,23 @@ namespace CommunityHub.Ui.ViewModels.Manager
             {
                 AccessRequests.Add(new BuildingAccessRequestItemViewModel(dto, this));
             }
+
+            UpdateCounts();
+        }
+
+        private void UpdateCounts()
+        {
+            BuildingAccessRequestQuery query = new BuildingAccessRequestQuery
+            {
+                StatusFilter = "All"
+            };
+
+            List<BuildingAccessRequestDto> allDtos = _buildingAccessRequestService.GetRequestsForManager(_managerId, query);
+
+            AllCount = allDtos.Count;
+            PendingCount = allDtos.Count(d => d.Status == "Pending");
+            ApprovedCount = allDtos.Count(d => d.Status == "Approved");
+            RejectedCount = allDtos.Count(d => d.Status == "Rejected");
         }
 
         public void ApproveRequest(BuildingAccessRequestItemViewModel request)

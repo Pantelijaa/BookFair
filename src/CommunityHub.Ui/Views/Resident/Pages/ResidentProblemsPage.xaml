@@ -1,0 +1,251 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Resident.Pages.ResidentProblemsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Prijava problema"
+      Background="#F5F7FA">
+
+    <Grid Margin="28,24,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Naslov -->
+            <RowDefinition Height="Auto"/>
+            <!-- Forma za prijavu -->
+            <RowDefinition Height="*"/>
+            <!-- Lista problema -->
+        </Grid.RowDefinitions>
+
+        <!-- Naslov -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,18">
+            <TextBlock Text="Prijava problema" FontSize="22" FontWeight="Bold"
+                       Foreground="#1E2D3D" FontFamily="Segoe UI"/>
+            <!-- Spec 2.7: "Za zgradu u kojoj ima članstvo, stanar može prijaviti problem." -->
+            <TextBlock Text="Prijavite problem u vašoj zgradi i pratite status rešavanja."
+                       FontSize="13" Foreground="#6B8296" FontFamily="Segoe UI" Margin="0,3,0,0"/>
+        </StackPanel>
+
+        <!-- FORMA za prijavu novog problema — Spec 2.7 -->
+        <Border Grid.Row="1" Padding="18" Background="White" CornerRadius="8"
+                BorderBrush="#E0E7EF" BorderThickness="1" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Nova prijava problema" FontSize="14" FontWeight="SemiBold"
+                           Foreground="#1E2D3D" FontFamily="Segoe UI" Margin="0,0,0,12"/>
+
+                <!-- Odabir zgrade — Spec 2.7: "za zgradu u kojoj ima članstvo" -->
+                <TextBlock Text="Zgrada:" FontSize="12" Foreground="#6B8296"
+                           FontFamily="Segoe UI" Margin="0,0,0,4"/>
+                <ComboBox ItemsSource="{Binding UserMemberships}"
+                          SelectedItem="{Binding SelectedMembership}"
+                          DisplayMemberPath="DisplayLabel"
+                          Margin="0,0,0,10" Padding="8,6" FontSize="12" FontFamily="Segoe UI"/>
+
+                <!-- Opis problema -->
+                <TextBlock Text="Opis problema:" FontSize="12" Foreground="#6B8296"
+                           FontFamily="Segoe UI" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True" TextWrapping="Wrap" Height="80"
+                         Padding="8,6" FontSize="12" FontFamily="Segoe UI"
+                         BorderBrush="#C5D2DC" Margin="0,0,0,10"/>
+
+                <!-- Prioritet — Spec 2.7: "Tri nivoa: može da čeka, treba rešiti, hitno rešavanje" -->
+                <TextBlock Text="Prioritet:" FontSize="12" Foreground="#6B8296"
+                           FontFamily="Segoe UI" Margin="0,0,0,4"/>
+                <ComboBox ItemsSource="{Binding Priorities}"
+                          SelectedItem="{Binding SelectedPriority}"
+                          DisplayMemberPath="Label"
+                          Margin="0,0,0,12" Padding="8,6" FontSize="12" FontFamily="Segoe UI"/>
+
+                <Button Content="Prijavi problem"
+                        Command="{Binding SubmitProblemCommand}"
+                        HorizontalAlignment="Left" Padding="14,8"
+                        FontSize="12" FontFamily="Segoe UI"
+                        Background="#3498DB" Foreground="White" BorderThickness="0"
+                        Cursor="Hand">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                Padding="{TemplateBinding Padding}" CornerRadius="5">
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                              VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- LISTA prijavljenih problema — Spec 2.7: "Stanar može pregledati probleme koje je prijavio." -->
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Moji prijavljeni problemi"
+                       FontSize="14" FontWeight="SemiBold" Foreground="#1E2D3D"
+                       FontFamily="Segoe UI" Margin="0,0,0,10"/>
+
+            <!-- Prazno stanje -->
+            <TextBlock Grid.Row="1" Text="Nema prijavljenih problema."
+                       FontSize="13" Foreground="#6B8296" FontFamily="Segoe UI"
+                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Problems.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Problems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,10" Padding="16,14"
+                                    Background="White" CornerRadius="8"
+                                    BorderBrush="#E0E7EF" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <!-- Opis problema -->
+                                        <TextBlock Text="{Binding Description}"
+                                                   FontSize="13" FontFamily="Segoe UI"
+                                                   Foreground="#1E2D3D" TextWrapping="Wrap"/>
+                                        <!-- Prioritet i status u jednom redu -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                            <Border CornerRadius="3" Padding="6,2" Margin="0,0,8,0">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Priority}" Value="High">
+                                                                <Setter Property="Background" Value="#FDEDEC"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Priority}" Value="Medium">
+                                                                <Setter Property="Background" Value="#FEF9E7"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Priority}" Value="Low">
+                                                                <Setter Property="Background" Value="#EBF5FB"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <!-- Spec 2.7: Tri nivoa prioriteta -->
+                                                <TextBlock FontSize="11" FontFamily="Segoe UI">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Priority}" Value="High">
+                                                                    <Setter Property="Text" Value="🔴 Hitno"/>
+                                                                    <Setter Property="Foreground" Value="#C0392B"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Priority}" Value="Medium">
+                                                                    <Setter Property="Text" Value="🟡 Treba rešiti"/>
+                                                                    <Setter Property="Foreground" Value="#D68910"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Priority}" Value="Low">
+                                                                    <Setter Property="Text" Value="🔵 Može da čeka"/>
+                                                                    <Setter Property="Foreground" Value="#2471A3"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                            <!-- Status sa bojama -->
+                                            <Border CornerRadius="3" Padding="6,2">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Unresolved">
+                                                                <Setter Property="Background" Value="#FDEDEC"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="OptionallyResolved">
+                                                                <Setter Property="Background" Value="#FEF9E7"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="Resolved">
+                                                                <Setter Property="Background" Value="#EAFAF1"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock FontSize="11" FontFamily="Segoe UI">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="Unresolved">
+                                                                    <Setter Property="Text" Value="Nerešen"/>
+                                                                    <Setter Property="Foreground" Value="#C0392B"/>
+                                                                </DataTrigger>
+                                                                <!-- Spec 2.7: OptionallyResolved = "Potencijalno rešen" (menadžer označio) -->
+                                                                <DataTrigger Binding="{Binding Status}" Value="OptionallyResolved">
+                                                                    <Setter Property="Text" Value="Potencijalno rešen"/>
+                                                                    <Setter Property="Foreground" Value="#D68910"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="Resolved">
+                                                                    <Setter Property="Text" Value="Rešen ✓"/>
+                                                                    <Setter Property="Foreground" Value="#1E8449"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CreatedAt, StringFormat='Prijavljeno: {0:dd.MM.yyyy.}'}"
+                                                   FontSize="11" FontFamily="Segoe UI"
+                                                   Foreground="#9AACBA" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1"
+        Content="Potvrdi rešenje"
+        Command="{Binding DataContext.ConfirmResolvedCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+        CommandParameter="{Binding Id}"
+        Margin="12,0,0,0" Padding="10,6"
+        FontSize="11" FontFamily="Segoe UI"
+        Background="#27AE60" Foreground="White"
+        BorderThickness="0" Cursor="Hand"
+        VerticalAlignment="Center">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}" CornerRadius="4">
+                                                                <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="OptionallyResolved">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

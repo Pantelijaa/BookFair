@@ -4,76 +4,263 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="CommunityHub — Stanar" Height="700" Width="1050"
-        WindowStartupLocation="CenterScreen">
+        Title="Moja Zgrada — Stanar" Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F7FA">
+
+    <Window.Resources>
+        <Style x:Key="NavBtn" TargetType="Button">
+            <Setter Property="Background"             Value="Transparent"/>
+            <Setter Property="Foreground"             Value="#A8B9C8"/>
+            <Setter Property="BorderThickness"        Value="0"/>
+            <Setter Property="HorizontalAlignment"    Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding"                Value="18,11"/>
+            <Setter Property="FontSize"               Value="13"/>
+            <Setter Property="FontFamily"             Value="Segoe UI"/>
+            <Setter Property="Cursor"                 Value="Hand"/>
+            <Setter Property="MinHeight"              Value="42"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                BorderThickness="3,0,0,0"
+                                BorderBrush="Transparent">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1A2C3D"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
+            <Setter Property="Background" Value="#1A2C3D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                BorderThickness="3,0,0,0"
+                                BorderBrush="#3498DB">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SidebarSep" TargetType="Separator">
+            <Setter Property="Background" Value="#253444"/>
+            <Setter Property="Margin"     Value="0,2"/>
+            <Setter Property="Height"     Value="1"/>
+        </Style>
+    </Window.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="170"/>
+            <ColumnDefinition Width="210"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0" Background="#2C3E50">
-            <StackPanel Margin="0,30,0,0">
-                <TextBlock Text="CommunityHub"
-                           Foreground="#BDC3C7"
-                           FontSize="13"
-                           FontWeight="Bold"
-                           HorizontalAlignment="Center"
-                           Margin="0,0,0,30"/>
+        <!-- SIDEBAR -->
+        <Border Grid.Column="0" Background="#1E2D3D">
+            <DockPanel LastChildFill="True">
 
-                <Button x:Name="BuildingButton"
-                        Content="🏢  Pretraga zgrada"
-                        Click="BuildingButton_Click"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left"
-                        Padding="18,12"
-                        Margin="0,2"
-                        FontSize="13"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        Cursor="Hand"/>
+                <!-- Logo -->
+                <Border DockPanel.Dock="Top" Background="#17232F" Padding="0,16,0,14">
+                    <StackPanel HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="🏢" FontSize="19" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Moja Zgrada" Foreground="White"
+                                       FontSize="16" FontWeight="Bold"
+                                       FontFamily="Segoe UI" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
 
-                <Button x:Name="RequestButton"
-                        Content="📋  Moji zahtevi"
-                        Click="RequestButton_Click"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left"
-                        Padding="18,12"
-                        Margin="0,2"
-                        FontSize="13"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        Cursor="Hand"/>
-                <Button x:Name="ProfileButton"
-                        Content="👤  Profil"
-                        Click="ProfileButton_Click"
-                        HorizontalContentAlignment="Left"
-                        Padding="18,12"
-                        FontSize="13"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        Cursor="Hand"/>
-                <Button x:Name="LogoutButton"
-                        Content="🚪  Odjavi se"
+                <!-- User info – ime se čita iz sesije u code-behind -->
+                <Border DockPanel.Dock="Top" Padding="18,12,18,12"
+                        BorderBrush="#253444" BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <TextBlock x:Name="UserNameText"
+                                   Text="—"
+                                   Foreground="White" FontSize="13" FontWeight="SemiBold"
+                                   FontFamily="Segoe UI"/>
+                        <TextBlock Text="Stanar zgrade" Foreground="#6B8296"
+                                   FontSize="11" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Logout -->
+                <Button DockPanel.Dock="Bottom"
+                        x:Name="LogoutButton"
                         Click="LogoutButton_Click"
-                        HorizontalContentAlignment="Left"
-                        Padding="18,12"
-                        FontSize="13"
-                        Background="Transparent"
+                        Style="{StaticResource NavBtn}"
                         Foreground="#E74C3C"
-                        BorderThickness="0"
-                        Cursor="Hand"/>
+                        Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal">
+                     
+                        <TextBlock Text="Odjavi se" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Separator DockPanel.Dock="Bottom" Style="{StaticResource SidebarSep}" Margin="0,2,0,0"/>
 
-                <Separator Background="#3D5166" Margin="15,20"/>
-            </StackPanel>
+                <!-- Navigation -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,8,0,8">
+
+                        <!-- Početna -->
+                        <Button x:Name="HomeButton"
+                                Click="HomeButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                                
+                                <TextBlock Text="Početna" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Separator Style="{StaticResource SidebarSep}"/>
+
+                        <!-- Pretraga zgrada -->
+                        <Button x:Name="BuildingButton"
+                                Click="BuildingButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                                
+                                <TextBlock Text="Pretraga zgrada" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Moji zahtevi za pristup -->
+                        <Button x:Name="RequestButton"
+                                Click="RequestButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                        
+                                <TextBlock Text="Moji zahtevi za pristup" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Separator Style="{StaticResource SidebarSep}"/>
+
+                        <!-- Oglasna tabla -->
+                        <Button x:Name="AdvertisementButton"
+                                Click="AdvertisementButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                              
+                                <TextBlock Text="Oglasna tabla" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Separator Style="{StaticResource SidebarSep}"/>
+
+                        <!-- Zajedničke prostorije -->
+                        <Button x:Name="SharedRoomsButton"
+                                Click="SharedRoomsButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                             
+                                <TextBlock Text="Zajedničke prostorije" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Moji zahtevi – iznajmljivanje -->
+                        <Button x:Name="SharedRoomRequestsButton"
+                                Click="SharedRoomRequestsButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                                
+                                <TextBlock Text="Moji zahtevi - iznajmljivanje" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Separator pre Problema i Skupštine -->
+                        <Separator Style="{StaticResource SidebarSep}"/>
+
+                      
+                        <Button x:Name="AssembliesButton"
+        Click="AssembliesButton_Click"
+        Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Skupštine" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Separator Style="{StaticResource SidebarSep}"/>
+
+                        <!-- Spec 2.7: Prijava problema -->
+                        <Button x:Name="ProblemsButton"
+        Click="ProblemsButton_Click"
+        Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Prijava problema" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Separator Style="{StaticResource SidebarSep}"/>
+
+                        <!-- Obaveštenja -->
+                        <Button x:Name="NotificationsButton"
+                                Click="NotificationsButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Obaveštenja" VerticalAlignment="Center"/>
+                                <!-- Badge – vidljiv samo ako ima nepročitanih -->
+                                <Border x:Name="NotifBadge"
+                                        Grid.Column="1"
+                                        Background="#E74C3C"
+                                        CornerRadius="9"
+                                        MinWidth="18" Height="18"
+                                        Padding="4,0"
+                                        Margin="6,0,4,0"
+                                        Visibility="Collapsed"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="NotifBadgeText"
+                                               Text="0"
+                                               Foreground="White"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               FontFamily="Segoe UI"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+
+                        <!-- Profil -->
+                        <Button x:Name="ProfileButton"
+                                Click="ProfileButton_Click"
+                                Style="{StaticResource NavBtn}">
+                            <StackPanel Orientation="Horizontal">
+
+                                <TextBlock Text="Profil" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
 
+        <!-- CONTENT FRAME -->
         <Frame Grid.Column="1"
                x:Name="navframe"
                NavigationUIVisibility="Hidden"
-               Background="#F0F2F5"/>
+               Background="#F5F7FA"/>
     </Grid>
 </Window>

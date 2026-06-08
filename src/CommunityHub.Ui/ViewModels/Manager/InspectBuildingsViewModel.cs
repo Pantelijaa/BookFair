@@ -112,9 +112,17 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set { SetProperty(ref _resolvedCount, value); }
         }
 
+        private int _dateChangeCount;
+        public int DateChangeCount
+        {
+            get => _dateChangeCount;
+            set { SetProperty(ref _dateChangeCount, value); }
+        }
+
         public ICommand FilterAllCommand { get; }
         public ICommand FilterPendingCommand { get; }
         public ICommand FilterResolvedCommand { get; }
+        public ICommand FilterDateChangeCommand { get; }
 
         public ICommand OpenAddSharedRoomPageCommand { get; }
 
@@ -140,6 +148,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             FilterAllCommand = new RelayCommand(_ => ApplyFilter("All"));
             FilterPendingCommand = new RelayCommand(_ => ApplyFilter("Pending"));
             FilterResolvedCommand = new RelayCommand(_ => ApplyFilter("Resolved"));
+            FilterDateChangeCommand = new RelayCommand(_ => ApplyFilter("DateChange"));
         }
 
         private void LoadBuildingDetails(long buildingId)
@@ -203,8 +212,10 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
 
             TotalCount = SharedRoomBookingRequests.Count;
-            PendingCount = SharedRoomBookingRequests.Count(r => r.Status == "Pending" || r.Status == "DateChanged");
+            PendingCount = SharedRoomBookingRequests.Count(r => r.Status == "Pending");
             ResolvedCount = SharedRoomBookingRequests.Count(r => r.Status == "Approved" || r.Status == "Rejected");
+            DateChangeCount = SharedRoomBookingRequests.Count(r => r.Status == "DateChange");
+
 
             ApplyFilter("All");
         }
@@ -219,26 +230,36 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
             else if (filter == "Pending")
             {
-                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "Pending" || r.Status == "DateChanged"));
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "Pending"));
             }
             else if (filter == "Resolved")
             {
                 FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "Approved" || r.Status == "Rejected"));
             }
+            else if (filter == "DateChange")
+            {
+                FilteredRequests = new ObservableCollection<BookingRequestItemViewModel>(SharedRoomBookingRequests.Where(r => r.Status == "DateChange"));
+            }
         }
 
-        public void AssignSlot(BookingRequestItemViewModel request)
+        public void ProccessRequest(BookingRequestItemViewModel request)
         {
-            DateOnly startDate = DateOnly.Parse(request.StartDate);
-            DateOnly endDate = DateOnly.Parse(request.EndDate);
-            if (request.RoomType == "SingleDay")
+            if (request.SelectedWindow == null) return;
+
+            DateOnly startDate = request.SelectedWindow.StartDate;
+            DateOnly endDate = request.SelectedWindow.EndDate;
+
+            if (request.RoomType == "OneDay")
             {
-                
+                _sharedRoomBookingRequestService.ApproveSingleDayRequestForDate(request.Id, startDate);
             }
             else
             {
-
+                _sharedRoomBookingRequestService.ChangeDatesForMultiDayRequest(request.Id, startDate, endDate);
             }
+
+            List<SharedRoomBookingRequestDTO> updated = _sharedRoomBookingRequestService.GetAllInBuilding(_selectedBuilding.Id);
+            LoadRequestsData(updated);
         }
 
         public void RejectRequest(BookingRequestItemViewModel request)
@@ -248,19 +269,17 @@ namespace CommunityHub.Ui.ViewModels.Manager
             LoadRequestsData(sharedRooomBookingRequestsDtos);
         }
 
-        public List<string> LoadAvailableBookingDatesForRequest(BookingRequestItemViewModel request)
+        public ObservableCollection<AvailableWindow> LoadAvailableBookingDatesForRequest(BookingRequestItemViewModel request)
         {
             DateOnly startDate = DateOnly.Parse(request.StartDate);
             DateOnly endDate = DateOnly.Parse(request.EndDate);
             var availableDateRanges = _sharedRoomBookingRequestService.GetRecommendedDays(request.RoomId, startDate, endDate);
-            List<string> availableDates = availableDateRanges.Select(d => $"{d.StartDate}{GenerateEndDate(d.StartDate, d.EndDate)}").ToList();
-            return availableDates;
-        }
-
-        private string GenerateEndDate(string startDate, string endDate)
-        {
-            if (startDate == endDate) return "";
-            return $" - {endDate}";
+            var windows = availableDateRanges.Select(d => new AvailableWindow(
+                DateOnly.Parse(d.StartDate),
+                DateOnly.Parse(d.EndDate),
+                request.RoomType
+            ));
+            return new ObservableCollection<AvailableWindow>(windows);
         }
     }
 
@@ -274,7 +293,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             _dto = dto ?? throw new ArgumentNullException(nameof(dto));
             _parent = parent ?? throw new ArgumentNullException(nameof(parent));
 
-            AssignSlotCommand = new RelayCommand(param => _parent.AssignSlot(this));
+            ProccessRequestCommand = new RelayCommand(param => _parent.ProccessRequest(this));
             RejectCommand = new RelayCommand(_ => _parent.RejectRequest(this));
         }
 
@@ -298,17 +317,41 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public string RequesterSurname => _dto.RequesterSurname;
         public string StartDate => _dto.StartDate;
         public string EndDate => _dto.EndDate;
-        public List<string> AvailableBookingDates => _parent.LoadAvailableBookingDatesForRequest(this);
-        public string SelectedBookingDate { get; set; }
+        public ObservableCollection<AvailableWindow> AvailableBookingDates => _parent.LoadAvailableBookingDatesForRequest(this);
+
+        private AvailableWindow? _selectedWindow;
+        public AvailableWindow? SelectedWindow
+        {
+            get => _selectedWindow;
+            set { _selectedWindow = value; OnPropertyChanged(); }
+        }
 
         public ICommand RejectCommand { get; }
-        public ICommand AssignSlotCommand { get; }
+        public ICommand ProccessRequestCommand { get; }
     }
 
     public class FloorDisplayItem
     {
         public int FloorNumber { get; set; }
         public ObservableCollection<ApartmentDisplayItem> Apartments { get; set; }
+    }
+
+    public class AvailableWindow
+    {
+        public DateOnly StartDate { get; }
+        public DateOnly EndDate { get; }
+        public string RoomType { get; }
+
+        public AvailableWindow(DateOnly startDate, DateOnly endDate, string roomType)
+        {
+            StartDate = startDate;
+            EndDate = endDate;
+            RoomType = roomType;
+        }
+
+        public string DisplayText => RoomType == "OneDay"
+            ? StartDate.ToString("dd.MM.yyyy.")
+            : $"{StartDate:dd.MM.yyyy.} - {EndDate:dd.MM.yyyy.}";
     }
 
     public class ApartmentDisplayItem

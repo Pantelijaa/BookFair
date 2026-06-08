@@ -1,0 +1,204 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Resident.Pages.NotificationsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Obaveštenja"
+      Background="#F5F7FA">
+
+    <Grid Margin="28,24,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Obaveštenja" FontSize="22" FontWeight="Bold"
+                           Foreground="#1E2D3D" FontFamily="Segoe UI"/>
+                <TextBlock Text="Rezervacije termina i novi podudarni oglasi"
+                           FontSize="13" Foreground="#6B8296" FontFamily="Segoe UI" Margin="0,3,0,0"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="Označi sve kao pročitano"
+                    Command="{Binding MarkAllReadCommand}"
+                    Padding="12,7" FontSize="12" FontFamily="Segoe UI"
+                    Background="#3498DB" Foreground="White" BorderThickness="0"
+                    Cursor="Hand" VerticalAlignment="Center">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
+
+        <!-- Prazno stanje -->
+        <TextBlock Grid.Row="1" Text="Nema novih obaveštenja."
+                   FontSize="14" Foreground="#6B8296" FontFamily="Segoe UI"
+                   HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasNoNotifications}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <!-- Lista obaveštenja -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer.Style>
+                <Style TargetType="ScrollViewer">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasNoNotifications}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ScrollViewer.Style>
+            <ItemsControl ItemsSource="{Binding Notifications}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,10" Padding="16,14"
+                                Background="White" CornerRadius="8" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="#E0E7EF"/>
+                                    <Style.Triggers>
+                                        <!-- Spec 2.6: plavi border za matching notifikacije -->
+                                        <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
+                                            <Setter Property="BorderBrush" Value="#3498DB"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Ikona: 📋 za 2.4, 🔔 za 2.6 -->
+                                <TextBlock Grid.Column="0" VerticalAlignment="Center"
+                                           Margin="0,0,10,0" FontSize="20">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="📋"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
+                                                    <Setter Property="Text" Value="🔔"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="{Binding Message}"
+                                               FontSize="13" FontFamily="Segoe UI"
+                                               Foreground="#1E2D3D" TextWrapping="Wrap"/>
+                                    <!-- Hint samo za spec 2.6 notifikacije -->
+                                    <TextBlock Text="Kliknite 'Zakaži' da vidite slobodne termine"
+                                               FontSize="11" FontFamily="Segoe UI"
+                                               Foreground="#3498DB" Margin="0,3,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding CreatedAt}"
+                                               FontSize="11" FontFamily="Segoe UI"
+                                               Foreground="#9AACBA" Margin="0,5,0,0"/>
+                                </StackPanel>
+
+                                <!-- Dugmad: "Zakaži" (samo 2.6) + "Pročitano" (uvijek) -->
+                                <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                            VerticalAlignment="Center" Margin="12,0,0,0">
+
+                                    <!-- Spec 2.6: samo za matching notifikacije -->
+                                    <Button Content="Zakaži pomoć"
+                                            Command="{Binding DataContext.NotificationClickCommand,
+                                                      RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding}"
+                                            Margin="0,0,6,0" Padding="10,5"
+                                            FontSize="11" FontFamily="Segoe UI"
+                                            Background="#3498DB" Foreground="White"
+                                            BorderThickness="0" Cursor="Hand">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}"
+                                                                    Padding="{TemplateBinding Padding}" CornerRadius="4">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+
+                                    <!-- Uvijek vidljivo -->
+                                    <Button Content="Pročitano"
+                                            Command="{Binding DataContext.MarkReadCommand,
+                                                      RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="10,5" FontSize="11" FontFamily="Segoe UI"
+                                            Foreground="White" BorderThickness="0" Cursor="Hand">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Background" Value="#27AE60"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}"
+                                                                    Padding="{TemplateBinding Padding}" CornerRadius="4">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <!-- Za 2.6 notifikacije "Pročitano" je sivo — sekundarno -->
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMatchingAdNotification}" Value="True">
+                                                        <Setter Property="Background" Value="#95A5A6"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Page>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
@@ -8,6 +9,111 @@ using CommunityHub.Ui.ViewModels.Base;
 
 namespace CommunityHub.Ui.ViewModels.Citizen
 {
+    /// <summary>
+    /// Holds form fields for creating a new event.
+    /// </summary>
+    public class CreateEventFormViewModel : ViewModelBase
+    {
+        private string _title = string.Empty;
+        public string Title
+        {
+            get => _title;
+            set => SetProperty(ref _title, value);
+        }
+
+        private string _description = string.Empty;
+        public string Description
+        {
+            get => _description;
+            set => SetProperty(ref _description, value);
+        }
+
+        private DateTime _date = DateTime.Today.AddDays(1);
+        public DateTime Date
+        {
+            get => _date;
+            set => SetProperty(ref _date, value);
+        }
+
+        private TimeSpan _startTime = new TimeSpan(9, 0, 0);
+        public TimeSpan StartTime
+        {
+            get => _startTime;
+            set
+            {
+                // Osiguraj da je vrijeme válida vrijednost
+                var validValue = value < TimeSpan.Zero ? TimeSpan.Zero : value;
+                if (SetProperty(ref _startTime, validValue))
+                    OnPropertyChanged(nameof(StartTimeText));
+            }
+        }
+
+        public string StartTimeText
+        {
+            get => _startTime.ToString(@"hh\:mm");
+            set
+            {
+                if (TimeSpan.TryParseExact(value, @"hh\:mm", null, out var ts))
+                    StartTime = ts;
+            }
+        }
+
+        private TimeSpan _duration = new TimeSpan(2, 0, 0);
+        public TimeSpan Duration
+        {
+            get => _duration;
+            set
+            {
+                // Osiguraj da je trajanje veće od 0
+                var validValue = value <= TimeSpan.Zero ? new TimeSpan(1, 0, 0) : value;
+                if (SetProperty(ref _duration, validValue))
+                    OnPropertyChanged(nameof(DurationText));
+            }
+        }
+
+        public string DurationText
+        {
+            get => _duration.ToString(@"hh\:mm");
+            set
+            {
+                if (TimeSpan.TryParseExact(value, @"hh\:mm", null, out var ts))
+                    Duration = ts;
+            }
+        }
+
+        private int _minVolunteers = 1;
+        public int MinVolunteers
+        {
+            get => _minVolunteers;
+            set
+            {
+                // Osiguraj da je vrijednost minimalno 1
+                if (value < 1)
+                    SetProperty(ref _minVolunteers, 1);
+                else
+                    SetProperty(ref _minVolunteers, value);
+            }
+        }
+
+        private string _requiredItems = string.Empty;
+        public string RequiredItems
+        {
+            get => _requiredItems;
+            set => SetProperty(ref _requiredItems, value);
+        }
+
+        public void Reset()
+        {
+            Title = string.Empty;
+            Description = string.Empty;
+            Date = DateTime.Today.AddDays(1);
+            StartTime = new TimeSpan(9, 0, 0);
+            Duration = new TimeSpan(2, 0, 0);
+            MinVolunteers = 1;
+            RequiredItems = string.Empty;
+        }
+    }
+
     public class EventsViewModel : ViewModelBase
     {
         private readonly IEventService _eventService;
@@ -17,13 +123,36 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         private long _citizenId;
         private long _districtId;
 
+        public CreateEventFormViewModel Form { get; } = new();
+
         // --- Lists ---
+
+        private List<EventDto> _allEvents = new();
 
         private ObservableCollection<EventDto> _events = new();
         public ObservableCollection<EventDto> Events
         {
             get => _events;
             set => SetProperty(ref _events, value);
+        }
+
+        private string _statusFilter = "Svi";
+        public string StatusFilter
+        {
+            get => _statusFilter;
+            set
+            {
+                if (SetProperty(ref _statusFilter, value))
+                    ApplyFilter();
+            }
+        }
+
+        private void ApplyFilter()
+        {
+            var filtered = string.IsNullOrEmpty(StatusFilter) || StatusFilter == "Svi"
+                ? _allEvents
+                : _allEvents.Where(e => e.Status == StatusFilter).ToList();
+            Events = new ObservableCollection<EventDto>(filtered);
         }
 
         // --- Selected event ---
@@ -35,18 +164,21 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set
             {
                 if (SetProperty(ref _selectedEvent, value))
-                {
-                    OnPropertyChanged(nameof(CanApply));
-                    OnPropertyChanged(nameof(CanRecordAttendance));
-                    OnPropertyChanged(nameof(IsPreparation));
-                    OnPropertyChanged(nameof(IsFinished));
-                    LoadItemStatuses();
-                    LoadVolunteers();
-                }
+                    OnSelectedEventChanged();
             }
         }
 
-        // --- Item statuses for selected event (shown during application) ---
+        private void OnSelectedEventChanged()
+        {
+            OnPropertyChanged(nameof(CanApply));
+            OnPropertyChanged(nameof(CanRecordAttendance));
+            OnPropertyChanged(nameof(IsPreparation));
+            OnPropertyChanged(nameof(IsFinished));
+            LoadItemStatuses();
+            LoadVolunteers();
+        }
+
+        // --- Item statuses for selected event ---
 
         private ObservableCollection<EventItemViewModel> _itemStatuses = new();
         public ObservableCollection<EventItemViewModel> ItemStatuses
@@ -64,87 +196,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _volunteers, value);
         }
 
-        // --- Create event fields ---
-
-        private string _newTitle = string.Empty;
-        public string NewTitle
-        {
-            get => _newTitle;
-            set => SetProperty(ref _newTitle, value);
-        }
-
-        private string _newDescription = string.Empty;
-        public string NewDescription
-        {
-            get => _newDescription;
-            set => SetProperty(ref _newDescription, value);
-        }
-
-        private DateTime _newDate = DateTime.Today.AddDays(1);
-        public DateTime NewDate
-        {
-            get => _newDate;
-            set => SetProperty(ref _newDate, value);
-        }
-
-        private TimeSpan _newStartTime = new TimeSpan(9, 0, 0);
-        public TimeSpan NewStartTime
-        {
-            get => _newStartTime;
-            set
-            {
-                if (SetProperty(ref _newStartTime, value))
-                    OnPropertyChanged(nameof(NewStartTimeText));
-            }
-        }
-
-        public string NewStartTimeText
-        {
-            get => _newStartTime.ToString(@"hh\:mm");
-            set
-            {
-                if (TimeSpan.TryParseExact(value, @"hh\:mm", null, out var ts))
-                    NewStartTime = ts;
-            }
-        }
-
-        private TimeSpan _newDuration = new TimeSpan(2, 0, 0);
-        public TimeSpan NewDuration
-        {
-            get => _newDuration;
-            set
-            {
-                if (SetProperty(ref _newDuration, value))
-                    OnPropertyChanged(nameof(NewDurationText));
-            }
-        }
-
-        public string NewDurationText
-        {
-            get => _newDuration.ToString(@"hh\:mm");
-            set
-            {
-                if (TimeSpan.TryParseExact(value, @"hh\:mm", null, out var ts))
-                    NewDuration = ts;
-            }
-        }
-
-        private int _newMinVolunteers = 1;
-        public int NewMinVolunteers
-        {
-            get => _newMinVolunteers;
-            set => SetProperty(ref _newMinVolunteers, value);
-        }
-
-        // comma-separated list of required items entered by user
-        private string _newRequiredItems = string.Empty;
-        public string NewRequiredItems
-        {
-            get => _newRequiredItems;
-            set => SetProperty(ref _newRequiredItems, value);
-        }
-
-        // --- Error / info messages ---
+        // --- Messages ---
 
         private string _errorMessage = string.Empty;
         public string ErrorMessage
@@ -166,8 +218,8 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public bool IsFinished => SelectedEvent?.Status == "Finished";
 
         public bool CanApply =>
-            SelectedEvent != null &&
-            SelectedEvent.Status == "Preparation";
+            SelectedEvent != null && SelectedEvent.Status == "Preparation";
+
         public bool CanRecordAttendance =>
             SelectedEvent != null &&
             SelectedEvent.Status == "Finished" &&
@@ -187,7 +239,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             _userId = userId;
 
             CreateEventCommand = new RelayCommand(_ => CreateEvent());
-            ApplyCommand = new RelayCommand(ApplyToEvent);
+            ApplyCommand = new RelayCommand(_ => { });
             RecordAttendanceCommand = new RelayCommand(RecordAttendance);
             RefreshCommand = new RelayCommand(_ => LoadEvents());
 
@@ -198,26 +250,22 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         {
             try
             {
-                var citizen = _citizenService.GetByUserId(_userId);
-                if (citizen == null)
-                {
-                    ErrorMessage = "Nije moguće učitati podatke o građaninu.";
-                    return;
-                }
-                _citizenId = citizen.Id;
-                _districtId = citizen.CurrentDistrictId ?? 0;
-
-                if (_districtId == 0)
-                {
-                    ErrorMessage = "Niste član nijednog kvarta.";
-                    return;
-                }
-
-                LoadEvents();
+                ResolveCitizenContext();
+                if (string.IsNullOrEmpty(ErrorMessage)) LoadEvents();
             }
-            catch (Exception ex)
+            catch (Exception ex) { ErrorMessage = ex.Message; }
+        }
+
+        private void ResolveCitizenContext()
+        {
+            var citizen = _citizenService.GetByUserId(_userId);
+            if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
+            _citizenId = citizen.Id;
+            _districtId = citizen.CurrentDistrictId ?? 0;
+            if (_districtId == 0)
             {
-                ErrorMessage = ex.Message;
+                ErrorMessage = "Niste član nijednog kvarta.";
+                return;
             }
         }
 
@@ -227,26 +275,17 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             try
             {
                 var list = _eventService.GetByDistrict(_districtId);
-                Events = new ObservableCollection<EventDto>(list);
+                _allEvents = list ?? new List<EventDto>();
+                ApplyFilter();
                 ErrorMessage = string.Empty;
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; }
         }
 
         private void LoadItemStatuses()
         {
-            if (SelectedEvent == null)
-            {
-                ItemStatuses = new ObservableCollection<EventItemViewModel>();
-                return;
-            }
-
-            var vms = SelectedEvent.RequiredItems
-                .Select(i => new EventItemViewModel(i))
-                .ToList();
+            if (SelectedEvent == null) { ItemStatuses = new ObservableCollection<EventItemViewModel>(); return; }
+            var vms = SelectedEvent.RequiredItems.Select(i => new EventItemViewModel(i)).ToList();
             ItemStatuses = new ObservableCollection<EventItemViewModel>(vms);
         }
 
@@ -257,117 +296,100 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 Volunteers = new ObservableCollection<VolunteerAttendanceDto>();
                 return;
             }
-
             try
             {
                 var list = _eventService.GetVolunteers(SelectedEvent.Id);
                 Volunteers = new ObservableCollection<VolunteerAttendanceDto>(list);
             }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-            }
+            catch (Exception ex) { ErrorMessage = ex.Message; }
         }
 
-        private void CreateEvent()
+        private void CreateEvent() =>
+            ExecuteAction(CreateAndReload, "Događaj je uspešno kreiran.");
+
+        private void CreateAndReload()
         {
-            try
-            {
-                var itemNames = NewRequiredItems
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .ToList();
+            // Validacija prije slanja
+            if (string.IsNullOrWhiteSpace(Form.Title))
+                throw new InvalidOperationException("Naziv događaja je obavezan.");
 
-                var dto = new CreateEventDto
-                {
-                    OrganizerCitizenId = _citizenId,
-                    DistrictId = _districtId,
-                    Title = NewTitle.Trim(),
-                    Description = NewDescription.Trim(),
-                    Date = NewDate,
-                    StartTime = NewStartTime,
-                    Duration = NewDuration,
-                    MinVolunteers = NewMinVolunteers,
-                    RequiredItemNames = itemNames
-                };
+            if (string.IsNullOrWhiteSpace(Form.Description))
+                throw new InvalidOperationException("Opis događaja je obavezan.");
 
-                _eventService.Create(dto);
+            if (Form.MinVolunteers < 1)
+                throw new InvalidOperationException("Minimalan broj volontera mora biti najmanje 1.");
 
-                SuccessMessage = "Događaj je uspešno kreiran.";
-                ErrorMessage = string.Empty;
-                ResetCreateForm();
-                LoadEvents();
-            }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-                SuccessMessage = string.Empty;
-            }
+            if (Form.Duration <= TimeSpan.Zero)
+                throw new InvalidOperationException("Trajanje događaja mora biti veće od 0.");
+
+            var requiredItems = ParseRequiredItems(Form.RequiredItems);
+            if (requiredItems.Count == 0)
+                throw new InvalidOperationException("Morate dodati najmanje jednu potrebnu stvar.");
+
+            var eventDateTime = Form.Date.Add(Form.StartTime);
+            if (eventDateTime <= DateTime.Now)
+                throw new InvalidOperationException("Datum i vrijeme događaja moraju biti u budućnosti.");
+
+            _eventService.Create(BuildCreateEventDto());
+            Form.Reset();
+            LoadEvents();
         }
 
-        // Called from View with selected item ids
+        private CreateEventDto BuildCreateEventDto() => new CreateEventDto
+        {
+            OrganizerCitizenId = _citizenId,
+            DistrictId = _districtId,
+            Title = Form.Title.Trim(),
+            Description = Form.Description.Trim(),
+            Date = Form.Date,
+            StartTime = Form.StartTime,
+            Duration = Form.Duration,
+            MinVolunteers = Form.MinVolunteers,
+            RequiredItemNames = ParseRequiredItems(Form.RequiredItems)
+        };
+
+        private static System.Collections.Generic.List<string> ParseRequiredItems(string raw)
+        {
+            return raw.Split(',',
+                System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries)
+                .ToList();
+        }
+
         public void SubmitApplication(System.Collections.Generic.List<long> selectedItemIds)
         {
             if (SelectedEvent == null) return;
-            try
+            ExecuteAction(() =>
             {
-                var dto = new SubmitApplicationDto
+                _eventService.SubmitApplication(new SubmitApplicationDto
                 {
                     CitizenId = _citizenId,
                     EventId = SelectedEvent.Id,
                     SelectedItemIds = selectedItemIds
-                };
-                _eventService.SubmitApplication(dto);
-                SuccessMessage = "Prijava je uspešno podneta.";
-                ErrorMessage = string.Empty;
+                });
                 LoadEvents();
-            }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-                SuccessMessage = string.Empty;
-            }
+            }, "Prijava je uspešno podneta.");
         }
 
-        // parameter: VolunteerAttendanceDto with WasPresent set by View
-        private void ApplyToEvent(object? parameter)
-        {
-            // Delegation: View opens apply window, calls SubmitApplication directly
-        }
-
-        // parameter: VolunteerAttendanceDto
         private void RecordAttendance(object? parameter)
         {
             if (parameter is not VolunteerAttendanceDto vol || SelectedEvent == null) return;
-            try
+            ExecuteAction(() =>
             {
-                var dto = new RecordAttendanceDto
+                _eventService.RecordAttendance(new RecordAttendanceDto
                 {
                     OrganizerCitizenId = _citizenId,
                     EventId = SelectedEvent.Id,
                     VolunteerCitizenId = vol.CitizenId,
                     WasPresent = vol.WasPresent ?? false
-                };
-                _eventService.RecordAttendance(dto);
-                SuccessMessage = "Prisustvo je zabeleženo.";
-                ErrorMessage = string.Empty;
+                });
                 LoadVolunteers();
-            }
-            catch (Exception ex)
-            {
-                ErrorMessage = ex.Message;
-                SuccessMessage = string.Empty;
-            }
+            }, "Prisustvo je zabeleženo.");
         }
 
-        private void ResetCreateForm()
+        private void ExecuteAction(Action action, string successMsg)
         {
-            NewTitle = string.Empty;
-            NewDescription = string.Empty;
-            NewDate = DateTime.Today.AddDays(1);
-            NewStartTime = new TimeSpan(9, 0, 0);
-            NewDuration = new TimeSpan(2, 0, 0);
-            NewMinVolunteers = 1;
-            NewRequiredItems = string.Empty;
+            try { action(); SuccessMessage = successMsg; ErrorMessage = string.Empty; }
+            catch (Exception ex) { ErrorMessage = ex.Message; SuccessMessage = string.Empty; }
         }
     }
 

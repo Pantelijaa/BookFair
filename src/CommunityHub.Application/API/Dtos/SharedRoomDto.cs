@@ -2,6 +2,7 @@
 {
     public class SharedRoomDto
     {
+        public long Id { get; set; } //treba da stanar kreira zahtjev
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public int FloorNumber { get; set; }

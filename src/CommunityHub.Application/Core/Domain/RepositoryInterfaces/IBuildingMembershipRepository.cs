@@ -6,5 +6,6 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         List<BuildingMembership> GetAllByBuildingId(long buildingId);
         bool IsApartmentOccupied(long buildingId, int apartmentNumber);
         int CountByBuildingId(long buildingId);
+        List<BuildingMembership> GetAllByUserId(long userId);
     }
 }

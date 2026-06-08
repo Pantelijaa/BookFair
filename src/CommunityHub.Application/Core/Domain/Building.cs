@@ -12,6 +12,7 @@ namespace CommunityHub.Application.Core.Domain
         public int TotalApartments { get; private set; }
         public List<BuildingImage> Images { get; private set; }
 
+
         //Koristi se prilikom citanja kompletne zgrade iz baze podataka(npr.od strane menadzera)
         public Building(long id, User manager, Address address, Neighborhood neighborhood, City city, int numberOfFloors, List<Floor> floors, List<BuildingImage> pathToImages)
         {
@@ -52,5 +53,18 @@ namespace CommunityHub.Application.Core.Domain
             TotalApartments = totalApartments;
         }
 
+        public Building(long id, Address address)
+        {
+            Id = id;
+            Address = address;
+            Manager = null!;
+            Neighborhood = null!;
+            City = null!;
+            NumberOfFloors = 0;
+            TotalApartments = 0;
+            Floors = new List<Floor>();
+            Images = new List<BuildingImage>();
+
+        }
     }
 }

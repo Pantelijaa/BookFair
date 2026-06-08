@@ -8,25 +8,12 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="AddDistrictPage">
 
-    <ScrollViewer>
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Padding="20">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid Grid.Row="0" Margin="20 15 20 20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="200"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="50"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="50"/>
+                    <ColumnDefinition Width="*" MinWidth="200"/>
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -36,52 +23,88 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="District Name: " VerticalAlignment="Center" Margin="0 0 0 10"/>
-                <TextBox x:Name="DistrictNameTextBox" Grid.Row="0" Grid.Column="1" Margin="0 0 0 10" Text="{Binding DistrictName}" TextChanged="DistrictNameTextBox_TextChanged"/>
+                <!-- Naziv okruga -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Naziv okruga:" VerticalAlignment="Center" Margin="0 0 15 10"/>
+                <TextBox x:Name="DistrictNameTextBox" 
+                         Grid.Row="0" Grid.Column="1" 
+                         Text="{Binding DistrictName}" 
+                         TextChanged="DistrictNameTextBox_TextChanged" 
+                         Padding="8" 
+                         Height="32"
+                         Margin="0 0 0 10"/>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" x:Name="districtNameError"
-                           Margin="0 0 0 10"
-                           Foreground="Red"
-                           FontSize="12"
-                           Visibility="Hidden"
-                           Text="District Name is required"/>
+                <!-- District Name Error -->
+                <TextBlock x:Name="districtNameError" 
+                           Grid.Row="1" Grid.Column="1"
+                           Foreground="Red" 
+                           FontSize="12" 
+                           Visibility="Hidden" 
+                           Text="Naziv okruga je obavezan"
+                           Margin="0 -5 0 10"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="Description: " VerticalAlignment="Top"/>
+                <!-- Description -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Opis:" VerticalAlignment="Top" Margin="0 0 15 0" Padding="0 8 0 0"/>
                 <TextBox x:Name="DescriptionTextBox" 
-                             Grid.Row="2" Grid.Column="1"
-                             MinHeight="100"
-                             TextWrapping="Wrap"
-                             AcceptsReturn="True"
-                             VerticalScrollBarVisibility="Auto"
-                             Padding="5"
-                             Margin="0 0 0 10"
-                             Text="{Binding Description}"/>
+                         Grid.Row="2" Grid.Column="1"
+                         MinHeight="100"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto"
+                         Padding="8"
+                         Margin="0 0 0 10"
+                         Text="{Binding Description}"/>
 
-                <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="6" x:Name="StreetsPanel" Orientation="Vertical" Margin="0 0 0 10"/>
+                <!-- Streets Panel -->
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Ulice:" VerticalAlignment="Top" Margin="0 0 15 0" Padding="0 8 0 0"/>
+                <StackPanel Grid.Row="3" Grid.Column="1" x:Name="StreetsPanel" Orientation="Vertical" Margin="0 0 0 10"/>
 
-                <TextBlock Grid.Row="4" Grid.Column="0" TextWrapping="Wrap" Text="Country: " Margin="0 0 0 10"/>
-                <ComboBox x:Name="CountryComboBox" Grid.Row="4" Grid.Column="1" ItemsSource="{Binding Countries}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCountry}" IsTextSearchEnabled="True" Height="20" Width="200" Margin="0,0,0,10" SelectionChanged="CountryComboBox_SelectionChanged"/>
+                <!-- Country -->
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Država:" VerticalAlignment="Center" Margin="0 0 15 10"/>
+                <ComboBox x:Name="CountryComboBox" 
+                         Grid.Row="4" Grid.Column="1" 
+                         ItemsSource="{Binding Countries}" 
+                         DisplayMemberPath="Name" 
+                         SelectedItem="{Binding SelectedCountry}" 
+                         IsTextSearchEnabled="True" 
+                         Height="32"
+                         Margin="0 0 0 10" 
+                         SelectionChanged="CountryComboBox_SelectionChanged"
+                         Padding="8"/>
 
-                <TextBlock Grid.Row="5" Grid.Column="0" TextWrapping="Wrap" Text="City: " Margin="0 0 0 10"/>
-                <ComboBox x:Name="CityComboBox" Grid.Row="5" Grid.Column="1" IsEnabled="{Binding IsCityEnabled}" ItemsSource="{Binding Cities}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedCity}" IsTextSearchEnabled="True" Width="200" Height="20" Margin="0,0,0,10" SelectionChanged="CityComboBox_SelectionChanged"/>
+                <!-- City -->
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="Grad:" VerticalAlignment="Center" Margin="0 0 15 10"/>
+                <ComboBox x:Name="CityComboBox" 
+                         Grid.Row="5" Grid.Column="1" 
+                         IsEnabled="{Binding IsCityEnabled}" 
+                         ItemsSource="{Binding Cities}" 
+                         DisplayMemberPath="Name" 
+                         SelectedItem="{Binding SelectedCity}" 
+                         IsTextSearchEnabled="True" 
+                         Height="32"
+                         Margin="0 0 0 10" 
+                         SelectionChanged="CityComboBox_SelectionChanged"
+                         Padding="8"/>
 
-            
-                </Grid>
-                <StackPanel Grid.Row="1" Margin="20 0 0 0">
-                    <Button  Content="Select Images"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Click="SelectMultipleImagesButton_Click" Margin="0,10,0,0"/>
+                <!-- Image Selection -->
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="Slike:" VerticalAlignment="Top" Margin="0 0 15 0" Padding="0 8 0 0"/>
+                <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Vertical">
+                    <Button Content="Izaberi slike"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Click="SelectMultipleImagesButton_Click" 
+                            Padding="15 8"/>
                     <Border x:Name="ImageGalleryBorder"
-                        Background="LightGray"
-                        BorderBrush="DarkGray"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="5"
-                        Margin="0,10,0,0"
-                        Visibility="Hidden">
+                            Background="LightGray"
+                            BorderBrush="DarkGray"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="5"
+                            Margin="0 10 0 0"
+                            Visibility="Hidden">
                         <ItemsControl x:Name="ImageGalleryControl" Margin="0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -98,15 +121,23 @@
                         </ItemsControl>
                     </Border>
                 </StackPanel>
+
+                <!-- Spacer Row -->
+                <!-- Row 7 with Height="*" stretches to fill remaining space -->
+
+                <!-- Register Button -->
+                <Button Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2"
+                        Content="Registruj kvart"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0 20 0 0"
+                        IsEnabled="False"
+                        x:Name="RegisterButton"
+                        MinWidth="120"
+                        MinHeight="35"
+                        Click="RegisterButton_Click"
+                        Padding="30 10"/>
             </Grid>
-            <Button Grid.Row="1"
-            Content="Register District"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Top"
-            Margin="0,15,0,0"
-            IsEnabled="False"
-            x:Name="RegisterButton"
-            Click="RegisterButton_Click"/>
-        </Grid>
+        </Border>
     </ScrollViewer>
 </Page>

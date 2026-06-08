@@ -1,10 +1,11 @@
-using System.Windows;
-using Microsoft.Extensions.DependencyInjection;
-using CommunityHub.Ui.Views;
 using CommunityHub.Application.API;
-using Microsoft.Extensions.Logging;
-using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.Services;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Resident;
+using CommunityHub.Ui.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System.Windows;
 
 namespace CommunityHub.Ui
 {
@@ -51,7 +52,9 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.SettingsPage>();
             services.AddTransient<Views.Manager.Pages.AddSharedRoomPage>();
             services.AddTransient<Views.Manager.Pages.AdvertisementsPage>();
-            services.AddTransient<Views.Manager.Pages.MeetingsPage>();
+            services.AddTransient<Views.Manager.Pages.AssemblyPage>();
+            services.AddTransient<Views.Manager.Pages.ScheduleAssemblyPage>();
+            services.AddTransient<Views.Manager.Pages.ProblemPage>();
 
             services.AddTransient<ViewModels.Manager.HomePageViewModel>();
             services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
@@ -60,7 +63,9 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Manager.SettingsPageViewModel>();
             services.AddTransient<ViewModels.Manager.AddSharedRoomViewModel>();
             services.AddTransient<ViewModels.Manager.AdvertisementsViewModel>();
-            services.AddTransient<ViewModels.Manager.MeetingsViewModel>();
+            services.AddTransient<ViewModels.Manager.AssemblyViewModel>();
+            services.AddTransient<ViewModels.Manager.ScheduleAssemblyViewModel>();
+            services.AddTransient<ViewModels.Manager.ProblemViewModel>();
         }
 
         private void RegisterResidentModules(ServiceCollection services)
@@ -69,6 +74,29 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Resident.HomeWindow>();
             services.AddTransient<Views.Resident.Pages.BuildingSearchPage>();
             services.AddTransient<Views.Resident.Pages.MyRequestsPage>();
+            services.AddTransient<Views.Resident.Pages.SharedRoomsPage>();
+            services.AddTransient<Views.Resident.Pages.AdvertisementBoardPage>();
+            services.AddTransient<Views.Resident.Pages.MySharedRoomRequestsPage>();
+            services.AddTransient<Views.Resident.Pages.NotificationsPage>();
+            services.AddTransient<Views.Resident.Pages.ResidentProblemsPage>();
+            services.AddTransient<Views.Resident.Pages.AssembliesPage>();
+            services.AddTransient<Views.Resident.Windows.BookHelpWindow>();
+            services.AddTransient<Views.Resident.Windows.MyAdBookingsWindow>();
+            services.AddTransient<Views.Resident.Windows.CreateAdvertisementWindow>();
+            services.AddTransient<Views.Resident.Windows.SubmitRequestWindow>();
+            
+                     
+
+            services.AddTransient<ViewModels.Resident.AdvertisementBoardViewModel>();
+            services.AddTransient<ViewModels.Resident.AdvertisementItemViewModel>();
+            services.AddTransient<ViewModels.Resident.CreateAdvertisementViewModel>();
+            services.AddTransient<ViewModels.Resident.BookHelpViewModel>();
+            services.AddTransient<ViewModels.Resident.MyAdBookingsViewModel>();
+            services.AddTransient<ViewModels.Resident.SharedRoomsViewModel>();
+            services.AddTransient<ViewModels.Resident.MySharedRoomRequestsViewModel>();
+            services.AddTransient<ViewModels.Resident.NotificationsViewModel>();
+            services.AddTransient<ViewModels.Resident.ResidentProblemsViewModel>();
+            services.AddTransient<ViewModels.Resident.AssembliesViewModel>();
         }
 
         private void RegisterCoordinatorModules(ServiceCollection services)
@@ -76,7 +104,6 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Coordinator.HomeWindow>();
             services.AddTransient<Views.Coordinator.Pages.AddDistrictPage>();
             services.AddTransient<Views.Coordinator.Pages.RequestManagmentPage>();
-            services.AddTransient<Views.Coordinator.Pages.DistrictMembershipPage>();
             services.AddTransient<Views.Coordinator.Pages.RejectionReasonDialog>();
             services.AddTransient<Views.Coordinator.Pages.StatisticPage>();
             services.AddTransient<Views.Coordinator.Pages.ScheduleDialog>();
@@ -87,7 +114,6 @@ namespace CommunityHub.Ui
 
 
             services.AddTransient<ViewModels.Coordinator.AddDistrictViewModel>();
-            services.AddTransient<ViewModels.Coordinator.DistrictMembershipViewModel>();
             services.AddTransient<ViewModels.Coordinator.RequestManagmentViewModel>();
             services.AddTransient<ViewModels.Coordinator.StatisticViewModel>();
             services.AddTransient<ViewModels.Coordinator.ScheduleDialogViewModel>();
@@ -108,6 +134,8 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Citizen.EventsViewModel>();
             services.AddTransient<ViewModels.Citizen.MeetingViewModel>();
             services.AddTransient<ViewModels.Citizen.TrustRecordViewModel>();
+            services.AddTransient<ViewModels.Citizen.DistrictSearchViewModel>();
+            services.AddTransient<ViewModels.Citizen.MyRequestsViewModel>();
         }
 
         private void RegisterServicerModules(ServiceCollection services)

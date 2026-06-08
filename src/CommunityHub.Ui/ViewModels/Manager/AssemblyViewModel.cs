@@ -1,0 +1,153 @@
+using CommunityHub.Application.API.Dtos;
+using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Base;
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+
+namespace CommunityHub.Ui.ViewModels.Manager
+{
+
+    public class AssemblyViewModel : ViewModelBase
+    {
+        private readonly IAssemblyService _assemblyService;
+        private readonly ICurrentUserSession _currentUserSession;
+
+        private ObservableCollection<AssemblyItemViewModel> _assemblies = new();
+        public ObservableCollection<AssemblyItemViewModel> Assemblies
+        {
+            get => _assemblies;
+            set => SetProperty(ref _assemblies, value);
+        }
+
+        public ICommand GenerateReportCommand { get; }
+
+        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession)
+        {
+            _assemblyService = assemblyService;
+            _currentUserSession = currentUserSession;
+
+            GenerateReportCommand = new RelayCommand(_ => { /* TODO */ });
+
+            LoadAssemblies();
+        }
+
+        private void LoadAssemblies()
+        {
+            var dtos = _assemblyService.GetAllForManager(_currentUserSession.UserId);
+            var items = new ObservableCollection<AssemblyItemViewModel>();
+
+            foreach (var dto in dtos)
+                items.Add(MapToViewModel(dto));
+
+            Assemblies = items;
+        }
+
+        private AssemblyItemViewModel MapToViewModel(AssemblyDto dto)
+        {
+            var item = new AssemblyItemViewModel
+            {
+                Id = dto.Id,
+                Address = dto.HeldAtAddress,
+                FormattedDateTime = dto.ScheduledTime.ToString("d.M.yyyy. 'u' H:mm"),
+                Status = dto.Status,
+            };
+
+            foreach (var theme in dto.InitalThemes)
+                item.InitialThemes.Add(new InitialThemeItemViewModel
+                {
+                    Description = theme.Description
+                });
+
+            foreach (var suggested in dto.SuggestedThemes)
+            {
+                var themeVm = new SuggestedThemeItemViewModel
+                {
+                    Id = suggested.Id,
+                    AssemblyId = dto.Id,
+                    Description = suggested.Description,
+                    OnApprovalChanged = OnThemeApprovalChanged
+                };
+                themeVm.SetApprovedSilently(suggested.IsApproved);
+                item.SuggestedThemes.Add(themeVm);
+            }
+
+            int total = dto.ApartmentResponses.Count;
+            int accepted = dto.ApartmentResponses.Count(r => r.HasAccepted);
+            item.AttendanceSummary = $"{accepted}/{total} stanova";
+            item.AttendancePercent = total > 0 ? (accepted / (double)total) * 100.0 : 0;
+
+            foreach (var response in dto.ApartmentResponses)
+                item.ApartmentResponses.Add(new ApartmentAttendanceViewModel
+                {
+                    Label = $"Stan {response.ApartmentNumber}",
+                    HasAccepted = response.HasAccepted
+                });
+
+            return item;
+        }
+
+        private void OnThemeApprovalChanged(long assemblyId, long themeId, bool isApproved)
+        {
+            if (!isApproved) return;
+
+            bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
+            if (success) return;
+
+            var theme = Assemblies
+                .SelectMany(a => a.SuggestedThemes)
+                .FirstOrDefault(t => t.Id == themeId);
+
+            theme?.SetApprovedSilently(!isApproved);
+            theme?.RaiseIsApprovedChanged();
+        }
+    }
+
+    public class AssemblyItemViewModel : ViewModelBase
+    {
+        public long Id { get; set; }
+        public string Address { get; set; } = string.Empty;
+        public string FormattedDateTime { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public ObservableCollection<InitialThemeItemViewModel> InitialThemes { get; set; } = new();
+        public ObservableCollection<SuggestedThemeItemViewModel> SuggestedThemes { get; set; } = new();
+        public string AttendanceSummary { get; set; } = string.Empty;
+        public double AttendancePercent { get; set; }
+        public ObservableCollection<ApartmentAttendanceViewModel> ApartmentResponses { get; set; } = new();
+    }
+
+    public class InitialThemeItemViewModel
+    {
+        public string Description { get; set; } = string.Empty;
+    }
+
+    public class SuggestedThemeItemViewModel : ViewModelBase
+    {
+        public long Id { get; set; }
+        public long AssemblyId { get; set; }
+        public string Description { get; set; } = string.Empty;
+
+        public Action<long, long, bool>? OnApprovalChanged { get; set; }
+
+        private bool _isApproved;
+        public bool IsApproved
+        {
+            get => _isApproved;
+            set
+            {
+                if (!value) return;
+                if (!SetProperty(ref _isApproved, value)) return;
+                OnApprovalChanged?.Invoke(AssemblyId, Id, value);
+            }
+        }
+
+        public void SetApprovedSilently(bool value) => _isApproved = value;
+        public void RaiseIsApprovedChanged() => OnPropertyChanged(nameof(IsApproved));
+    }
+
+    public class ApartmentAttendanceViewModel
+    {
+        public string Label { get; set; } = string.Empty;
+        public bool HasAccepted { get; set; }
+    }
+}
