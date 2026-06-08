@@ -40,7 +40,7 @@ namespace CommunityHub.Application.Core.UseCases
             CancelUnconfirmedAssembliesApproachingDeadline(buildingId);
 
             var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);
-            int totalApartments = _membershipRepository.CountByBuildingId(buildingId);
+            int totalApartments = _membershipRepository.CountByBuildingId(buildingId); //stanovi u zg
 
             return assemblies.Select(a =>
             {
@@ -52,7 +52,6 @@ namespace CommunityHub.Application.Core.UseCases
                     HeldAtAddress = a.HeldAt?.Address?.ToString() ?? "", // Dodato jer kolegin novi DTO ovo traži
                     TotalApartments = totalApartments,
 
-                    // Kolega koristi listu objekata InitalThemes (sa tipfelerom), a ne List<string>
                     InitalThemes = a.InitialThemes.Select(t => new InitialAssemblyThemeDto
                     {
                         Id = t.Id,
@@ -204,7 +203,7 @@ namespace CommunityHub.Application.Core.UseCases
         private void CancelUnconfirmedAssembliesApproachingDeadline(long buildingId)
         {
             var assemblies = _assemblyRepository.GetAllByBuildingId(buildingId);
-            int total = _membershipRepository.CountByBuildingId(buildingId);
+            int total = _membershipRepository.CountByBuildingId(buildingId); //stanovi u zg
 
             foreach (var assembly in assemblies)
             {

@@ -27,7 +27,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         private readonly IAdvertisementService _adService;
         private readonly long _myAdId;
 
-        // ── Korak A ───────────────────────────────────────────────────────────
+        // Korak A 
 
         public ObservableCollection<AdvertisementDto> MatchingAds { get; } = new();
 
@@ -49,7 +49,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             private set => SetProperty(ref _hasNoMatchingAds, value);
         }
 
-        // ── Korak B ───────────────────────────────────────────────────────────
+        // Korak B 
 
         public ObservableCollection<TimeslotCheckItem> Timeslots { get; } = new();
 
@@ -72,7 +72,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             }
             else
             {
-                // Oglas možda nije u listi (arhiviran, ili GetMatchingForAd() ga nije vratio)
+                // Oglas možda nije u listi (arhiviran)
                 // Ipak možemo učitati timeslotove direktno
                 SelectedMatchingAd = new AdvertisementDto { Id = targetAdId };
             }
@@ -86,7 +86,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             LoadTimeslots(targetAdId);
         }  
 
-        // ── Navigacija između koraka ───────────────────────────────────────────
+        // Navigacija između koraka 
 
         private bool _isOnTimeslotsStep;
         public bool IsOnTimeslotsStep
@@ -102,7 +102,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         // Inverz za DataTrigger u XAML-u
         public bool IsOnMatchingStep => !IsOnTimeslotsStep;
 
-        // ── Naslovi (menjaju se između koraka) ────────────────────────────────
+        // Naslovi (menjaju se između koraka) 
 
         private string _title = "Odaberi podudarni oglas";
         public string Title
@@ -118,7 +118,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             private set => SetProperty(ref _subtitle, value);
         }
 
-        // ── Komande ───────────────────────────────────────────────────────────
+        // Komande 
 
         /// <summary>
         /// U koraku A: prelazi na korak B (aktivno kad je oglas selektovan).
@@ -135,7 +135,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
         /// <summary>Raisuje se kada je zakazivanje uspješno – prozor treba zatvoriti.</summary>
         public event Action? BookingCompleted;
 
-        // ── Konstruktor ───────────────────────────────────────────────────────
+        // Konstruktor 
 
         public BookHelpViewModel(IAdvertisementService adService, long myAdId)
         {
@@ -155,7 +155,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             LoadMatchingAds();
         }
 
-        // ── Privatne metode ───────────────────────────────────────────────────
+        // Privatne metode 
 
         private void LoadMatchingAds()
         {

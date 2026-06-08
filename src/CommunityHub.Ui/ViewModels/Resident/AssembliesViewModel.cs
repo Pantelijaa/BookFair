@@ -29,7 +29,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
             }
         }
 
-        // PROMENJENO: Sada je lista novih ViewModela, a ne sirovih DTO-ova
+        // Sada je lista novih ViewModela, a ne sirovih DTO-ova
         public ObservableCollection<AssemblyItemViewModel> Assemblies { get; } = new();
 
         private AssemblyItemViewModel? _selectedAssembly;
@@ -53,7 +53,8 @@ namespace CommunityHub.Ui.ViewModels.Resident
             set { SetProperty(ref _suggestedThemeText, value); OnPropertyChanged(nameof(CanSuggestTheme)); }
         }
 
-        // Propertiji sada rade savršeno jer pozivaju izračunata polja iz našeg pod-ViewModel-a
+        // svaki put kada se selektuje neka skups, proveravamo da li je moguće registrovati prisustvo,
+        // otkazati ili predložiti temu i osvežavamo CanExecute stanja komandi
         public bool CanRegister => SelectedAssembly != null
             && SelectedAssembly.CanRegisterOrCancel
             && !SelectedAssembly.IsWithin24Hours
@@ -100,15 +101,15 @@ namespace CommunityHub.Ui.ViewModels.Resident
         private void LoadAssemblies()
         {
             Assemblies.Clear();
-            if (SelectedMembership == null) return;
+            if (SelectedMembership == null) return; //da li smo selektovali zgradu
             try
             {
-                // Pozivamo kolegin servis koji vraća sirovu listu DTO-ova
+                // Pozivamo servis koji vraća sirovu listu DTO-ova
                 var list = _assemblyService.GetAssembliesForBuilding(
                     SelectedMembership.BuildingId,
                     SelectedMembership.ApartmentNumber);
 
-                // PROMENJENO: Mapiramo svaki DTO iz baze u naš novokreirani ViewModel
+                // Mapiramo svaki DTO iz baze u naš novokreirani ViewModel
                 foreach (var a in list)
                 {
                     var assemblyItemVm = new AssemblyItemViewModel(a, SelectedMembership.ApartmentNumber);

@@ -77,6 +77,8 @@ namespace CommunityHub.Ui.ViewModels.Resident
             {
                 var window = new BookHelpWindow(_adService, myAdId: n.SourceAdId.Value);
                 window.ViewModel.JumpToTimeslots(n.AdvertisementId);
+
+                window.WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen;
                 window.ShowDialog();
 
                 // Automatski označi kao pročitano nakon otvaranja
