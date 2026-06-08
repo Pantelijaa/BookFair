@@ -112,7 +112,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
                     Priority = SelectedPriority.Value   // "Low"/"Medium"/"High"
                 };
                 _problemService.ReportProblem(dto);
-                Description = string.Empty;
+                Description = string.Empty; //ocisti mjesto za unosenje opisa
                 LoadProblems();
                 MessageBox.Show("Problem je uspešno prijavljen.", "Uspeh",
                     MessageBoxButton.OK, MessageBoxImage.Information);
@@ -126,12 +126,12 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
         // Spec 2.7: "Stanar koji je prijavio problem mora potvrditi da je rešen,
         // pa tek onda prijava problema dobija status 'rešen'."
-        private void ConfirmResolved(object? param)
+        private void ConfirmResolved(object? param)  // CommandParameter = problemId (long)
         {
             if (param is not long problemId) return;
             try
             {
-                _problemService.ConfirmResolved(problemId, _userId);
+                _problemService.ConfirmResolved(problemId, _userId);  
                 LoadProblems();
                 MessageBox.Show("Rešenje je potvrđeno. Problem je zatvoren.", "Uspeh",
                     MessageBoxButton.OK, MessageBoxImage.Information);

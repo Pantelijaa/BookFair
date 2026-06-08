@@ -40,6 +40,10 @@ namespace CommunityHub.Ui.ViewModels.Resident
             ArchiveCommand = new RelayCommand( 
                 _ => _parent.ArchiveAd(this), //arhiviraj
                 _ => IsOwn); //ako je ovo ispunjeno
+
+            BookCommand = new RelayCommand(
+                _ => _parent.BookHelp(this),
+                _ => !IsOwn);
         }
 
         public long Id { get; }
@@ -59,5 +63,6 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
         //Arhiviraj oglas, aktivan samo na sopstvenim oglasima
         public ICommand ArchiveCommand { get; }
+        public ICommand BookCommand { get; }
     }
 }

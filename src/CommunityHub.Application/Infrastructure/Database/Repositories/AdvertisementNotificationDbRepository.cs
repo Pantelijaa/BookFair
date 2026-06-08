@@ -43,16 +43,16 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapRow);
         }
 
-        public void MarkAsRead(long notificationId)
-        {
-            IDbCommand command = CreateCommand(@"
-                UPDATE advertisement_notification
-                SET    is_read = TRUE
-                WHERE  id = @id;");
+            public void MarkAsRead(long notificationId)
+            {
+                IDbCommand command = CreateCommand(@"
+                    UPDATE advertisement_notification
+                    SET    is_read = TRUE
+                    WHERE  id = @id;");
 
-            AddParameter(command, "@id", notificationId);
-            command.ExecuteNonQuery();
-        }
+                AddParameter(command, "@id", notificationId);
+                command.ExecuteNonQuery();
+            }
 
         
         public int GetUnreadCount(long residentId)
@@ -77,11 +77,12 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             bool isRead = Convert.ToBoolean(reader["is_read"]);
             DateTime createdAt = Convert.ToDateTime(reader["created_at"]);
 
-            // Čitamo source_ad_id — može biti NULL (2.4 notifikacije)
+            // Čitamo source_ad_id, može biti NULL (
             long? sourceAdId = reader["source_ad_id"] == DBNull.Value
                 ? null
                 : Convert.ToInt64(reader["source_ad_id"]);
 
+            //uslovno kreiranje objakta
             if (sourceAdId.HasValue)
                 return new AdvertisementNotification(id, residentId, advertisementId,
                     sourceAdId.Value, message, isRead, createdAt);

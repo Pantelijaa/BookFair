@@ -1,6 +1,7 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views.Resident.Windows;
 using System;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -42,11 +43,7 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
         /// <summary>Spec 2.3: Otvara formu za kreiranje novog oglasa.</summary>
         public ICommand CreateAdCommand { get; }
-
-    
         public event Action<long>? OpenCreateAdRequested;
-
-        
 
         public AdvertisementBoardViewModel(IAdvertisementService advertisementService,
                                            IBuildingMembershipService membershipService,
@@ -62,8 +59,6 @@ namespace CommunityHub.Ui.ViewModels.Resident
 
             LoadBuildings();
         }
-
-       
 
         //Ponovo učitava oglase nakon kreiranja ili arhiviranja
         public void RefreshAds()
@@ -89,7 +84,37 @@ namespace CommunityHub.Ui.ViewModels.Resident
             }
         }
 
-       
+        public void BookHelp(AdvertisementItemViewModel item)
+        {
+            // Traži MOJ oglas: IsOwn=true, ista kategorija, SUPROTNI tip od item
+            var myMatchingAds = Ads
+                .Where(a => a.IsOwn && a.Category == item.Category && a.TypeLabel != item.TypeLabel)
+                .ToList();
+
+            if (myMatchingAds.Count == 0)
+            {
+                // Nema mog oglasa iste kategorije i suprotnog tipa
+                // Probaj s bilo kojim mojim oglasom iste kategorije
+                myMatchingAds = Ads.Where(a => a.IsOwn && a.Category == item.Category).ToList();
+            }
+
+            if (myMatchingAds.Count == 0)
+            {
+                MessageBox.Show(
+                    "Nemate aktivan oglas u ovoj zgradi i kategoriji.\n" +
+                    "Kreirajte oglas pa zatim zakazujte termine.",
+                    "Nema vašeg oglasa", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            // Uzimamo prvi pronađeni moj oglas kao myAdId.
+            // BookHelpWindow Korak A prikazuje matching oglase za moj oglas 
+            // stanar može tamo odabrati i promijeniti ako treba
+            long myAdId = myMatchingAds[0].Id;
+
+            var window = new BookHelpWindow(_advertisementService, myAdId);
+            window.ShowDialog();
+        }
 
         private void LoadBuildings() //puni padajuci meni zgradama
         {
