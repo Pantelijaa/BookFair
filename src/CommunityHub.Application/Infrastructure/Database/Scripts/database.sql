@@ -1,17 +1,28 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 -- ENUM tipovi (spojeno)
+DROP TYPE IF EXISTS user_role;
 CREATE TYPE user_role AS ENUM ('BuildingManager', 'Resident', 'NeighborhoodCoordinator', 'Citizen', 'Servicer');
+DROP TYPE IF EXISTS access_request_status;
 CREATE TYPE access_request_status AS ENUM ('pending', 'approved', 'rejected');
+DROP TYPE IF EXISTS rent_type;
 CREATE TYPE rent_type AS ENUM ('OneDay', 'MultipleDays');
+DROP TYPE IF EXISTS advertisement_category;
 CREATE TYPE advertisement_category AS ENUM ('Moving','ApplianceRepair','Lending','Cleaning','Other');
+DROP TYPE IF EXISTS advertisement_type;
 CREATE TYPE advertisement_type AS ENUM ('Offering','Requesting');
+DROP TYPE IF EXISTS advertisement_status;
 CREATE TYPE advertisement_status AS ENUM ('Active','Archived');
+DROP TYPE IF EXISTS shared_room_booking_request_status;
 CREATE TYPE shared_room_booking_request_status AS ENUM ('Pending', 'DateChange', 'Approved', 'Rejected');
+DROP TYPE IF EXISTS problem_priority_level;
 CREATE TYPE problem_priority_level AS ENUM ('Low', 'Medium', 'High');
+DROP TYPE IF EXISTS problem_status;
 CREATE TYPE problem_status AS ENUM ('Unresolved', 'OptionallyResolved', 'Resolved');
+DROP TYPE IF EXISTS assembly_status;
 CREATE TYPE assembly_status AS ENUM ('Scheduled', 'Confirmed', 'Canceled');
-
+DROP TYPE IF EXISTS meeting_subject;
 CREATE TYPE meeting_subject AS ENUM ('WelcomingNewCitizens', 'MotivatingInactiveCitizens'); 
+DROP TYPE IF EXISTS meeting_status;
 CREATE TYPE meeting_status AS ENUM ('Preparation', 'Scheduled', 'Canceled'); 
 -- Osnovne tabele
 CREATE TABLE users (
