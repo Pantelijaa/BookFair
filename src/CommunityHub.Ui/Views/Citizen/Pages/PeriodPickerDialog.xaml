@@ -1,0 +1,75 @@
+﻿<Window x:Class="CommunityHub.Ui.Views.Citizen.Pages.PeriodPickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Izveštaj o događajima"
+        Width="460"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F4F6F8">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       Text="PDF izveštaj o događajima"
+                       FontSize="20" FontWeight="Bold" Foreground="#1A237E"
+                       VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Text=" ❓"
+                       FontSize="14" Foreground="#1565C0"
+                       VerticalAlignment="Center" Cursor="Help"
+                       ToolTip="Generiše izveštaj I1: svi događaji vašeg kvarta u izabranom vremenskom periodu. Izveštaj se čuva kao PDF fajl koji možete odštampati ili sačuvati."/>
+        </Grid>
+        <TextBlock Grid.Row="1" Text="Izaberite vremenski period za koji želite izveštaj o događajima vašeg kvarta."
+                   FontSize="15" Foreground="#546E7A" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+        <!-- Kvart (automatski, samo informativno) -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,12">
+            <TextBlock Text="Kvart" Style="{StaticResource FieldLabelStyle}"/>
+            <Border Background="#F0F0F0" BorderBrush="#D0D7E2" BorderThickness="1"
+                    CornerRadius="4" Padding="10,8">
+                <TextBlock x:Name="txtDistrictName"
+                           FontSize="16" Foreground="#546E7A"/>
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="3" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Od datuma" Style="{StaticResource FieldLabelStyle}"/>
+                <DatePicker x:Name="dpFrom" FontSize="16" Height="40" VerticalContentAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Do datuma" Style="{StaticResource FieldLabelStyle}"/>
+                <DatePicker x:Name="dpTo" FontSize="16" Height="40" VerticalContentAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="txtError" Grid.Row="4" Foreground="#C62828" FontSize="14"
+                   TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,8,0,0"/>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button Content="Otkaži" Style="{StaticResource SecondaryButtonStyle}"
+                    Click="Cancel_Click" Margin="0,0,10,0" MinWidth="100"/>
+            <Button Content="Generiši PDF" Style="{StaticResource SuccessButtonStyle}"
+                    Click="Generate_Click" MinWidth="140"/>
+        </StackPanel>
+    </Grid>
+</Window>

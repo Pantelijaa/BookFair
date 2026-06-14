@@ -38,10 +38,10 @@
                 <ComboBox x:Name="cmbStatusFilter" Grid.Column="1"
                           FontSize="16" Height="32"
                           SelectionChanged="cmbStatusFilter_SelectionChanged">
-                    <ComboBoxItem Content="Svi statusi" IsSelected="True"/>
-                    <ComboBoxItem Content="Pending"/>
-                    <ComboBoxItem Content="Accepted"/>
-                    <ComboBoxItem Content="Rejected"/>
+                    <ComboBoxItem Content="Svi statusi" Tag="Svi statusi" IsSelected="True"/>
+                    <ComboBoxItem Content="Čeka odobrenje" Tag="Pending"/>
+                    <ComboBoxItem Content="Prihvaćen" Tag="Accepted"/>
+                    <ComboBoxItem Content="Odbijen" Tag="Rejected"/>
                 </ComboBox>
 
                 <TextBlock Grid.Column="3" Text="Sortiranje po datumu:"
@@ -113,7 +113,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding Status}"
+                                        <TextBlock Text="{Binding Status, Converter={StaticResource RequestStatusToSerbianConverter}}"
                                                    FontSize="14" FontWeight="SemiBold"
                                                    TextAlignment="Center"
                                                    HorizontalAlignment="Center">

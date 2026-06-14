@@ -144,7 +144,7 @@ namespace CommunityHub.Ui.Converters
             throw new NotSupportedException();
     }
     /// <summary>
-    /// int (0) → Collapsed,  int (>0) → Visible
+    /// int (0) → Visible (prikazuje poruku "nema stavki"),  int (&gt;0) → Collapsed
     /// </summary>
     public class ZeroToVisibilityConverter : IValueConverter
     {
@@ -152,9 +152,92 @@ namespace CommunityHub.Ui.Converters
         {
             if (value is int count)
             {
-                return count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                return count == 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             return Visibility.Collapsed;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Prevodi status događaja (Preparation/Scheduled/Cancelled/Finished) na srpski.
+    /// </summary>
+    public class EventStatusToSerbianConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (value as string) switch
+            {
+                "Preparation" => "🔧 Priprema",
+                "Scheduled" => "✓ Zakazan",
+                "Cancelled" => "✕ Otkazan",
+                "Finished" => "✓ Završen",
+                _ => value ?? string.Empty
+            };
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Prevodi status zahteva za pristup kvartu (Pending/Accepted/Rejected) na srpski.
+    /// </summary>
+    public class RequestStatusToSerbianConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (value as string) switch
+            {
+                "Pending" => "⏳ Čeka odobrenje",
+                "Accepted" => "✓ Prihvaćen",
+                "Rejected" => "✕ Odbijen",
+                _ => value ?? string.Empty
+            };
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Prevodi nivo poverenja građanina (CitizenLevel enum) na srpski.
+    /// </summary>
+    public class CitizenLevelToSerbianConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (value?.ToString()) switch
+            {
+                "NewInDistrict" => "🆕 Nov u kvartu",
+                "InactiveCitizen" => "○ Neaktivan građanin",
+                "ActiveCitizen" => "● Aktivan građanin",
+                "DistinguishedCitizen" => "★ Istaknut građanin",
+                "TrustedCitizen" => "★★ Građanin od poverenja",
+                _ => value?.ToString() ?? string.Empty
+            };
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Dodaje ikonicu uz status sastanka (U pripremi/Zakazan/Otkazan) - da status ne zavisi samo od boje.
+    /// </summary>
+    public class MeetingStatusIconConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (value as string) switch
+            {
+                "U pripremi" => "🔧 U pripremi",
+                "Zakazan" => "✓ Zakazan",
+                "Otkazan" => "✕ Otkazan",
+                _ => value ?? string.Empty
+            };
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>

@@ -67,7 +67,11 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 // Osiguraj da je trajanje veće od 0
                 var validValue = value <= TimeSpan.Zero ? new TimeSpan(1, 0, 0) : value;
                 if (SetProperty(ref _duration, validValue))
+                {
                     OnPropertyChanged(nameof(DurationText));
+                    OnPropertyChanged(nameof(DurationHours));
+                    OnPropertyChanged(nameof(DurationMinutes));
+                }
             }
         }
 
@@ -78,6 +82,27 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             {
                 if (TimeSpan.TryParseExact(value, @"hh\:mm", null, out var ts))
                     Duration = ts;
+            }
+        }
+
+        // Numerički stepperi za trajanje (sati / minuti)
+        public int DurationHours
+        {
+            get => _duration.Hours;
+            set
+            {
+                var h = value < 0 ? 0 : (value > 23 ? 23 : value);
+                Duration = new TimeSpan(h, _duration.Minutes, 0);
+            }
+        }
+
+        public int DurationMinutes
+        {
+            get => _duration.Minutes;
+            set
+            {
+                var m = value < 0 ? 0 : (value > 59 ? 59 : value);
+                Duration = new TimeSpan(_duration.Hours, m, 0);
             }
         }
 
@@ -118,6 +143,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
     {
         private readonly IEventService _eventService;
         private readonly ICitizenService _citizenService;
+        private readonly IDistrictService _districtService;
         private readonly long _userId;
 
         private long _citizenId;
@@ -128,6 +154,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         // --- Lists ---
 
         private List<EventDto> _allEvents = new();
+        public IReadOnlyList<EventDto> AllEvents => _allEvents;
+
+        private string _districtName = string.Empty;
+        public string DistrictName
+        {
+            get => _districtName;
+            set => SetProperty(ref _districtName, value);
+        }
 
         private ObservableCollection<EventDto> _events = new();
         public ObservableCollection<EventDto> Events
@@ -232,10 +266,12 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public ICommand RecordAttendanceCommand { get; }
         public ICommand RefreshCommand { get; }
 
-        public EventsViewModel(IEventService eventService, ICitizenService citizenService, long userId)
+        public EventsViewModel(IEventService eventService, ICitizenService citizenService,
+            IDistrictService districtService, long userId)
         {
             _eventService = eventService;
             _citizenService = citizenService;
+            _districtService = districtService;
             _userId = userId;
 
             CreateEventCommand = new RelayCommand(_ => CreateEvent());
@@ -262,6 +298,11 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             if (citizen == null) { ErrorMessage = "Nije moguće učitati podatke o građaninu."; return; }
             _citizenId = citizen.Id;
             _districtId = citizen.CurrentDistrictId ?? 0;
+            DistrictName = _districtId != 0
+                ? (_districtService.GetByIdWithStreets(_districtId)?.Name
+                   ?? citizen.CurrentDistrictName
+                   ?? string.Empty)
+                : string.Empty;
             if (_districtId == 0)
             {
                 ErrorMessage = "Niste član nijednog kvarta.";

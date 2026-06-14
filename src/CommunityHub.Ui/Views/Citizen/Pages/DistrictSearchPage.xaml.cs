@@ -1,6 +1,7 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Citizen;
+using CommunityHub.Ui.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.IO;
@@ -13,6 +14,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
     public partial class DistrictSearchPage : Page
     {
         private readonly DistrictSearchViewModel _vm;
+        private readonly ITooltipHelpService _tooltipHelpService;
 
         private System.Collections.Generic.List<string> _imagePaths = new();
         private int _currentImageIndex = 0;
@@ -33,6 +35,21 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             _vm.NavigateToMyRequests += OnNavigateToMyRequests;
 
             cmbCity.ItemsSource = _vm.Cities;
+
+            _tooltipHelpService = App.ServiceProvider.GetRequiredService<ITooltipHelpService>();
+            _tooltipHelpService.Changed += OnTooltipHelpChanged;
+            Unloaded += (_, _) => _tooltipHelpService.Changed -= OnTooltipHelpChanged;
+
+            UpdateTooltipIcons();
+        }
+
+        private void OnTooltipHelpChanged(object? sender, EventArgs e) => UpdateTooltipIcons();
+
+        private void UpdateTooltipIcons()
+        {
+            var vis = _tooltipHelpService.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+            if (iconSearchHelp != null) iconSearchHelp.Visibility = vis;
+            if (iconJoinHelp != null) iconJoinHelp.Visibility = vis;
         }
 
         // ── Search ──────────────────────────────────────────────────────────
@@ -66,7 +83,11 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
                 _vm.Search();
 
-                dgDistricts.ItemsSource = _vm.Results;
+                lstDistricts.ItemsSource = _vm.Results;
+                txtResultCount.Text = _vm.Results?.Count > 0
+                    ? $"{_vm.Results.Count} rezultat(a)"
+                    : "Nema rezultata";
+
                 pnlDetails.Visibility = Visibility.Collapsed;
                 pnlPlaceholder.Visibility = Visibility.Visible;
 
@@ -87,14 +108,16 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             txtStreet.Clear();
             cmbCity.SelectedIndex = -1;
             _vm.Reset();
-            dgDistricts.ItemsSource = null;
+            lstDistricts.ItemsSource = null;
+            txtResultCount.Text = string.Empty;
             pnlDetails.Visibility = Visibility.Collapsed;
             pnlPlaceholder.Visibility = Visibility.Visible;
         }
 
+        // Ovo ostaje da ne puca kompajler (stari event handler naziv)
         private void dgDistricts_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (dgDistricts.SelectedItem is RegisterDistrictDto selected)
+            if (lstDistricts.SelectedItem is RegisterDistrictDto selected)
                 _vm.SelectDistrict(selected);
         }
 

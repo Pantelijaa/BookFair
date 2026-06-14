@@ -85,7 +85,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding Status}"
+                                            <TextBlock Text="{Binding Status, Converter={StaticResource MeetingStatusIconConverter}}"
                                                        FontSize="16" FontWeight="SemiBold"/>
                                         </Border>
                                         <!-- Vreme -->
@@ -104,29 +104,25 @@
                 <StackPanel Visibility="{Binding SelectedMeeting,
                             Converter={StaticResource NullToVisibilityConverter}}">
 
-                    <!-- Kartica detalja -->
+                    <!-- Kartica detalja + glasanje, dvokolonski raspored -->
                     <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <!-- Tema -->
-                            <TextBlock Text="{Binding SelectedMeeting.Subject}"
-                                       FontSize="22" FontWeight="Bold"
-                                       Foreground="#1A237E" TextWrapping="Wrap"
-                                       Margin="0,0,0,16"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="24"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                            <!-- Podaci u gridu -->
-                            <Grid Margin="0,0,0,16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="20"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
+                            <!-- LEVO: osnovni podaci -->
+                            <StackPanel Grid.Column="0">
+                                <!-- Tema -->
+                                <TextBlock Text="{Binding SelectedMeeting.Subject}"
+                                           FontSize="22" FontWeight="Bold"
+                                           Foreground="#1A237E" TextWrapping="Wrap"
+                                           Margin="0,0,0,16"/>
 
-                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                                <!-- Status -->
+                                <StackPanel Margin="0,0,0,12">
                                     <TextBlock Text="Status" Style="{StaticResource FieldLabelStyle}"/>
                                     <Border CornerRadius="10" Padding="10,4" HorizontalAlignment="Left">
                                         <Border.Style>
@@ -142,20 +138,20 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding SelectedMeeting.Status}"
+                                        <TextBlock Text="{Binding SelectedMeeting.Status, Converter={StaticResource MeetingStatusIconConverter}}"
                                                    FontSize="16" FontWeight="SemiBold"/>
                                     </Border>
                                 </StackPanel>
 
-                                <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                                <!-- Vreme sastanka -->
+                                <StackPanel Margin="0,0,0,12">
                                     <TextBlock Text="Vreme sastanka" Style="{StaticResource FieldLabelStyle}"/>
                                     <TextBlock Text="{Binding SelectedMeeting.MeetingTime}"
                                                FontSize="16"/>
                                 </StackPanel>
 
                                 <!-- Opseg datuma (u pripremi) -->
-                                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                                            Margin="0,0,0,12"
+                                <StackPanel Margin="0,0,0,12"
                                             Visibility="{Binding IsPreparation,
                                             Converter={StaticResource BoolToVisibilityConverter}}">
                                     <TextBlock Text="Opseg datuma" Style="{StaticResource FieldLabelStyle}"/>
@@ -163,7 +159,7 @@
                                         <TextBlock Text="{Binding SelectedMeeting.DateRangeStart,
                                                    Converter={StaticResource DateOnlyConverter}}"
                                                    FontSize="16"/>
-                                        <TextBlock Text="  –  " FontSize="16" Foreground="#9EA8B3"/>
+                                        <TextBlock Text="  –  " FontSize="16" Foreground="#546E7A"/>
                                         <TextBlock Text="{Binding SelectedMeeting.DateRangeEnd,
                                                    Converter={StaticResource DateOnlyConverter}}"
                                                    FontSize="16"/>
@@ -171,8 +167,7 @@
                                 </StackPanel>
 
                                 <!-- Zakazan datum -->
-                                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                                            Margin="0,0,0,12"
+                                <StackPanel Margin="0,0,0,12"
                                             Visibility="{Binding IsScheduled,
                                             Converter={StaticResource BoolToVisibilityConverter}}">
                                     <TextBlock Text="Zakazan datum" Style="{StaticResource FieldLabelStyle}"/>
@@ -181,57 +176,94 @@
                                                FontSize="16" FontWeight="SemiBold"
                                                Foreground="#2E7D32"/>
                                 </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Glasanje za termin (samo U pripremi) -->
-                    <Border Style="{StaticResource CardStyle}"
-                            Visibility="{Binding IsPreparation,
-                            Converter={StaticResource BoolToVisibilityConverter}}">
-                        <StackPanel>
-                            <TextBlock Text="Glasanje za termin sastanka"
-                                       Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock FontSize="16" Foreground="#546E7A"
-                                       TextWrapping="Wrap" Margin="0,0,0,16">
-                                Izaberite datum iz opsega koji vam najviše odgovara.
-                                Možete promeniti glas najkasnije 24h pre početnog datuma.
-                            </TextBlock>
-
-                            <!-- Calendar picker -->
-                            <StackPanel>
-                                <TextBlock Text="Preferirani datum:"
-                                           Style="{StaticResource FieldLabelStyle}"/>
-                                <DatePicker x:Name="VoteDatePicker"
-                                            SelectedDate="{Binding SelectedVoteDateAsDateTime}"
-                                            DisplayDateStart="{Binding DateRangeStart, Mode=OneWay}"
-                                            DisplayDateEnd="{Binding DateRangeEnd, Mode=OneWay}"
-                                            SelectedDateChanged="VoteDatePicker_SelectedDateChanged"
-                                            Width="220" HorizontalAlignment="Left"
-                                            ToolTip="Izaberite datum koji vam odgovara"/>
                             </StackPanel>
 
-                            <!-- Vas glas info -->
-                            <TextBlock FontSize="16" Foreground="#546E7A"
-                                       Margin="0,12,0,16">
-                                <Run Text="Vaš trenutni glas: "/>
-                                <Run Text="{Binding CurrentVoteDisplay, Mode=OneWay}"
-                                     FontWeight="SemiBold" Foreground="#1565C0"/>
-                            </TextBlock>
+                            <!-- DESNO: glasanje (samo U pripremi), inače opis -->
+                            <StackPanel Grid.Column="2"
+                                        Visibility="{Binding IsPreparation,
+                                        Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Grid Margin="0,0,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Glasanje za termin sastanka"
+                                               Style="{StaticResource SectionTitleStyle}"
+                                               Margin="0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" x:Name="iconVoteHelp" Text=" ❓"
+                                               FontSize="14" Foreground="#1565C0"
+                                               VerticalAlignment="Center" Cursor="Help"
+                                               ToolTip="Označite datum iz ponuđenog opsega koji vam najviše odgovara. Vaš glas utiče na konačan termin sastanka. Glas možete promeniti najkasnije 24h pre početka opsega."/>
+                                </Grid>
+                                <TextBlock FontSize="16" Foreground="#546E7A"
+                                           TextWrapping="Wrap" Margin="0,0,0,16">
+                                    Izaberite datum iz opsega koji vam najviše odgovara.
+                                    Glas možete promeniti najkasnije 24h pre početnog datuma opsega.
+                                </TextBlock>
 
-                            <!-- Dugmad -->
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="Glasaj"
-                                        Command="{Binding CastVoteCommand}"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        Margin="0,0,12,0"
-                                        ToolTip="Potvrdite glasanje za odabrani datum"/>
-                                <Button Content="Promeni glas"
-                                        Command="{Binding ChangeVoteCommand}"
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        ToolTip="Promenite prethodni glas"/>
+                                <!-- Calendar picker -->
+                                <StackPanel Margin="0,0,0,16">
+                                    <TextBlock Text="Preferirani datum:"
+                                               Style="{StaticResource FieldLabelStyle}"/>
+                                    <DatePicker x:Name="VoteDatePicker"
+                                                SelectedDate="{Binding SelectedVoteDateAsDateTime}"
+                                                DisplayDateStart="{Binding DateRangeStart, Mode=OneWay}"
+                                                DisplayDateEnd="{Binding DateRangeEnd, Mode=OneWay}"
+                                                SelectedDateChanged="VoteDatePicker_SelectedDateChanged"
+                                                HorizontalAlignment="Stretch"
+                                                FontSize="16" Padding="8,6"
+                                                ToolTip="Izaberite datum koji vam odgovara"/>
+                                </StackPanel>
+
+                                <!-- Vas glas info -->
+                                <Border Background="#E3F2FD" BorderBrush="#90CAF9" BorderThickness="1"
+                                        CornerRadius="6" Padding="12,10" Margin="0,0,0,16">
+                                    <TextBlock FontSize="16" Foreground="#546E7A" TextWrapping="Wrap">
+                                        <Run Text="Vaš trenutni glas: "/>
+                                        <Run Text="{Binding CurrentVoteDisplay, Mode=OneWay}"
+                                             FontWeight="SemiBold" Foreground="#1565C0"/>
+                                    </TextBlock>
+                                </Border>
+
+                                <!-- Dugmad -->
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Glasaj"
+                                            Command="{Binding CastVoteCommand}"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Margin="0,0,12,0"
+                                            ToolTip="Potvrdite glasanje za odabrani datum"/>
+                                    <Button Content="Promeni glas"
+                                            Command="{Binding ChangeVoteCommand}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            ToolTip="Promenite prethodni glas"/>
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
+
+                            <!-- DESNO (zakazan sastanak): info kartica umesto praznog prostora -->
+                            <StackPanel Grid.Column="2"
+                                        Visibility="{Binding IsScheduled,
+                                        Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="Status glasanja"
+                                           Style="{StaticResource SectionTitleStyle}"/>
+                                <Border Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
+                                        CornerRadius="6" Padding="14,12">
+                                    <StackPanel>
+                                        <TextBlock Text="✓  Termin sastanka je zakazan"
+                                                   FontSize="16" FontWeight="SemiBold"
+                                                   Foreground="#2E7D32" Margin="0,0,0,6"/>
+                                        <TextBlock TextWrapping="Wrap" FontSize="15" Foreground="#546E7A">
+                                            Glasanje za ovaj sastanak je završeno. Konačan datum
+                                            je određen na osnovu glasova svih članova kvarta.
+                                        </TextBlock>
+                                        <TextBlock FontSize="16" Margin="0,12,0,0">
+                                            <Run Text="Vaš glas je bio: "/>
+                                            <Run Text="{Binding CurrentVoteDisplay, Mode=OneWay}"
+                                                 FontWeight="SemiBold" Foreground="#1565C0"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
                     </Border>
                 </StackPanel>
             </ScrollViewer>

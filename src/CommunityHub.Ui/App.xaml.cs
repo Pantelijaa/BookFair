@@ -30,6 +30,7 @@ namespace CommunityHub.Ui
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<ITranslationService, TranslationService>();
             services.AddSingleton<ISwipeGestureService, SwipeGestureService>();
+            services.AddSingleton<ITooltipHelpService, TooltipHelpService>();
 
             services.AddTransient<LogInForm>();
 
@@ -84,8 +85,8 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Resident.Windows.MyAdBookingsWindow>();
             services.AddTransient<Views.Resident.Windows.CreateAdvertisementWindow>();
             services.AddTransient<Views.Resident.Windows.SubmitRequestWindow>();
-            
-                     
+
+
 
             services.AddTransient<ViewModels.Resident.AdvertisementBoardViewModel>();
             services.AddTransient<ViewModels.Resident.AdvertisementItemViewModel>();

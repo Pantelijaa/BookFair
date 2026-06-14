@@ -60,7 +60,13 @@ namespace CommunityHub.Application.Core.UseCases
 
         public CityObjectReservationStatisticsDto GetMonthlyStatistics(long districtId, int year, int month)
         {
-            var reservations = _reservationRepo.GetAllByDistrict(districtId);
+            var allReservations = _reservationRepo.GetAllByDistrict(districtId);
+
+            // Filtriraj rezervacije samo za zadati mesec i godinu
+            var reservations = allReservations
+                .Where(r => r.ReservationDateStart.Year == year && r.ReservationDateStart.Month == month)
+                .ToList();
+
             var stats = BuildStatistics(reservations);
 
             var monthNames = new[] { "", "Januar", "Februar", "Mart", "April", "Maj", "Jun",
@@ -70,7 +76,8 @@ namespace CommunityHub.Application.Core.UseCases
                 stats.PeriodBreakdown.Add(new PeriodVisitCountDto
                 {
                     PeriodLabel = monthNames[m],
-                    VisitCount = reservations.Count(r => r.ReservationDateStart.Month == m)
+                    VisitCount = allReservations.Count(r =>
+                        r.ReservationDateStart.Year == year && r.ReservationDateStart.Month == m)
                 });
             }
             return stats;
@@ -78,10 +85,16 @@ namespace CommunityHub.Application.Core.UseCases
 
         public CityObjectReservationStatisticsDto GetYearlyStatistics(long districtId, int year)
         {
-            var reservations = _reservationRepo.GetAllByDistrict(districtId);
+            var allReservations = _reservationRepo.GetAllByDistrict(districtId);
+
+            // Filtriraj rezervacije samo za zadatu godinu
+            var reservations = allReservations
+                .Where(r => r.ReservationDateStart.Year == year)
+                .ToList();
+
             var stats = BuildStatistics(reservations);
 
-            var years = reservations
+            var years = allReservations
                 .Select(r => r.ReservationDateStart.Year)
                 .Distinct()
                 .OrderBy(y => y);
@@ -91,7 +104,7 @@ namespace CommunityHub.Application.Core.UseCases
                 stats.PeriodBreakdown.Add(new PeriodVisitCountDto
                 {
                     PeriodLabel = y.ToString(),
-                    VisitCount = reservations.Count(r => r.ReservationDateStart.Year == y)
+                    VisitCount = allReservations.Count(r => r.ReservationDateStart.Year == y)
                 });
             }
             return stats;

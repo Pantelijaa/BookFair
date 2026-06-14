@@ -52,7 +52,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _reservationHistory, value);
         }
 
-        // --- Statistics Filter: "месечно" ili "годишње" ---
+        // --- Statistics Filter i period ---
         private string _statisticsFilter = "месечно";
         public string StatisticsFilter
         {
@@ -60,7 +60,62 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set
             {
                 if (SetProperty(ref _statisticsFilter, value))
+                {
+                    // Reset period na tekuci kad se promeni tip
+                    _currentYear = DateTime.Today.Year;
+                    _currentMonth = DateTime.Today.Month;
                     LoadStatistics();
+                }
+            }
+        }
+
+        private int _currentYear = DateTime.Today.Year;
+        private int _currentMonth = DateTime.Today.Month;
+
+        public int CurrentYear => _currentYear;
+        public int CurrentMonth => _currentMonth;
+
+        public void GoToPrevPeriod()
+        {
+            if (StatisticsFilter == "месечно")
+            {
+                _currentMonth--;
+                if (_currentMonth < 1) { _currentMonth = 12; _currentYear--; }
+            }
+            else
+            {
+                _currentYear--;
+            }
+            LoadStatistics();
+            OnPropertyChanged(nameof(StatisticsPeriodLabel));
+        }
+
+        public void GoToNextPeriod()
+        {
+            if (StatisticsFilter == "месечно")
+            {
+                _currentMonth++;
+                if (_currentMonth > 12) { _currentMonth = 1; _currentYear++; }
+            }
+            else
+            {
+                _currentYear++;
+            }
+            LoadStatistics();
+            OnPropertyChanged(nameof(StatisticsPeriodLabel));
+        }
+
+        public string StatisticsPeriodLabel
+        {
+            get
+            {
+                if (StatisticsFilter == "месечно")
+                {
+                    var months = new[] { "", "Januar", "Februar", "Mart", "April", "Maj", "Jun",
+                                         "Jul", "Avgust", "Septembar", "Oktobar", "Novembar", "Decembar" };
+                    return $"{months[_currentMonth]} {_currentYear}";
+                }
+                return _currentYear.ToString();
             }
         }
 
@@ -190,9 +245,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             {
                 CityObjectReservationStatisticsDto stats;
                 if (StatisticsFilter == "месечно")
-                    stats = _cityObjectService.GetMonthlyStatistics(_districtId, 0, 0);
+                    stats = _cityObjectService.GetMonthlyStatistics(_districtId, _currentYear, _currentMonth);
                 else
-                    stats = _cityObjectService.GetYearlyStatistics(_districtId, 0);
+                    stats = _cityObjectService.GetYearlyStatistics(_districtId, _currentYear);
 
                 Statistics = stats;
                 OnPropertyChanged(nameof(HasStatisticsObjects));

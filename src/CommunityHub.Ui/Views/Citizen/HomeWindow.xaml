@@ -7,7 +7,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <!-- Browser chrome bar -->
-            <RowDefinition Height="36"/>
+            <RowDefinition Height="48"/>
             <!-- Nav bar -->
             <RowDefinition Height="52"/>
             <!-- Breadcrumb -->
@@ -19,16 +19,16 @@
         <!-- Browser chrome bar -->
         <Border Grid.Row="0" Background="#ECECEC" BorderBrush="#CCCCCC" BorderThickness="0,0,0,1">
             <DockPanel Margin="8,0" VerticalAlignment="Center">
-                <Button x:Name="btnBack" Content="&#8592;" Width="28" Height="24" Margin="0,0,3,0"
-                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16"
-                        VerticalAlignment="Center" Click="BtnBack_Click" ToolTip="Nazad"/>
-                <Button x:Name="btnForward" Content="&#8594;" Width="28" Height="24" Margin="0,0,8,0"
-                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16"
-                        VerticalAlignment="Center" Click="BtnForward_Click" ToolTip="Napred"/>
+                <Button x:Name="btnBack" Content="◀" Width="40" Height="40" Margin="0,0,4,0"
+                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16" Padding="0"
+                        VerticalAlignment="Center" Click="BtnBack_Click" ToolTip="Prethodna stranica"/>
+                <Button x:Name="btnForward" Content="▶" Width="40" Height="40" Margin="0,0,10,0"
+                        Background="#D5D5D5" BorderBrush="#BBBBBB" FontSize="16" Padding="0"
+                        VerticalAlignment="Center" Click="BtnForward_Click" ToolTip="Sledeća stranica"/>
                 <Border Background="White" BorderBrush="#CCCCCC" BorderThickness="1"
-                        CornerRadius="3" VerticalAlignment="Center" Height="24"
+                        CornerRadius="3" VerticalAlignment="Center" Height="36"
                         Padding="10,0" MinWidth="320">
-                    <TextBlock Text="kvartapp://gradjanin/pocetna" FontSize="16"
+                    <TextBlock x:Name="AddressBarText" Text="kvartapp://gradjanin/pretraga-kvartova" FontSize="16"
                                Foreground="#555555" VerticalAlignment="Center"/>
                 </Border>
             </DockPanel>
@@ -59,6 +59,9 @@
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                             DockPanel.Dock="Right">
+                    <Button Content="❓ Pomoć" Click="HelpButton_Click"
+                            Style="{StaticResource NavButtonStyle}"
+                            ToolTip="Vodič kroz aplikaciju"/>
                     <Button Content="Profil" Click="ProfileButton_Click"
                             Style="{StaticResource NavButtonStyle}"/>
                     <Button Content="Odjavi se" Click="LogoutButton_Click"
@@ -69,15 +72,37 @@
             </DockPanel>
         </Border>
 
-        <!-- Breadcrumb -->
+        <!-- Breadcrumb + Tooltip pomoć toggle -->
         <Border Grid.Row="2" Background="#E8EAF0" BorderBrush="#C5CAE9" BorderThickness="0,0,0,1"
                 Padding="20,0">
-            <TextBlock x:Name="BreadcrumbText" Text="KvartApp / Pretraga kvartova"
-                       FontSize="16" Foreground="#5C6BC0" VerticalAlignment="Center"/>
+            <DockPanel>
+                <TextBlock x:Name="BreadcrumbText" Text="KvartApp / Pretraga kvartova"
+                           FontSize="16" Foreground="#5C6BC0" VerticalAlignment="Center"/>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"
+                            HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock VerticalAlignment="Center" FontSize="14" Foreground="#546E7A"
+                               Margin="0,0,8,0">
+                        <Run Text="Tooltip pomoć: "/>
+                        <Run x:Name="txtTooltipStatus" Text="Uključena" FontWeight="Bold"/>
+                    </TextBlock>
+                    <Button x:Name="btnToggleTooltips"
+                            Content="Isključi tooltipe"
+                            Click="ToggleTooltips_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="8,2" FontSize="13"
+                            ToolTip="Uključi ili isključi prikaz pomoćnih oznaka (?) na formama"/>
+                </StackPanel>
+            </DockPanel>
         </Border>
 
         <!-- Content Frame -->
         <Frame x:Name="ContentFrame" Grid.Row="3" NavigationUIVisibility="Hidden"
                Background="#F4F6F8"/>
+
+        <!-- Overlay za zatamnjenje pozadine dok je otvoren vodič (Onboarding Wizard) -->
+        <Rectangle x:Name="WizardOverlay" Grid.RowSpan="4"
+                   Fill="#000000" Opacity="0.35"
+                   Visibility="Collapsed" IsHitTestVisible="False"/>
     </Grid>
 </Window>

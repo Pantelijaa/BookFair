@@ -36,7 +36,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             if (_vm == null) return;
             if (cmbStatusFilter.SelectedItem is ComboBoxItem item)
-                _vm.StatusFilter = item.Content?.ToString() ?? "Svi statusi";
+                _vm.StatusFilter = item.Tag?.ToString() ?? "Svi statusi";
         }
 
         private void cmbDateSort_SelectionChanged(object sender, SelectionChangedEventArgs e)

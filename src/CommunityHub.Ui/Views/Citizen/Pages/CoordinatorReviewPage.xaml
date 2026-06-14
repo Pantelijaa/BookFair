@@ -17,149 +17,232 @@
         </Grid.RowDefinitions>
 
         <!-- Naslov -->
-        <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
-                   Text="Ocenjivanje koordinatora kvarta"
-                   Style="{StaticResource PageTitleStyle}" Margin="0,0,0,12"/>
+        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <TextBlock Text="Ocenjivanje koordinatora kvarta"
+                       Style="{StaticResource PageTitleStyle}"/>
+            <TextBlock Text="Ocenite koordinatora jednom mesečno. Recenzije sa previše prijava bivaju automatski uklonjene."
+                       FontSize="16" Foreground="#546E7A" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
 
         <!-- Poruke -->
         <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
             <Border Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"
                     Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
                     CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="14"/>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="16"/>
             </Border>
             <Border Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibilityConverter}}"
                     Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
                     CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
-                <TextBlock Text="{Binding SuccessMessage}" Foreground="#2E7D32" FontSize="14"/>
+                <TextBlock Text="{Binding SuccessMessage}" Foreground="#2E7D32" FontSize="16"/>
             </Border>
         </StackPanel>
 
         <!-- LEVO: Lista recenzija -->
-        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource CardStyle}">
-            <StackPanel>
-                <Grid Margin="0,0,0,12">
-                    <TextBlock Text="Recenzije koordinatora"
-                               Style="{StaticResource SectionTitleStyle}"
-                               Foreground="#1976D2" FontSize="14"/>
-                    <Button Content="🔄 Osveži"
+        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="0">
+            <DockPanel>
+                <!-- Header -->
+                <Grid DockPanel.Dock="Top" Margin="16,16,16,12">
+                    <TextBlock Text="Recenzije ostalih građana"
+                               Style="{StaticResource SectionTitleStyle}"/>
+                    <Button Content="↺  Osveži"
                             HorizontalAlignment="Right"
                             Command="{Binding RefreshCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Padding="8,4" FontSize="11"/>
+                            Padding="10,6" FontSize="14"/>
                 </Grid>
+                <Separator DockPanel.Dock="Top" Background="#E0E0E0"/>
 
-                <ListBox ItemsSource="{Binding Reviews}"
-                         SelectedItem="{Binding SelectedReview}"
-                         Background="White" BorderThickness="0"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         MaxHeight="580">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1"
-                                    Padding="12" Margin="-4">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Ime građanina -->
-                                    <TextBlock Grid.Row="0" Grid.Column="0"
-                                               FontWeight="Bold" FontSize="13" Foreground="#212121">
-                                        <TextBlock.Text>
-                                            <MultiBinding StringFormat="{}{0} {1}">
-                                                <Binding Path="CitizenFirstName"/>
-                                                <Binding Path="CitizenLastName"/>
-                                            </MultiBinding>
-                                        </TextBlock.Text>
-                                    </TextBlock>
-
-                                    <!-- Datum -->
-                                    <TextBlock Grid.Row="0" Grid.Column="1"
-                                               Text="{Binding CreatedAt, StringFormat='{}{0:d.M.yyyy}'}"
-                                               FontSize="11" Foreground="#999999" TextAlignment="Right"/>
-
-                                    <!-- Zvezdice -->
-                                    <TextBlock Grid.Row="1" Grid.Column="0"
-                                               Text="{Binding Rating, StringFormat='Ocena: {0}/5'}"
-                                               FontSize="13" Foreground="#F57C00" FontWeight="Bold"
-                                               Margin="0,4,0,0"/>
-
-                                    <!-- Obrazloženje -->
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                                               Text="{Binding Explanation}"
-                                               Visibility="{Binding Explanation, Converter={StaticResource NullToVisibilityConverter}}"
-                                               TextWrapping="Wrap" Foreground="#666666" FontSize="12"
-                                               Margin="0,4,0,0"/>
-
-                                    <!-- Dugme za prijavu -->
-                                    <Button Grid.Row="3" Grid.Column="1"
-                                            Content="⚑ Prijavi"
-                                            Command="{Binding DataContext.ReportReviewCommand,
-                                                      RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                            CommandParameter="{Binding Id}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            Padding="8,4" FontSize="11" Margin="0,8,0,0"
-                                            HorizontalAlignment="Right"/>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-
-                <!-- Prazan state -->
-                <TextBlock Visibility="{Binding Reviews.Count, Converter={StaticResource NullToVisibilityConverterInverted}}"
+                <!-- Prazno stanje -->
+                <TextBlock DockPanel.Dock="Bottom"
+                           Visibility="{Binding Reviews.Count, Converter={StaticResource ZeroToVisibilityConverter}}"
                            Text="Nema recenzija za ovaj kvart."
-                           Foreground="#999999" FontStyle="Italic"
-                           TextAlignment="Center" Padding="12"/>
-            </StackPanel>
+                           Foreground="#666666" FontStyle="Italic"
+                           TextAlignment="Center" Padding="16" FontSize="16"/>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Reviews}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1"
+                                        Padding="16,14">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="White"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRemoved}" Value="True">
+                                                    <Setter Property="Background" Value="#FAFAFA"/>
+                                                    <Setter Property="Opacity" Value="0.6"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Ime + datum -->
+                                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                                   FontWeight="Bold" FontSize="16"
+                                                   Foreground="#212121">
+                                            <TextBlock.Text>
+                                                <MultiBinding StringFormat="{}{0} {1}">
+                                                    <Binding Path="CitizenFirstName"/>
+                                                    <Binding Path="CitizenLastName"/>
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                                   Text="{Binding CreatedAt, StringFormat='{}{0:dd.MM.yyyy}'}"
+                                                   FontSize="14" Foreground="#666666"
+                                                   VerticalAlignment="Center"/>
+
+                                        <!-- Zvezdice -->
+                                        <StackPanel Grid.Row="1" Grid.Column="0"
+                                                    Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock FontSize="20">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value=""/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Rating}" Value="1">
+                                                                <Setter Property="Text" Value="★☆☆☆☆"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Rating}" Value="2">
+                                                                <Setter Property="Text" Value="★★☆☆☆"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Rating}" Value="3">
+                                                                <Setter Property="Text" Value="★★★☆☆"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Rating}" Value="4">
+                                                                <Setter Property="Text" Value="★★★★☆"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Rating}" Value="5">
+                                                                <Setter Property="Text" Value="★★★★★"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                                <TextBlock.Foreground>
+                                                    <SolidColorBrush Color="#F57C00"/>
+                                                </TextBlock.Foreground>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Rating, StringFormat=' ({0}/5)'}"
+                                                       FontSize="14" Foreground="#666666"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <!-- Uklonjena badge -->
+                                        <Border Grid.Row="1" Grid.Column="1"
+                                                Visibility="{Binding IsRemoved, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                Style="{StaticResource BadgeDangerStyle}"
+                                                Margin="0,6,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="Uklonjena" FontSize="14"/>
+                                        </Border>
+
+                                        <!-- Obrazlozenje -->
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                                   Text="{Binding Explanation}"
+                                                   Visibility="{Binding Explanation, Converter={StaticResource NullToVisibilityConverter}}"
+                                                   TextWrapping="Wrap" Foreground="#616161"
+                                                   FontSize="15" Margin="0,8,0,0"/>
+
+                                        <!-- Separator -->
+                                        <Separator Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                                   Margin="0,10,0,0" Background="#F5F5F5"/>
+
+                                        <!-- Prijavi dugme -->
+                                        <Button Grid.Row="4" Grid.Column="1"
+                                                Content="⚑  Prijavi"
+                                                Command="{Binding DataContext.ReportReviewCommand,
+                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding Id}"
+                                                Visibility="{Binding IsRemoved, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Padding="10,6" FontSize="14"
+                                                Margin="0,8,0,0"
+                                                HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
 
         <!-- DESNO: Forma za novu recenziju -->
         <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardStyle}">
             <StackPanel>
-                <TextBlock Text="Ostavi recenziju"
-                           Style="{StaticResource SectionTitleStyle}"
-                           Foreground="#1976D2" FontSize="14" Margin="0,0,0,16"/>
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Ostavi recenziju"
+                               Style="{StaticResource SectionTitleStyle}"
+                               Margin="0" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" x:Name="iconReviewHelp" Text=" ❓"
+                               FontSize="14" Foreground="#1565C0"
+                               VerticalAlignment="Center" Cursor="Help"
+                               ToolTip="Recenziju možete ostaviti jednom mesečno. Za ocene 1 i 2 morate navesti obrazloženje. Recenzija se prikazuje svim članovima kvarta."/>
+                </Grid>
+                <TextBlock Text="Jednom mesečno. Za ocenu ispod 3 obavezno obrazloženje."
+                           FontSize="14" Foreground="#546E7A" Margin="0,0,0,20"/>
 
                 <!-- Ocena -->
-                <StackPanel Margin="0,0,0,12">
-                    <TextBlock Text="Ocena (1–5):" FontWeight="Bold" Foreground="#212121" Margin="0,0,0,6"/>
-                    <ComboBox ItemsSource="{Binding AvailableRatings}"
-                              SelectedItem="{Binding NewRating}"
-                              Width="100" HorizontalAlignment="Left"/>
-                    <TextBlock Text="⚠ Za ocene niže od 3 obavezno unesite obrazloženje."
-                               Foreground="#F57C00" FontSize="11" Margin="0,6,0,0"
-                               Visibility="{Binding IsExplanationRequired, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <TextBlock Text="Ocena (1–5) *" Style="{StaticResource FieldLabelStyle}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <RadioButton x:Name="rb1" Content="1" GroupName="Rating" FontSize="16"
+                                 Margin="0,0,16,0" Click="Rating_Click" Tag="1"/>
+                    <RadioButton x:Name="rb2" Content="2" GroupName="Rating" FontSize="16"
+                                 Margin="0,0,16,0" Click="Rating_Click" Tag="2"/>
+                    <RadioButton x:Name="rb3" Content="3" GroupName="Rating" FontSize="16"
+                                 Margin="0,0,16,0" Click="Rating_Click" Tag="3"/>
+                    <RadioButton x:Name="rb4" Content="4" GroupName="Rating" FontSize="16"
+                                 Margin="0,0,16,0" Click="Rating_Click" Tag="4"/>
+                    <RadioButton x:Name="rb5" Content="5" GroupName="Rating" FontSize="16"
+                                 Click="Rating_Click" Tag="5"/>
                 </StackPanel>
 
-                <!-- Obrazloženje -->
-                <StackPanel Margin="0,0,0,16">
-                    <TextBlock Text="Obrazloženje:" FontWeight="Bold" Foreground="#212121" Margin="0,0,0,6"/>
-                    <TextBox Text="{Binding NewExplanation, UpdateSourceTrigger=PropertyChanged}"
-                             TextWrapping="Wrap" AcceptsReturn="True"
-                             Height="100" VerticalScrollBarVisibility="Auto"
-                             Padding="8" BorderBrush="#CCCCCC" BorderThickness="1"/>
-                </StackPanel>
+                <!-- Upozorenje za niske ocene -->
+                <Border Visibility="{Binding IsExplanationRequired, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Background="#FFF8E1" BorderBrush="#FFE082" BorderThickness="1"
+                        CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
+                    <TextBlock Text="⚠  Za ocene niže od 3 obavezno unesite obrazloženje."
+                               Foreground="#F57C00" FontSize="15" TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Obrazlozenje -->
+                <TextBlock Text="Obrazloženje (obavezno za ocenu &lt; 3)"
+                           Style="{StaticResource FieldLabelStyle}"/>
+                <TextBox Text="{Binding NewExplanation, UpdateSourceTrigger=PropertyChanged}"
+                         TextWrapping="Wrap" AcceptsReturn="True"
+                         Height="120" VerticalScrollBarVisibility="Auto"
+                         Padding="10" BorderBrush="#CCCCCC" BorderThickness="1"
+                         FontSize="16" Margin="0,0,0,20"/>
 
                 <!-- Dugme -->
-                <Button Content="📝 Pošalji recenziju"
+                <Button Content="📝  Objavi recenziju"
                         Command="{Binding SubmitReviewCommand}"
                         Style="{StaticResource SuccessButtonStyle}"
-                        Padding="12,8" FontSize="13"/>
+                        Padding="0,12" FontSize="16" FontWeight="Bold"/>
 
                 <!-- Napomena -->
-                <Border Background="#FFF8E1" CornerRadius="6" Padding="12" Margin="0,16,0,0">
-                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="#795548">
+                <Border Background="#FFF8E1" CornerRadius="6" Padding="14,10" Margin="0,20,0,0">
+                    <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="#795548">
                         <Run FontWeight="Bold">Napomena: </Run>
-                        <Run>Možete ostaviti jednu recenziju mesečno. Recenzije koje budu višestruko prijavljene biće automatski uklonjene. Građani sa visokim nivoom poverenja (Istaknut građanin / Građanin od poverenja) imaju veću težinu pri prijavama.</Run>
+                        <Run>Recenzija sa više od 10 prijava biva automatski uklonjena. Pet prijava od strane Istaknutih građana ili Građana od poverenja ima isti efekat. Ako vam bude uklonjeno više od 3 recenzije, gubite pravo ocenjivanja.</Run>
                     </TextBlock>
                 </Border>
             </StackPanel>

@@ -16,79 +16,134 @@
                    Style="{StaticResource PageTitleStyle}"/>
 
         <!-- Pretraga -->
-        <GroupBox Grid.Row="1" Header="Kriterijumi pretrage" Margin="0,0,0,16">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+            <StackPanel>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Kriterijumi pretrage"
+                               Style="{StaticResource SectionTitleStyle}"
+                               Margin="0" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" x:Name="iconSearchHelp" Text=" ❓"
+                               FontSize="14" Foreground="#1565C0"
+                               VerticalAlignment="Center" Cursor="Help"
+                               ToolTip="Unesite jedan ili više kriterijuma. Sva polja su opcionalna — možete pretražiti samo po nazivu, samo po adresi, ili kombinovati."/>
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
-                    <TextBlock Text="Naziv kvarta" Style="{StaticResource FieldLabelStyle}"/>
-                    <TextBox x:Name="txtName"
-                             ToolTip="Unesite naziv kvarta"/>
-                </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                        <TextBlock Text="Naziv kvarta" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox x:Name="txtName" ToolTip="Unesite naziv kvarta"/>
+                    </StackPanel>
 
-                <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
-                    <TextBlock Text="Ulica (i broj, npr. Dunavska 15)" Style="{StaticResource FieldLabelStyle}"/>
-                    <TextBox x:Name="txtStreet"
-                             ToolTip="Naziv ulice, ili ulica sa brojem kućnim"/>
-                </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="Ulica (i broj, npr. Dunavska 15)" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox x:Name="txtStreet" ToolTip="Naziv ulice, ili ulica sa brojem kućnim"/>
+                    </StackPanel>
 
-                <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,12">
-                    <TextBlock Text="Grad" Style="{StaticResource FieldLabelStyle}"/>
-                    <ComboBox x:Name="cmbCity"
-                              DisplayMemberPath="Name" SelectedValuePath="Id"
-                              ToolTip="Izaberite grad"/>
-                </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,12">
+                        <TextBlock Text="Grad" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox x:Name="cmbCity"
+                                  DisplayMemberPath="Name" SelectedValuePath="Id"
+                                  ToolTip="Izaberite grad"/>
+                    </StackPanel>
 
-                <!-- Hidden field za broj ulice (parsira se iz txtStreet u code-behind) -->
-                <TextBox x:Name="txtStreetNumber" Visibility="Collapsed" Grid.Row="1" Grid.Column="0"/>
+                    <!-- Hidden field za broj ulice -->
+                    <TextBox x:Name="txtStreetNumber" Visibility="Collapsed" Grid.Row="1" Grid.Column="0"/>
 
-                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
-                            Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
-                    <Button x:Name="btnSearch" Content="Pretraži"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            Click="btnSearch_Click" Margin="0,0,10,0"/>
-                    <Button x:Name="btnReset" Content="Resetuj filter"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Click="btnReset_Click"/>
-                </StackPanel>
-            </Grid>
-        </GroupBox>
+                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
+                                Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                        <Button x:Name="btnSearch" Content="🔍  Pretraži"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Click="btnSearch_Click" Margin="0,0,10,0"/>
+                        <Button x:Name="btnReset" Content="Resetuj filter"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Click="btnReset_Click"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
 
         <!-- Rezultati -->
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="320"/>
                 <ColumnDefinition Width="16"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Lista kvartova -->
+            <!-- Lista kvartova - kartice sa hijerarhijom -->
             <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="0">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Background="#E8EAF6"
                             Padding="16,10" CornerRadius="8,8,0,0">
-                        <TextBlock Text="Rezultati pretrage"
-                                   Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                        <DockPanel>
+                            <TextBlock Text="Rezultati pretrage"
+                                       Style="{StaticResource SectionTitleStyle}" Margin="0"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="txtResultCount"
+                                       DockPanel.Dock="Right"
+                                       FontSize="14" Foreground="#546E7A"
+                                       VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                        </DockPanel>
                     </Border>
-                    <DataGrid x:Name="dgDistricts" AutoGenerateColumns="False"
-                              IsReadOnly="True" SelectionMode="Single"
-                              SelectionChanged="dgDistricts_SelectionChanged"
-                              BorderThickness="0">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Naziv" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="Grad"  Binding="{Binding CityName}" Width="100"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
+
+                    <ListBox x:Name="lstDistricts"
+                             SelectionChanged="dgDistricts_SelectionChanged"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             BorderThickness="0"
+                             Background="Transparent">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#E3F2FD"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F0F4FF"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="14,12" BorderBrush="#EEF0F5"
+                                        BorderThickness="0,0,0,1">
+                                    <StackPanel>
+                                        <!-- Naziv - istaknuto veće -->
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="17" FontWeight="SemiBold"
+                                                   Foreground="#1A237E"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,0,0,4"/>
+                                        <!-- Grad / Država - manje -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="📍 " FontSize="14"/>
+                                            <TextBlock Text="{Binding CityName}"
+                                                       FontSize="14" Foreground="#546E7A"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </DockPanel>
             </Border>
 
@@ -99,10 +154,10 @@
                     <TextBlock Text="🗺" FontSize="52" HorizontalAlignment="Center"
                                Margin="0,0,0,16"/>
                     <TextBlock Text="Izaberite kvart sa liste"
-                               FontSize="18" Foreground="#78909C"
+                               FontSize="18" Foreground="#546E7A"
                                HorizontalAlignment="Center"/>
-                    <TextBlock Text="Kliknite na red u tabeli da vidite detalje kvarta"
-                               FontSize="16" Foreground="#9EA8B3"
+                    <TextBlock Text="Kliknite na kvart da vidite detalje"
+                               FontSize="16" Foreground="#546E7A"
                                HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>
@@ -116,36 +171,66 @@
 
                         <!-- Naziv -->
                         <TextBlock x:Name="txtDistrictName"
-                                   FontSize="24" FontWeight="Bold"
+                                   FontSize="26" FontWeight="Bold"
                                    Foreground="#1A237E" Margin="0,0,0,6"/>
+
+                        <!-- Lokacija u redu ispod naziva -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="📍 " FontSize="16" Foreground="#546E7A"/>
+                            <TextBlock x:Name="txtLocation" FontSize="16"
+                                       Foreground="#546E7A"/>
+                        </StackPanel>
 
                         <!-- Opis -->
                         <TextBlock x:Name="txtDistrictDescription"
                                    TextWrapping="Wrap" FontSize="16"
                                    Foreground="#546E7A" Margin="0,0,0,20"/>
 
-                        <!-- Lokacija -->
-                        <TextBlock Text="Lokacija" Style="{StaticResource SectionTitleStyle}"/>
-                        <TextBlock x:Name="txtLocation" FontSize="16" Margin="0,0,0,20"/>
-
                         <!-- Ulice -->
                         <TextBlock Text="Ulice kvarta" Style="{StaticResource SectionTitleStyle}"/>
-                        <ListView x:Name="lvStreets" Height="160" Margin="0,0,0,20"
-                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
-                            <ListView.View>
-                                <GridView>
-                                    <GridViewColumn Header="Ulica"
-                                                    DisplayMemberBinding="{Binding Name}"
-                                                    Width="220"/>
-                                    <GridViewColumn Header="Od br."
-                                                    DisplayMemberBinding="{Binding StartNumber}"
-                                                    Width="80"/>
-                                    <GridViewColumn Header="Do br."
-                                                    DisplayMemberBinding="{Binding EndNumber}"
-                                                    Width="80"/>
-                                </GridView>
-                            </ListView.View>
-                        </ListView>
+                        <Border BorderBrush="#D0D7E2" BorderThickness="1"
+                                CornerRadius="6" Margin="0,0,0,20">
+                            <ListView x:Name="lvStreets" MaxHeight="180"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      BorderThickness="0">
+                                <ListView.Resources>
+                                    <Style TargetType="GridViewColumnHeader">
+                                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                    </Style>
+                                </ListView.Resources>
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Ulica" Width="220">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Name}"
+                                                               Width="210"
+                                                               TextAlignment="Center"/>
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                        <GridViewColumn Header="Od br." Width="80">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding StartNumber}"
+                                                               Width="70"
+                                                               TextAlignment="Center"/>
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                        <GridViewColumn Header="Do br." Width="80">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding EndNumber}"
+                                                               Width="70"
+                                                               TextAlignment="Center"/>
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </Border>
 
                         <!-- Slike sa navigacijom -->
                         <TextBlock Text="Slike kvarta" Style="{StaticResource SectionTitleStyle}"/>
@@ -159,23 +244,23 @@
                                     Content="&#10094;" FontSize="18"
                                     Click="btnPrevImage_Click"
                                     Background="#E8EAF6" BorderBrush="#C5CAE9" BorderThickness="1"
-                                    Height="170" VerticalAlignment="Center" Cursor="Hand"
+                                    Height="200" VerticalAlignment="Center" Cursor="Hand"
                                     ToolTip="Prethodna slika"/>
                             <Border Grid.Column="1" Margin="6,0"
                                     BorderBrush="#D0D7E2" BorderThickness="1"
-                                    CornerRadius="4" Height="170" ClipToBounds="True">
+                                    CornerRadius="4" Height="200" ClipToBounds="True">
                                 <Image x:Name="imgCurrent" Stretch="UniformToFill"/>
                             </Border>
                             <Button Grid.Column="2" x:Name="btnNextImage"
                                     Content="&#10095;" FontSize="18"
                                     Click="btnNextImage_Click"
                                     Background="#E8EAF6" BorderBrush="#C5CAE9" BorderThickness="1"
-                                    Height="170" VerticalAlignment="Center" Cursor="Hand"
+                                    Height="200" VerticalAlignment="Center" Cursor="Hand"
                                     ToolTip="Sledeća slika"/>
                         </Grid>
                         <TextBlock x:Name="txtImageCounter"
-                                   FontSize="16" Foreground="#78909C"
-                                   HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                                   FontSize="15" Foreground="#546E7A"
+                                   HorizontalAlignment="Center" Margin="0,4,0,20"/>
 
                         <!-- Nevidljiv ItemsControl za kompatibilnost sa code-behind -->
                         <ItemsControl x:Name="icImages" Visibility="Collapsed"/>
@@ -186,10 +271,20 @@
                                    TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                         <!-- Dugme za pristup -->
-                        <Button x:Name="btnJoinDistrict"
-                                Content="Podnesi zahtev za pristup"
-                                Style="{StaticResource SuccessButtonStyle}"
-                                Click="btnJoinDistrict_Click"/>
+                        <Grid Margin="0,0,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" x:Name="btnJoinDistrict"
+                                    Content="Podnesi zahtev za pristup"
+                                    Style="{StaticResource SuccessButtonStyle}"
+                                    Click="btnJoinDistrict_Click"/>
+                            <TextBlock Grid.Column="1" x:Name="iconJoinHelp" Text=" ❓"
+                                       FontSize="14" Foreground="#1565C0"
+                                       VerticalAlignment="Center" Cursor="Help"
+                                       ToolTip="Sistem proverava da li se vaša adresa stanovanja podudara sa ulicama kvarta. Ako se podudara, odmah postajete član. Ako ne — šalje se zahtev koordinatoru."/>
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </Border>

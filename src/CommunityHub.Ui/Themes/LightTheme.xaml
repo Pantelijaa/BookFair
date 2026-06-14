@@ -137,6 +137,12 @@
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="#C5CAE9"/>
                         </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Background" Value="#F5F5F5"/>
+                            <Setter TargetName="bd" Property="BorderBrush" Value="#CFD8DC"/>
+                            <Setter Property="Foreground" Value="#B0BEC5"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
