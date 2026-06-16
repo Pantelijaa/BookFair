@@ -31,7 +31,7 @@
         
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="SubmitButton" 
-                    Content="Pošalji" 
+                    Content="Odbij" 
                     MinWidth="120" 
                     MinHeight="35" 
                     Margin="0,0,10,0" 

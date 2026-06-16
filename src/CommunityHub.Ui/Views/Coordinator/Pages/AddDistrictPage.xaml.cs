@@ -341,5 +341,10 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
         {
             RegisterButton.IsEnabled = IsFormValid();
         }
+
+        private void DescriptionTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            UpdateRegisterButtonState();
+        }
     }
 }

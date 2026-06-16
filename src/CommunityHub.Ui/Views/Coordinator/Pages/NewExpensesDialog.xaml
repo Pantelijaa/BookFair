@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CommunityHub.Ui.Views.Coordinator.Pages"
         mc:Ignorable="d"
-        Title="NewExpensesDialog" Height="450" Width="800">
+        Title="Novi trošak" Height="450" Width="800">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -16,13 +16,13 @@
         <StackPanel Grid.Row="0">
             <TextBlock x:Name="CategoryLabel" Margin="0,0,0,12" Text="{Binding BudgetCategory.Name}"/>
 
-            <TextBlock Text="Description" Margin="0,0,0,4"/>
+            <TextBlock Text="Opis" Margin="0,0,0,4"/>
             <TextBox x:Name="DescriptionBox"
                      Text="{Binding Description}"
              MaxLength="200"
              Margin="0,0,0,12"/>
 
-            <TextBlock Text="Amount (RSD)" Margin="0,0,0,4"/>
+            <TextBlock Text="Iznos (RSD)" Margin="0,0,0,4"/>
             <TextBox x:Name="AmountBox"
                      Text="{Binding Amount}"
              Margin="0,0,0,2"
@@ -39,11 +39,11 @@
             Orientation="Horizontal"
             HorizontalAlignment="Right">
             <Button x:Name="SaveButton"
-            Content="Save"
+            Content="Dodaj trošak"
             MinWidth="120" 
             MinHeight="35"
             Command="{Binding AddExpenseCommand}" Click="SaveButton_Click"/>
-            <Button Content="Cancel"
+            <Button Content="Otkaži"
             MinWidth="120" 
             MinHeight="35"      
             Margin="8,0,0,0"

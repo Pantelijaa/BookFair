@@ -36,6 +36,8 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             _reservationService = reservationService;
             _cityObject = cityObject;
             ScheduleCommand = new RelayCommand(Schedule);
+            _startDate = DateTime.Now;
+            EndDate = DateTime.Now.AddDays(1);
         }
 
         private void Schedule(object parameter)

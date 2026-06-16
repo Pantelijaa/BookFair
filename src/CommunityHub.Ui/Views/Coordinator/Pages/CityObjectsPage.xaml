@@ -24,7 +24,7 @@
                   Margin="0,0,10,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Naziv" Binding="{Binding Name}" Width="*"/>
-                <DataGridTextColumn Header="Okrug" Binding="{Binding DistrictName}" Width="*"/>
+                <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
                 <DataGridTextColumn Header="Glasovi" Binding="{Binding VoteCount}" Width="Auto"/>
             </DataGrid.Columns>
         </DataGrid>

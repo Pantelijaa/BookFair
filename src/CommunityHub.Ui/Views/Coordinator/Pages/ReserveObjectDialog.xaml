@@ -20,7 +20,7 @@
                FontWeight="Bold" 
                Margin="20,20,20,20"
                Foreground="#333"/>
-        <TextBlock Grid.Row="1" Text="{Binding CityObjectName, Mode=OneWay}" 
+        <TextBlock Grid.Row="1" Text="{Binding CityObject.Name, Mode=OneWay}" 
                FontSize="18" 
                FontWeight="Bold" 
                Margin="20,0,20,20"

@@ -56,7 +56,7 @@
                          VerticalScrollBarVisibility="Auto"
                          Padding="8"
                          Margin="0 0 0 10"
-                         Text="{Binding Description}"/>
+                         Text="{Binding Description}" TextChanged="DescriptionTextBox_TextChanged"/>
 
                 <!-- Streets Panel -->
                 <TextBlock Grid.Row="3" Grid.Column="0" Text="Ulice:" VerticalAlignment="Top" Margin="0 0 15 0" Padding="0 8 0 0"/>

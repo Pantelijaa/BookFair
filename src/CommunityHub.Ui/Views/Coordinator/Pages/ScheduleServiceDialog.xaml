@@ -29,7 +29,7 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="OK" 
+            <Button Content="Zakaži" 
                     MinWidth="120" 
                     MinHeight="35"
                     Click="OkButton_Click"

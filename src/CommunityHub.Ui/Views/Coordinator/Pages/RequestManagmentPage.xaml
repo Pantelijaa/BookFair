@@ -23,7 +23,7 @@
         <!-- Filter and Control Bar -->
         <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,20" VerticalAlignment="Center">
             <TextBlock Text="Filtriraj po statusu:" VerticalAlignment="Center" FontWeight="Bold"/>
-            <ComboBox x:Name="StatusFilterComboBox" Width="150" SelectedItem="{Binding SelectedStatus}">
+            <ComboBox x:Name="StatusFilterComboBox" Width="150" SelectedValue="{Binding SelectedStatus}" SelectedValuePath="Content">
                 <ComboBoxItem>Sve</ComboBoxItem>
                 <ComboBoxItem>Na čekanju</ComboBoxItem>
                 <ComboBoxItem>Odobreno</ComboBoxItem>
@@ -31,7 +31,7 @@
             </ComboBox>
 
             <TextBlock Text="Sortiraj po datu:" Margin="24,0,0,0" VerticalAlignment="Center" FontWeight="Bold"/>
-            <ComboBox x:Name="SortOrderComboBox" Width="150" SelectedItem="{Binding SelectedSortOrder}">
+            <ComboBox x:Name="SortOrderComboBox" Width="150" SelectedValue="{Binding SelectedSortOrder}" SelectedValuePath="Content">
                 <ComboBoxItem>Najnovije prvo</ComboBoxItem>
                 <ComboBoxItem>Najstarije prvo</ComboBoxItem>
             </ComboBox>
@@ -52,6 +52,7 @@
                   CanUserDeleteRows="False"
                   RowHeaderWidth="0"
                   ItemsSource="{Binding Path=Requests}"
+                  SelectedItem="{Binding SelectedRequest}"
                   GridLinesVisibility="Horizontal">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Ime" Binding="{Binding CitizenFirstName}" Width="*"/>
@@ -85,8 +86,22 @@
 
         <!-- Control Buttons -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,20,20,20">
-            <Button Name="ApproveButton" Content="Odobri" Padding="15,8" MinWidth="120" MinHeight="35" Margin="0,0,8,0" Command="{Binding ApproveCommand}"/>
-            <Button Name="RejectButton" Content="Odbij" Padding="15,8" MinWidth="120" MinHeight="35" Click="RejectButton_Click"/>
+            <Button Name="ApproveButton" 
+                    Content="Odobri" 
+                    Padding="15,8" 
+                    MinWidth="120" 
+                    MinHeight="35" 
+                    Margin="0,0,8,0" 
+                    Command="{Binding ApproveCommand}"
+                    IsEnabled="{Binding IsPendingRequestSelected}"/>
+            <Button Name="RejectButton" 
+                    Content="Odbij" 
+                    Padding="15,8" 
+                    MinWidth="120" 
+                    MinHeight="35" 
+                    Command="{Binding RejectCommand}"
+                    IsEnabled="{Binding IsPendingRequestSelected}"
+                    />
         </StackPanel>
     </Grid>
 </Page>

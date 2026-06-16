@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views.Coordinator.Pages;
 
 namespace CommunityHub.Ui.ViewModels.Coordinator
 {
@@ -48,6 +50,21 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             set => SetProperty(ref _rejectionReason, value);
         }
 
+        private DistrictAccessRequestDto _selectedRequest;
+        public DistrictAccessRequestDto SelectedRequest
+        {
+            get => _selectedRequest;
+            set
+            {
+                _selectedRequest = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsPendingRequestSelected));
+            }
+        }
+
+        public bool IsPendingRequestSelected =>
+            _selectedRequest?.Status == "Pending";
+
         private RelayCommand _applyFiltersCommand;
         public ICommand ApplyFiltersCommand
         {
@@ -59,7 +76,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         {
             get => _approveCommand ??= new RelayCommand(param => 
             {
-                if (param is DistrictAccessRequestDto request)
+                if (SelectedRequest is DistrictAccessRequestDto request)
                 {
                     Approve(request);
                 }
@@ -71,7 +88,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         {
             get => _rejectCommand ??= new RelayCommand(param =>
             {
-                if (param is DistrictAccessRequestDto request)
+                if (SelectedRequest is DistrictAccessRequestDto request)
                 {
                     Reject(request);
                 }
@@ -89,8 +106,8 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
 
             _requests = new ObservableCollection<DistrictAccessRequestDto>();
             _memberships = new ObservableCollection<DistrictMembershipDto>();
-            _selectedStatus = "All";
-            _selectedSortOrder = "Newest First";
+            _selectedStatus = "Sve";
+            _selectedSortOrder = "Najnovije prvo";
             _rejectionReason = string.Empty;
 
             LoadRequests();
@@ -99,8 +116,24 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
 
         public void LoadRequests()
         {
-            var status = _selectedStatus == "All" ? null : _selectedStatus;
-            var sortOrder = _selectedSortOrder == "Newest First" ? "desc" : "asc";
+            var status = "";
+            if (_selectedStatus == "Sve")
+            {
+                status = null;
+            }
+            if(_selectedStatus == "Na čekanju")
+            {
+                status = "Pending";
+            }
+            if(_selectedStatus == "Odbijeno")
+            {
+                status = "Rejected";
+            }
+            if(_selectedStatus == "Odobreno")
+            {
+                status = "Approved";
+            }
+            var sortOrder = _selectedSortOrder == "Najnovije prvo" ? "desc" : "asc";
             var requests = _requestService.GetAll(_coordinatorId, status, sortOrder);
             Requests = new ObservableCollection<DistrictAccessRequestDto>(requests);
         }
@@ -118,6 +151,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
 
         public void Approve(DistrictAccessRequestDto request)
         {
+            MessageBox.Show("Test");
             if (request.Status != "Pending")
             {
                 throw new InvalidOperationException("Only pending requests can be approved.");
@@ -127,6 +161,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             {
                 _requestService.Approve(request.Id);
                 LoadRequests();
+                
             }
             catch (Exception ex)
             {
@@ -143,9 +178,13 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
 
             try
             {
-                _requestService.Reject(request.Id, _rejectionReason);
-                _rejectionReason = string.Empty;
-                LoadRequests();
+                var rejectionDialog = new RejectionReasonDialog();
+                rejectionDialog.ShowDialog();
+                if (rejectionDialog.DialogResult == true)
+                {
+                    _requestService.Reject(request.Id, rejectionDialog.RejectionReason);
+                    LoadRequests();
+                }
             }
             catch (Exception ex)
             {

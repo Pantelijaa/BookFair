@@ -19,23 +19,5 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             this.DataContext = new RequestManagmentViewModel(requestService, districtMembershipService, coordinatorId);
         }
 
-        private void RejectButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (RequestsDataGrid.SelectedItem == null)
-            {
-                MessageBox.Show("Please select a request to reject.", "No Selection", MessageBoxButton.OK, MessageBoxImage.Information);
-                return;
-            }
-
-            var reasonDialog = new RejectionReasonDialog();
-            if (reasonDialog.ShowDialog() == true)
-            {
-                if (this.DataContext is RequestManagmentViewModel viewModel)
-                {
-                    viewModel.RejectionReason = reasonDialog.RejectionReason;
-                }
-            }
-        }
-
     }
 }
