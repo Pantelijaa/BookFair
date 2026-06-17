@@ -20,7 +20,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         private string _selectedSubject = string.Empty;
         private DateTime _startDate;
         private DateTime _endDate;
-        private TimeSpan _meetingTime;
+        private string _meetingTime;
         private ObservableCollection<string> _meetingSubjects;
         private string _statusMessage = string.Empty;
 
@@ -60,10 +60,13 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             set => SetProperty(ref _endDate, value);
         }
 
-        public TimeSpan MeetingTime
+        public string MeetingTime
         {
             get => _meetingTime;
-            set => SetProperty(ref _meetingTime, value);
+            set { 
+                SetProperty(ref _meetingTime, value);
+                CommandManager.InvalidateRequerySuggested();
+                }
         }
 
         public string StatusMessage
@@ -91,7 +94,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             };
             _startDate = DateTime.Today;
             _endDate = DateTime.Today.AddDays(1);
-            _meetingTime = new TimeSpan(10, 0, 0); // Default 10:00 AM
+            _meetingTime = new TimeSpan(10, 0, 0).ToString(); // Default 10:00 AM
 
             ScheduleCommand = new RelayCommand(
                 (object? parameter) => Schedule(), 
@@ -139,22 +142,24 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
 
         private bool CanSchedule()
         {
-            return SelectedDistrict != null && StartDate < EndDate && !string.IsNullOrEmpty(SelectedSubject);
+            return SelectedDistrict != null && StartDate < EndDate && StartDate >= DateTime.Now.AddDays(-1) && isTimeValid() && !string.IsNullOrEmpty(SelectedSubject);
         }
 
+        private bool isTimeValid()
+        {
+            return TimeSpan.TryParse(MeetingTime, out _);
+        }
         private void Schedule()
         {
             if (!CanSchedule())
                 return;
-
-            var startDateTime = StartDate.Add(MeetingTime);
             var meeting = new DistrictMeetingDto
             {
                 DistrictId = SelectedDistrict!.Id,
                 Subject = SelectedSubject,
-                DateRangeStart = DateOnly.FromDateTime(startDateTime),
+                DateRangeStart = DateOnly.FromDateTime(StartDate),
                 DateRangeEnd = DateOnly.FromDateTime(EndDate),
-                MeetingTime = TimeOnly.FromTimeSpan(MeetingTime)  // Add this - the TimeOnly for when the meeting will occur
+                MeetingTime = TimeOnly.FromTimeSpan(TimeSpan.Parse(MeetingTime))  // Add this - the TimeOnly for when the meeting will occur
             };
 
             try

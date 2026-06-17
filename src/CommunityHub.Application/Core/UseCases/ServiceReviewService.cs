@@ -33,7 +33,7 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<ServiceReviewDto>(review);
         }
         [Transactional]
-        public void AddServiceReview(ServiceReviewDto dto)
+        public bool AddServiceReview(ServiceReviewDto dto)
         {
             var review = _mapper.Map<ServicerReview>(dto);
             var appointment = _appointmentRepo.GetById(dto.ServiceAppointmentId);
@@ -42,10 +42,12 @@ namespace CommunityHub.Application.Core.UseCases
             if (review.isValid(appointment.ScheduledDate) && !doesReviewExist(dto.ServiceAppointmentId))
             {
                 _reviewRepo.Insert(review);
+                return true;
             }
+            return false;
         }
         [Transactional]
-        public void UpdateServiceReview(ServiceReviewDto dto)
+        public bool UpdateServiceReview(ServiceReviewDto dto)
         {
             var review = _mapper.Map<ServicerReview>(dto);
             var oldReview = _reviewRepo.GetById(dto.Id);
@@ -53,7 +55,9 @@ namespace CommunityHub.Application.Core.UseCases
             {
                 review.CreatedAt = oldReview.CreatedAt; // Preserve original creation date
                 _reviewRepo.Update(review);
+                return true;
             }
+           return false;
         }
         private bool doesReviewExist(long appointmentId)
         {

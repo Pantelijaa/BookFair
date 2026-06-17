@@ -42,7 +42,8 @@
             Content="Dodaj trošak"
             MinWidth="120" 
             MinHeight="35"
-            Command="{Binding AddExpenseCommand}" Click="SaveButton_Click"/>
+            Command="{Binding AddExpenseCommand}" Click="SaveButton_Click"
+            IsEnabled="{Binding IsValid}"/>
             <Button Content="Otkaži"
             MinWidth="120" 
             MinHeight="35"      

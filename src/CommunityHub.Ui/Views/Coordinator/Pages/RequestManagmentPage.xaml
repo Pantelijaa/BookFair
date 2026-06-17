@@ -40,10 +40,10 @@
         </StackPanel>
 
         <!-- Requests Header -->
-        <TextBlock Grid.Column="0" Grid.Row="1" Text="Zahtevi za pristup okrugu" FontSize="16" FontWeight="Bold" Margin="0,0,10,10"/>
+        <TextBlock Grid.Column="0" Grid.Row="1" Text="Zahtevi za pristup kvartu" FontSize="16" FontWeight="Bold" Margin="0,0,10,10"/>
 
         <!-- Members Header -->
-        <TextBlock Grid.Column="1" Grid.Row="1" Text="Članovi okruga" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
+        <TextBlock Grid.Column="1" Grid.Row="1" Text="Članovi kvarta" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
 
         <!-- Requests DataGrid -->
         <DataGrid Grid.Row="2" Grid.Column="0" x:Name="RequestsDataGrid" Margin="0,0,10,10"
@@ -51,6 +51,7 @@
                   CanUserAddRows="False"
                   CanUserDeleteRows="False"
                   RowHeaderWidth="0"
+                  IsReadOnly="True"
                   ItemsSource="{Binding Path=Requests}"
                   SelectedItem="{Binding SelectedRequest}"
                   GridLinesVisibility="Horizontal">

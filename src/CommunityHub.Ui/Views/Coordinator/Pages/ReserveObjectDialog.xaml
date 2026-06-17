@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CommunityHub.Ui.Views.Coordinator.Pages"
         mc:Ignorable="d"
-        Title="Zakaži rezervaciju" Height="350" Width="300">
+        Title="Zakaži rezervaciju" Height="400" Width="320">
     <Grid Background="#F5F5F5">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -61,7 +61,9 @@
                 MinHeight="35"
                 MinWidth="120"
                 Margin="0,0,10,0"
-                Cursor="Hand" Click="Button_Click"/>
+                Cursor="Hand" 
+                Click="Button_Click"
+                IsEnabled="{Binding IsDateValid}"/>
             <Button Content="Otkaži" 
                 Command="{Binding CancelCommand}"
                 MinHeight="35"

@@ -20,6 +20,7 @@
                   ItemsSource="{Binding AvailableCityObjects}"
                   SelectedItem="{Binding SelectedCityObject}"
                   AutoGenerateColumns="False"
+                  IsReadOnly="True"
                   CanUserAddRows="False"
                   Margin="0,0,10,10">
             <DataGrid.Columns>
@@ -44,10 +45,11 @@
                   SelectedItem="{Binding SelectedReservation}"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
+                  IsReadOnly="True"
                   Margin="10,0,0,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Naziv objekta" Binding="{Binding CityObjectName}" Width="*"/>
-                <DataGridTextColumn Header="Okrug" Binding="{Binding DistrictName}" Width="*"/>
+                <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
                 <DataGridTextColumn Header="Početak" Binding="{Binding ReservationDateStart, StringFormat='d.M.yyyy'}" Width="Auto"/>
                 <DataGridTextColumn Header="Završetak" Binding="{Binding ReservationDateEnd, StringFormat='d.M.yyyy'}" Width="Auto"/>
             </DataGrid.Columns>

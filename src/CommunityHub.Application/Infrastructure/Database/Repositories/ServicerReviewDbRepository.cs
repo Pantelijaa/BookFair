@@ -91,8 +91,6 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             var service = MapReaderToServicerService(reader, provider);
             var appointment = MapReaderToServiceAppointment(reader, coordinator, service);
             var review = MapReaderToReview(reader, appointment);
-            //string test = ""+ review.Id+"|"+review.Comment+ "|" + review.QualityRating+ "|" + review.CommunicationRating+ "|" + review.CreatedAt+ "|" + review.ServiceAppointment.Id+ "|"+review.ServiceAppointment.Service.Name + "|"+review.ServiceAppointment.Service.Provider.Name+provider.Name;
-            //Debug.WriteLine(test);
             return review;
         }
         private User MapReaderToUser(IDataReader reader)
@@ -101,9 +99,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
         private ServiceProvider MapReaderToProvider(IDataReader reader)
         {
-
-            return new ServiceProvider(reader.GetInt64(11), reader.GetString(12), reader.GetString(13), null!, null!, DateTime.MinValue);
-
+            return new ServiceProvider(reader.GetInt64(11), string.Empty, string.Empty, reader.GetString(12), reader.GetString(13), DateTime.MinValue);
         }
         private Service MapReaderToServicerService(IDataReader reader, ServiceProvider provider)
         {

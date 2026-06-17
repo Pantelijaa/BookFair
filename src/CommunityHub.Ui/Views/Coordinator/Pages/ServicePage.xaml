@@ -21,6 +21,7 @@
                   ItemsSource="{Binding Services}"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
+                  IsReadOnly="True"
                   Margin="0,0,10,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Ime pružaoca" Binding="{Binding ProviderFirstName}" Width="*"/>
@@ -46,11 +47,11 @@
                   ItemsSource="{Binding ScheduledAppointments}"
                   AutoGenerateColumns="False"
                   CanUserAddRows="False"
+                  IsReadOnly="True"
                   Margin="10,0,0,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Ime pružaoca" Binding="{Binding ProviderFirstName}" Width="*"/>
                 <DataGridTextColumn Header="Prezime pružaoca" Binding="{Binding ProviderLastName}" Width="*"/>
-                <DataGridTextColumn Header="Okrug" Binding="{Binding DistrictName}" Width="*"/>
                 <DataGridTextColumn Header="Naziv servisa" Binding="{Binding ServiceName}" Width="*"/>
                 <DataGridTextColumn Header="Cena" Binding="{Binding Price}" Width="*"/>
                 <DataGridTextColumn Header="Datum" Binding="{Binding AppointmentDateTime}" Width="*"/>
@@ -72,6 +73,7 @@
            ItemsSource="{Binding ServiceReviews}"
            AutoGenerateColumns="False"
            CanUserAddRows="False"
+                  IsReadOnly="True"
            Margin="10,0,0,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Kvalitet" Binding="{Binding QualityRating}" Width="*"/>

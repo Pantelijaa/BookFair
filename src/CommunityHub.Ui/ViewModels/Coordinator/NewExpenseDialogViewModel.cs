@@ -12,7 +12,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         private readonly BudgetCategoryDto _budgetCategory;
 
         private string _description;
-        private decimal _amount;
+        private string _amount;
 
         public string Description
         {
@@ -26,7 +26,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
                 }
             }
         }
-        public decimal Amount
+        public string Amount
         {
             get => _amount;
             set
@@ -35,15 +35,17 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
                 {
                     _amount = value;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(IsValid));
                 }
             }
         }
-
+        
         public BudgetCategoryDto BudgetCategory
         {
             get => _budgetCategory;
 
         }
+        public bool IsValid => decimal.TryParse(Amount, out decimal result) && result > 0;
         public ICommand AddExpenseCommand { get; }
         public NewExpenseDialogViewModel(IDonationService donationService, BudgetCategoryDto budgetCategory)
         {
@@ -57,7 +59,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         {
             var expenseDto = new DistrictExpenseDto
             {
-                Amount = Amount,
+                Amount = Decimal.Parse(Amount),
                 CategoryId = BudgetCategory.Id,
                 CategoryName = BudgetCategory.Name,
                 DistrictId = BudgetCategory.DistrictId,
@@ -65,7 +67,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             };
             if (!_donationService.AddExpense(expenseDto))
             {
-                MessageBox.Show("Failed to add expense. Please try again.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Nema dovoljno sredstava.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
         }

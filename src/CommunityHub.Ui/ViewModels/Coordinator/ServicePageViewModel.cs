@@ -181,15 +181,23 @@ namespace CommunityHub.Application.ViewModels
                 dialog.ShowDialog();
                 LoadServiceReviews(); // Refresh reviews after rating
             }
+            else
+            {
+                MessageBox.Show("Izaberi zakazani servis za ocenjivanje.");
+            }
         }
 
         private void ReRateProvider(object parameter)
         {
             if (parameter is ServiceReviewDto review)
             {
-                var dialog = new ReReviewServiceDialog(_reviewService,_serviceAppointmentService, review.ServiceAppointmentId, review.Id);
+                var dialog = new ReReviewServiceDialog(_reviewService, _serviceAppointmentService, review.ServiceAppointmentId, review.Id);
                 dialog.ShowDialog();
                 LoadServiceReviews(); // Refresh reviews after rating
+            }
+            else
+            {
+                MessageBox.Show("Izaberi ocenu za ponovno ocenjivanje.");
             }
         }
     }

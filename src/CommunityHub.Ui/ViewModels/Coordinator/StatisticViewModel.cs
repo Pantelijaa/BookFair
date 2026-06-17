@@ -77,26 +77,38 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         private void CheckDistrictsMeetingNeeds()
         {
             var districtsNeedingMeeting = _districtStatisticsService.GetDistrictIdsNeedingMeeting(_coordinatorId);
-            
+
             if (districtsNeedingMeeting?.Count > 0)
             {
-                var reminderLines = new System.Collections.Generic.List<string>();
-                foreach (var district in districtsNeedingMeeting)
+                var welcoming = districtsNeedingMeeting
+                    .Where(d => d.Subject.Equals("WelcomingNewCitizens"))
+                    .Select(d => d.DistrictName)
+                    .ToList();
+
+                var motivating = districtsNeedingMeeting
+                    .Where(d => d.Subject.Equals("MotivatingInactiveCitizens"))
+                    .Select(d => d.DistrictName)
+                    .ToList();
+
+                var reminderLines = new List<string>();
+
+                if (welcoming.Count > 0)
                 {
-                    if (district.Subject.Equals("WelcomingNewCitizens"))
-                    {
-                        reminderLines.Add($"Zbog velikog broja novih gradjana preporučujemo sastanak za dobrodošlicu u kvartu {district.DistrictName}");
-                    }
-                    if(district.Subject.Equals("MotivatingInactiveCitizens"))
-                    {
-                        reminderLines.Add($"Zbog velikog broja neaktivnih gradjana preporučujemo sastanak za motivaciju u kvartu {district.DistrictName}");
-                    }
+                    reminderLines.Add("Preporučuje se sastanak za dobrodošlicu u sledećim kvartovima:");
+                    reminderLines.Add(string.Join(", ", welcoming));
                 }
+
+                if (motivating.Count > 0)
+                {
+                    reminderLines.Add("Preporučuje se sastanak za motivaciju u sledećim kvartovima:");
+                    reminderLines.Add(string.Join(", ", motivating));
+                }
+
                 MeetingReminder = string.Join(Environment.NewLine, reminderLines);
             }
             else
             {
-                MeetingReminder = "No meetings needed at this time.";
+                MeetingReminder = "Nije potreno organizovati sastanke.";
             }
         }
 

@@ -9,7 +9,7 @@ namespace CommunityHub.Application.API.Public
     {
         List<ServiceReviewDto> GetReviewsForCoordinator(long coordinatorId);
         ServiceReviewDto GetById(long id);
-        void AddServiceReview(ServiceReviewDto dto);
-        void UpdateServiceReview(ServiceReviewDto dto);
+        bool AddServiceReview(ServiceReviewDto dto);
+        bool UpdateServiceReview(ServiceReviewDto dto);
     }
 }

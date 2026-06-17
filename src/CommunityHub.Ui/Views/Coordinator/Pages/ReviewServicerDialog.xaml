@@ -58,6 +58,7 @@
                 Click="OkButton_Click"
                 Margin="0,0,10,0"
                 Command="{Binding OkCommand}"
+                IsEnabled="{Binding IsValid}"
                     />
             <Button Content="Otkaži" 
                 MinWidth="120" 

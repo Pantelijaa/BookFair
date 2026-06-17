@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Windows;
 using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Coordinator
@@ -28,6 +29,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             {
                 _qualityRating = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(IsValid));
             }
         }
         public int CommunicationRating
@@ -37,6 +39,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             {
                 _communicationRating = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(IsValid));
             }
         }
         public string Comment
@@ -51,6 +54,13 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         public ServiceAppointmentDto Appointment
         {
             get => _appointmentDto;
+        }
+        public bool IsValid
+        {
+            get
+            {
+                return QualityRating > 0 && CommunicationRating > 0 && QualityRating <= 5 && CommunicationRating <= 5;
+            }
         }
 
         public ICommand OkCommand { get; set; }
@@ -71,7 +81,10 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
                 QualityRating = _qualityRating,
                 CommunicationRating = _communicationRating
             };
-            _reviewService.AddServiceReview(reviewDto);
+            if (!_reviewService.AddServiceReview(reviewDto))
+            {
+                MessageBox.Show("Serviser nije uspešno ocenjen.");
+            }
         }
     }
 }
