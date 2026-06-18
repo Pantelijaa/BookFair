@@ -136,6 +136,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 return;
             }
 
+            // Validacija: obrazloženje obavezno za ocene ispod 3
+            if (NewRating < 3 && string.IsNullOrWhiteSpace(NewExplanation))
+            {
+                ErrorMessage = "Za ocenu ispod 3 morate navesti obrazloženje.";
+                SuccessMessage = string.Empty;
+                return;
+            }
+
             try
             {
                 var dto = new CreateCoordinatorReviewDto

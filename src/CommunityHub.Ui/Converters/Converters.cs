@@ -191,9 +191,9 @@ namespace CommunityHub.Ui.Converters
         {
             return (value as string) switch
             {
-                "Pending" => "⏳ Čeka odobrenje",
-                "Accepted" => "✓ Prihvaćen",
-                "Rejected" => "✕ Odbijen",
+                "Pending" => "Čeka odobrenje",
+                "Accepted" => "Prihvaćen",
+                "Rejected" => " Odbijen",
                 _ => value ?? string.Empty
             };
         }

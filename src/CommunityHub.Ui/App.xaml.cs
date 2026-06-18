@@ -151,6 +151,21 @@ namespace CommunityHub.Ui
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            // Osigurava da format datuma/vremena bude nezavisan od sistemskih podešavanja
+            var culture = new System.Globalization.CultureInfo("sr-Latn-RS");
+            culture.DateTimeFormat.ShortDatePattern = "dd.MM.yyyy";
+            culture.DateTimeFormat.LongDatePattern = "dd. MMMM yyyy";
+            culture.DateTimeFormat.ShortTimePattern = "HH:mm";
+            System.Threading.Thread.CurrentThread.CurrentCulture = culture;
+            System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+
+            // WPF StringFormat u XAML-u koristi FrameworkElement.Language — mora se eksplicitno postaviti
+            System.Windows.FrameworkElement.LanguageProperty.OverrideMetadata(
+                typeof(System.Windows.FrameworkElement),
+                new System.Windows.FrameworkPropertyMetadata(
+                    System.Windows.Markup.XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
+
             MainWindow = ServiceProvider.GetRequiredService<LogInForm>();
             MainWindow.Show();
         }

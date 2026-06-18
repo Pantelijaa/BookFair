@@ -806,3 +806,14 @@ SELECT setval(pg_get_serial_sequence('donation', 'id'),
 SELECT setval(pg_get_serial_sequence('district_expense', 'id'),
     COALESCE((SELECT MAX(ABS(id)) FROM district_expense), 1) + 1);
  
+-- ===== SLIKE KVARTOVA =====
+INSERT INTO district_image (id, district_id, url) VALUES
+(-1, -1, 'Images/Districts/district_image1.jpg'),
+(-2, -1, 'Images/Districts/district_image2.jpg'),
+(-3, -2, 'Images/Districts/district_image3.jpg'),
+(-4, -2, 'Images/Districts/district_image1.jpg'),
+(-5, -3, 'Images/Districts/district_image2.jpg')
+ON CONFLICT DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('district_image', 'id'),
+    COALESCE((SELECT MAX(ABS(id)) FROM district_image), 1) + 1);
