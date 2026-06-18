@@ -19,6 +19,10 @@
             <conv:NullableDateOnlyConverter    x:Key="NullableDateOnlyConverter"/>
             <conv:MonthConverter               x:Key="MonthConverter"/>
             <conv:ZeroToVisibilityConverter    x:Key="ZeroToVisibilityConverter"/>
+            <conv:EventStatusToSerbianConverter x:Key="EventStatusToSerbianConverter"/>
+            <conv:RequestStatusToSerbianConverter x:Key="RequestStatusToSerbianConverter"/>
+            <conv:CitizenLevelToSerbianConverter x:Key="CitizenLevelToSerbianConverter"/>
+            <conv:MeetingStatusIconConverter x:Key="MeetingStatusIconConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

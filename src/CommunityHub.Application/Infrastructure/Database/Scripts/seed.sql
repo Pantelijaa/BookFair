@@ -303,6 +303,11 @@ INSERT INTO district_event (id, organizer_citizen_id, district_id, title, descri
 (-222, -33, -1, 'Akcija -33 org #3', 'Uređenje žardinjere', '2024-06-20', '09:00', '02:00:00', 1, 'Finished'),
 (-223, -33, -1, 'Akcija -33 org #4', 'Zamena sijalica hodnik','2024-07-10','10:00', '01:00:00', 1, 'Finished'),
 (-224, -33, -1, 'Akcija -33 org #5', 'Čišćenje podruma',    '2024-08-05', '08:00', '03:00:00', 1, 'Finished'),
+(-225, -33, -1, 'Akcija -33 org #6', 'Farbanje ograde',     '2024-09-10', '09:00', '03:00:00', 1, 'Finished'),
+(-226, -33, -1, 'Akcija -33 org #7', 'Sadnja cveća',        '2024-10-15', '10:00', '02:00:00', 1, 'Finished'),
+(-227, -33, -1, 'Akcija -33 org #8', 'Krečenje ulaza',      '2024-11-20', '08:00', '04:00:00', 1, 'Finished'),
+(-228, -33, -1, 'Akcija -33 org #9', 'Montaža klupa',       '2024-12-05', '09:00', '02:00:00', 1, 'Finished'),
+(-229, -33, -1, 'Akcija -33 org #10','Čišćenje fasade 2',   '2025-01-10', '08:00', '03:00:00', 1, 'Finished'),
 (-240, -34, -1, 'Akcija -34 org #1', 'Uređenje parka',       '2023-03-10', '09:00', '03:00:00', 1, 'Finished'),
 (-241, -34, -1, 'Akcija -34 org #2', 'Bojenje ograde',        '2023-04-15', '09:00', '03:00:00', 1, 'Finished'),
 (-242, -34, -1, 'Akcija -34 org #3', 'Sadnja drveća',         '2023-05-20', '10:00', '04:00:00', 1, 'Finished'),
@@ -352,6 +357,11 @@ INSERT INTO district_event_item (id, event_id, name, assigned_citizen_id) VALUES
 (-222, -222, 'Cveće', -33),
 (-223, -223, 'Sijalice', -33),
 (-224, -224, 'Vreće za smeće', -33),
+(-225, -225, 'Farba', -33),
+(-226, -226, 'Sadnice', -33),
+(-227, -227, 'Kreč', -33),
+(-228, -228, 'Klupe (delovi)', -33),
+(-229, -229, 'Četke', -33),
 (-240, -240, 'Alat', -34),
 (-241, -241, 'Farba', -34),
 (-242, -242, 'Sadnice', -34),
@@ -500,6 +510,25 @@ INSERT INTO district_meeting (id, district_id, subject, hold_time, date_range_st
 (-204, -1, 'WelcomingNewCitizens',       '10:00', '2026-04-01', '2026-04-10', NULL, 'Canceled')
 ON CONFLICT DO NOTHING;
 
+INSERT INTO shared_room_booking_request(id, shared_room_id, resident_id, booking_period, original_booking_period, status) VALUES
+(-1, -1, -3, '[2026-06-06, 2026-06-06]', NULL,                              'Pending'),
+(-2, -1, -4, '[2026-06-07, 2026-06-07]', NULL,                              'Pending'),
+(-3, -2, -3, '[2026-06-05, 2026-06-07]', NULL,                              'Pending'),
+(-4, -2, -4, '[2026-06-08, 2026-06-09]', NULL,                              'Pending'),
+(-5, -2, -3, '[2026-06-10, 2026-06-10]', NULL,                              'Pending'),
+(-6, -2, -3, '[2026-09-22, 2026-09-26]', '[2026-09-20, 2026-09-24]',        'DateChange'),
+(-7, -1, -4, '[2026-08-10, 2026-08-10]', NULL,                              'Pending'),
+(-8, -1, -4, '[2026-08-15, 2026-08-15]', '[2026-08-20, 2026-08-20]',        'DateChange'),
+(-9, -2, -3, '[2026-10-03, 2026-10-07]', '[2026-10-01, 2026-10-05]',        'DateChange');
+-- ===== REZERVACIJE PROSTORIJA =====
+INSERT INTO shared_room_booking_request (id, shared_room_id, resident_id, booking_period, status) VALUES
+(-1, -1, -3, '[2026-06-06, 2026-06-06]', 'Pending'),
+(-2, -1, -4, '[2026-06-07, 2026-06-07]', 'Pending'),
+(-3, -2, -3, '[2026-06-05, 2026-06-07]', 'Pending'),
+(-4, -2, -4, '[2026-06-08, 2026-06-09]', 'Pending'),
+(-5, -2, -3, '[2026-06-10, 2026-06-10]', 'Pending')
+ON CONFLICT DO NOTHING;
+
 -- ===== OGLASI =====
 INSERT INTO advertisement (id, resident_id, building_id, description, start_date, end_date, category, type, status) VALUES
 (-1, -3, -1, 'Prodajem bicikl', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
@@ -510,6 +539,7 @@ INSERT INTO advertisement (id, resident_id, building_id, description, start_date
 (-6, -3, -1, 'Nudim pomoć za selidbu, imam kombi i snagu', '2026-06-01', '2026-06-10', 'Moving', 'Offering', 'Active'),
 (-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active'),
 (-8, -4, -1, 'Trebam pomoć sa selidbom nameštaja', '2026-06-01', '2026-06-10', 'Moving', 'Requesting', 'Active')
+(-7, -4, -2, 'Nudim usluge čišćenja', '2026-06-25', '2026-07-05', 'Other', 'Offering', 'Active')
 ON CONFLICT DO NOTHING;
 
 -- ===== GLASOVI ZA SASTANCE =====
@@ -625,13 +655,13 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO city_object (id, name, description, district_id, vote_count, last_visit_date) VALUES
 -- Vračar (-1): 4 objekta
-(-1, 'Botanička bašta',       'Zelena oaza u srcu Vračara sa bogatom zbirkom biljaka.',     -1, 6,  NOW() - INTERVAL '15 days'),
-(-2, 'Sportski centar Vračar','Moderan centar sa bazenima, teretanom i sportskim salama.',  -1, 3,  NOW() - INTERVAL '45 days'),
+(-1, 'Botanička bašta',       'Zelena oaza u srcu Vračara sa bogatom zbirkom biljaka.',     -1, 6,  '2026-05-15'),
+(-2, 'Sportski centar Vračar','Moderan centar sa bazenima, teretanom i sportskim salama.',  -1, 3,  '2026-05-20'),
 (-3, 'Gradska biblioteka',    'Biblioteka sa čitaonicom i digitalnim arhivom.',              -1, 5,  NULL),
 (-4, 'Eko park',              'Novoizgrađen park namenjen ekološkoj edukaciji.',              -1, 0,  NULL),
 -- Stari Grad (-2): 2 objekta
-(-5, 'Kalemegdan',            'Tvrđava i park sa pogledom na ušće Save i Dunava.',           -2, 5,  NOW() - INTERVAL '7 days'),
-(-6, 'Etnografski muzej',     'Muzej koji čuva tradiciju i kulturu Srbije.',                 -2, 2,  NOW() - INTERVAL '60 days')
+(-5, 'Kalemegdan',            'Tvrđava i park sa pogledom na ušće Save i Dunava.',           -2, 5,  '2026-05-25'),
+(-6, 'Etnografski muzej',     'Muzej koji čuva tradiciju i kulturu Srbije.',                 -2, 2,  '2026-04-03')
 ON CONFLICT (id) DO NOTHING;
 
 -- ============================================================
@@ -721,42 +751,41 @@ DELETE FROM coordinator_review_report WHERE review_id IN (
 DELETE FROM coordinator_review WHERE district_id = -1;
  
 -- === AKTIVNE RECENZIJE ===
-INSERT INTO coordinator_review (id, citizen_id, district_id, rating, explanation, created_at, report_count, is_removed)
+INSERT INTO coordinator_review (id, citizen_id, district_id, rating, explanation, created_at, report_count, is_removed, privileged_report_count)
 VALUES
 -- A) Normalna ocena 5, bez prijava (citizen -1, prošli mesec)
 (-1, -1, -1, 5, NULL,
-    NOW() - INTERVAL '20 days', 0, FALSE),
+    NOW() - INTERVAL '20 days', 0, FALSE, 0),
  
 -- B) Ocena 2 sa obrazloženjem, bez prijava (citizen -4)
 (-2, -4, -1, 2, 'Koordinator retko odgovara na zahteve građana.',
-    NOW() - INTERVAL '18 days', 0, FALSE),
+    NOW() - INTERVAL '18 days', 0, FALSE, 0),
  
 -- C) Ocena 4, ima 3 prijave ali još nije uklonjena (citizen -15)
 (-3, -15, -1, 4, NULL,
-    NOW() - INTERVAL '15 days', 3, FALSE),
+    NOW() - INTERVAL '15 days', 3, FALSE, 0),
  
 -- D) Recenzija uklonjena — 10 normalnih prijava (citizen -30)
 (-4, -30, -1, 1, 'Loš rad koordinatora.',
-    NOW() - INTERVAL '40 days', 10, TRUE),
+    NOW() - INTERVAL '40 days', 10, TRUE, 0),
  
 -- E) Recenzija uklonjena — 5 privilegovanih prijava (citizen -31)
---    (-6 Istaknut, -9 Istaknut+Poverenja, -12 Poverenja + 2 normalna = 5 total)
 (-5, -31, -1, 3, NULL,
-    NOW() - INTERVAL '35 days', 5, TRUE),
+    NOW() - INTERVAL '35 days', 5, TRUE, 5),
  
 -- F) Citizen -32 ima 3 uklonjene recenzije — ne može više da piše (>= 3)
-(-6,  -32, -1, 2, 'Prva uklonjena recenzija.',  NOW() - INTERVAL '120 days', 10, TRUE),
-(-7,  -32, -1, 1, 'Druga uklonjena recenzija.',  NOW() - INTERVAL '90 days',  10, TRUE),
-(-8,  -32, -1, 2, 'Treća uklonjena recenzija.',  NOW() - INTERVAL '60 days',  10, TRUE),
+(-6,  -32, -1, 2, 'Prva uklonjena recenzija.',  NOW() - INTERVAL '120 days', 10, TRUE, 0),
+(-7,  -32, -1, 1, 'Druga uklonjena recenzija.',  NOW() - INTERVAL '90 days',  10, TRUE, 0),
+(-8,  -32, -1, 2, 'Treća uklonjena recenzija.',  NOW() - INTERVAL '60 days',  10, TRUE, 0),
 
 -- G) Recenzija sa 9 prijava — još nije uklonjena, prijavom normalnog citizena dostiže 10 → uklonjena
-(-9, -33, -1, 2, 'Koordinator ignoriše pritužbe.', NOW() - INTERVAL '25 days', 9, FALSE),
+(-9, -33, -1, 2, 'Koordinator ignoriše pritužbe.', NOW() - INTERVAL '25 days', 9, FALSE, 0),
 
 -- H) Recenzija sa 4 privilegovane prijave — nije uklonjena, prijavom privilegovanog dostiže 5 → uklonjena
-(-10, -34, -1, 1, 'Nikad nije dostupan.', NOW() - INTERVAL '22 days', 4, FALSE),
+(-10, -34, -1, 1, 'Nikad nije dostupan.', NOW() - INTERVAL '22 days', 4, FALSE, 4),
 
 -- I) Citizen -9 ima recenziju iz prošlog meseca — može da napravi novu (ovaj mesec slobodan)
-(-11, -9, -1, 4, NULL, NOW() - INTERVAL '35 days', 0, FALSE)
+(-11, -9, -1, 4, NULL, NOW() - INTERVAL '35 days', 0, FALSE, 0)
 
 ON CONFLICT (id) DO NOTHING;
  
@@ -861,6 +890,9 @@ VALUES
     (-1, -3, true),
     (-4, -5, true);
 
+(-5, -4,  NOW() - INTERVAL '30 days')   -- normalan (5 ukupno => uklonjena)
+ON CONFLICT DO NOTHING;
+
 -- Scenarij G: 9 prijava na recenziji -9 (jedna prijavom normalnog citizena → 10 → uklonjena)
 -- Ovih 9 su već ubrojane u seed; ti se uloguješ kao citizen -15 (normalan) i prijaviš -9
 INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
@@ -877,13 +909,13 @@ VALUES
 ON CONFLICT DO NOTHING;
 
 -- Scenarij H: 4 privilegovane prijave na recenziji -10 (jedna prijavom privilegovanog → 5 → uklonjena)
--- Ovih 4 su već ubrojane u seed; ti se uloguješ kao citizen -9 (Istaknut) i prijaviš -10
+-- Ovih 4 su već ubrojane u seed; ti se uloguješ kao citizen -34 (DistinguishedCitizen) i prijaviš -10
 INSERT INTO coordinator_review_report (review_id, citizen_id, reported_at)
 VALUES
-(-10, -6,  NOW() - INTERVAL '21 days'),  -- Istaknut
-(-10, -12, NOW() - INTERVAL '20 days'),  -- Poverenja
-(-10, -1,  NOW() - INTERVAL '19 days'),  -- normalan
-(-10, -4,  NOW() - INTERVAL '18 days')   -- normalan
+(-10, -6,  NOW() - INTERVAL '21 days'),  -- Istaknut građanin
+(-10, -9,  NOW() - INTERVAL '20 days'),  -- Istaknut + Poverenja
+(-10, -12, NOW() - INTERVAL '19 days'),  -- Poverenja
+(-10, -33, NOW() - INTERVAL '18 days')   -- DistinguishedCitizen (10 organizovanih)
 ON CONFLICT DO NOTHING;
  
 -- Sinhronizacija sekvenci

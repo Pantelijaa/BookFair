@@ -41,23 +41,23 @@
                             <Setter Property="Background" Value="#ECEFF1"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding MyRecord.Level}"
-                                             Value="Nov u kvartu">
+                                             Value="NewInDistrict">
                                     <Setter Property="Background" Value="#E1F5FE"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding MyRecord.Level}"
-                                             Value="Neaktivan gradjanin">
+                                             Value="InactiveCitizen">
                                     <Setter Property="Background" Value="#FFF3E0"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding MyRecord.Level}"
-                                             Value="Aktivan gradjanin">
+                                             Value="ActiveCitizen">
                                     <Setter Property="Background" Value="#E8F5E9"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding MyRecord.Level}"
-                                             Value="Istaknuti gradjanin">
+                                             Value="DistinguishedCitizen">
                                     <Setter Property="Background" Value="#EDE7F6"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding MyRecord.Level}"
-                                             Value="Gradjanin od poverenja">
+                                             Value="TrustedCitizen">
                                     <Setter Property="Background" Value="#FFF8E1"/>
                                 </DataTrigger>
                             </Style.Triggers>
@@ -66,7 +66,7 @@
                     <StackPanel>
                         <TextBlock Text="Vaš nivo u kvartu"
                                    FontSize="16" Foreground="#546E7A" Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding MyRecord.Level}"
+                        <TextBlock Text="{Binding MyRecord.Level, Converter={StaticResource CitizenLevelToSerbianConverter}}"
                                    FontSize="20" FontWeight="Bold" Foreground="#1A237E"/>
                     </StackPanel>
                 </Border>
@@ -151,56 +151,120 @@
                           IsReadOnly="True"
                           CanUserSortColumns="True"
                           BorderThickness="0"
+                          RowHeight="44"
+                          AlternatingRowBackground="#FAFBFC"
                           ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="Foreground" Value="#37474F"/>
+                            <Setter Property="FontSize" Value="16"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#E3F2FD"/>
+                                    <Setter Property="Foreground" Value="#1A237E"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#E3F2FD"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="8,6"/>
+                        </Style>
+                    </DataGrid.Resources>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Ime"
                                             Binding="{Binding CitizenFirstName}"
-                                            Width="*" MinWidth="100"/>
+                                            Width="*" MinWidth="100">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
                         <DataGridTextColumn Header="Prezime"
                                             Binding="{Binding CitizenLastName}"
-                                            Width="*" MinWidth="120"/>
-                        <DataGridTemplateColumn Header="Nivo" Width="180">
+                                            Width="*" MinWidth="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="Nivo" Width="220">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border CornerRadius="10" Padding="8,3"
-                                            HorizontalAlignment="Left" Margin="4,0">
+                                    <Border CornerRadius="10" Padding="10,4"
+                                            HorizontalAlignment="Center" Margin="4,2">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Background" Value="#ECEFF1"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Level}" Value="Nov u kvartu">
+                                                    <DataTrigger Binding="{Binding Level}" Value="NewInDistrict">
                                                         <Setter Property="Background" Value="#E1F5FE"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Level}" Value="Aktivan gradjanin">
+                                                    <DataTrigger Binding="{Binding Level}" Value="ActiveCitizen">
                                                         <Setter Property="Background" Value="#E8F5E9"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Level}" Value="Istaknuti gradjanin">
+                                                    <DataTrigger Binding="{Binding Level}" Value="DistinguishedCitizen">
                                                         <Setter Property="Background" Value="#EDE7F6"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Level}" Value="Gradjanin od poverenja">
+                                                    <DataTrigger Binding="{Binding Level}" Value="TrustedCitizen">
                                                         <Setter Property="Background" Value="#FFF8E1"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Level}" Value="Neaktivan gradjanin">
+                                                    <DataTrigger Binding="{Binding Level}" Value="InactiveCitizen">
                                                         <Setter Property="Background" Value="#FFF3E0"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding Level}"
-                                                   FontSize="16" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Level, Converter={StaticResource CitizenLevelToSerbianConverter}}"
+                                                   FontSize="15" FontWeight="SemiBold"
+                                                   Foreground="#37474F"
+                                                   TextWrapping="NoWrap"/>
                                     </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="Org. događaja"
                                             Binding="{Binding OrganizedEventsCount}"
-                                            Width="110"/>
+                                            Width="110">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
                         <DataGridTextColumn Header="Volontiranja"
                                             Binding="{Binding VolunteeredEventsCount}"
-                                            Width="110"/>
+                                            Width="110">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
                         <DataGridTextColumn Header="Član od"
                                             Binding="{Binding MemberSince, StringFormat={}{0:dd.MM.yyyy}}"
-                                            Width="120"/>
+                                            Width="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>

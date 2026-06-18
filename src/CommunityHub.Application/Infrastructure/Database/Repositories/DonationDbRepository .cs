@@ -54,6 +54,22 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             return ReadList(command, MapReaderToEntity);
         }
 
+        public Donation? GetLastByCitizenAndDistrict(long citizenId, long districtId)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT d.id, d.citizen_id, d.amount, d.category_id, dc.name, d.donated_at, dc.district_id, d2.name
+                FROM donation d
+                JOIN district_category dc ON d.category_id = dc.id
+                JOIN district d2 ON dc.district_id = d2.id
+                WHERE d.citizen_id = @citizenId AND dc.district_id = @districtId
+                ORDER BY d.donated_at DESC
+                LIMIT 1");
+
+            AddParameter(command, "@citizenId", citizenId);
+            AddParameter(command, "@districtId", districtId);
+            return ReadSingle(command, MapReaderToEntity);
+        }
+
         private Donation MapReaderToEntity(IDataReader reader)
         {
             long id = reader.GetInt64(0);

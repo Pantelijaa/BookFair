@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -7,6 +8,7 @@ using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Citizen;
+using CommunityHub.Ui.Services.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CommunityHub.Ui.Views.Citizen.Pages
@@ -15,10 +17,22 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
     {
         private static readonly Regex _numberOnly = new(@"^\d+$");
         private EventsViewModel Vm => (EventsViewModel)DataContext;
+        private readonly ITooltipHelpService _tooltipHelpService;
 
-        private static readonly List<string> StatusOptions = new()
+        // Prikaz (srpski) -> vrednost (interna, engleska) za filter statusa
+        public class StatusOption
         {
-            "Svi", "Preparation", "Scheduled", "Cancelled", "Finished"
+            public string Display { get; set; } = string.Empty;
+            public string Value { get; set; } = string.Empty;
+        }
+
+        private static readonly List<StatusOption> StatusOptions = new()
+        {
+            new StatusOption { Display = "Svi",      Value = "Svi" },
+            new StatusOption { Display = "Priprema",  Value = "Preparation" },
+            new StatusOption { Display = "Zakazan",   Value = "Scheduled" },
+            new StatusOption { Display = "Otkazan",   Value = "Cancelled" },
+            new StatusOption { Display = "Završen",   Value = "Finished" }
         };
 
         // Lista stavki u formi za kreiranje
@@ -29,24 +43,52 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             InitializeComponent();
             var eventService = App.ServiceProvider.GetRequiredService<IEventService>();
             var citizenService = App.ServiceProvider.GetRequiredService<ICitizenService>();
+            var districtService = App.ServiceProvider.GetRequiredService<IDistrictService>();
+
+            _tooltipHelpService = App.ServiceProvider.GetRequiredService<ITooltipHelpService>();
+            _tooltipHelpService.Changed += OnTooltipHelpChanged;
+            Unloaded += (_, _) => _tooltipHelpService.Changed -= OnTooltipHelpChanged;
 
             // Set DataContext first
-            DataContext = new EventsViewModel(eventService, citizenService, userId);
+            DataContext = new EventsViewModel(eventService, citizenService, districtService, userId);
 
             // Setup ComboBox after DataContext
             cmbStatusFilter.ItemsSource = StatusOptions;
-            cmbStatusFilter.SelectedIndex = 0;  // Select "Svi"
+            cmbStatusFilter.DisplayMemberPath = "Display";
+            cmbStatusFilter.SelectedValuePath = "Value";
+            cmbStatusFilter.SelectedIndex = 0;
             cmbStatusFilter.SelectionChanged += cmbStatusFilter_SelectionChanged;
 
             lstItems.ItemsSource = _formItems;
             SyncItemsToViewModel();
+
+            UpdateTooltipIcons();
+        }
+
+        // ---- Tooltip pomoć: ažuriranje vidljivosti ikonica ----
+        private void OnTooltipHelpChanged(object? sender, EventArgs e) => UpdateTooltipIcons();
+
+        private void UpdateTooltipIcons()
+        {
+            var vis = _tooltipHelpService.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+
+            // Forma za kreiranje događaja
+            if (iconNewEventHelp != null) iconNewEventHelp.Visibility = vis;
+            if (iconTitleHelp != null) iconTitleHelp.Visibility = vis;
+            if (iconDateHelp != null) iconDateHelp.Visibility = vis;
+            if (iconMinVolunteersHelp != null) iconMinVolunteersHelp.Visibility = vis;
+            if (iconItemsHelp != null) iconItemsHelp.Visibility = vis;
+            if (pnlItemsHelpBox != null) pnlItemsHelpBox.Visibility = vis;
+
+            // Prijava volontera
+            if (iconVolunteerItemsHelp != null) iconVolunteerItemsHelp.Visibility = vis;
         }
 
         // ---- Filter po statusu ----
         private void cmbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (cmbStatusFilter.SelectedItem is string selected)
-                Vm.StatusFilter = selected;
+            if (cmbStatusFilter.SelectedValue is string selectedValue)
+                Vm.StatusFilter = selectedValue;
         }
         private void ShowCreateFormButton_Click(object sender, RoutedEventArgs e)
         {
@@ -73,6 +115,19 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             if (int.TryParse(MinVolunteersBox.Text, out int v) && v > 1)
                 Vm.Form.MinVolunteers = v - 1;
         }
+
+        // ---- Trajanje stepperi ----
+        private void IncrementDurationHours_Click(object sender, RoutedEventArgs e)
+            => Vm.Form.DurationHours += 1;
+
+        private void DecrementDurationHours_Click(object sender, RoutedEventArgs e)
+            => Vm.Form.DurationHours -= 1;
+
+        private void IncrementDurationMinutes_Click(object sender, RoutedEventArgs e)
+            => Vm.Form.DurationMinutes += 5;
+
+        private void DecrementDurationMinutes_Click(object sender, RoutedEventArgs e)
+            => Vm.Form.DurationMinutes -= 5;
 
         // ---- Item lista ----
         private void AddItem_Click(object sender, RoutedEventArgs e) => AddItem();
@@ -129,6 +184,45 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             if (sender is Button btn && btn.Tag is VolunteerAttendanceDto vol)
                 Vm.RecordAttendanceCommand.Execute(vol);
+        }
+
+        // ---- PDF Izveštaj (I1) ----
+        private void PdfReportButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new PeriodPickerDialog(Vm.DistrictName) { Owner = Window.GetWindow(this) };
+            if (dialog.ShowDialog() != true) return;
+
+            try
+            {
+                var fileName = $"Izvestaj_dogadjaji_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+                var documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                var outputPath = System.IO.Path.Combine(documentsPath, fileName);
+
+                CommunityHub.Ui.Services.EventsPdfReportService.Generate(
+                    Vm.DistrictName,
+                    dialog.PeriodStart,
+                    dialog.PeriodEnd,
+                    Vm.AllEvents,
+                    outputPath);
+
+                var result = MessageBox.Show(
+                    $"Izveštaj je sačuvan:\n{outputPath}\n\nDa li želite da ga otvorite?",
+                    "Izveštaj generisan", MessageBoxButton.YesNo, MessageBoxImage.Information);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    var psi = new System.Diagnostics.ProcessStartInfo(outputPath)
+                    {
+                        UseShellExecute = true
+                    };
+                    System.Diagnostics.Process.Start(psi);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Greška prilikom generisanja izveštaja: {ex.Message}",
+                    "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

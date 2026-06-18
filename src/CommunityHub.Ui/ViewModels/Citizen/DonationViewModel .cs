@@ -137,6 +137,12 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 Budget = _donationService.GetBudget(_districtId);
                 var expenses = _donationService.GetExpenseHistory(_districtId);
                 Expenses = new ObservableCollection<DistrictExpenseDto>(expenses);
+
+                var lastDonation = _donationService.GetLastDonationForCitizen(_citizenId, _districtId);
+                LastDonationInfo = lastDonation != null
+                    ? $"Poslednja donacija: {lastDonation.Amount:N2} RSD — {lastDonation.CategoryName} — {lastDonation.DonatedAt:d.M.yyyy. HH:mm}"
+                    : string.Empty;
+
                 ErrorMessage = string.Empty;
             }
             catch (Exception ex)

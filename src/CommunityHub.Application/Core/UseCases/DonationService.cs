@@ -91,5 +91,11 @@ namespace CommunityHub.Application.Core.UseCases
             var expenses = _expenseRepo.GetByCategoryId(categoryId);
             return _mapper.Map<List<DistrictExpenseDto>>(expenses);
         }
+
+        public DonationDto? GetLastDonationForCitizen(long citizenId, long districtId)
+        {
+            var donation = _donationRepo.GetLastByCitizenAndDistrict(citizenId, districtId);
+            return donation == null ? null : _mapper.Map<DonationDto>(donation);
+        }
     }
 }

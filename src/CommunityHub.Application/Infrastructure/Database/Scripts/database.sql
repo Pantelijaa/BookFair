@@ -512,14 +512,15 @@ CREATE INDEX idx_city_object_reservation_district_month ON city_object_reservati
 
 -- 4.7: Recenzije koordinatora
 CREATE TABLE coordinator_review (
-    id           BIGSERIAL PRIMARY KEY,
-    citizen_id   BIGINT NOT NULL REFERENCES citizen(id),
-    district_id  BIGINT NOT NULL REFERENCES district(id),
-    rating       INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    explanation  TEXT,
-    created_at   TIMESTAMP NOT NULL DEFAULT NOW(),
-    report_count INT NOT NULL DEFAULT 0,
-    is_removed   BOOLEAN NOT NULL DEFAULT FALSE
+    id                      BIGSERIAL PRIMARY KEY,
+    citizen_id              BIGINT NOT NULL REFERENCES citizen(id),
+    district_id             BIGINT NOT NULL REFERENCES district(id),
+    rating                  INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    explanation             TEXT,
+    created_at              TIMESTAMP NOT NULL DEFAULT NOW(),
+    report_count            INT NOT NULL DEFAULT 0,
+    is_removed              BOOLEAN NOT NULL DEFAULT FALSE,
+    privileged_report_count INT NOT NULL DEFAULT 0
 );
  
 CREATE TABLE district_category (

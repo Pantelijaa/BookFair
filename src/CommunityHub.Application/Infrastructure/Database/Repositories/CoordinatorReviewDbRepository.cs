@@ -31,7 +31,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 SELECT cr.id, cr.citizen_id, cr.district_id, cr.rating, cr.explanation,
-                       cr.created_at, cr.report_count, cr.is_removed,
+                       cr.created_at, cr.report_count, cr.is_removed, cr.privileged_report_count,
                        u.id AS user_id, u.name, u.surname
                 FROM coordinator_review cr
                 JOIN citizen c ON c.id = cr.citizen_id
@@ -46,7 +46,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 SELECT cr.id, cr.citizen_id, cr.district_id, cr.rating, cr.explanation,
-                       cr.created_at, cr.report_count, cr.is_removed,
+                       cr.created_at, cr.report_count, cr.is_removed, cr.privileged_report_count,
                        u.id AS user_id, u.name, u.surname
                 FROM coordinator_review cr
                 JOIN citizen c ON c.id = cr.citizen_id
@@ -64,7 +64,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
                 FROM coordinator_review cr JOIN district d ON cr.district_id = d.id
                 WHERE created_at >= NOW() - INTERVAL '1 month' AND is_removed = FALSE AND d.coordinator_id = @coordinatorId");
             AddParameter(command, "@coordinatorId", coordinatorId);
-            
+
             var result = ReadSingle(command, MapReaderToAverageRating);
 
             return result?.AverageRating ?? 0.0;
@@ -73,7 +73,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 SELECT cr.id, cr.citizen_id, cr.district_id, cr.rating, cr.explanation,
-                       cr.created_at, cr.report_count, cr.is_removed,
+                       cr.created_at, cr.report_count, cr.is_removed, cr.privileged_report_count,
                        u.id AS user_id, u.name, u.surname
                 FROM coordinator_review cr
                 JOIN citizen c ON c.id = cr.citizen_id
@@ -90,7 +90,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 SELECT cr.id, cr.citizen_id, cr.district_id, cr.rating, cr.explanation,
-                       cr.created_at, cr.report_count, cr.is_removed,
+                       cr.created_at, cr.report_count, cr.is_removed, cr.privileged_report_count,
                        u.id AS user_id, u.name, u.surname
                 FROM coordinator_review cr
                 JOIN citizen c ON c.id = cr.citizen_id
@@ -121,12 +121,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         {
             IDbCommand command = CreateCommand(@"
                 UPDATE coordinator_review
-                SET report_count = @reportCount,
-                    is_removed   = @isRemoved
+                SET report_count            = @reportCount,
+                    is_removed              = @isRemoved,
+                    privileged_report_count = @privilegedReportCount
                 WHERE id = @id");
 
             AddParameter(command, "@reportCount", review.ReportCount);
             AddParameter(command, "@isRemoved", review.IsRemoved);
+            AddParameter(command, "@privilegedReportCount", review.PrivilegedReportCount);
             AddParameter(command, "@id", review.Id);
 
             command.ExecuteNonQuery();
@@ -166,12 +168,13 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             DateTime createdAt = reader.GetDateTime(5);
             int reportCount = reader.GetInt32(6);
             bool isRemoved = reader.GetBoolean(7);
+            int privilegedReportCount = reader.GetInt32(8);
 
-            long userId = reader.GetInt64(8);
-            string name = reader.GetString(9);
-            string surname = reader.GetString(10);
+            long userId = reader.GetInt64(9);
+            string name = reader.GetString(10);
+            string surname = reader.GetString(11);
 
-            var review = new CoordinatorReview(id, citizenId, districtId, rating, explanation, createdAt, reportCount, isRemoved);
+            var review = new CoordinatorReview(id, citizenId, districtId, rating, explanation, createdAt, reportCount, isRemoved, privilegedReportCount);
             review.Citizen = new Citizen(
                 new User(userId, name, surname),
                 new Address(0, string.Empty, 0));
