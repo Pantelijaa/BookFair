@@ -1,12 +1,15 @@
 ﻿using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.Services;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Views.Coordinator.Pages;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Text;
+using System.Windows;
 using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Coordinator
@@ -81,6 +84,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         public int CategoryCount =>
             Categories.Count;
         public ICommand AddExpenseCommand { get; }
+        public ICommand GenerateReportCommand { get; }  
         public BudgetManagementPageViewModel(
             IBudgetCategoryService budgetCategoryService,
             IDonationService donationService,
@@ -94,6 +98,89 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
                 execute: _ => AddExpense(),
                 canExecute: _ => SelectedCategory != null
             );
+            GenerateReportCommand = new RelayCommand(
+                execute: _ => GenerateReport(),
+                canExecute: _ => SelectedCategory != null
+            );
+        }
+        public void GenerateReport()
+        {
+            if (SelectedCategory == null)
+                return;
+            try
+
+            {
+
+                var fileName = $"Izvestaj_budzet_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+
+                var outputPath = Path.Combine(
+
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+
+                    fileName);
+
+
+
+                BudgetPdfReportService.Generate(
+
+                    SelectedDistrict.Name,
+
+                    SelectedCategory,
+
+                    Donations,
+
+                    Expenses,
+
+                    outputPath);
+
+
+
+                var result = MessageBox.Show(
+
+                    $"Izveštaj je sačuvan:\n{outputPath}\n\nDa li želite da ga otvorite?",
+
+                    "Izveštaj generisan",
+
+                    MessageBoxButton.YesNo,
+
+                    MessageBoxImage.Information);
+
+
+
+                if (result == MessageBoxResult.Yes)
+
+                {
+
+                    Process.Start(new ProcessStartInfo(outputPath)
+
+                    {
+
+                        UseShellExecute = true
+
+                    });
+
+                }
+
+            }
+
+            catch (Exception ex)
+
+            {
+
+                MessageBox.Show(
+
+                    $"Greška prilikom generisanja izveštaja: {ex.Message}",
+
+                    "Greška",
+
+                    MessageBoxButton.OK,
+
+                    MessageBoxImage.Error);
+
+            }
+
+
+
         }
 
         public void AddExpense()

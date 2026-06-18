@@ -10,13 +10,14 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Ui.ViewModels.Coordinator;
 using CommunityHub.Application.API.Public;
 using Microsoft.Extensions.DependencyInjection;
+using CommunityHub.Ui.Services.Interfaces;
 
 namespace CommunityHub.Ui.Views.Coordinator.Pages
 {
     /// <summary>
     /// Interaction logic for AddDistrictPage.xaml
     /// </summary>
-    public partial class AddDistrictPage : Page
+    public partial class AddDistrictPage : Page, IDemoPage
     {
         private static readonly Regex _numberOnly = new(@"^[0-9]+");
         private List<string> _selectedImages = new List<string>();
@@ -30,6 +31,92 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
             this.DataContext = new AddDistrictViewModel(countryService, districtService, coordinatorId);
             AddStreetPanel();
         }
+        public async Task StartSimulationAsync(CancellationToken ct)
+        {
+            // Step 1: Wait for the page to completely render, then set the District Name
+            await Task.Delay(1000, ct);
+            Dispatcher.Invoke(() => {
+                var nameBox = this.FindName("DistrictNameTextBox") as TextBox;
+                if (nameBox != null)
+                {
+                    nameBox.Focus();
+                    nameBox.Text = "Demo Liman 5";
+                    // Manually trigger your validation flag if your XAML relies on this private variable
+                    this._isDistrictNameValid = true;
+                }
+            });
+
+            // Step 2: Set the Description and update form validation state
+            await Task.Delay(1000, ct);
+            Dispatcher.Invoke(() => {
+                if (DescriptionTextBox != null)
+                {
+                    DescriptionTextBox.Focus();
+                    DescriptionTextBox.Text = "This is an automated demo simulation describing the new district infrastructure improvements.";
+
+                    // Explicitly call your validation updating method to refresh UI states
+                    UpdateRegisterButtonState();
+                }
+            });
+
+            // Step 3: Pick the Country first
+            await Task.Delay(1000, ct);
+            Dispatcher.Invoke(() => {
+                if (CountryComboBox != null && CountryComboBox.Items.Count > 0)
+                {
+                    CountryComboBox.SelectedIndex = 0;
+                }
+            });
+
+            // CRITICAL PAUSE: Give the ViewModel a brief moment to fetch the Cities linked to that Country
+            await Task.Delay(1200, ct);
+
+            // Step 4: Pick the City (Now that items have had time to load into the collection)
+            Dispatcher.Invoke(() => {
+                if (CityComboBox != null && CityComboBox.Items.Count > 0)
+                {
+                    CityComboBox.SelectedIndex = 0;
+                    UpdateRegisterButtonState();
+                }
+            });
+
+            // Step 5: Simulate adding and filling street values dynamically
+            await Task.Delay(1000, ct);
+            Dispatcher.Invoke(() => {
+                // Your existing method inside AddDistrictPage that creates a street block UI row
+                AddStreetPanel();
+
+                // Grab the textboxes from the newly appended index row
+                int newRowIndex = StreetsPanel.Children.Count - 1;
+                var (nameBox, startBox, endBox) = GetStreetTextBoxes(newRowIndex);
+
+                if (nameBox != null) nameBox.Text = "Bulevar Despota Stefana";
+                if (startBox != null) startBox.Text = "1";
+                if (endBox != null) endBox.Text = "99";
+
+                UpdateRegisterButtonState();
+            });
+
+        }
+
+
+        // Helper utility in case your XAML elements don't have explicit x:Name attributes
+        public static class VisualTreeHelperExtensions
+    {
+        public static T FindChild<T>(DependencyObject parent) where T : DependencyObject
+        {
+            if (parent == null) return null;
+            int childrenCount = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
+            for (int i = 0; i < childrenCount; i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+                if (child is T found) return found;
+                var childOfChild = FindChild<T>(child);
+                if (childOfChild != null) return childOfChild;
+            }
+            return null;
+        }
+}
 
         /// <summary>
         /// Prevent non-numeric input into TextBox. Doesn't prevent pasting and spaces.

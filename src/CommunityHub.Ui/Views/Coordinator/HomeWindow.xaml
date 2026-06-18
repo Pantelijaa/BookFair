@@ -17,7 +17,7 @@
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="12*"/>
+                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -62,14 +62,28 @@
                     <local:NavButtonItem TargetPageType="{x:Type pages:BudgetManagmentPage}" Text="Budžet"/>
                 </ListBox>
 
-                <Button Grid.Column="1"
-                        Content="Odjavi se"
-                        Padding="15,8"
-                        Margin="0,0,0,0"
-                        FontSize="14"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Click="LogoutButton_Click"/>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="DemoButton"
+            Content="Počni demo"
+            Padding="15,8"
+            Margin="0,0,10,0"
+            FontSize="14"
+            Click="DemoButton_Click"/>
+
+                    <Button x:Name="NextStepButton"
+            Content="Sledeći korak ➔"
+            Padding="15,8"
+            Margin="0,0,10,0"
+            FontSize="14"
+            IsEnabled="False"
+            Click="NextStepButton_Click"/>
+                    
+                    <Button Content="Odjavi se"
+            Padding="15,8"
+            FontSize="14"
+            Click="LogoutButton_Click"/>
+                </StackPanel>
             </Grid>
         </Border>
 
