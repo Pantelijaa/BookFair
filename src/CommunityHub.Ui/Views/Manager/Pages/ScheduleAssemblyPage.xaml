@@ -4,6 +4,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
+      xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
       mc:Ignorable="d"
       d:DesignHeight="700" d:DesignWidth="430"
       Title="ScheduleAssemblyPage"
@@ -18,11 +19,11 @@
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Hidden">
             <StackPanel Margin="20">
 
-                <TextBlock Text="ZAKAZIVANJE SKUPŠTINE"
+                <TextBlock Text="{loc:Translate ScheduleAssemblyPageTitle}"
                            FontWeight="Bold" FontSize="13"
                            Margin="0,0,0,10" Foreground="#333333"/>
 
-                    <TextBlock Text="Zgrada *" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
+                    <TextBlock Text="{loc:Translate ScheduleAssemblyPageBuilding}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
                     <ComboBox Height="35"
                               BorderBrush="Black" BorderThickness="1.5"
                               ItemsSource="{Binding Buildings}"
@@ -51,7 +52,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Datum *" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
+                            <TextBlock Text="{loc:Translate ScheduleAssemblyPageDate}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
                             <DatePicker Height="35"
                                         BorderBrush="Black" BorderThickness="1.5"
                                         SelectedDate="{Binding ScheduledDate, Mode=TwoWay}"
@@ -59,7 +60,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Vreme *" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
+                            <TextBlock Text="{loc:Translate ScheduleAssemblyPageTime}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
                             <ComboBox Height="35"
                                       BorderBrush="Black" BorderThickness="1.5"
                                       ItemsSource="{Binding AvailableTimes}"
@@ -69,7 +70,7 @@
                 </StackPanel>
 
                 <StackPanel Margin="0,0,0,5">
-                    <TextBlock Text="Teme skupštine" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
+                    <TextBlock Text="{loc:Translate ScheduleAssemblyPageThemes}" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
 
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -87,7 +88,7 @@
                                     <Style.Resources>
                                         <VisualBrush x:Key="PlaceholderBrush" TileMode="None" Stretch="None" AlignmentX="Left">
                                             <VisualBrush.Visual>
-                                                <TextBlock Text="Unesite temu skupštine"
+                                                <TextBlock Text="{loc:Translate ScheduleAssemblyPageThemePlaceholder}"
                                                            Foreground="Gray" Margin="5,0,0,0"
                                                            VerticalAlignment="Center"/>
                                             </VisualBrush.Visual>
@@ -160,7 +161,7 @@
             </Grid.ColumnDefinitions>
 
             <Button Grid.Column="0"
-                    Content="Otkazi"
+                    Content="{loc:Translate Cancel}"
                     Height="45"
                     Background="White"
                     BorderBrush="Black" BorderThickness="1.5"
@@ -169,7 +170,7 @@
                     Command="{Binding CancelCommand}"/>
 
             <Button Grid.Column="2"
-                    Content="Zakazi"
+                    Content="{loc:Translate ScheduleAssemblyPageSchedule}"
                     Height="45"
                     Background="White"
                     BorderBrush="Black" BorderThickness="1.5"

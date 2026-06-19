@@ -5,9 +5,14 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
       xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
+      xmlns:conv="clr-namespace:CommunityHub.Ui.Converters"
       mc:Ignorable="d" 
       d:DesignHeight="750" d:DesignWidth="430"
           Title="InspectBuildingsPage" Background="White">
+
+    <Page.Resources>
+        <conv:StringToImageSourceConverter x:Key="StringToImageSource"/>
+    </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Hidden">
           <Grid Margin="15">
@@ -150,7 +155,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Image Source="{Binding}" Width="100" Height="100" Margin="0,0,10,10" Stretch="UniformToFill"/>
+                                    <Image Source="{Binding Converter={StaticResource StringToImageSource}}" Width="100" Height="100" Margin="0,0,10,10" Stretch="UniformToFill"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -270,7 +275,7 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="Opis" FontSize="12" Grid.Column="0" />
+                                                <TextBlock Text="{loc:Translate SharedRoomDescription}" FontSize="12" Grid.Column="0" />
                                                 <TextBlock Text="{Binding Description}" FontSize="12" Grid.Column="1" HorizontalAlignment="Right" />
                                             </Grid>
 
@@ -292,16 +297,16 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                             <Button Command="{Binding FilterAllCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock Text="{Binding TotalCount, StringFormat='Svi ({0})'}"/>
+                                <TextBlock><Run Text="{loc:Translate FilterAllLabel}"/><Run Text=" ("/>  <Run Text="{Binding TotalCount}"/><Run Text=")"/></TextBlock>
                             </Button>
                             <Button Command="{Binding FilterPendingCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock Text="{Binding PendingCount, StringFormat='Nerešeni ({0})'}"/>
+                                <TextBlock><Run Text="{loc:Translate FilterPendingLabel}"/><Run Text=" ("/>  <Run Text="{Binding PendingCount}"/><Run Text=")"/></TextBlock>
                             </Button>
                             <Button Command="{Binding FilterResolvedCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock Text="{Binding ResolvedCount, StringFormat='Rešeni ({0})'}"/>
+                                <TextBlock><Run Text="{loc:Translate FilterResolvedLabel}"/><Run Text=" ("/>  <Run Text="{Binding ResolvedCount}"/><Run Text=")"/></TextBlock>
                             </Button>
                             <Button Command="{Binding FilterDateChangeCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock Text="{Binding DateChangeCount, StringFormat='Promenjeni ({0})'}"/>
+                                <TextBlock><Run Text="{loc:Translate FilterChangedLabel}"/><Run Text=" ("/>  <Run Text="{Binding DateChangeCount}"/><Run Text=")"/></TextBlock>
                             </Button>
                         </StackPanel>
 
@@ -326,11 +331,11 @@
                                             <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" Margin="0,5,0,2"/>
                                             <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0}'}" FontSize="12" Margin="0,5,0,2"/>
 
-                                            <TextBlock x:Name="RequestedRange" Text="{Binding StartDate, Mode=OneWay, StringFormat='Traženi opseg: {0}-'}" FontSize="12">
+                                            <TextBlock x:Name="RequestedRange" Text="{loc:Translate InspectBuildingsPageRequestedRange}" FontSize="12"><Run Text="{Binding StartDate, Mode=OneWay}"/><Run Text="-"/>
                                             <Run Text="{Binding EndDate, Mode=OneWay, StringFormat='{}{0}'}"/>
                                         </TextBlock>
 
-                                        <TextBlock x:Name="ReasonInfo" Text="Nema slobodnih dana u zadatom terminu" FontSize="12" Visibility="Collapsed" Margin="0,2,0,0"/>
+                                        <TextBlock x:Name="ReasonInfo" Text="{loc:Translate InspectBuildingsPageNoFreeDays}" FontSize="12" Visibility="Collapsed" Margin="0,2,0,0"/>
 
                                             <StackPanel x:Name="PendingActionsPanel" Visibility="Collapsed" Margin="0,10,0,0">
                                                 <Border BorderBrush="Black" 
@@ -339,7 +344,7 @@
                                                         Padding="5"
                                                         Margin="0,0,0,10">
                                                     <StackPanel>
-                                                        <TextBlock Text="Opseg nije slobodan - predloženi termini:" FontSize="12" Margin="0,0,0,5"/>
+                                                        <TextBlock Text="{loc:Translate InspectBuildingsPageRangeNotFree}" FontSize="12" Margin="0,0,0,5"/>
                                                         <ListBox ItemsSource="{Binding AvailableBookingDates}"
                                                                  SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
                                                                  SelectionMode="Single"
@@ -391,8 +396,8 @@
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="2*" />
                                                 </Grid.ColumnDefinitions>
-                                                    <Button Grid.Column="0" Content="Odbij" Command="{Binding RejectCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
-                                                    <Button Grid.Column="1" Content="Odobri" Command="{Binding ProccessRequestCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
+                                                    <Button Grid.Column="0" Content="{loc:Translate InspectBuildingsPageRejectButton}" Command="{Binding RejectCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
+                                                    <Button Grid.Column="1" Content="{loc:Translate InspectBuildingsPageApproveButton}" Command="{Binding ProccessRequestCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
                                             </Grid>
                                         </StackPanel>
 
@@ -403,15 +408,15 @@
                                         <Setter TargetName="PendingActionsPanel" Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Status}" Value="Approved">
-                                            <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
-                                        </DataTrigger>
-                                     <DataTrigger Binding="{Binding Status}" Value="Rejected">
-                                        <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
+                                        <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="Rejected">
+                                        <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
                                         <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
-                                        <Setter TargetName="ReasonInfo" Property="Text" Value="Nema slobodnih dana u zadatom terminu" />
+                                        <Setter TargetName="ReasonInfo" Property="Text" Value="{loc:Translate InspectBuildingsPageNoFreeDays}" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding Status}" Value="DateChanged">
-                                        <Setter TargetName="RequestedRange" Property="Text" Value="Dodeljeni opseg: " />
+                                        <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>

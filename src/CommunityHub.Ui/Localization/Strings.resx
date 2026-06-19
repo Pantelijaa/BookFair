@@ -207,4 +207,369 @@
   <data name="AddSharedRoomButton" xml:space="preserve">
     <value>+ Dodaj zajedničku prostoriju</value>
   </data>
+  <!-- AddBuildingPage -->
+  <data name="AddBuildingPageTitle" xml:space="preserve">
+    <value>NOVA ZGRADA</value>
+  </data>
+  <data name="AddBuildingPageStreet" xml:space="preserve">
+    <value>Ulica i broj *</value>
+  </data>
+  <data name="AddBuildingPageCountry" xml:space="preserve">
+    <value>Država *</value>
+  </data>
+  <data name="AddBuildingPageCity" xml:space="preserve">
+    <value>Grad *</value>
+  </data>
+  <data name="AddBuildingPageNeighborhood" xml:space="preserve">
+    <value>Naselje *</value>
+  </data>
+  <data name="AddBuildingPageFloors" xml:space="preserve">
+    <value>Broj spratova *</value>
+  </data>
+  <data name="AddBuildingPageImages" xml:space="preserve">
+    <value>Slike zgrade *</value>
+  </data>
+  <data name="AddBuildingPageAddImages" xml:space="preserve">
+    <value>Dodaj slike</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Otkaži</value>
+  </data>
+  <data name="AddBuildingPageRegister" xml:space="preserve">
+    <value>Registruj</value>
+  </data>
+  <!-- AddSharedRoomPage -->
+  <data name="AddSharedRoomPageBuilding" xml:space="preserve">
+    <value>Zgrada *</value>
+  </data>
+  <data name="AddSharedRoomPageRoomName" xml:space="preserve">
+    <value>Naziv Prostorije *</value>
+  </data>
+  <data name="AddSharedRoomPageDescription" xml:space="preserve">
+    <value>Opis *</value>
+  </data>
+  <data name="AddSharedRoomPageRentType" xml:space="preserve">
+    <value>Tip iznajmljivanja *</value>
+  </data>
+  <data name="AddSharedRoomPageSingleDay" xml:space="preserve">
+    <value>Jedan dan</value>
+  </data>
+  <data name="AddSharedRoomPageMultiDay" xml:space="preserve">
+    <value>Više dana</value>
+  </data>
+  <data name="AddSharedRoomPageSelectFloor" xml:space="preserve">
+    <value>Odaberite sprat</value>
+  </data>
+  <data name="AddSharedRoomPageFloorSuffix" xml:space="preserve">
+    <value>. sprat</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Dodaj</value>
+  </data>
+  <!-- AdvertisementsPage -->
+  <data name="AdvertisementsPageTitle" xml:space="preserve">
+    <value>OGLASNA TABLA</value>
+  </data>
+  <data name="AdvertisementsPageActive" xml:space="preserve">
+    <value>Aktivni</value>
+  </data>
+  <data name="AdvertisementsPageArchived" xml:space="preserve">
+    <value>Arhivirani</value>
+  </data>
+  <data name="AdvertisementsPageStatistics" xml:space="preserve">
+    <value>Statistika</value>
+  </data>
+  <data name="AdvertisementsPageCurrentStats" xml:space="preserve">
+    <value>Trenutna statistika</value>
+  </data>
+  <data name="AdvertisementsPageActiveCount" xml:space="preserve">
+    <value>Aktivnih</value>
+  </data>
+  <data name="AdvertisementsPageArchivedCount" xml:space="preserve">
+    <value>Arhiviranih</value>
+  </data>
+  <data name="AdvertisementsPageActiveByCategory" xml:space="preserve">
+    <value>Aktivni po kategorijama</value>
+  </data>
+  <data name="AdvertisementsPageMostActive" xml:space="preserve">
+    <value>Najaktivniji stanar: </value>
+  </data>
+  <data name="AdvertisementsPageByYear" xml:space="preserve">
+    <value>Po godini</value>
+  </data>
+  <data name="AdvertisementsPageByMonth" xml:space="preserve">
+    <value>Po mesecu</value>
+  </data>
+  <data name="AdvertisementsPageOffering" xml:space="preserve">
+    <value>Oglasi - nudi pomoć</value>
+  </data>
+  <data name="AdvertisementsPageRequesting" xml:space="preserve">
+    <value>Oglasi - traži pomoć</value>
+  </data>
+  <data name="AdvertisementsPageByCategories" xml:space="preserve">
+    <value>Oglasi po kategorijama - </value>
+  </data>
+  <!-- AssemblyPage -->
+  <data name="AssemblyPageScheduleNew" xml:space="preserve">
+    <value>+ Zakažite novu skupštinu</value>
+  </data>
+  <data name="AssemblyPageThemes" xml:space="preserve">
+    <value>TEME SKUPŠTINE</value>
+  </data>
+  <data name="AssemblyPageAdditionalThemes" xml:space="preserve">
+    <value>DODATNE TEME</value>
+  </data>
+  <data name="AssemblyPageConfirmedAttendance" xml:space="preserve">
+    <value>Potvrđeno prisustvo</value>
+  </data>
+  <data name="AssemblyPageGenerateReport" xml:space="preserve">
+    <value>Generiši izveštaj</value>
+  </data>
+  <!-- HomePage -->
+  <data name="HomePageWelcome" xml:space="preserve">
+    <value>Dobro došli, </value>
+  </data>
+  <data name="HomePageManagerRole" xml:space="preserve">
+    <value>Upravnik · </value>
+  </data>
+  <data name="HomePageBuildings" xml:space="preserve">
+    <value> zgrade</value>
+  </data>
+  <data name="HomePageRequests" xml:space="preserve">
+    <value>Zahtevi</value>
+  </data>
+  <data name="HomePageMeetings" xml:space="preserve">
+    <value>Skupštine</value>
+  </data>
+  <data name="HomePageProblems" xml:space="preserve">
+    <value>Problemi</value>
+  </data>
+  <data name="HomePageQuickActions" xml:space="preserve">
+    <value>BRZE AKCIJE</value>
+  </data>
+  <data name="HomePageAccessRequests" xml:space="preserve">
+    <value>Zahtevi za pristup</value>
+  </data>
+  <data name="HomePagePending" xml:space="preserve">
+    <value> na čekanju</value>
+  </data>
+  <data name="HomePageInspectBuildings" xml:space="preserve">
+    <value>Pregled zgrada</value>
+  </data>
+  <data name="HomePageTenantMeetings" xml:space="preserve">
+    <value>Skupštine stanara</value>
+  </data>
+  <data name="HomePageScheduled" xml:space="preserve">
+    <value> zakazana</value>
+  </data>
+  <data name="HomePageProblemReports" xml:space="preserve">
+    <value>Prijave problema</value>
+  </data>
+  <data name="HomePageUnresolved" xml:space="preserve">
+    <value> nerešena</value>
+  </data>
+  <!-- ManageAccessRequestsPage -->
+  <data name="ManageAccessRequestsPageTitle" xml:space="preserve">
+    <value>ZAHTEVI ZA PRISTUP</value>
+  </data>
+  <data name="ManageAccessRequestsPageAll" xml:space="preserve">
+    <value>Svi (</value>
+  </data>
+  <data name="ManageAccessRequestsPagePending" xml:space="preserve">
+    <value>Na čekanju (</value>
+  </data>
+  <data name="ManageAccessRequestsPageApproved" xml:space="preserve">
+    <value>Prihvaćeni (</value>
+  </data>
+  <data name="ManageAccessRequestsPageRejected" xml:space="preserve">
+    <value>Odbijeni (</value>
+  </data>
+  <data name="ManageAccessRequestsPageSortNewest" xml:space="preserve">
+    <value>Sortiraj: Najnoviji</value>
+  </data>
+  <data name="ManageAccessRequestsPageSortOldest" xml:space="preserve">
+    <value>Sortiraj: Najstariji</value>
+  </data>
+  <data name="ManageAccessRequestsPageApartment" xml:space="preserve">
+    <value>stan</value>
+  </data>
+  <data name="ManageAccessRequestsPageCreated" xml:space="preserve">
+    <value>Kreirano: </value>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Odobri</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Odbij</value>
+  </data>
+  <data name="ManageAccessRequestsPageStatusPending" xml:space="preserve">
+    <value>Na čekanju</value>
+  </data>
+  <data name="ManageAccessRequestsPageStatusApproved" xml:space="preserve">
+    <value>Prihvaćen</value>
+  </data>
+  <data name="ManageAccessRequestsPageStatusRejected" xml:space="preserve">
+    <value>Odbijen</value>
+  </data>
+  <data name="ManageAccessRequestsPageRejectionReason" xml:space="preserve">
+    <value>Obrazloženje: </value>
+  </data>
+  <!-- ProblemPage -->
+  <data name="ProblemPageTitle" xml:space="preserve">
+    <value>PRIJAVE PROBLEMA</value>
+  </data>
+  <data name="ProblemPageAll" xml:space="preserve">
+    <value>Svi (4)</value>
+  </data>
+  <data name="ProblemPageUnresolved" xml:space="preserve">
+    <value>Nerešeni (2)</value>
+  </data>
+  <data name="ProblemPageResolved" xml:space="preserve">
+    <value>Rešeni (1)</value>
+  </data>
+  <data name="ProblemPageReported" xml:space="preserve">
+    <value>Prijavljeno</value>
+  </data>
+  <data name="ProblemPageStatus" xml:space="preserve">
+    <value>· Status: </value>
+  </data>
+  <data name="ProblemPageMarkResolved" xml:space="preserve">
+    <value>Označi kao rešeno</value>
+  </data>
+  <data name="ProblemPageAwaitingConfirmation" xml:space="preserve">
+    <value>Čeka potvrdu stanara</value>
+  </data>
+  <data name="ProblemPageIsResolved" xml:space="preserve">
+    <value>Problem je rešen!</value>
+  </data>
+  <!-- RejectionReasonWindow -->
+  <data name="RejectionReasonWindowPrompt" xml:space="preserve">
+    <value>Unesite razlog odbijanja:</value>
+  </data>
+  <data name="RejectionReasonWindowConfirm" xml:space="preserve">
+    <value>Potvrdi</value>
+  </data>
+  <!-- ScheduleAssemblyPage -->
+  <data name="ScheduleAssemblyPageTitle" xml:space="preserve">
+    <value>ZAKAZIVANJE SKUPŠTINE</value>
+  </data>
+  <data name="ScheduleAssemblyPageBuilding" xml:space="preserve">
+    <value>Zgrada *</value>
+  </data>
+  <data name="ScheduleAssemblyPageDate" xml:space="preserve">
+    <value>Datum *</value>
+  </data>
+  <data name="ScheduleAssemblyPageTime" xml:space="preserve">
+    <value>Vreme *</value>
+  </data>
+  <data name="ScheduleAssemblyPageThemes" xml:space="preserve">
+    <value>Teme skupštine</value>
+  </data>
+  <data name="ScheduleAssemblyPageThemePlaceholder" xml:space="preserve">
+    <value>Unesite temu skupštine</value>
+  </data>
+  <data name="ScheduleAssemblyPageSchedule" xml:space="preserve">
+    <value>Zakazi</value>
+  </data>
+  <!-- SettingsPage -->
+  <data name="SettingsPageManagerRole" xml:space="preserve">
+    <value>Upravnik zgrade</value>
+  </data>
+  <data name="SettingsPageLanguage" xml:space="preserve">
+    <value>JEZIK APLIKACIJE</value>
+  </data>
+  <data name="SettingsPageTheme" xml:space="preserve">
+    <value>TEMA</value>
+  </data>
+  <data name="SettingsPageLightTheme" xml:space="preserve">
+    <value>Svetla</value>
+  </data>
+  <data name="SettingsPageDarkTheme" xml:space="preserve">
+    <value>Tamna</value>
+  </data>
+  <data name="SettingsPageShortcuts" xml:space="preserve">
+    <value>Prečice</value>
+  </data>
+  <data name="SettingsPageShortcut1" xml:space="preserve">
+    <value>Zahtevi za pristup -> Alt + Z</value>
+  </data>
+  <data name="SettingsPageShortcut2" xml:space="preserve">
+    <value>Skupštine             -> Alt + S</value>
+  </data>
+  <data name="SettingsPageShortcut3" xml:space="preserve">
+    <value>Oglasna tabla       -> Alt + O</value>
+  </data>
+  <data name="SettingsPageShortcut4" xml:space="preserve">
+    <value>Pregled problema -> Alt + P</value>
+  </data>
+  <data name="SettingsPageShortcut5" xml:space="preserve">
+    <value>Početna               -> Alt + Q</value>
+  </data>
+  <data name="SettingsPageShortcut6" xml:space="preserve">
+    <value>Pregled zgrada  -> Alt + I</value>
+  </data>
+  <data name="SettingsPageShortcut7" xml:space="preserve">
+    <value>Podešavanja       -> Alt + H</value>
+  </data>
+  <data name="SettingsPageShortcut8" xml:space="preserve">
+    <value>Štampa izveštaja -> Alt + R</value>
+  </data>
+  <data name="SettingsPageShortcut9" xml:space="preserve">
+    <value>Zakazivanje skupštine -> Alt + Shift + S</value>
+  </data>
+  <data name="SettingsPageShortcut10" xml:space="preserve">
+    <value>Registracija nove zgrade -> Alt + Shift + I</value>
+  </data>
+  <data name="SettingsPageShortcut11" xml:space="preserve">
+    <value>Dodavanje zajedničke prostorije -> Alt + Shift + P</value>
+  </data>
+  <!-- InspectBuildingsPage - shared room description -->
+  <data name="SharedRoomDescription" xml:space="preserve">
+    <value>Opis</value>
+  </data>
+  <!-- InspectBuildingsPage - room booking requests -->
+  <data name="InspectBuildingsPageRequestedRange" xml:space="preserve">
+    <value>Traženi opseg: </value>
+  </data>
+  <data name="InspectBuildingsPageAssignedRange" xml:space="preserve">
+    <value>Dodeljeni opseg: </value>
+  </data>
+  <data name="InspectBuildingsPageNoFreeDays" xml:space="preserve">
+    <value>Nema slobodnih dana u zadatom terminu</value>
+  </data>
+  <data name="InspectBuildingsPageRangeNotFree" xml:space="preserve">
+    <value>Opseg nije slobodan - predloženi termini:</value>
+  </data>
+  <data name="InspectBuildingsPageRejectButton" xml:space="preserve">
+    <value>Odbij</value>
+  </data>
+  <data name="InspectBuildingsPageApproveButton" xml:space="preserve">
+    <value>Odobri</value>
+  </data>
+  <!-- InspectBuildingsPage - filter buttons -->
+  <data name="FilterAll" xml:space="preserve">
+    <value>Svi ({0})</value>
+  </data>
+  <data name="FilterPending" xml:space="preserve">
+    <value>Nerešeni ({0})</value>
+  </data>
+  <data name="FilterResolved" xml:space="preserve">
+    <value>Rešeni ({0})</value>
+  </data>
+  <data name="FilterChanged" xml:space="preserve">
+    <value>Promenjeni ({0})</value>
+  </data>
+
+  <data name="FilterAllLabel" xml:space="preserve">
+    <value>Svi</value>
+  </data>
+  <data name="FilterPendingLabel" xml:space="preserve">
+    <value>Nerešeni</value>
+  </data>
+  <data name="FilterResolvedLabel" xml:space="preserve">
+    <value>Rešeni</value>
+  </data>
+  <data name="FilterChangedLabel" xml:space="preserve">
+    <value>Promenjeni</value>
+  </data>
 </root>

@@ -1,10 +1,11 @@
-﻿<Page x:Class="CommunityHub.Ui.Views.Manager.Pages.ProblemPage"
+<Page x:Class="CommunityHub.Ui.Views.Manager.Pages.ProblemPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
       xmlns:converters="clr-namespace:CommunityHub.Ui.Converters"
+      xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
       mc:Ignorable="d" 
       d:DesignHeight="700" d:DesignWidth="430"
       Title="ProblemPage" Background="White">
@@ -34,24 +35,24 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="PRIJAVE PROBLEMA" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
+                <TextBlock Grid.Row="0" Text="{loc:Translate ProblemPageTitle}" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
 
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
-                    <Button Content="Svi (4)" Margin="0,0,5,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
+                    <Button Content="{loc:Translate ProblemPageAll}" Margin="0,0,5,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="15"/>
                             </Style>
                         </Button.Resources>
                     </Button>
-                    <Button Content="Nerešeni (2)" Margin="0,0,5,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
+                    <Button Content="{loc:Translate ProblemPageUnresolved}" Margin="0,0,5,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="15"/>
                             </Style>
                         </Button.Resources>
                     </Button>
-                    <Button Content="Rešeni (1)" Margin="0,0,0,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
+                    <Button Content="{loc:Translate ProblemPageResolved}" Margin="0,0,0,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="15"/>
@@ -93,10 +94,10 @@
                                     <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,0,0,5" FontSize="14"/>
                                     
                                     <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,15" FontSize="12">
-                                        Prijavljeno <Run Text="{Binding CreatedAt, StringFormat=dd.MM.yyyy.}" /> · Status: <Run Text="{Binding Status}" />
+                                        <Run Text="{loc:Translate ProblemPageReported}"/> <Run Text="{Binding CreatedAt, StringFormat=dd.MM.yyyy.}" /> <Run Text="{loc:Translate ProblemPageStatus}"/><Run Text="{Binding Status}" />
                                     </TextBlock>
 
-                                    <Button Grid.Row="4" Grid.Column="0" Content="Označi kao rešeno" HorizontalAlignment="Left" Padding="15,8" Background="White" BorderBrush="Black" BorderThickness="1.5" FontWeight="Bold" 
+                                    <Button Grid.Row="4" Grid.Column="0" Content="{loc:Translate ProblemPageMarkResolved}" HorizontalAlignment="Left" Padding="15,8" Background="White" BorderBrush="Black" BorderThickness="1.5" FontWeight="Bold" 
                                             Command="{Binding DataContext.MarkAsResolvedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Id}">
                                         <Button.Style>
                                             <Style TargetType="Button">
@@ -115,7 +116,7 @@
                                         </Button.Resources>
                                     </Button>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Text="Čeka potvrdu stanara" FontSize="14" Margin="0,0,0,5">
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Text="{loc:Translate ProblemPageAwaitingConfirmation}" FontSize="14" Margin="0,0,0,5">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -128,7 +129,7 @@
                                         </TextBlock.Style>
                                     </TextBlock>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Text="Problem je rešen!" FontSize="14" Margin="0,0,0,5">
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Text="{loc:Translate ProblemPageIsResolved}" FontSize="14" Margin="0,0,0,5">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>

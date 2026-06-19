@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
       xmlns:conv="clr-namespace:CommunityHub.Ui.Converters"
+      xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
       mc:Ignorable="d"
       d:DesignHeight="700" d:DesignWidth="430"
       Title="AssemblyPage" Background="White">
@@ -34,7 +35,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Hidden">
             <StackPanel Margin="15,15,15,15">
 
-                <Button Content="+ Zakažite novu skupštinu"
+                <Button Content="{loc:Translate AssemblyPageScheduleNew}"
                         Click="ScheduleButton_Click"
                         Height="38"
                         Background="Transparent"
@@ -71,7 +72,7 @@
                                         </Border>
                                     </Grid>
 
-                                    <TextBlock Text="TEME SKUPŠTINE"
+                                    <TextBlock Text="{loc:Translate AssemblyPageThemes}"
                                                FontWeight="Bold" FontSize="11"
                                                Margin="0,12,0,5"/>
 
@@ -85,7 +86,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
 
-                                    <TextBlock Text="DODATNE TEME"
+                                    <TextBlock Text="{loc:Translate AssemblyPageAdditionalThemes}"
                                                FontWeight="Bold" FontSize="11"
                                                Margin="0,10,0,5"/>
                                     <ItemsControl ItemsSource="{Binding SuggestedThemes}">
@@ -110,7 +111,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0"
-                                                   Text="Potvrđeno prisustvo"
+                                                   Text="{loc:Translate AssemblyPageConfirmedAttendance}"
                                                    FontWeight="SemiBold" FontSize="12"/>
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding AttendanceSummary}"
@@ -162,7 +163,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
 
-                                    <Button Content="Generiši izveštaj"
+                                    <Button Content="{loc:Translate AssemblyPageGenerateReport}"
                                             Command="{Binding DataContext.GenerateReportCommand,
                                                       RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding Id}"
