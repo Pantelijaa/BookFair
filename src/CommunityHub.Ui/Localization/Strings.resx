@@ -572,4 +572,11 @@
   <data name="FilterChangedLabel" xml:space="preserve">
     <value>Promenjeni</value>
   </data>
+  <!-- AssemblyReportPreviewWindow -->
+  <data name="AssemblyReportPreviewWindowTitle" xml:space="preserve">
+    <value>Pregled izveštaja skupštine</value>
+  </data>
+  <data name="AssemblyReportPreviewWindowOpenFolder" xml:space="preserve">
+    <value>Otvori folder</value>
+  </data>
 </root>

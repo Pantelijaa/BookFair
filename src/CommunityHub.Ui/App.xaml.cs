@@ -30,6 +30,7 @@ namespace CommunityHub.Ui
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<ITranslationService, TranslationService>();
             services.AddSingleton<ISwipeGestureService, SwipeGestureService>();
+            services.AddSingleton<IAssemblyPrintService, AssemblyPrintService>();
 
             services.AddTransient<LogInForm>();
 
@@ -55,6 +56,7 @@ namespace CommunityHub.Ui
             services.AddTransient<Views.Manager.Pages.AssemblyPage>();
             services.AddTransient<Views.Manager.Pages.ScheduleAssemblyPage>();
             services.AddTransient<Views.Manager.Pages.ProblemPage>();
+            services.AddTransient<Views.Manager.Pages.AssemblyReportPage>();
 
             services.AddTransient<ViewModels.Manager.HomePageViewModel>();
             services.AddTransient<ViewModels.Manager.AddBuildingViewModel>();
@@ -66,6 +68,7 @@ namespace CommunityHub.Ui
             services.AddTransient<ViewModels.Manager.AssemblyViewModel>();
             services.AddTransient<ViewModels.Manager.ScheduleAssemblyViewModel>();
             services.AddTransient<ViewModels.Manager.ProblemViewModel>();
+            services.AddTransient<ViewModels.Manager.AssemblyReportViewModel>();
         }
 
         private void RegisterResidentModules(ServiceCollection services)

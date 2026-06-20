@@ -14,6 +14,7 @@
     <None Remove="Images\BuildingManager\expanded.png" />
     <None Remove="Images\BuildingManager\Home.png" />
     <None Remove="Images\BuildingManager\Meetings.png" />
+    <None Remove="Images\BuildingManager\Print.png" />
     <None Remove="Images\BuildingManager\Problems.png" />
     <None Remove="Images\BuildingManager\Requests.png" />
     <None Remove="Images\BuildingManager\retracted.png" />
@@ -34,6 +35,7 @@
     <Resource Include="Images\BuildingManager\expanded.png" />
     <Resource Include="Images\BuildingManager\Home.png" />
     <Resource Include="Images\BuildingManager\Meetings.png" />
+    <Resource Include="Images\BuildingManager\Print.png" />
     <Resource Include="Images\BuildingManager\Problems.png" />
     <Resource Include="Images\BuildingManager\Requests.png" />
     <Resource Include="Images\BuildingManager\retracted.png" />
@@ -52,6 +54,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.5" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.5" />
+    <!-- QuestPDF: generisanje PDF dokumenata. Community licenca je besplatna. -->
+    <PackageReference Include="QuestPDF" Version="2024.10.4" />
   </ItemGroup>
 
   <ItemGroup>

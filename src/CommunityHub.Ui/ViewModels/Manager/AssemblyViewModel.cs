@@ -2,6 +2,7 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views.Manager.Pages;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 
@@ -12,6 +13,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         private readonly IAssemblyService _assemblyService;
         private readonly ICurrentUserSession _currentUserSession;
+        private readonly INavigationService _navigationService;
 
         private ObservableCollection<AssemblyItemViewModel> _assemblies = new();
         public ObservableCollection<AssemblyItemViewModel> Assemblies
@@ -22,12 +24,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ICommand GenerateReportCommand { get; }
 
-        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession)
+        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession, INavigationService navigationService)
         {
             _assemblyService = assemblyService;
             _currentUserSession = currentUserSession;
+            _navigationService = navigationService;
 
-            GenerateReportCommand = new RelayCommand(_ => { /* TODO */ });
+            GenerateReportCommand = new RelayCommand(_ => OpenGenerateReportPage());
 
             LoadAssemblies();
         }
@@ -100,6 +103,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             theme?.SetApprovedSilently(!isApproved);
             theme?.RaiseIsApprovedChanged();
+        }
+
+        private void OpenGenerateReportPage()
+        {
+            _navigationService.NavigateTo(typeof(AssemblyReportPage));
         }
     }
 

@@ -145,6 +145,45 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
             );
         }
 
+        public List<Assembly> GetAllByBuildingIdInRange(long buildingId, DateTime startDate, DateTime endDate)
+        {
+            IDbCommand command = CreateCommand(@"
+                SELECT 
+                    a.id, a.scheduled_time, a.status, a.building_id,
+                    ia.id AS initial_theme_id, ia.description AS initial_theme_description,
+                    sa.id AS suggested_theme_id, sa.description AS suggested_theme_description,
+                    sa.user_id AS suggested_theme_user_id, sa.is_approved AS suggested_theme_is_approved,
+                    su.name AS suggested_theme_user_name, su.surname AS suggested_theme_user_surname,
+                    ar.id AS apartment_response_id, ar.has_accepted AS apartment_response_has_accepted,
+                    ar.apartment_id AS apartment_response_apartment_id,
+                    ap.number AS apartment_response_apartment_number,
+                    b.id AS held_at_building_id,
+                    b.number_of_floors AS building_number_of_floors,
+                    ba.id AS building_address_id, ba.street AS building_address_street,
+                    ba.number AS building_address_number
+                FROM assembly a
+                LEFT JOIN building b ON a.building_id = b.id
+                LEFT JOIN address ba ON b.address_id = ba.id
+                LEFT JOIN initial_assembly_theme ia ON a.id = ia.assembly_id
+                LEFT JOIN suggested_assembly_theme sa ON a.id = sa.assembly_id
+                LEFT JOIN users su ON sa.user_id = su.id
+                LEFT JOIN apartment_assembly_response ar ON a.id = ar.assembly_id
+                LEFT JOIN apartment ap ON ar.apartment_id = ap.id
+                WHERE a.building_id = @buildingId AND a.scheduled_time >= @startDate AND a.scheduled_time <= @endDate
+                ORDER BY a.id");
+
+            AddParameter(command, "@buildingId", buildingId);
+            AddParameter(command, "@startDate", startDate);
+            AddParameter(command, "@endDate", endDate);
+
+            return ReadListGrouped(
+                command,
+                MapReaderToAssembly,
+                MapReaderToChildren,
+                new Action<Assembly, List<object>>((a, l) => { return; })
+            );
+        }
+
         public Assembly Insert(Assembly assembly)
         {
             IDbCommand dbCommand = CreateCommand(@"

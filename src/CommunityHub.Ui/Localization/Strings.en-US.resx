@@ -571,4 +571,11 @@
   <data name="FilterChangedLabel" xml:space="preserve">
     <value>Changed</value>
   </data>
+  <!-- AssemblyReportPreviewWindow -->
+  <data name="AssemblyReportPreviewWindowTitle" xml:space="preserve">
+    <value>Assembly Report Preview</value>
+  </data>
+  <data name="AssemblyReportPreviewWindowOpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
 </root>
