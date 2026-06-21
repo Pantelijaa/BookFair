@@ -14,6 +14,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly ISharedRoomService _sharedRoomService;
         private readonly ICurrentUserSession _currentUserSession;
         private readonly INavigationService _navigationService;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -82,12 +84,16 @@ namespace CommunityHub.Ui.ViewModels.Manager
             IBuildingService buildingService,
             ISharedRoomService sharedRoomService, 
             ICurrentUserSession currentUserSession, 
-            INavigationService navigationService)
+            INavigationService navigationService,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
             _buildingService = buildingService;
             _sharedRoomService = sharedRoomService;
             _currentUserSession = currentUserSession;
             _navigationService = navigationService;
+            _popupService = popupService;
+            _translationService = translationService;
             var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
             AddCommand = new RelayCommand(_ => AddSharedRoom());
@@ -106,6 +112,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void AddSharedRoom()
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmAddSharedRoomMessage"],
+                _translationService["ConfirmAddSharedRoomTitle"]);
+
+            if (!confirmed)
+                return;
+
             RegisterSharedRoomDto dto = new RegisterSharedRoomDto()
             {
                 Name = _roomName,
@@ -122,6 +135,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void NavigateToInspectBuilding()
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmCancelAddSharedRoomMessage"],
+                _translationService["ConfirmCancelAddSharedRoomTitle"]);
+
+            if (!confirmed)
+                return;
+
             if (_selectedBuilding != null)
             {
                 _navigationService.NavigateToWithData<InspectBuildingsPage, long>(

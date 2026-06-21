@@ -22,6 +22,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         {
             InitializeComponent();
             this.DataContext = viewModel;
+            viewModel.CancelConfirmed += () => NavigationService?.GoBack();
         }
 
         /// <summary>Prevent non-numeric input into TextBox.</summary>
@@ -176,11 +177,6 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             ImageGalleryBorder.Visibility = images.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-
-        private void CancelButton_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService?.GoBack();
-        }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {

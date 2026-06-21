@@ -16,6 +16,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IAssemblyService _assemblyService;
         private readonly INavigationService _navigationService;
         private readonly ICurrentUserSession _currentUserSession;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         private ObservableCollection<BuildingDto> _buildings = new();
         public ObservableCollection<BuildingDto> Buildings
@@ -95,13 +97,21 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public ICommand CancelCommand { get; }
         public ICommand ScheduleCommand { get; }
 
-        public ScheduleAssemblyViewModel(IBuildingService buildingService, IAssemblyService assemblyService, INavigationService navigationService, ICurrentUserSession currentUserSession)
+        public ScheduleAssemblyViewModel(
+            IBuildingService buildingService,
+            IAssemblyService assemblyService,
+            INavigationService navigationService,
+            ICurrentUserSession currentUserSession,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
 
             _buildingService = buildingService;
             _assemblyService = assemblyService;
             _navigationService = navigationService;
             _currentUserSession = currentUserSession;
+            _popupService = popupService;
+            _translationService = translationService;
 
             LoadBuildings();
 
@@ -130,6 +140,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void Schedule()
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmScheduleAssemblyMessage"],
+                _translationService["ConfirmScheduleAssemblyTitle"]);
+
+            if (!confirmed) return;
+
             var scheduleDto = new ScheduleAssemblyDto
             {
                 ManagerId = _currentUserSession.UserId,
@@ -163,6 +179,10 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void NaviagteBack()
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmCancelScheduleAssemblyMessage"],
+                _translationService["ConfirmCancelScheduleAssemblyTitle"]);
+
             _navigationService.NavigateTo(typeof(AssemblyPage));
         }
     }

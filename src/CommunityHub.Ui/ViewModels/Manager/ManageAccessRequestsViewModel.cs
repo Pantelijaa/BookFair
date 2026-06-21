@@ -15,6 +15,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         private readonly IBuildingAccessRequestService _buildingAccessRequestService;
         private readonly long _managerId;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         public ObservableCollection<BuildingAccessRequestItemViewModel> AccessRequests { get; } = new ObservableCollection<BuildingAccessRequestItemViewModel>();
 
@@ -72,10 +74,16 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set => SetProperty(ref _rejectedCount, value);
         }
 
-        public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService, ICurrentUserSession userSession)
+        public ManageAccessRequestsViewModel(
+            IBuildingAccessRequestService buildingAccessRequestService,
+            ICurrentUserSession userSession,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
             _buildingAccessRequestService = buildingAccessRequestService;
             _managerId = userSession.UserId;
+            _popupService = popupService;
+            _translationService = translationService;
 
             SetFilterCommand = new RelayCommand(ExecuteSetFilter);
 
@@ -129,9 +137,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public void ApproveRequest(BuildingAccessRequestItemViewModel request)
         {
-            MessageBoxResult dialog = MessageBox.Show($"Are you sure you want to approve the access request from {request.ResidentName} {request.ResidentSurname}?", 
-                "Confirm Approval", MessageBoxButton.YesNo);
-            if (dialog == MessageBoxResult.Yes)
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmApproveAccessRequestMessage"],
+                _translationService["ConfirmApproveAccessRequestTitle"]);
+
+            if (confirmed)
             {
                 _buildingAccessRequestService.ApproveRequest(request.Id);
                 request.Status = "Approved";
@@ -141,6 +151,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public void RejectRequest(BuildingAccessRequestItemViewModel request)
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmRejectAccessRequestMessage"],
+                _translationService["ConfirmRejectAccessRequestTitle"]);
+
+            if (!confirmed) return;
+
             var dialog = new RejectionReasonWindow($"{request.ResidentName} {request.ResidentSurname}");
             
             if (System.Windows.Application.Current.MainWindow != null)

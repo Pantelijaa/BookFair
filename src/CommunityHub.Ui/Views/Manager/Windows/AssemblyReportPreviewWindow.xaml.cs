@@ -22,8 +22,6 @@ namespace CommunityHub.Ui.Views.Manager.Windows
 
             if (File.Exists(_pdfPath))
             {
-                // WebBrowser može prikazati PDF direktno ako je instaliran Adobe Reader plugin,
-                // ili ga otvori u Edge/Chrome embedded viewer
                 PdfBrowser.Navigate(new Uri(_pdfPath));
             }
         }
@@ -33,7 +31,6 @@ namespace CommunityHub.Ui.Views.Manager.Windows
             string? folder = Path.GetDirectoryName(_pdfPath);
             if (folder != null && Directory.Exists(folder))
             {
-                // Otvori Explorer i selektuje fajl
                 Process.Start("explorer.exe", $"/select,\"{_pdfPath}\"");
             }
         }

@@ -19,6 +19,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly ISharedRoomBookingRequestService _sharedRoomBookingRequestService;
         private readonly INavigationService _navigationService;
         private readonly ICurrentUserSession _currentUserSession;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -132,7 +134,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
             ISharedRoomService sharedRoomService,
             ISharedRoomBookingRequestService sharedRoomBookingRequestService,
             ICurrentUserSession userSession,
-            INavigationService navigationService)
+            INavigationService navigationService,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
             _buildingService = buildingService;
             _membershipService = membershipService;
@@ -140,6 +144,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
             _sharedRoomBookingRequestService = sharedRoomBookingRequestService;
             _currentUserSession = userSession;
             _navigationService = navigationService;
+            _popupService = popupService;
+            _translationService = translationService;
 
             var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
@@ -246,6 +252,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
         {
             if (request.SelectedWindow == null) return;
 
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmProcessBookingRequestMessage"],
+                _translationService["ConfirmProcessBookingRequestTitle"]);
+
+            if (!confirmed) return;
+
             DateOnly startDate = request.SelectedWindow.StartDate;
             DateOnly endDate = request.SelectedWindow.EndDate;
 
@@ -264,6 +276,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public void RejectRequest(BookingRequestItemViewModel request)
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmRejectBookingRequestMessage"],
+                _translationService["ConfirmRejectBookingRequestTitle"]);
+
+            if (!confirmed) return;
+
             _sharedRoomBookingRequestService.Reject(request.Id);
             List<SharedRoomBookingRequestDTO> sharedRooomBookingRequestsDtos = _sharedRoomBookingRequestService.GetAllInBuilding(_selectedBuilding.Id);
             LoadRequestsData(sharedRooomBookingRequestsDtos);

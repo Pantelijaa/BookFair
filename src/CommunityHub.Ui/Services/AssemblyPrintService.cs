@@ -23,12 +23,6 @@ namespace CommunityHub.Ui.Services
 
         public void GenerateAndPreview(long buildingId, DateTime dateFrom, DateTime dateTo)
         {
-            // ---------------------------------------------------------------
-            // TODO: Pozvati metodu GetAssembliesForBuildingInRange iz IAssemblyService.
-            // Metoda treba da bude dodata u IAssemblyService sa potpisom:
-            //     List<AssemblyDto> GetAssembliesForBuildingInRange(long buildingId, DateTime from, DateTime to)
-            // i implementirana u AssemblyService.cs u Application sloju.
-            // ---------------------------------------------------------------
             List<AssemblyDto> assemblies = _assemblyService.GetAssembliesForBuildingInRange(
                 buildingId, dateFrom, dateTo);
 

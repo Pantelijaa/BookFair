@@ -14,6 +14,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IBuildingService _buildingService;
         private readonly ICurrentUserSession _currentUserSession;
         private readonly IAssemblyPrintService _assemblyPrintService;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -48,11 +50,15 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public AssemblyReportViewModel(
             IBuildingService buildingService,
             ICurrentUserSession currentUserSession,
-            IAssemblyPrintService assemblyPrintService)
+            IAssemblyPrintService assemblyPrintService,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
             _buildingService = buildingService;
             _currentUserSession = currentUserSession;
             _assemblyPrintService = assemblyPrintService;
+            _popupService = popupService;
+            _translationService = translationService;
 
             var list = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(list);
@@ -70,6 +76,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void ExecuteGenerate()
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmGenerateReportMessage"],
+                _translationService["ConfirmGenerateReportTitle"]);
+
+            if (!confirmed)
+                return;
+
             try
             {
                 _assemblyPrintService.GenerateAndPreview(

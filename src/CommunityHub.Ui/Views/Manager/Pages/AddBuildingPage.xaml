@@ -109,7 +109,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Button Grid.Column="0" Content="{loc:Translate Cancel}"
-                        Style="{DynamicResource SecondaryButtonStyle}" Click="CancelButton_Click"/>
+                        Style="{DynamicResource SecondaryButtonStyle}" Command="{Binding CancelCommand}"/>
                 <Button Grid.Column="2" Content="{loc:Translate AddBuildingPageRegister}"
                         Style="{DynamicResource PrimaryButtonStyle}" Click="RegisterButton_Click"/>
             </Grid>

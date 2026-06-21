@@ -16,6 +16,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly ICurrentUserSession _currentUserSession;
         private readonly INavigationService _navigationService;
         private readonly ITranslationService _translationService;
+        private readonly IPopupService _popupService;
 
         private ObservableCollection<AssemblyItemViewModel> _assemblies = new();
         public ObservableCollection<AssemblyItemViewModel> Assemblies
@@ -26,12 +27,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ICommand GenerateReportCommand { get; }
 
-        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession, INavigationService navigationService, ITranslationService translationService)
+        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession, INavigationService navigationService, ITranslationService translationService, IPopupService popupService)
         {
             _assemblyService = assemblyService;
             _currentUserSession = currentUserSession;
             _navigationService = navigationService;
             _translationService = translationService;
+            _popupService = popupService;
 
             GenerateReportCommand = new RelayCommand(_ => OpenGenerateReportPage());
 
@@ -97,12 +99,23 @@ namespace CommunityHub.Ui.ViewModels.Manager
         {
             if (!isApproved) return;
 
-            bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
-            if (success) return;
-
             var theme = Assemblies
                 .SelectMany(a => a.SuggestedThemes)
                 .FirstOrDefault(t => t.Id == themeId);
+
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmApproveThemeMessage"],
+                _translationService["ConfirmApproveThemeTitle"]);
+
+            if (!confirmed)
+            {
+                theme?.SetApprovedSilently(!isApproved);
+                theme?.RaiseIsApprovedChanged();
+                return;
+            }
+
+            bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
+            if (success) return;
 
             theme?.SetApprovedSilently(!isApproved);
             theme?.RaiseIsApprovedChanged();

@@ -14,6 +14,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly INeighborhoodService _neighborhoodService;
         private readonly IBuildingService _buildingService;
         private readonly ICurrentUserSession _userSession;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         private string _streetName = string.Empty;
         public string StreetName
@@ -121,27 +123,54 @@ namespace CommunityHub.Ui.ViewModels.Manager
         }
 
         public ICommand RegisterCommand { get; }
+        public ICommand CancelCommand { get; }
+
+        public event Action? CancelConfirmed;
 
         public AddBuildingViewModel(
             ICountryService countryService,
             INeighborhoodService neighborhoodService,
             IBuildingService buildingService,
-            ICurrentUserSession userSession)
+            ICurrentUserSession userSession,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
             _countryService = countryService;
             _neighborhoodService = neighborhoodService;
             _buildingService = buildingService;
             _userSession = userSession;
+            _popupService = popupService;
+            _translationService = translationService;
 
             _countries = new ObservableCollection<CountryDto>(_countryService.GetAllWithCities());
             _cities = new ObservableCollection<CityDto>();
             _neighborhoods = new ObservableCollection<NeighborhoodDto>();
 
             RegisterCommand = new RelayCommand(RegisterBuilding);
+            CancelCommand = new RelayCommand(_ => CancelAddBuilding());
+        }
+
+        private void CancelAddBuilding()
+        {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmCancelAddBuildingMessage"],
+                _translationService["ConfirmCancelAddBuildingTitle"]);
+
+            if (confirmed)
+            {
+                CancelConfirmed?.Invoke();
+            }
         }
 
         private void RegisterBuilding(object? parameter)
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmRegisterBuildingMessage"],
+                _translationService["ConfirmRegisterBuildingTitle"]);
+
+            if (!confirmed)
+                return;
+
             ExtractParameters(parameter, out List<FloorDto> floors, out List<string> images);
 
             if (!ValidateInputs(floors, images, out int streetNum, out int floorsNum)) 

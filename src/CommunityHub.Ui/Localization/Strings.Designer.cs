@@ -214,7 +214,7 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Odaberite sprat.
+        ///   Looks up a localized string similar to Odaberite sprat *.
         /// </summary>
         public static string AddSharedRoomPageSelectFloor {
             get {
@@ -534,6 +534,276 @@ namespace CommunityHub.Ui.Localization {
         public static string Cancel {
             get {
                 return ResourceManager.GetString("Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da dodate ovu zajedničku prostoriju?.
+        /// </summary>
+        public static string ConfirmAddSharedRoomMessage {
+            get {
+                return ResourceManager.GetString("ConfirmAddSharedRoomMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dodavanje prostorije.
+        /// </summary>
+        public static string ConfirmAddSharedRoomTitle {
+            get {
+                return ResourceManager.GetString("ConfirmAddSharedRoomTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da odobrite zahtev za pristup?.
+        /// </summary>
+        public static string ConfirmApproveAccessRequestMessage {
+            get {
+                return ResourceManager.GetString("ConfirmApproveAccessRequestMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Odobravanje pristupa.
+        /// </summary>
+        public static string ConfirmApproveAccessRequestTitle {
+            get {
+                return ResourceManager.GetString("ConfirmApproveAccessRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da odobrite ovu predloženu temu skupštine?.
+        /// </summary>
+        public static string ConfirmApproveThemeMessage {
+            get {
+                return ResourceManager.GetString("ConfirmApproveThemeMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Odobravanje teme.
+        /// </summary>
+        public static string ConfirmApproveThemeTitle {
+            get {
+                return ResourceManager.GetString("ConfirmApproveThemeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani..
+        /// </summary>
+        public static string ConfirmCancelAddBuildingMessage {
+            get {
+                return ResourceManager.GetString("ConfirmCancelAddBuildingMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazivanje.
+        /// </summary>
+        public static string ConfirmCancelAddBuildingTitle {
+            get {
+                return ResourceManager.GetString("ConfirmCancelAddBuildingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani..
+        /// </summary>
+        public static string ConfirmCancelAddSharedRoomMessage {
+            get {
+                return ResourceManager.GetString("ConfirmCancelAddSharedRoomMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazivanje.
+        /// </summary>
+        public static string ConfirmCancelAddSharedRoomTitle {
+            get {
+                return ResourceManager.GetString("ConfirmCancelAddSharedRoomTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani..
+        /// </summary>
+        public static string ConfirmCancelScheduleAssemblyMessage {
+            get {
+                return ResourceManager.GetString("ConfirmCancelScheduleAssemblyMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazivanje.
+        /// </summary>
+        public static string ConfirmCancelScheduleAssemblyTitle {
+            get {
+                return ResourceManager.GetString("ConfirmCancelScheduleAssemblyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Potvrdi.
+        /// </summary>
+        public static string ConfirmDialogConfirmButton {
+            get {
+                return ResourceManager.GetString("ConfirmDialogConfirmButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Potvrda akcije.
+        /// </summary>
+        public static string ConfirmDialogDefaultTitle {
+            get {
+                return ResourceManager.GetString("ConfirmDialogDefaultTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li želite da generišete izveštaj za izabrani period?.
+        /// </summary>
+        public static string ConfirmGenerateReportMessage {
+            get {
+                return ResourceManager.GetString("ConfirmGenerateReportMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Generisanje izveštaja.
+        /// </summary>
+        public static string ConfirmGenerateReportTitle {
+            get {
+                return ResourceManager.GetString("ConfirmGenerateReportTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da se odjavite?.
+        /// </summary>
+        public static string ConfirmLogoutMessage {
+            get {
+                return ResourceManager.GetString("ConfirmLogoutMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Odjava.
+        /// </summary>
+        public static string ConfirmLogoutTitle {
+            get {
+                return ResourceManager.GetString("ConfirmLogoutTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da označite ovaj problem kao rešen?.
+        /// </summary>
+        public static string ConfirmMarkProblemResolvedMessage {
+            get {
+                return ResourceManager.GetString("ConfirmMarkProblemResolvedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Označavanje problema.
+        /// </summary>
+        public static string ConfirmMarkProblemResolvedTitle {
+            get {
+                return ResourceManager.GetString("ConfirmMarkProblemResolvedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da odobrite ovaj zahtev za rezervaciju?.
+        /// </summary>
+        public static string ConfirmProcessBookingRequestMessage {
+            get {
+                return ResourceManager.GetString("ConfirmProcessBookingRequestMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Obrada zahteva.
+        /// </summary>
+        public static string ConfirmProcessBookingRequestTitle {
+            get {
+                return ResourceManager.GetString("ConfirmProcessBookingRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da registrujete ovu zgradu?.
+        /// </summary>
+        public static string ConfirmRegisterBuildingMessage {
+            get {
+                return ResourceManager.GetString("ConfirmRegisterBuildingMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registracija zgrade.
+        /// </summary>
+        public static string ConfirmRegisterBuildingTitle {
+            get {
+                return ResourceManager.GetString("ConfirmRegisterBuildingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da odbijete zahtev za pristup?.
+        /// </summary>
+        public static string ConfirmRejectAccessRequestMessage {
+            get {
+                return ResourceManager.GetString("ConfirmRejectAccessRequestMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Odbijanje pristupa.
+        /// </summary>
+        public static string ConfirmRejectAccessRequestTitle {
+            get {
+                return ResourceManager.GetString("ConfirmRejectAccessRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da odbijete ovaj zahtev za rezervaciju?.
+        /// </summary>
+        public static string ConfirmRejectBookingRequestMessage {
+            get {
+                return ResourceManager.GetString("ConfirmRejectBookingRequestMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Odbijanje zahteva.
+        /// </summary>
+        public static string ConfirmRejectBookingRequestTitle {
+            get {
+                return ResourceManager.GetString("ConfirmRejectBookingRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Da li ste sigurni da želite da zakažete ovu skupštinu?.
+        /// </summary>
+        public static string ConfirmScheduleAssemblyMessage {
+            get {
+                return ResourceManager.GetString("ConfirmScheduleAssemblyMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zakazivanje skupštine.
+        /// </summary>
+        public static string ConfirmScheduleAssemblyTitle {
+            get {
+                return ResourceManager.GetString("ConfirmScheduleAssemblyTitle", resourceCulture);
             }
         }
         

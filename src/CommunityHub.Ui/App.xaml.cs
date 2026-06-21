@@ -1,10 +1,8 @@
 using CommunityHub.Application.API;
 using CommunityHub.Ui.Services;
 using CommunityHub.Ui.Services.Interfaces;
-using CommunityHub.Ui.ViewModels.Resident;
 using CommunityHub.Ui.Views;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using System.Windows;
 
 namespace CommunityHub.Ui
@@ -31,6 +29,7 @@ namespace CommunityHub.Ui
             services.AddSingleton<ITranslationService, TranslationService>();
             services.AddSingleton<ISwipeGestureService, SwipeGestureService>();
             services.AddSingleton<IAssemblyPrintService, AssemblyPrintService>();
+            services.AddSingleton<IPopupService, PopupService>();
 
             services.AddTransient<LogInForm>();
 
