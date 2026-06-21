@@ -585,19 +585,103 @@
   <data name="InitCapApartment" xml:space="preserve">
     <value>Stan</value>
   </data>
-  <data name="ErrorGeneric" xml:space="preserve">
-    <value>Došlo je do greške. Pokušajte ponovo.</value>
-  </data>
-  <data name="ErrorUnauthorized" xml:space="preserve">
-    <value>Nemate dozvolu za izvršenje ove akcije.</value>
-  </data>
-  <data name="ErrorTimeout" xml:space="preserve">
-    <value>Server ne odgovara. Proverite konekciju i pokušajte ponovo.</value>
-  </data>
   <data name="ConfirmDialogDefaultTitle" xml:space="preserve">
     <value>Potvrda akcije</value>
   </data>
   <data name="ConfirmDialogConfirmButton" xml:space="preserve">
     <value>Potvrdi</value>
+  </data>
+  <data name="ConfirmRegisterBuildingTitle" xml:space="preserve">
+    <value>Registracija zgrade</value>
+  </data>
+  <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da registrujete ovu zgradu?</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingTitle" xml:space="preserve">
+    <value>Otkazivanje</value>
+  </data>
+  <data name="ConfirmCancelScheduleAssemblyTitle" xml:space="preserve">
+    <value>Otkazivanje</value>
+  </data>
+  <data name="ConfirmCancelAddSharedRoomTitle" xml:space="preserve">
+    <value>Otkazivanje</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani.</value>
+  </data>
+  <data name="ConfirmCancelScheduleAssemblyMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani.</value>
+  </data>
+  <data name="ConfirmCancelAddSharedRoomMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani.</value>
+  </data>
+  <data name="ConfirmAddSharedRoomTitle" xml:space="preserve">
+    <value>Dodavanje prostorije</value>
+  </data>
+  <data name="ConfirmAddSharedRoomMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da dodate ovu zajedničku prostoriju?</value>
+  </data>
+  <data name="ConfirmGenerateReportTitle" xml:space="preserve">
+    <value>Generisanje izveštaja</value>
+  </data>
+  <data name="ConfirmGenerateReportMessage" xml:space="preserve">
+    <value>Da li želite da generišete izveštaj za izabrani period?</value>
+  </data>
+  <data name="ConfirmApproveThemeTitle" xml:space="preserve">
+    <value>Odobravanje teme</value>
+  </data>
+  <data name="ConfirmApproveThemeMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da odobrite ovu predloženu temu skupštine?</value>
+  </data>
+  <data name="ConfirmProcessBookingRequestTitle" xml:space="preserve">
+    <value>Obrada zahteva</value>
+  </data>
+  <data name="ConfirmProcessBookingRequestMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da odobrite ovaj zahtev za rezervaciju?</value>
+  </data>
+  <data name="ConfirmRejectBookingRequestTitle" xml:space="preserve">
+    <value>Odbijanje zahteva</value>
+  </data>
+  <data name="ConfirmRejectBookingRequestMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da odbijete ovaj zahtev za rezervaciju?</value>
+  </data>
+  <data name="ConfirmApproveAccessRequestTitle" xml:space="preserve">
+    <value>Odobravanje pristupa</value>
+  </data>
+  <data name="ConfirmApproveAccessRequestMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da odobrite zahtev za pristup?</value>
+  </data>
+  <data name="ConfirmRejectAccessRequestTitle" xml:space="preserve">
+    <value>Odbijanje pristupa</value>
+  </data>
+  <data name="ConfirmRejectAccessRequestMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da odbijete zahtev za pristup?</value>
+  </data>
+  <data name="ConfirmMarkProblemResolvedTitle" xml:space="preserve">
+    <value>Označavanje problema</value>
+  </data>
+  <data name="ConfirmMarkProblemResolvedMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da označite ovaj problem kao rešen?</value>
+  </data>
+  <data name="ConfirmScheduleAssemblyTitle" xml:space="preserve">
+    <value>Zakazivanje skupštine</value>
+  </data>
+  <data name="ConfirmScheduleAssemblyMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da zakažete ovu skupštinu?</value>
+  </data>
+  <data name="ConfirmLogoutTitle" xml:space="preserve">
+    <value>Odjava</value>
+  </data>
+  <data name="ConfirmLogoutMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da se odjavite?</value>
+  </data>
+  <data name="CompletedAddingAssemblyTheme" xml:space="preserve">
+    <value>Dodatna tema uspesno odobrena!</value>
+  </data>
+  <data name="CannotUnapprovedTheme" xml:space="preserve">
+    <value>Ne možete otkazati temu!</value>
+  </data>
+  <data name="ErrorApprovingTheme" xml:space="preserve">
+    <value>Greška pri odobravanju teme</value>
   </data>
 </root>

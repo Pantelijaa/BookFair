@@ -50,7 +50,7 @@
 
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="{loc:Translate ScheduleAssemblyPageDate}" Style="{DynamicResource FieldLabelStyle}"/>
-                            <DatePicker SelectedDate="{Binding ScheduledDate, Mode=TwoWay}"/>
+                            <DatePicker SelectedDate="{Binding ScheduledDate, Mode=TwoWay}" VerticalAlignment="Center"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">

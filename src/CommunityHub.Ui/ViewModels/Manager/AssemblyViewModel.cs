@@ -97,7 +97,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void OnThemeApprovalChanged(long assemblyId, long themeId, bool isApproved)
         {
-            if (!isApproved) return;
+            if (!isApproved)
+            {
+                _popupService.ShowToast(_translationService["CannotUnapprovedTheme"], kind: ToastKind.Warning);
+                return;
+            }
 
             var theme = Assemblies
                 .SelectMany(a => a.SuggestedThemes)
@@ -115,10 +119,23 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
 
             bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
-            if (success) return;
+
+            if (!success)
+            {
+                theme?.SetApprovedSilently(!isApproved);
+                theme?.RaiseIsApprovedChanged();
+                _popupService.ShowToast(_translationService["ErrorApprovingTheme"], kind: ToastKind.Error);
+                return;
+            }
 
             theme?.SetApprovedSilently(!isApproved);
             theme?.RaiseIsApprovedChanged();
+
+            if (success && isApproved)
+            {
+                _popupService.ShowToast(_translationService["CompletedAddingAssemblyTheme"], kind: ToastKind.Success);
+            }
+
         }
 
         private void OpenGenerateReportPage()
@@ -172,9 +189,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             get => _isApproved;
             set
             {
-                if (!value) return;
                 if (!SetProperty(ref _isApproved, value)) return;
                 OnApprovalChanged?.Invoke(AssemblyId, Id, value);
+                if (!value)
+                {
+                    SetApprovedSilently(true);
+                    RaiseIsApprovedChanged();
+                }
             }
         }
 

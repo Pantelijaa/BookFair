@@ -45,6 +45,7 @@ namespace CommunityHub.Ui.Views.Manager.Controls
             toast.Dismissed += Toast_Dismissed;
 
             ToastSlot.Content = toast;
+            ToastSlot.IsHitTestVisible = true;
         }
 
         private void Toast_Dismissed(object? sender, EventArgs e)
@@ -53,6 +54,7 @@ namespace CommunityHub.Ui.Views.Manager.Controls
                 toast.Dismissed -= Toast_Dismissed;
 
             ToastSlot.Content = null;
+            ToastSlot.IsHitTestVisible = false;
             _isShowingToast = false;
             TryShowNext();
         }

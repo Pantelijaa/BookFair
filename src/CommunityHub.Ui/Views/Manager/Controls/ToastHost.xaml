@@ -4,10 +4,20 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
-             Background="Transparent"
-             IsHitTestVisible="True"
+             Background="{x:Null}"
+             IsHitTestVisible="False"
              Focusable="False">
-    <Grid>
-        <ContentControl x:Name="ToastSlot" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"/>
+    <!--
+        Background is intentionally null (not Transparent): a Transparent brush still
+        participates in WPF hit-testing and would swallow every click across the whole
+        Frame area, even when no toast is visible. IsHitTestVisible=False on the root
+        and the inner Grid lets clicks pass through to the Page underneath; only the
+        ContentControl re-enables hit-testing, and only once it actually has a toast.
+    -->
+    <Grid Background="{x:Null}" IsHitTestVisible="False">
+        <ContentControl x:Name="ToastSlot"
+                         VerticalAlignment="Bottom"
+                         HorizontalAlignment="Stretch"
+                         IsHitTestVisible="False"/>
     </Grid>
 </UserControl>

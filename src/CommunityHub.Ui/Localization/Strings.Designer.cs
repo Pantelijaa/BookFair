@@ -214,7 +214,7 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Odaberite sprat *.
+        ///   Looks up a localized string similar to Odaberite sprat.
         /// </summary>
         public static string AddSharedRoomPageSelectFloor {
             get {
@@ -538,6 +538,24 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Ne možete otkazati temu!.
+        /// </summary>
+        public static string CannotUnapprovedTheme {
+            get {
+                return ResourceManager.GetString("CannotUnapprovedTheme", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dodatna tema uspesno odobrena!.
+        /// </summary>
+        public static string CompletedAddingAssemblyTheme {
+            get {
+                return ResourceManager.GetString("CompletedAddingAssemblyTheme", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Da li ste sigurni da želite da dodate ovu zajedničku prostoriju?.
         /// </summary>
         public static string ConfirmAddSharedRoomMessage {
@@ -804,6 +822,15 @@ namespace CommunityHub.Ui.Localization {
         public static string ConfirmScheduleAssemblyTitle {
             get {
                 return ResourceManager.GetString("ConfirmScheduleAssemblyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Greška pri odobravanju teme.
+        /// </summary>
+        public static string ErrorApprovingTheme {
+            get {
+                return ResourceManager.GetString("ErrorApprovingTheme", resourceCulture);
             }
         }
         

@@ -71,6 +71,9 @@ namespace CommunityHub.Ui.Services
             return exception switch
             {
                 UnauthorizedAccessException => _translationService["ErrorUnauthorized"],
+                NullReferenceException => !string.IsNullOrWhiteSpace(exception.Message)
+                    ? exception.Message
+                    : _translationService["ErrorGeneric"],
                 InvalidOperationException => !string.IsNullOrWhiteSpace(exception.Message)
                     ? exception.Message
                     : _translationService["ErrorGeneric"],
@@ -78,7 +81,7 @@ namespace CommunityHub.Ui.Services
                     ? exception.Message
                     : _translationService["ErrorGeneric"],
                 TimeoutException => _translationService["ErrorTimeout"],
-                _ => _translationService["ErrorGeneric"]
+                _ => _translationService["ErrorGeneric"],
             };
         }
     }

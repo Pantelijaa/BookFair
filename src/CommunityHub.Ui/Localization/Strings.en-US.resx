@@ -256,7 +256,7 @@
     <value>Multiple days</value>
   </data>
   <data name="AddSharedRoomPageSelectFloor" xml:space="preserve">
-    <value>Select floor</value>
+    <value>Select floor *</value>
   </data>
   <data name="AddSharedRoomPageFloorSuffix" xml:space="preserve">
     <value>. floor</value>
@@ -430,7 +430,7 @@
     <value>Mark as resolved</value>
   </data>
   <data name="ProblemPageAwaitingConfirmation" xml:space="preserve">
-    <value>Awaiting tenant confirmation</value>
+    <value>Awaiting resident confirmation</value>
   </data>
   <data name="ProblemPageIsResolved" xml:space="preserve">
     <value>Problem is resolved!</value>
@@ -585,19 +585,103 @@
   <data name="InitCapApartment" xml:space="preserve">
     <value>Apartment</value>
   </data>
-  <data name="ErrorGeneric" xml:space="preserve">
-    <value>Something went wrong. Please try again.</value>
-  </data>
-  <data name="ErrorUnauthorized" xml:space="preserve">
-    <value>You are not authorized to perform this action.</value>
-  </data>
-  <data name="ErrorTimeout" xml:space="preserve">
-    <value>The server is not responding. Check your connection and try again.</value>
-  </data>
   <data name="ConfirmDialogDefaultTitle" xml:space="preserve">
     <value>Confirm Action</value>
   </data>
   <data name="ConfirmDialogConfirmButton" xml:space="preserve">
     <value>Confirm</value>
+  </data>
+  <data name="ConfirmRegisterBuildingTitle" xml:space="preserve">
+    <value>Register Building</value>
+  </data>
+  <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
+    <value>Are you sure you want to register this building?</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingTitle" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConfirmCancelScheduleAssemblyTitle" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConfirmCancelAddSharedRoomTitle" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingMessage" xml:space="preserve">
+    <value>Are you sure you want to cancel? Entered data will not be saved.</value>
+  </data>
+  <data name="ConfirmCancelScheduleAssemblyMessage" xml:space="preserve">
+    <value>Are you sure you want to cancel? Entered data will not be saved.</value>
+  </data>
+  <data name="ConfirmCancelAddSharedRoomMessage" xml:space="preserve">
+    <value>Are you sure you want to cancel? Entered data will not be saved.</value>
+  </data>
+  <data name="ConfirmAddSharedRoomTitle" xml:space="preserve">
+    <value>Add Shared Room</value>
+  </data>
+  <data name="ConfirmAddSharedRoomMessage" xml:space="preserve">
+    <value>Are you sure you want to add this shared room?</value>
+  </data>
+  <data name="ConfirmGenerateReportTitle" xml:space="preserve">
+    <value>Generate Report</value>
+  </data>
+  <data name="ConfirmGenerateReportMessage" xml:space="preserve">
+    <value>Do you want to generate the report for the selected period?</value>
+  </data>
+  <data name="ConfirmApproveThemeTitle" xml:space="preserve">
+    <value>Approve Theme</value>
+  </data>
+  <data name="ConfirmApproveThemeMessage" xml:space="preserve">
+    <value>Are you sure you want to approve this suggested assembly theme?</value>
+  </data>
+  <data name="ConfirmProcessBookingRequestTitle" xml:space="preserve">
+    <value>Process Request</value>
+  </data>
+  <data name="ConfirmProcessBookingRequestMessage" xml:space="preserve">
+    <value>Are you sure you want to approve this booking request?</value>
+  </data>
+  <data name="ConfirmRejectBookingRequestTitle" xml:space="preserve">
+    <value>Reject Request</value>
+  </data>
+  <data name="ConfirmRejectBookingRequestMessage" xml:space="preserve">
+    <value>Are you sure you want to reject this booking request?</value>
+  </data>
+  <data name="ConfirmApproveAccessRequestTitle" xml:space="preserve">
+    <value>Approve Access</value>
+  </data>
+  <data name="ConfirmApproveAccessRequestMessage" xml:space="preserve">
+    <value>Are you sure you want to approve this access request?</value>
+  </data>
+  <data name="ConfirmRejectAccessRequestTitle" xml:space="preserve">
+    <value>Reject Access</value>
+  </data>
+  <data name="ConfirmRejectAccessRequestMessage" xml:space="preserve">
+    <value>Are you sure you want to reject this access request?</value>
+  </data>
+  <data name="ConfirmMarkProblemResolvedTitle" xml:space="preserve">
+    <value>Mark Problem Resolved</value>
+  </data>
+  <data name="ConfirmMarkProblemResolvedMessage" xml:space="preserve">
+    <value>Are you sure you want to mark this problem as resolved?</value>
+  </data>
+  <data name="ConfirmScheduleAssemblyTitle" xml:space="preserve">
+    <value>Schedule Assembly</value>
+  </data>
+  <data name="ConfirmScheduleAssemblyMessage" xml:space="preserve">
+    <value>Are you sure you want to schedule this assembly?</value>
+  </data>
+  <data name="ConfirmLogoutTitle" xml:space="preserve">
+    <value>Log Out</value>
+  </data>
+  <data name="ConfirmLogoutMessage" xml:space="preserve">
+    <value>Are you sure you want to log out?</value>
+  </data>
+  <data name="CompletedAddingAssemblyTheme" xml:space="preserve">
+    <value>Suggested theme succefully approved!</value>
+  </data>
+  <data name="CannotUnapprovedTheme" xml:space="preserve">
+    <value>Cannot unapprove theme!</value>
+  </data>
+  <data name="ErrorApprovingTheme" xml:space="preserve">
+    <value>Error while approving theme!</value>
   </data>
 </root>
