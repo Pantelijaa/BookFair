@@ -1,0 +1,127 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Coordinator.Pages.HomePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      mc:Ignorable="d" 
+      d:DesignHeight="700" d:DesignWidth="1200"
+      Title="Početna"
+      Background="#e9ecef">
+
+    <Page.Resources>
+        <Style TargetType="DataGridCell">
+            <Setter Property="Padding" Value="10,5,10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DataGridCell}">
+                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Nadzorna ploča" FontSize="28" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,0,20"/>
+
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,20">
+            <Border Margin="0,0,10,0" Background="White" Padding="15" CornerRadius="5" BorderBrush="#DDD" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Novi zahtevi" FontSize="14" Foreground="Gray"/>
+                    <TextBlock FontSize="24" FontWeight="Bold" Foreground="DodgerBlue" Text="{Binding PendingRequestsCount}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,10,0" Background="White" Padding="15" CornerRadius="5" BorderBrush="#DDD" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Ukupan budžet" FontSize="14" Foreground="Gray"/>
+                    <TextBlock FontSize="24" FontWeight="Bold" Foreground="Green" Text="{Binding TotalBudget, StringFormat=N2}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,10,0" Background="White" Padding="15" CornerRadius="5" BorderBrush="#DDD" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Aktivne usluge" FontSize="14" Foreground="Gray"/>
+                    <TextBlock FontSize="24" FontWeight="Bold" Foreground="DarkOrange" Text="{Binding ActiveServicesCount}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,0,0,0" Background="White" Padding="15" CornerRadius="5" BorderBrush="#DDD" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Prosečna ocena koordinatora" FontSize="14" Foreground="Gray"/>
+                    <TextBlock FontSize="24" FontWeight="Bold" Foreground="#2C3E50" Text="{Binding AverageRating, StringFormat={}{0:F1}}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" Padding="15" Margin="0,0,10,0" CornerRadius="5" BorderBrush="#DDD" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Nedavne aktivnosti u kvartovima" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                    <DataGrid Grid.Row="1" 
+                              ItemsSource="{Binding RecentActivities}" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              BorderThickness="1"
+                              BorderBrush="#CCCCCC"
+                              AlternatingRowBackground="#F9F9F9"
+                              RowHeight="35"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Datum" Binding="{Binding ReservationDateEnd, StringFormat='d.M.yyyy'}" Width="100"/>
+                            <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="120"/>
+                            <DataGridTextColumn Header="Objekat" Binding="{Binding CityObjectName}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="White" Padding="15" CornerRadius="5" BorderBrush="#DDD" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Brze akcije" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                    <Button Content="Pregledaj nove zahteve" 
+                            Command="{Binding NavigateToRequestsCommand}"
+                            Padding="15,8" 
+                            MinHeight="40" 
+                            Margin="0,0,0,10"
+                            HorizontalContentAlignment="Left"/>
+
+                    <Button Content="Zakaži novi sastanak" 
+                            Command="{Binding ScheduleMeetingCommand}"
+                            Padding="15,8" 
+                            MinHeight="40" 
+                            Margin="0,0,0,10"
+                            HorizontalContentAlignment="Left"/>
+
+                    <Button Content="Ažuriraj budžet" 
+                            Command="{Binding NavigateToBudgetCommand}"
+                            Padding="15,8" 
+                            MinHeight="40" 
+                            HorizontalContentAlignment="Left"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

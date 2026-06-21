@@ -54,5 +54,10 @@ namespace CommunityHub.Application.Core.UseCases
             var reservations = _repository.GetReservationsByCoordinator(coordinatorId);
             return _mapper.Map<List<CityObjectReservationDto>>(reservations);
         }
+        public List<CityObjectReservationDto> GetRecentReservationsForCoordinator(long coordinatorId)
+        {
+            var reservations = _repository.GetReservationsByCoordinator(coordinatorId);
+            return _mapper.Map<List<CityObjectReservationDto>>(reservations).Where(r => r.ReservationDateEnd <= DateOnly.FromDateTime(DateTime.Now)).ToList();
+        }
     }
 }

@@ -135,7 +135,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                     SelectedCategory = AvailableCategories[0];
 
                 Budget = _donationService.GetBudget(_districtId);
-                var expenses = _donationService.GetExpenseHistory(_districtId);
+                var expenses = _donationService.GetExpensesForDistrict(_districtId);
                 Expenses = new ObservableCollection<DistrictExpenseDto>(expenses);
 
                 var lastDonation = _donationService.GetLastDonationForCitizen(_citizenId, _districtId);

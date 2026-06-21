@@ -79,6 +79,11 @@ namespace CommunityHub.Application.Core.UseCases
                 return HandleJoinException(ex);
             }
         }
+        public int GetCount(long coordinatorId)
+        {
+            var requests = _requestRepo.GetByCoordinatorId(coordinatorId, null, "desc");
+            return requests.Where(r => r.Status == DistrictAccessRequestStatus.Pending).Count();
+        }
 
         // ============================================================================
         // HELPER METODI - smanjuju MELOC i CYCLO

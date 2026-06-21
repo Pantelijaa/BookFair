@@ -13,5 +13,6 @@ namespace CommunityHub.Application.API.Dtos
         public string Address { get; set; }
         public int AddressNumber { get; set; }
         public DateTime JoinDate { get; set; }
+        public DateOnly DateOnlyJoinDate => DateOnly.FromDateTime(JoinDate);
     }
 }

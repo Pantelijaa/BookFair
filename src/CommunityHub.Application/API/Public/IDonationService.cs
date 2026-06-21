@@ -12,8 +12,8 @@ namespace CommunityHub.Application.API.Public
         bool AddExpense(DistrictExpenseDto dto);
 
         /// <summary>Vraća istoriju troškova za dati kvart.</summary>
-        List<DistrictExpenseDto> GetExpenseHistory(long districtId);
-
+        List<DistrictExpenseDto> GetExpensesForDistrict(long districtId);
+        List<DonationDto> GetDonationsForDistrict(long districtId);
         List<DonationDto> GetDonationsForCategory(long categoryId);
         List<DistrictExpenseDto> GetExpensesForCategory(long categoryId);
         DonationDto? GetLastDonationForCitizen(long citizenId, long districtId);

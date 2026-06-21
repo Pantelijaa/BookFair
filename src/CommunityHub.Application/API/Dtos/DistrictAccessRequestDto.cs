@@ -14,7 +14,15 @@ namespace CommunityHub.Application.API.Dtos
         public long DistrictId { get; set; }
         public string DistrictName { get; set; }
         public string Status { get; set; } // "Pending", "Approved", "Rejected"
+        public string StatusSrpski => Status switch
+        {
+            "Pending" => "Na čekanju",
+            "Approved" => "Odobreno",
+            "Rejected" => "Odbijeno",
+            _ => Status
+        };
         public DateTime CreatedAt { get; set; }
+        public DateOnly DateOnlyCreatedAt => DateOnly.FromDateTime(CreatedAt);
         public string? RejectionReason { get; set; }
     }
 

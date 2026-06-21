@@ -9,5 +9,6 @@ namespace CommunityHub.Application.API.Public
     {
         bool Reserve(CityObjectDto reservation, DateOnly reservationDateStart, DateOnly reservationDateEnd);
         List<CityObjectReservationDto> GetReservationsByCoordinator(long coordinatorId);
+        List<CityObjectReservationDto> GetRecentReservationsForCoordinator(long coordinatorId);
     }
 }

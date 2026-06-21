@@ -28,15 +28,24 @@ public partial class HomeWindow : Window
         // Define pages in order
         _pages = new[]
         {
+            typeof(HomePage),
             typeof(AddDistrictPage),
             typeof(CityObjects),
             typeof(RequestManagmentPage),
             typeof(StatisticPage),
-            typeof(ServicePage)
+            typeof(ServicePage),
+            typeof(ReviewsPage),
+            typeof(BudgetManagmentPage)
+
         };
 
         this.PreviewKeyDown += HomeWindow_PreviewKeyDown;
         NavBar.SelectedIndex = 0;
+        MainFrame.Navigate(new HomePage(_userId,
+        () => SyncNavBarAndNavigate(typeof(RequestManagmentPage)),
+        () => SyncNavBarAndNavigate(typeof(StatisticPage)),
+        () => SyncNavBarAndNavigate(typeof(BudgetManagmentPage))
+    ));
     }
 
     // 1. Handles the Demo Button click event
@@ -177,7 +186,21 @@ public partial class HomeWindow : Window
             }
         }
     }
+    private void SyncNavBarAndNavigate(Type targetPageType)
+    {
+        // Find the button in the NavBar that corresponds to the target page
+        var navItem = NavBar.Items.OfType<NavButtonItem>()
+                            .FirstOrDefault(item => item.TargetPageType == targetPageType);
 
+        if (navItem != null)
+        {
+            NavBar.SelectedItem = navItem; // This automatically triggers SelectionChanged
+        }
+        else
+        {
+            NavigateToPage(targetPageType); // Fallback if the page isn't in the NavBar
+        }
+    }
     private void NavigateRelative(int direction)
     {
         if (_pages.Length == 0) return;
@@ -188,16 +211,22 @@ public partial class HomeWindow : Window
 
     private void NavButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button)
+        if (sender is Button button && button.TemplatedParent is NavButtonItem parent)
         {
-            // Find the parent NavButtonItem
-            var parent = button.TemplatedParent as NavButtonItem;
-            if (parent != null)
+            // If the item is already selected, SelectionChanged won't fire.
+            // We must force the navigation manually.
+            if (NavBar.SelectedItem == parent)
             {
+                NavigateToPage(parent.TargetPageType);
+            }
+            else
+            {
+                // Otherwise, updating the selected item will trigger NavBar_SelectionChanged
                 NavBar.SelectedItem = parent;
             }
         }
     }
+    
 
     private void NavBar_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -231,6 +260,12 @@ public partial class HomeWindow : Window
             MainFrame.Navigate(new ReviewsPage(_userId));
         else if (pageType == typeof(BudgetManagmentPage))
             MainFrame.Navigate(new BudgetManagmentPage(_userId));
+        else if (pageType == typeof(HomePage))
+            MainFrame.Navigate(new HomePage(_userId,
+                () => SyncNavBarAndNavigate(typeof(RequestManagmentPage)),
+                () => SyncNavBarAndNavigate(typeof(StatisticPage)),
+                () => SyncNavBarAndNavigate(typeof(BudgetManagmentPage))));
+
     }
 
 }

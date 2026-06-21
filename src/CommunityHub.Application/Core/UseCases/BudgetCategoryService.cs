@@ -38,5 +38,16 @@ namespace CommunityHub.Application.Core.UseCases
             var categories = _budgetCategoryRepository.GetAllForDistrict(districtId);
             return _mapper.Map<List<BudgetCategoryDto>>(categories);
         }
+        public decimal GetTotalBudgetForCoordinator(long coordinatorId)
+        {
+            var districts = _districtRepository.GetAllByCoordinatorId(coordinatorId);
+            decimal totalBudgeted = 0;
+            foreach (var district in districts)
+            {
+                var categories = _budgetCategoryRepository.GetAllForDistrict(district.Id);
+                totalBudgeted += categories.Sum(c => c.AmountCollected);
+            }
+            return totalBudgeted;
+        }
     }
 }

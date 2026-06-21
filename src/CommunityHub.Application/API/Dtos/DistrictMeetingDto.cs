@@ -6,8 +6,21 @@
         public long DistrictId { get; set; }
         public string DistrictName { get; set; }
         public string Subject { get; set; }
+        public string SubjectSrpski => Subject switch
+        {
+            "MotivatingInactiveCitizens" => "Motivisanje neaktivnih gradjanina",
+            "WelcomingNewCitizens" => "Dobrodošlica",
+            _ => Subject
+        };
         public TimeOnly MeetingTime { get; set; }
         public string Status { get; set; }
+        public string StatusSrpski => Status switch
+        {
+            "Scheduled" => "Zakazano",
+            "Preparation" => "Priprema",
+            "Canceled" => "Otkazano",
+            _ => Status
+        };
         public DateOnly DateRangeStart { get; set; }
         public DateOnly DateRangeEnd { get; set; }
         public DateOnly? ScheduledDate { get; set; }

@@ -9,6 +9,7 @@ namespace CommunityHub.Application.API.Public
     {
         ScheduleAppointmentResultDto ScheduleAppointment(ServiceAppointmentDto dto);
         List<ServiceAppointmentDto> GetAppointmentsForCoordinator(long coordinatorId);
+        int GetAppointmentsCount(long coordinatorId);
         ServiceAppointmentDto GetById(long id);
     }
 }

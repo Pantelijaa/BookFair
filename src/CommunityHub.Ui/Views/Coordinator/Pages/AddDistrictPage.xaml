@@ -97,6 +97,7 @@
                             VerticalAlignment="Center"
                             Click="SelectMultipleImagesButton_Click" 
                             Padding="15 8"/>
+                    
                     <Border x:Name="ImageGalleryBorder"
                             Background="LightGray"
                             BorderBrush="DarkGray"

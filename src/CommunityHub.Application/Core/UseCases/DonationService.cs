@@ -76,10 +76,15 @@ namespace CommunityHub.Application.Core.UseCases
             }
             return canAdd;
         }
-        public List<DistrictExpenseDto> GetExpenseHistory(long districtId)
+        public List<DistrictExpenseDto> GetExpensesForDistrict(long districtId)
         {
             var expenses = _expenseRepo.GetByDistrictId(districtId);
             return _mapper.Map<List<DistrictExpenseDto>>(expenses);
+        }
+        public List<DonationDto> GetDonationsForDistrict(long districtId)
+        {
+            var donations = _donationRepo.GetByDistrictId(districtId);
+            return _mapper.Map<List<DonationDto>>(donations);
         }
         public List<DonationDto> GetDonationsForCategory(long categoryId)
         {
@@ -91,7 +96,6 @@ namespace CommunityHub.Application.Core.UseCases
             var expenses = _expenseRepo.GetByCategoryId(categoryId);
             return _mapper.Map<List<DistrictExpenseDto>>(expenses);
         }
-
         public DonationDto? GetLastDonationForCitizen(long citizenId, long districtId)
         {
             var donation = _donationRepo.GetLastByCitizenAndDistrict(citizenId, districtId);

@@ -17,7 +17,7 @@
         <Border Grid.Row="0" Background="#2C3E50" Padding="15">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
@@ -53,6 +53,7 @@
                         </Style>
                     </ListBox.ItemContainerStyle>
 
+                    <local:NavButtonItem TargetPageType="{x:Type pages:HomePage}" Text="Početna"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:AddDistrictPage}" Text="Registracija kvarta"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:CityObjects}" Text="Gradski objekti"/>
                     <local:NavButtonItem TargetPageType="{x:Type pages:RequestManagmentPage}" Text="Zahtevi"/>

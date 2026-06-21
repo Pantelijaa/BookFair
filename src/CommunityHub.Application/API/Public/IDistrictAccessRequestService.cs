@@ -10,6 +10,7 @@ namespace CommunityHub.Application.API.Public
         List<DistrictAccessRequestDto> GetByCitizenId(long citizenId);
       //  List<DistrictAccessRequestDto> GetByCitizenId(long citizenId);
         List<DistrictAccessRequestDto> GetAll(long coordinatorId, string? statusFilter = null, string sortOrder = "desc");
+        int GetCount(long coordinatorId);
         void Delete(long requestId, long citizenId);
         void Approve(long requestId);
         void Reject(long requestId, string reason);

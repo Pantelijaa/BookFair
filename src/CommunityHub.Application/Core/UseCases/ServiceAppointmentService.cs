@@ -29,6 +29,10 @@ namespace CommunityHub.Application.Core.UseCases
 
         private const int AvailabilitySearchDays = 30;
 
+        public int GetAppointmentsCount(long coordinatorId)
+        {
+            return _serviceAppointmentRepository.GetAllForCoordinator(coordinatorId).Where(a => a.ScheduledDate >= DateOnly.FromDateTime(DateTime.UtcNow)).Count();
+        }
         public ScheduleAppointmentResultDto ScheduleAppointment(ServiceAppointmentDto dto)
         {
             var existingAppointments = _serviceAppointmentRepository.GetByProviderId(dto.ProviderId);

@@ -111,7 +111,14 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories
         }
         private ServicerReview MapReaderToReview(IDataReader reader, ServiceAppointment appointment)
         {
-            return new ServicerReview(reader.GetInt32(0), appointment, reader.GetString(1), reader.GetInt32(2), reader.GetInt32(3), reader.GetDateTime(4));
+            return new ServicerReview(
+                                        reader.GetInt32(0),
+                                        appointment,
+                                        reader.IsDBNull(1) ? string.Empty : reader.GetString(1), // Checks for null, returns "" if true
+                                        reader.GetInt32(2),
+                                        reader.GetInt32(3),
+                                        reader.GetDateTime(4)
+                                    );
         }
     }
 }

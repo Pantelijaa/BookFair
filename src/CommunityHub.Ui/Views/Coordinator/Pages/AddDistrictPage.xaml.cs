@@ -188,13 +188,13 @@ namespace CommunityHub.Ui.Views.Coordinator.Pages
                 Margin = new Thickness(0, 0, 0, 10)
             };
 
-            streetPanel.Children.Add(CreateLabel("Street Name: "));
+            streetPanel.Children.Add(CreateLabel("Ime ulice: "));
             streetPanel.Children.Add(CreateStreetNameTextBox());
 
-            streetPanel.Children.Add(CreateLabel("Start #: "));
+            streetPanel.Children.Add(CreateLabel("Početni #: "));
             streetPanel.Children.Add(CreateNumberTextBox(50, new Thickness(0, 0, 10, 0)));
 
-            streetPanel.Children.Add(CreateLabel("End #: "));
+            streetPanel.Children.Add(CreateLabel("Krajnji #: "));
             streetPanel.Children.Add(CreateNumberTextBox(50));
 
             StreetsPanel.Children.Add(streetPanel);

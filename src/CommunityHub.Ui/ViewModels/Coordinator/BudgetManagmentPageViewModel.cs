@@ -18,6 +18,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
     {
         private readonly IBudgetCategoryService _budgetCategoryService;
         private readonly IDonationService _donationService;
+        private readonly BudgetPdfReportService _budgetPdfReportService;
 
         private Dictionary<RegisterDistrictDto, List<BudgetCategoryDto>> _districtData;
         private ObservableCollection<DonationDto> _donations;
@@ -92,6 +93,7 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
         {
             _budgetCategoryService = budgetCategoryService;
             _donationService = donationService;
+            _budgetPdfReportService = new BudgetPdfReportService(budgetCategoryService, donationService);
 
             LoadData(coordinatorId);
             AddExpenseCommand = new RelayCommand(
@@ -100,13 +102,12 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
             );
             GenerateReportCommand = new RelayCommand(
                 execute: _ => GenerateReport(),
-                canExecute: _ => SelectedCategory != null
+                canExecute: _ => SelectedDistrict != null
             );
+
         }
         public void GenerateReport()
         {
-            if (SelectedCategory == null)
-                return;
             try
 
             {
@@ -121,15 +122,11 @@ namespace CommunityHub.Ui.ViewModels.Coordinator
 
 
 
-                BudgetPdfReportService.Generate(
+                _budgetPdfReportService.Generate(
 
                     SelectedDistrict.Name,
 
-                    SelectedCategory,
-
-                    Donations,
-
-                    Expenses,
+                    SelectedDistrict.Id,
 
                     outputPath);
 

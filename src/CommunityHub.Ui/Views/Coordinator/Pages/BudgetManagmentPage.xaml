@@ -8,6 +8,21 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="BudgetManagmentPage">
 
+    <Page.Resources>
+        <Style TargetType="DataGridCell">
+            <Setter Property="Padding" Value="10,5,10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DataGridCell}">
+                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
     <Grid Background="#F3F3F3">
 
         <Grid.RowDefinitions>
@@ -23,19 +38,35 @@
                 BorderThickness="0,0,0,1"
                 Padding="10">
 
-            <StackPanel Orientation="Horizontal">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                <TextBlock Text="Kvart:"
-                           VerticalAlignment="Center"
-                           Margin="0,0,8,0"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
 
-                <ComboBox x:Name="DistrictComboBox"
-                          Width="250"
-                          ItemsSource="{Binding Districts}"
-                          SelectedItem="{Binding SelectedDistrict}"
-                          DisplayMemberPath="Name"/>
+                    <TextBlock Text="Kvart:"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
 
-            </StackPanel>
+                    <ComboBox x:Name="DistrictComboBox"
+                              Width="250"
+                              ItemsSource="{Binding Districts}"
+                              SelectedItem="{Binding SelectedDistrict}"
+                              DisplayMemberPath="Name"/>
+
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Content="Generiši izveštaj"
+                        Padding="15,8"
+                        MinWidth="140"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Command="{Binding GenerateReportCommand}"/>
+
+            </Grid>
 
         </Border>
 
@@ -99,7 +130,8 @@
                       ItemsSource="{Binding Categories}"
                       SelectedItem="{Binding SelectedCategory}"
                       AutoGenerateColumns="False"
-                      IsReadOnly="True">
+                      IsReadOnly="True"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
                 <DataGrid.Columns>
 
@@ -134,21 +166,9 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0"
-                   Text="Category Details"
-                   FontWeight="Bold"
-                   FontSize="14"
-                   VerticalAlignment="Center"
-                   Margin="0,0,0,10"/>
 
-                    <Button Grid.Row="0"
-                Content="Generiši izveštaj"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Center"
-                Margin="0,0,0,10"
-                Padding="10,5"
-                Command="{Binding GenerateReportCommand}"
-                IsEnabled="{Binding SelectedCategory}"/>
+
+
 
                     <TabControl x:Name="BudgetTabControl" Grid.Row="1">
                         <TabItem Header="Donacije">
@@ -173,14 +193,12 @@
                                 <DataGrid Grid.Row="0"
                               ItemsSource="{Binding Expenses}"
                               AutoGenerateColumns="False"
-                              IsReadOnly="True">
+                              IsReadOnly="True"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Opis"
-                                                Binding="{Binding Description}"/>
-                                        <DataGridTextColumn Header="Iznos"
-                                                Binding="{Binding Amount,StringFormat=N2}"/>
-                                        <DataGridTextColumn Header="Datum"
-                                                Binding="{Binding RecordedAt, StringFormat=d}"/>
+                                        <DataGridTextColumn Header="Opis" Binding="{Binding Description}" Width="*"/>
+                                        <DataGridTextColumn Header="Iznos" Binding="{Binding Amount, StringFormat=N2}" Width="Auto"/>
+                                        <DataGridTextColumn Header="Datum" Binding="{Binding RecordedAt, StringFormat=d}" Width="Auto"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
 

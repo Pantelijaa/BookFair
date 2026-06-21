@@ -8,6 +8,21 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="RequestManagmentPage">
 
+    <Page.Resources>
+        <Style TargetType="DataGridCell">
+            <Setter Property="Padding" Value="10,5,10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DataGridCell}">
+                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -54,13 +69,14 @@
                   IsReadOnly="True"
                   ItemsSource="{Binding Path=Requests}"
                   SelectedItem="{Binding SelectedRequest}"
-                  GridLinesVisibility="Horizontal">
+                  GridLinesVisibility="Horizontal"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Ime" Binding="{Binding CitizenFirstName}" Width="*"/>
                 <DataGridTextColumn Header="Prezime" Binding="{Binding CitizenLastName}" Width="*"/>
                 <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
-                <DataGridTextColumn Header="Datum kreiranja" Binding="{Binding CreatedAt}" Width="*"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusSrpski}" Width="*"/>
+                <DataGridTextColumn Header="Datum kreiranja" Binding="{Binding DateOnlyCreatedAt}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
 
@@ -77,11 +93,11 @@
                   RowHeight="30"
                   HeadersVisibility="Column">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Ime" Binding="{Binding FirstName}" Width="*"/>
-                <DataGridTextColumn Header="Prezime" Binding="{Binding LastName}" Width="*"/>
+                <DataGridTextColumn Header="Ime" Binding="{Binding FirstName}" Width="Auto"/>
+                <DataGridTextColumn Header="Prezime" Binding="{Binding LastName}" Width="Auto"/>
                 <DataGridTextColumn Header="Adresa" Binding="{Binding Address}" Width="*"/>
-                <DataGridTextColumn Header="Broj adrese" Binding="{Binding AddressNumber}" Width="*"/>
-                <DataGridTextColumn Header="Datum kreiranja" Binding="{Binding CreatedAt}" Width="*"/>
+                <DataGridTextColumn Header="Broj adrese" Binding="{Binding AddressNumber}" Width="Auto"/>
+                <DataGridTextColumn Header="Datum pristupa" Binding="{Binding DateOnlyJoinDate}" Width="Auto"/>
             </DataGrid.Columns>
         </DataGrid>
 

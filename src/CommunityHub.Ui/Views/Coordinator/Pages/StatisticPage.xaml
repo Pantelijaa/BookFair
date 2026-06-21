@@ -8,6 +8,21 @@
       d:DesignHeight="450" d:DesignWidth="800"
       Title="StatisticPage">
 
+    <Page.Resources>
+        <Style TargetType="DataGridCell">
+            <Setter Property="Padding" Value="10,5,10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DataGridCell}">
+                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -30,7 +45,8 @@
         <TextBlock Grid.Column="1" Grid.Row="1" Text="Nadolazeći sastanci" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
 
         <!-- Statistics DataGrid -->
-        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="2" Grid.Column="0" Margin="0,0,10,10" IsReadOnly="True">
+        <DataGrid x:Name="StatisticsDataGrid" ItemsSource="{Binding Statistics}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="2" Grid.Column="0" Margin="0,0,10,10" IsReadOnly="True"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
                 <DataGridTextColumn Header="Novi građani" Binding="{Binding NewCitizens}" Width="100"/>
@@ -42,13 +58,14 @@
         </DataGrid>
 
         <!-- Meetings DataGrid -->
-        <DataGrid x:Name="MeetingsDataGrid" ItemsSource="{Binding Meetings}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="2" Grid.Column="1" Margin="10,0,0,10" IsReadOnly="True">
+        <DataGrid x:Name="MeetingsDataGrid" ItemsSource="{Binding Meetings}" AutoGenerateColumns="False" CanUserAddRows="False" Grid.Row="2" Grid.Column="1" Margin="10,0,0,10" IsReadOnly="True"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="*"/>
-                <DataGridTextColumn Header="Tema" Binding="{Binding Subject}" Width="*"/>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
-                <DataGridTextColumn Header="Vreme" Binding="{Binding MeetingTime}" Width="80"/>
-                <DataGridTextColumn Header="Datum" Binding="{Binding DisplayDate}" Width="120"/>
+                <DataGridTextColumn Header="Kvart" Binding="{Binding DistrictName}" Width="Auto"/>
+                <DataGridTextColumn Header="Tema" Binding="{Binding SubjectSrpski}" Width="*"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusSrpski}" Width="Auto"/>
+                <DataGridTextColumn Header="Vreme" Binding="{Binding MeetingTime}" Width="Auto"/>
+                <DataGridTextColumn Header="Datum" Binding="{Binding DisplayDate}" Width="Auto"/>
             </DataGrid.Columns>
         </DataGrid>
 
