@@ -579,4 +579,20 @@
   <data name="AssemblyReportPreviewWindowOpenFolder" xml:space="preserve">
     <value>Otvori folder</value>
   </data>
+  <!-- AssemblyReportPage -->
+  <data name="AssemblyReportPageBuilding" xml:space="preserve">
+    <value>Zgrada *</value>
+  </data>
+  <data name="AssemblyReportPagePeriodFrom" xml:space="preserve">
+    <value>Vremenski period - od *</value>
+  </data>
+  <data name="AssemblyReportPagePeriodTo" xml:space="preserve">
+    <value>Vremenski period - do *</value>
+  </data>
+  <data name="AssemblyReportPageGeneratePdf" xml:space="preserve">
+    <value>Generiši PDF izveštaj</value>
+  </data>
+  <data name="AssemblyReportPageGeneratePdfSub" xml:space="preserve">
+    <value>Skupštine + prisustvo stanara</value>
+  </data>
 </root>

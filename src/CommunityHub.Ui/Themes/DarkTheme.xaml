@@ -46,11 +46,16 @@
     <SolidColorBrush x:Key="InfoLightBrush"       Color="#0A1F2A"/>
     <SolidColorBrush x:Key="NeutralBrush"         Color="#64748B"/>
     <SolidColorBrush x:Key="NeutralLightBrush"    Color="#1E2538"/>
+    <SolidColorBrush x:Key="DisabledBrush"        Color="#FF4F60"/>
 
     <!-- Legacy kompatibilnost -->
     <SolidColorBrush x:Key="SecondaryBrush"       Color="#6DB5FF"/>
     <SolidColorBrush x:Key="AccentBrush2"         Color="#4D9FFF"/>
     <SolidColorBrush x:Key="BackgroundBrushLegacy" Color="#0D1117"/>
+
+    <SolidColorBrush x:Key="IconBrush"            Color="#A9C6F5"/>
+    <SolidColorBrush x:Key="IconMutedBrush"       Color="#5C6B85"/>
+    <SolidColorBrush x:Key="IconOnAccentBrush"    Color="#0D1117"/>
 
     <!-- ══════════════════════════════════════════════════
          STILOVI KONTROLA

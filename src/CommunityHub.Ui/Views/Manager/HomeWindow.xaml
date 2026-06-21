@@ -8,48 +8,75 @@
         xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
         mc:Ignorable="d"
         Title="Upravljanje Zgradama" Height="750" Width="430"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        
-        <Border Grid.Row="0" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,0,0,1" Background="{DynamicResource BackgroundBrush}" Padding="15,10">
-            <Grid >
+
+        <Border Grid.Row="0"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1"
+                Background="{DynamicResource SurfaceBrush}"
+                Padding="15,10">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="PageTitleTextBlock" Text="Upravnik zgrade" Foreground="{DynamicResource TextBrush}"  FontWeight="Bold" FontSize="18" VerticalAlignment="Center" />
 
-                <Button Grid.Column="1" Width="30" Height="30" BorderThickness="0" Cursor="Hand" Click="SettingsButton_Click">
-                    <Button.Resources>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="15"/>
-                        </Style>
-                    </Button.Resources>
-                    <Image Source="/Images/BuildingManager/Settings.png" Width="25" Height="25" Stretch="Uniform"/>
+                <TextBlock x:Name="PageTitleTextBlock"
+                           Text="Upravnik zgrade"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontWeight="Bold" FontSize="18"
+                           VerticalAlignment="Center" />
+
+                <Button Grid.Column="1" Width="36" Height="36"
+                        BorderThickness="0" Background="Transparent"
+                        Cursor="Hand" Click="SettingsButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                    CornerRadius="18">
+                                <Rectangle Width="22" Height="22" Fill="{DynamicResource IconBrush}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="/Images/BuildingManager/Settings.png" Stretch="Uniform"/>
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
                 </Button>
             </Grid>
         </Border>
 
         <Frame Grid.Row="1" x:Name="navframe" NavigationUIVisibility="Hidden" Background="{DynamicResource BackgroundBrush}"/>
 
-        <Border Grid.Row="2" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource BackgroundBrush}">
-            <ListBox x:Name="BottomBar" SelectionChanged="BottomBar_SelectionChanged" SelectionMode="Single" BorderThickness="0" Background="Transparent" HorizontalAlignment="Center" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <Border Grid.Row="2"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,1,0,0"
+                Background="{DynamicResource SurfaceBrush}"
+                Padding="0,0">
+            <ListBox x:Name="BottomBar" SelectionChanged="BottomBar_SelectionChanged" SelectionMode="Single" BorderThickness="0" Background="Transparent" HorizontalAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" />
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
-                
-                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Home.png" Text="{loc:Translate Home}"/>
-                <local:NavButton TargetPageType="{x:Type pages:ManageAccessRequestsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Requests.png" Text="{loc:Translate Requests}"/>
-                <local:NavButton TargetPageType="{x:Type pages:AssemblyPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Meetings.png" Text="{loc:Translate Meetings}"/>
-                <local:NavButton TargetPageType="{x:Type pages:AdvertisementsPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Ads.png" Text="{loc:Translate Ads}"/>
-                <local:NavButton TargetPageType="{x:Type pages:ProblemPage}" Margin="10,5" Padding="5" Icon="/Images/BuildingManager/Problems.png" Text="{loc:Translate Problems}"/>
+
+                <local:NavButton TargetPageType="{x:Type pages:HomePage}" Margin="10,5" Padding="10,6" Icon="/Images/BuildingManager/Home.png" Text="{loc:Translate Home}"/>
+                <local:NavButton TargetPageType="{x:Type pages:ManageAccessRequestsPage}" Margin="10,5" Padding="10,6" Icon="/Images/BuildingManager/Requests.png" Text="{loc:Translate Requests}"/>
+                <local:NavButton TargetPageType="{x:Type pages:AssemblyPage}" Margin="10,5" Padding="10,6" Icon="/Images/BuildingManager/Meetings.png" Text="{loc:Translate Meetings}"/>
+                <local:NavButton TargetPageType="{x:Type pages:AdvertisementsPage}" Margin="10,5" Padding="10,6" Icon="/Images/BuildingManager/Ads.png" Text="{loc:Translate Ads}"/>
+                <local:NavButton TargetPageType="{x:Type pages:ProblemPage}" Margin="10,5" Padding="10,6" Icon="/Images/BuildingManager/Problems.png" Text="{loc:Translate Problems}"/>
             </ListBox>
         </Border>
     </Grid>

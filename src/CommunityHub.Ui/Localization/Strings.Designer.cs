@@ -421,6 +421,51 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Zgrada *.
+        /// </summary>
+        public static string AssemblyReportPageBuilding {
+            get {
+                return ResourceManager.GetString("AssemblyReportPageBuilding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Generiši PDF izveštaj.
+        /// </summary>
+        public static string AssemblyReportPageGeneratePdf {
+            get {
+                return ResourceManager.GetString("AssemblyReportPageGeneratePdf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skupštine + prisustvo stanara.
+        /// </summary>
+        public static string AssemblyReportPageGeneratePdfSub {
+            get {
+                return ResourceManager.GetString("AssemblyReportPageGeneratePdfSub", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vremenski period - od *.
+        /// </summary>
+        public static string AssemblyReportPagePeriodFrom {
+            get {
+                return ResourceManager.GetString("AssemblyReportPagePeriodFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vremenski period - do *.
+        /// </summary>
+        public static string AssemblyReportPagePeriodTo {
+            get {
+                return ResourceManager.GetString("AssemblyReportPagePeriodTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Otvori folder.
         /// </summary>
         public static string AssemblyReportPreviewWindowOpenFolder {

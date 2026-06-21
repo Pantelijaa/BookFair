@@ -8,111 +8,150 @@
       xmlns:conv="clr-namespace:CommunityHub.Ui.Converters"
       mc:Ignorable="d" 
       d:DesignHeight="750" d:DesignWidth="430"
-          Title="InspectBuildingsPage" Background="White">
+          Title="InspectBuildingsPage" Background="{DynamicResource BackgroundBrush}">
 
     <Page.Resources>
         <conv:StringToImageSourceConverter x:Key="StringToImageSource"/>
+
+        <Style x:Key="StatCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="14,12"/>
+        </Style>
+
+        <Style x:Key="FilterPillStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1.5" CornerRadius="14"
+                                Padding="12,6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Hidden">
-          <Grid Margin="15">
-              <Grid.RowDefinitions>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="*"/>
-              </Grid.RowDefinitions>
+        <StackPanel Margin="16,16,16,24">
 
-        <TextBlock Grid.Row="0" Text="{loc:Translate InspectBuildingsPageViewedBuilding}" FontWeight="Bold" FontSize="14" Margin="0,0,0,5" />
-        
-        <ComboBox Grid.Row="1" ItemsSource="{Binding Buildings}" SelectedItem="{Binding SelectedBuilding}" Height="35" Margin="0,0,0,15" Padding="5" FontSize="14" BorderBrush="Black" BorderThickness="1.5">
-            <ComboBox.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock>
-                        <Run Text="{Binding Street}" /> <Run Text="{Binding StreetNumber}" />, <Run Text="{Binding NeighborhoodName}" />
-                    </TextBlock>
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
+            <TextBlock Text="{loc:Translate InspectBuildingsPageViewedBuilding}" Style="{DynamicResource FieldLabelStyle}" Margin="0,0,0,6"/>
 
-        <TabControl Grid.Row="2" Background="Transparent" BorderThickness="0">
-            <TabControl.Resources>
-                <Style TargetType="TabItem">
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="TabItem">
-                                <Border Name="Border" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Background="White">
-                                    <ContentPresenter x:Name="ContentSite"
-                                                      VerticalAlignment="Center"
-                                                      HorizontalAlignment="Center"
-                                                      ContentSource="Header"
-                                                      Margin="10,5"/>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Border" Property="Background" Value="#A0C8FF" />
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                    <Setter Property="Foreground" Value="Black"/>
-                </Style>
-            </TabControl.Resources>
-            <TabItem Header="{loc:Translate InspectBuildingsPageInformations}">
-                <StackPanel Margin="0,15,0,0">
-                        <TextBlock Text="{Binding SelectedBuildingAddress}" FontWeight="Bold" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,15"/>
+            <ComboBox ItemsSource="{Binding Buildings}" SelectedItem="{Binding SelectedBuilding}" Margin="0,0,0,16">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <Run Text="{Binding Street}" /> <Run Text="{Binding StreetNumber}" />, <Run Text="{Binding NeighborhoodName}" />
+                        </TextBlock>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
 
-                        <Grid Margin="0,0,0,15">
+            <TabControl Background="Transparent" BorderThickness="0">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="TabItem">
+                                    <Border x:Name="Border"
+                                            Background="{DynamicResource SurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1" CornerRadius="10"
+                                            Margin="0,0,6,8">
+                                        <ContentPresenter x:Name="ContentSite"
+                                                          VerticalAlignment="Center"
+                                                          HorizontalAlignment="Center"
+                                                          ContentSource="Header"
+                                                          Margin="12,7"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="FontSize" Value="12"/>
+                    </Style>
+                </TabControl.Resources>
+
+                <TabItem Header="{loc:Translate InspectBuildingsPageInformations}">
+                    <StackPanel Margin="0,16,0,0">
+                        <TextBlock Text="{Binding SelectedBuildingAddress}" FontWeight="Bold" FontSize="16"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,16"/>
+
+                        <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Row="0" Grid.Column="0" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="0,0,5,10" Padding="10">
+                            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding SelectedBuilding.NumberOfFloors}" FontWeight="Bold" FontSize="18"/>
-                                    <TextBlock Text="{loc:Translate InspectBuildingsPageFloors}" FontSize="12" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding SelectedBuilding.NumberOfFloors}" FontWeight="Bold" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{loc:Translate InspectBuildingsPageFloors}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border Grid.Row="0" Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="5,0,0,10" Padding="10">
+                            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding TotalApartmentsCount}" FontWeight="Bold" FontSize="18"/>
-                                    <TextBlock Text="{loc:Translate InspectBuildingsPageTotalApartments}" FontSize="12" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding TotalApartmentsCount}" FontWeight="Bold" FontSize="20" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{loc:Translate InspectBuildingsPageTotalApartments}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border Grid.Row="1" Grid.Column="0" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="0,0,5,0" Padding="10">
+                            <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding OccupiedApartmentsCount}" FontWeight="Bold" FontSize="18"/>
-                                    <TextBlock Text="{loc:Translate InspectBuildingsPageOccupiedApartments}" FontSize="12" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding OccupiedApartmentsCount}" FontWeight="Bold" FontSize="20" Foreground="{DynamicResource SuccessBrush}"/>
+                                    <TextBlock Text="{loc:Translate InspectBuildingsPageOccupiedApartments}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border Grid.Row="1" Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="5,0,0,0" Padding="10">
+                            <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding SharedRooms.Count}" FontWeight="Bold" FontSize="18"/>
-                                    <TextBlock Text="{loc:Translate InspectBuildingsPageSharedRooms}" FontSize="12" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding SharedRooms.Count}" FontWeight="Bold" FontSize="20" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{loc:Translate InspectBuildingsPageSharedRooms}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
 
-                        <TextBlock Text="{loc:Translate InspectBuildingsPageApartmentDistribution}" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
-                        
-                        <Border BorderBrush="Black" BorderThickness="1.5" Background="White" Padding="10">
+                        <TextBlock Text="{loc:Translate InspectBuildingsPageApartmentDistribution}" Style="{DynamicResource SectionTitleStyle}"/>
+
+                        <Border Style="{StaticResource StatCardStyle}" Padding="14">
                             <ItemsControl ItemsSource="{Binding FloorsDisplay}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Margin="0,0,0,10">
-                                            <TextBlock Margin="0,0,0,5">
-                                                <Run Text="{Binding FloorNumber}"/>. 
+                                        <StackPanel Margin="0,0,0,12">
+                                            <TextBlock Margin="0,0,0,6" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}">
+                                                <Run Text="{Binding FloorNumber}"/>.
                                                 <Run Text="{loc:Translate InspectBuildingsPageFloor}"/>
                                             </TextBlock>
-                                            <Separator Background="Black" Margin="0,0,0,5"/>
+                                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,8"/>
                                             <ItemsControl ItemsSource="{Binding Apartments}">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
@@ -121,13 +160,18 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border x:Name="AptBorder" BorderBrush="Black" BorderThickness="1.5" Width="30" Height="25" Margin="0,0,5,5" Background="White">
-                                                            <TextBlock x:Name="AptText" Text="{Binding Number}" TextAlignment="Center" VerticalAlignment="Center" FontSize="12" Foreground="Black"/>
+                                                        <Border x:Name="AptBorder"
+                                                                Background="{DynamicResource NeutralLightBrush}"
+                                                                CornerRadius="6" Width="32" Height="28" Margin="0,0,6,6">
+                                                            <TextBlock x:Name="AptText" Text="{Binding Number}" TextAlignment="Center"
+                                                                       VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+/>
                                                         </Border>
                                                         <DataTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding IsOccupied}" Value="True">
-                                                                <Setter TargetName="AptBorder" Property="Background" Value="Black" />
-                                                                <Setter TargetName="AptText" Property="Foreground" Value="White" />
+                                                                <Setter TargetName="AptBorder" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                                <Setter TargetName="AptText" Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
                                                             </DataTrigger>
                                                         </DataTemplate.Triggers>
                                                     </DataTemplate>
@@ -138,15 +182,17 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
-                        
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,20">
-                            <Border Width="15" Height="15" Background="Black" BorderBrush="Black" BorderThickness="1" Margin="0,0,5,0" />
-                            <TextBlock Text="{loc:Translate InspectBuildingsPageOccupiedApartment}" Margin="0,0,15,0" VerticalAlignment="Center" />
-                            <Border Width="15" Height="15" Background="White" BorderBrush="Black" BorderThickness="1" Margin="0,0,5,0" />
-                            <TextBlock Text="{loc:Translate InspectBuildingsPageAvailableApartment}" VerticalAlignment="Center"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,22">
+                            <Border Width="14" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="4" Margin="0,0,6,0" />
+                            <TextBlock Text="{loc:Translate InspectBuildingsPageOccupiedApartment}" Margin="0,0,16,0" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <Border Width="14" Height="14" Background="{DynamicResource NeutralLightBrush}" CornerRadius="4" Margin="0,0,6,0" />
+                            <TextBlock Text="{loc:Translate InspectBuildingsPageAvailableApartment}" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
 
-                        <TextBlock Text="{loc:Translate InspectBuildingsPageGallery}" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
+                        <TextBlock Text="{loc:Translate InspectBuildingsPageGallery}" Style="{DynamicResource SectionTitleStyle}"/>
                         <ItemsControl ItemsSource="{Binding SelectedBuilding.ImagePaths}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -155,72 +201,80 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Image Source="{Binding Converter={StaticResource StringToImageSource}}" Width="100" Height="100" Margin="0,0,10,10" Stretch="UniformToFill"/>
+                                    <Border CornerRadius="10" Margin="0,0,10,10" ClipToBounds="True">
+                                        <Image Source="{Binding Converter={StaticResource StringToImageSource}}" Width="100" Height="100" Stretch="UniformToFill"/>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-            </TabItem>
+                </TabItem>
 
                 <TabItem Header="{loc:Translate InspectBuildingsPageResidents}">
-                <StackPanel Margin="0,15,0,0">
-                        <TextBlock FontWeight="Bold" FontSize="14" Margin="0,0,0,10">
+                    <StackPanel Margin="0,16,0,0">
+                        <TextBlock FontWeight="Bold" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12">
                             <Run Text="{Binding Memberships.Count, Mode=OneWay}" />
                             <Run Text="{loc:Translate InspectBuildingsPageResidents}"/>
                         </TextBlock>
-                        
-                        <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Background="White" Padding="10">
+
+                        <Border Style="{StaticResource StatCardStyle}" Padding="14">
                             <ItemsControl ItemsSource="{Binding Memberships}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel>
-                                            <Grid Margin="0,5,0,5">
+                                            <Grid Margin="0,8,0,8">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                
-                                                <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,15,0">
-                                                    <TextBlock Text="IP" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
+
+                                                <Border Grid.Column="0" Width="42" Height="42" CornerRadius="21"
+                                                        Background="{DynamicResource AccentLightBrush}" Margin="0,0,14,0">
+                                                    <TextBlock Text="IP" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                               FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource AccentBrush}"/>
                                                 </Border>
-                                                
+
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <TextBlock FontWeight="SemiBold">
+                                                    <TextBlock FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}">
                                                         <Run Text="{Binding ResidentName}"/> <Run Text="{Binding ResidentSurname}"/>
                                                     </TextBlock>
-                                                    <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0">
                                                         <Run Text="{Binding FloorNumber}"/>.
                                                         <Run Text="{loc:Translate InspectBuildingsPageFloor}"/>
                                                         <Run Text="·"/>
                                                         <Run Text="{loc:Translate InspectBuildingsPageApartment}"/>
                                                         <Run Text="{Binding ApartmentNumber}"/>
                                                     </TextBlock>
-                                                    <TextBlock FontSize="12">
+                                                    <TextBlock FontSize="11" Foreground="{DynamicResource TextHintBrush}" Margin="0,2,0,0">
                                                         <Run Text="{loc:Translate InspectBuildingsPageResidentSince}"/>
                                                         <Run Text="{Binding JoinDate, StringFormat='d.M.yyyy.'}"/>
                                                     </TextBlock>
                                                 </StackPanel>
                                             </Grid>
-                                            <Separator Background="Black" Margin="0,5,0,5"/>
+                                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,0"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
                     </StackPanel>
-            </TabItem>
+                </TabItem>
 
-            <TabItem Header="{loc:Translate InspectBuildingsPageRooms}">
-                    <StackPanel Margin="0,15,0,0">
-                        <Button x:Name="AddSharedRoomButton" Content="{loc:Translate AddSharedRoomButton}" Height="35" Background="Transparent" BorderBrush="Black" BorderThickness="1.5" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,15" Cursor="Hand" Command="{Binding OpenAddSharedRoomPageCommand}"/>
+                <TabItem Header="{loc:Translate InspectBuildingsPageRooms}">
+                    <StackPanel Margin="0,16,0,0">
+                        <Button x:Name="AddSharedRoomButton" Content="{loc:Translate AddSharedRoomButton}"
+                                Style="{DynamicResource PrimaryButtonStyle}" HorizontalAlignment="Stretch"
+                                Margin="0,0,0,16" Command="{Binding OpenAddSharedRoomPageCommand}"/>
 
                         <ItemsControl ItemsSource="{Binding SharedRooms}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Expander Margin="0,10,0,0">
+                                    <Expander Margin="0,0,0,12">
                                         <Expander.Template>
                                             <ControlTemplate TargetType="Expander">
-                                                <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Background="White" Padding="10">
+                                                <Border Background="{DynamicResource SurfaceBrush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1" CornerRadius="12" Padding="14,12">
                                                     <Grid>
                                                         <Grid.RowDefinitions>
                                                             <RowDefinition Height="Auto"/>
@@ -236,21 +290,32 @@
                                                                             <ColumnDefinition Width="Auto"/>
                                                                         </Grid.ColumnDefinitions>
                                                                         <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Content="{TemplateBinding Content}"/>
-                                                                        <Image x:Name="ToggleIcon" Grid.Column="1" VerticalAlignment="Center" Width="20" Height="20" Margin="10,0,0,0" Source="/Images/BuildingManager/retracted.png" />
+                                                                        <Rectangle x:Name="ToggleIcon" Grid.Column="1" VerticalAlignment="Center"
+                                                                                   Width="16" Height="16" Margin="10,0,0,0"
+                                                                                   Fill="{DynamicResource IconMutedBrush}">
+                                                                            <Rectangle.OpacityMask>
+                                                                                <ImageBrush ImageSource="/Images/BuildingManager/retracted.png" Stretch="Uniform"/>
+                                                                            </Rectangle.OpacityMask>
+                                                                        </Rectangle>
                                                                     </Grid>
                                                                     <ControlTemplate.Triggers>
                                                                         <Trigger Property="IsChecked" Value="True">
-                                                                            <Setter TargetName="ToggleIcon" Property="Source" Value="/Images/BuildingManager/expanded.png" />
+                                                                            <Setter TargetName="ToggleIcon" Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                                                                            <Setter TargetName="ToggleIcon" Property="OpacityMask">
+                                                                                <Setter.Value>
+                                                                                    <ImageBrush ImageSource="/Images/BuildingManager/expanded.png" Stretch="Uniform"/>
+                                                                                </Setter.Value>
+                                                                            </Setter>
                                                                         </Trigger>
                                                                     </ControlTemplate.Triggers>
                                                                 </ControlTemplate>
                                                             </ToggleButton.Template>
 
                                                             <StackPanel VerticalAlignment="Center">
-                                                                <TextBlock FontWeight="SemiBold">
+                                                                <TextBlock FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}">
                                                                     <Run Text="{Binding Name}"/>
                                                                 </TextBlock>
-                                                                <TextBlock FontSize="12" Margin="0,2,0,0">
+                                                                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0">
                                                                     <Run Text="{Binding FloorNumber}"/>.
                                                                     <Run Text="{loc:Translate InspectBuildingsPageFloor}"/>
                                                                     <Run Text="·"/>
@@ -259,7 +324,7 @@
                                                             </StackPanel>
                                                         </ToggleButton>
 
-                                                        <ContentPresenter x:Name="ExpandSite" Grid.Row="1" Visibility="Collapsed" Content="{TemplateBinding Content}" Margin="0,10,0,0"/>
+                                                        <ContentPresenter x:Name="ExpandSite" Grid.Row="1" Visibility="Collapsed" Content="{TemplateBinding Content}" Margin="0,12,0,0"/>
                                                     </Grid>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
@@ -275,11 +340,11 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{loc:Translate SharedRoomDescription}" FontSize="12" Grid.Column="0" />
-                                                <TextBlock Text="{Binding Description}" FontSize="12" Grid.Column="1" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{loc:Translate SharedRoomDescription}" FontSize="12" Foreground="{DynamicResource TextHintBrush}" Grid.Column="0" />
+                                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Grid.Column="1" HorizontalAlignment="Right" />
                                             </Grid>
 
-                                            <Separator Background="Black" Margin="0,0,0,10"/>
+                                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,10"/>
                                             <Viewbox Stretch="Uniform">
                                                 <Calendar Loaded="RoomCalendar_Loaded" HorizontalAlignment="Center" x:Name="RoomCalendar" />
                                             </Viewbox>
@@ -290,61 +355,75 @@
                         </ItemsControl>
 
                     </StackPanel>
-            </TabItem>
+                </TabItem>
 
-            <TabItem Header="{loc:Translate InspectBuildingsPageRequests}">
-                <StackPanel Margin="10,15,10,10">
+                <TabItem Header="{loc:Translate InspectBuildingsPageRequests}">
+                    <StackPanel Margin="0,16,0,0">
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                            <Button Command="{Binding FilterAllCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock><Run Text="{loc:Translate FilterAllLabel}"/><Run Text=" ("/>  <Run Text="{Binding TotalCount}"/><Run Text=")"/></TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Button Style="{StaticResource FilterPillStyle}" Command="{Binding FilterAllCommand}">
+                                <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold">
+                                    <Run Text="{loc:Translate FilterAllLabel}"/><Run Text=" ("/><Run Text="{Binding TotalCount}"/><Run Text=")"/>
+                                </TextBlock>
                             </Button>
-                            <Button Command="{Binding FilterPendingCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock><Run Text="{loc:Translate FilterPendingLabel}"/><Run Text=" ("/>  <Run Text="{Binding PendingCount}"/><Run Text=")"/></TextBlock>
+                            <Button Style="{StaticResource FilterPillStyle}" Command="{Binding FilterPendingCommand}">
+                                <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold">
+                                    <Run Text="{loc:Translate FilterPendingLabel}"/><Run Text=" ("/><Run Text="{Binding PendingCount}"/><Run Text=")"/>
+                                </TextBlock>
                             </Button>
-                            <Button Command="{Binding FilterResolvedCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock><Run Text="{loc:Translate FilterResolvedLabel}"/><Run Text=" ("/>  <Run Text="{Binding ResolvedCount}"/><Run Text=")"/></TextBlock>
+                            <Button Style="{StaticResource FilterPillStyle}" Command="{Binding FilterResolvedCommand}">
+                                <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold">
+                                    <Run Text="{loc:Translate FilterResolvedLabel}"/><Run Text=" ("/><Run Text="{Binding ResolvedCount}"/><Run Text=")"/>
+                                </TextBlock>
                             </Button>
-                            <Button Command="{Binding FilterDateChangeCommand}" Margin="0,0,5,0" Padding="5,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                                <TextBlock><Run Text="{loc:Translate FilterChangedLabel}"/><Run Text=" ("/>  <Run Text="{Binding DateChangeCount}"/><Run Text=")"/></TextBlock>
+                            <Button Style="{StaticResource FilterPillStyle}" Margin="0" Command="{Binding FilterDateChangeCommand}">
+                                <TextBlock Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold">
+                                    <Run Text="{loc:Translate FilterChangedLabel}"/><Run Text=" ("/><Run Text="{Binding DateChangeCount}"/><Run Text=")"/>
+                                </TextBlock>
                             </Button>
                         </StackPanel>
 
                         <ItemsControl ItemsSource="{Binding FilteredRequests}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="10" Margin="0,0,0,15" Padding="10">
-                                    <StackPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SurfaceBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1" CornerRadius="12"
+                                            Margin="0,0,0,12" Padding="14,12">
+                                        <StackPanel>
                                             <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding RequesterName, Mode=OneWay, StringFormat='{}{0}'}" FontWeight="Medium" FontSize="14">
-                                                    <Run Text="{Binding RequesterSurname, Mode=OneWay, StringFormat=' {0}'}" FontWeight="Medium" FontSize="14"/>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding RequesterName, Mode=OneWay, StringFormat='{}{0}'}"
+                                                           FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}">
+                                                    <Run Text="{Binding RequesterSurname, Mode=OneWay, StringFormat=' {0}'}" FontWeight="SemiBold" FontSize="14"/>
                                                 </TextBlock>
-                                                <Border Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" Padding="5,2" Background="White">
-                                                    <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="12" />
-                                            </Border>
-                                        </Grid>
+                                                <Border Grid.Column="1" Background="{DynamicResource AccentLightBrush}" CornerRadius="6" Padding="8,3">
+                                                    <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                                                </Border>
+                                            </Grid>
 
-                                            <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" Margin="0,5,0,2"/>
-                                            <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0}'}" FontSize="12" Margin="0,5,0,2"/>
+                                            <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,2"/>
+                                            <TextBlock Text="{Binding RoomType, Mode=OneWay, StringFormat='{}{0}'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,2"/>
 
-                                            <TextBlock x:Name="RequestedRange" Text="{loc:Translate InspectBuildingsPageRequestedRange}" FontSize="12"><Run Text="{Binding StartDate, Mode=OneWay}"/><Run Text="-"/>
-                                            <Run Text="{Binding EndDate, Mode=OneWay, StringFormat='{}{0}'}"/>
-                                        </TextBlock>
+                                            <TextBlock x:Name="RequestedRange" Text="{loc:Translate InspectBuildingsPageRequestedRange}" FontSize="12" Foreground="{DynamicResource TextHintBrush}" Margin="0,4,0,0">
+                                                <Run Text="{Binding StartDate, Mode=OneWay}"/><Run Text="-"/>
+                                                <Run Text="{Binding EndDate, Mode=OneWay, StringFormat='{}{0}'}"/>
+                                            </TextBlock>
 
-                                        <TextBlock x:Name="ReasonInfo" Text="{loc:Translate InspectBuildingsPageNoFreeDays}" FontSize="12" Visibility="Collapsed" Margin="0,2,0,0"/>
+                                            <TextBlock x:Name="ReasonInfo" Text="{loc:Translate InspectBuildingsPageNoFreeDays}" FontSize="12"
+                                                       Foreground="{DynamicResource DangerBrush}" Visibility="Collapsed" Margin="0,4,0,0"/>
 
-                                            <StackPanel x:Name="PendingActionsPanel" Visibility="Collapsed" Margin="0,10,0,0">
-                                                <Border BorderBrush="Black" 
-                                                        BorderThickness="2" 
-                                                        CornerRadius="10" 
-                                                        Padding="5"
+                                            <StackPanel x:Name="PendingActionsPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                                                <Border Background="{DynamicResource WarningLightBrush}"
+                                                        CornerRadius="10"
+                                                        Padding="10"
                                                         Margin="0,0,0,10">
                                                     <StackPanel>
-                                                        <TextBlock Text="{loc:Translate InspectBuildingsPageRangeNotFree}" FontSize="12" Margin="0,0,0,5"/>
+                                                        <TextBlock Text="{loc:Translate InspectBuildingsPageRangeNotFree}" FontSize="12" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource WarningBrush}" Margin="0,0,0,8"/>
                                                         <ListBox ItemsSource="{Binding AvailableBookingDates}"
                                                                  SelectedItem="{Binding SelectedWindow, Mode=TwoWay}"
                                                                  SelectionMode="Single"
@@ -364,18 +443,19 @@
                                                                         <Setter.Value>
                                                                             <ControlTemplate TargetType="ListBoxItem">
                                                                                 <Border x:Name="ItemBorder"
-                                                                                        BorderBrush="Black"
+                                                                                        Background="{DynamicResource SurfaceBrush}"
+                                                                                        BorderBrush="{DynamicResource BorderBrush}"
                                                                                         BorderThickness="1.5"
-                                                                                        CornerRadius="4"
+                                                                                        CornerRadius="8"
                                                                                         Margin="0,3,6,3"
-                                                                                        Padding="10,5"
-                                                                                        Background="White">
+                                                                                        Padding="10,5">
                                                                                     <ContentPresenter/>
                                                                                 </Border>
                                                                                 <ControlTemplate.Triggers>
                                                                                     <Trigger Property="IsSelected" Value="True">
-                                                                                        <Setter TargetName="ItemBorder" Property="Background" Value="Black"/>
-                                                                                        <Setter TargetName="ItemBorder" Property="TextElement.Foreground" Value="White"/>
+                                                                                        <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                                                        <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                                                        <Setter TargetName="ItemBorder" Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentBrush}"/>
                                                                                     </Trigger>
                                                                                 </ControlTemplate.Triggers>
                                                                             </ControlTemplate>
@@ -392,40 +472,43 @@
                                                     </StackPanel>
                                                 </Border>
                                                 <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="2*" />
-                                                </Grid.ColumnDefinitions>
-                                                    <Button Grid.Column="0" Content="{loc:Translate InspectBuildingsPageRejectButton}" Command="{Binding RejectCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="0,0,5,0" Padding="0,5"/>
-                                                    <Button Grid.Column="1" Content="{loc:Translate InspectBuildingsPageApproveButton}" Command="{Binding ProccessRequestCommand}" Background="White" BorderBrush="Black" BorderThickness="1.5" Margin="5,0,0,0" Padding="0,5"/>
-                                            </Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="10" />
+                                                        <ColumnDefinition Width="2*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Button Grid.Column="0" Content="{loc:Translate InspectBuildingsPageRejectButton}"
+                                                            Command="{Binding RejectCommand}" Style="{DynamicResource SecondaryButtonStyle}" Padding="0,7" FontSize="12"/>
+                                                    <Button Grid.Column="2" Content="{loc:Translate InspectBuildingsPageApproveButton}"
+                                                            Command="{Binding ProccessRequestCommand}" Style="{DynamicResource PrimaryButtonStyle}" Padding="0,7" FontSize="12"/>
+                                                </Grid>
+                                            </StackPanel>
+
                                         </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Status}" Value="Pending">
+                                            <Setter TargetName="PendingActionsPanel" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Approved">
+                                            <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Rejected">
+                                            <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
+                                            <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
+                                            <Setter TargetName="ReasonInfo" Property="Text" Value="{loc:Translate InspectBuildingsPageNoFreeDays}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="DateChanged">
+                                            <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                                    </StackPanel>
-                                </Border>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding Status}" Value="Pending">
-                                        <Setter TargetName="PendingActionsPanel" Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Status}" Value="Approved">
-                                        <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Status}" Value="Rejected">
-                                        <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
-                                        <Setter TargetName="ReasonInfo" Property="Visibility" Value="Visible" />
-                                        <Setter TargetName="ReasonInfo" Property="Text" Value="{loc:Translate InspectBuildingsPageNoFreeDays}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Status}" Value="DateChanged">
-                                        <Setter TargetName="RequestedRange" Property="Text" Value="{loc:Translate InspectBuildingsPageAssignedRange}" />
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                </StackPanel>
-            </TabItem>
-        </TabControl>
-        </Grid>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+        </StackPanel>
     </ScrollViewer>
 </Page>

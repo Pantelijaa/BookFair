@@ -207,7 +207,6 @@
   <data name="AddSharedRoomButton" xml:space="preserve">
     <value>+ Add shared room</value>
   </data>
-  <!-- AddBuildingPage -->
   <data name="AddBuildingPageTitle" xml:space="preserve">
     <value>NEW BUILDING</value>
   </data>
@@ -238,7 +237,6 @@
   <data name="AddBuildingPageRegister" xml:space="preserve">
     <value>Register</value>
   </data>
-  <!-- AddSharedRoomPage -->
   <data name="AddSharedRoomPageBuilding" xml:space="preserve">
     <value>Building *</value>
   </data>
@@ -266,7 +264,6 @@
   <data name="Add" xml:space="preserve">
     <value>Add</value>
   </data>
-  <!-- AdvertisementsPage -->
   <data name="AdvertisementsPageTitle" xml:space="preserve">
     <value>BULLETIN BOARD</value>
   </data>
@@ -309,7 +306,6 @@
   <data name="AdvertisementsPageByCategories" xml:space="preserve">
     <value>Ads by category - </value>
   </data>
-  <!-- AssemblyPage -->
   <data name="AssemblyPageScheduleNew" xml:space="preserve">
     <value>+ Schedule new assembly</value>
   </data>
@@ -325,7 +321,6 @@
   <data name="AssemblyPageGenerateReport" xml:space="preserve">
     <value>Generate report</value>
   </data>
-  <!-- HomePage -->
   <data name="HomePageWelcome" xml:space="preserve">
     <value>Welcome, </value>
   </data>
@@ -357,7 +352,7 @@
     <value>Inspect buildings</value>
   </data>
   <data name="HomePageTenantMeetings" xml:space="preserve">
-    <value>Tenant meetings</value>
+    <value>Resident meetings</value>
   </data>
   <data name="HomePageScheduled" xml:space="preserve">
     <value> scheduled</value>
@@ -368,7 +363,6 @@
   <data name="HomePageUnresolved" xml:space="preserve">
     <value> unresolved</value>
   </data>
-  <!-- ManageAccessRequestsPage -->
   <data name="ManageAccessRequestsPageTitle" xml:space="preserve">
     <value>ACCESS REQUESTS</value>
   </data>
@@ -414,7 +408,6 @@
   <data name="ManageAccessRequestsPageRejectionReason" xml:space="preserve">
     <value>Reason: </value>
   </data>
-  <!-- ProblemPage -->
   <data name="ProblemPageTitle" xml:space="preserve">
     <value>PROBLEM REPORTS</value>
   </data>
@@ -442,14 +435,12 @@
   <data name="ProblemPageIsResolved" xml:space="preserve">
     <value>Problem is resolved!</value>
   </data>
-  <!-- RejectionReasonWindow -->
   <data name="RejectionReasonWindowPrompt" xml:space="preserve">
     <value>Please enter the reason for rejection:</value>
   </data>
   <data name="RejectionReasonWindowConfirm" xml:space="preserve">
     <value>Confirm</value>
   </data>
-  <!-- ScheduleAssemblyPage -->
   <data name="ScheduleAssemblyPageTitle" xml:space="preserve">
     <value>SCHEDULE ASSEMBLY</value>
   </data>
@@ -471,7 +462,6 @@
   <data name="ScheduleAssemblyPageSchedule" xml:space="preserve">
     <value>Schedule</value>
   </data>
-  <!-- SettingsPage -->
   <data name="SettingsPageManagerRole" xml:space="preserve">
     <value>Building Manager</value>
   </data>
@@ -491,39 +481,38 @@
     <value>Shortcuts</value>
   </data>
   <data name="SettingsPageShortcut1" xml:space="preserve">
-    <value>Access requests    -> Alt + Z</value>
+    <value>Access requests    -&gt; Alt + Z</value>
   </data>
   <data name="SettingsPageShortcut2" xml:space="preserve">
-    <value>Assemblies            -> Alt + S</value>
+    <value>Assemblies            -&gt; Alt + S</value>
   </data>
   <data name="SettingsPageShortcut3" xml:space="preserve">
-    <value>Bulletin board       -> Alt + O</value>
+    <value>Bulletin board       -&gt; Alt + O</value>
   </data>
   <data name="SettingsPageShortcut4" xml:space="preserve">
-    <value>Problem reports   -> Alt + P</value>
+    <value>Problem reports   -&gt; Alt + P</value>
   </data>
   <data name="SettingsPageShortcut5" xml:space="preserve">
-    <value>Home                    -> Alt + Q</value>
+    <value>Home                    -&gt; Alt + Q</value>
   </data>
   <data name="SettingsPageShortcut6" xml:space="preserve">
-    <value>Inspect buildings  -> Alt + I</value>
+    <value>Inspect buildings  -&gt; Alt + I</value>
   </data>
   <data name="SettingsPageShortcut7" xml:space="preserve">
-    <value>Settings               -> Alt + H</value>
+    <value>Settings               -&gt; Alt + H</value>
   </data>
   <data name="SettingsPageShortcut8" xml:space="preserve">
-    <value>Print report          -> Alt + R</value>
+    <value>Print report          -&gt; Alt + R</value>
   </data>
   <data name="SettingsPageShortcut9" xml:space="preserve">
-    <value>Schedule assembly -> Alt + Shift + S</value>
+    <value>Schedule assembly -&gt; Alt + Shift + S</value>
   </data>
   <data name="SettingsPageShortcut10" xml:space="preserve">
-    <value>Register new building -> Alt + Shift + I</value>
+    <value>Register new building -&gt; Alt + Shift + I</value>
   </data>
   <data name="SettingsPageShortcut11" xml:space="preserve">
-    <value>Add shared room -> Alt + Shift + P</value>
+    <value>Add shared room -&gt; Alt + Shift + P</value>
   </data>
-  <!-- InspectBuildingsPage - shared room -->
   <data name="SharedRoomDescription" xml:space="preserve">
     <value>Description</value>
   </data>
@@ -545,7 +534,6 @@
   <data name="InspectBuildingsPageApproveButton" xml:space="preserve">
     <value>Approve</value>
   </data>
-  <!-- Filter buttons -->
   <data name="FilterAll" xml:space="preserve">
     <value>All ({0})</value>
   </data>
@@ -558,7 +546,6 @@
   <data name="FilterChanged" xml:space="preserve">
     <value>Changed ({0})</value>
   </data>
-
   <data name="FilterAllLabel" xml:space="preserve">
     <value>All</value>
   </data>
@@ -571,11 +558,25 @@
   <data name="FilterChangedLabel" xml:space="preserve">
     <value>Changed</value>
   </data>
-  <!-- AssemblyReportPreviewWindow -->
   <data name="AssemblyReportPreviewWindowTitle" xml:space="preserve">
     <value>Assembly Report Preview</value>
   </data>
   <data name="AssemblyReportPreviewWindowOpenFolder" xml:space="preserve">
     <value>Open folder</value>
+  </data>
+  <data name="AssemblyReportPageBuilding" xml:space="preserve">
+    <value>Building *</value>
+  </data>
+  <data name="AssemblyReportPagePeriodFrom" xml:space="preserve">
+    <value>Time period - from *</value>
+  </data>
+  <data name="AssemblyReportPagePeriodTo" xml:space="preserve">
+    <value>Time period - to *</value>
+  </data>
+  <data name="AssemblyReportPageGeneratePdf" xml:space="preserve">
+    <value>Generate PDF report</value>
+  </data>
+  <data name="AssemblyReportPageGeneratePdfSub" xml:space="preserve">
+    <value>Assemblies + resident attendance</value>
   </data>
 </root>

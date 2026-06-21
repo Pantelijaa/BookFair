@@ -11,21 +11,28 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:NavButton}">
-                    <Border x:Name="back" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    <Border x:Name="back" CornerRadius="10" Padding="{TemplateBinding Padding}" Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Image x:Name="icon" Height="20" Width="20" Stretch="Uniform" Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}"/>
-                            <TextBlock x:Name="textToken" Text="{TemplateBinding Text}" Margin="0,5,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}" FontSize="12"/>
+                            <Rectangle x:Name="icon" Height="20" Width="20" Fill="{DynamicResource IconMutedBrush}">
+                                <Rectangle.OpacityMask>
+                                    <ImageBrush ImageSource="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}" Stretch="Uniform"/>
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                            <TextBlock x:Name="textToken" Text="{TemplateBinding Text}" Margin="0,5,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Border>
 
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="back" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="textToken" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter TargetName="back" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                            <Setter TargetName="icon" Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="textToken" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="back" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="textToken" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            <Setter TargetName="icon" Property="Fill" Value="{DynamicResource IconOnAccentBrush}"/>
+                            <Setter TargetName="textToken" Property="Foreground" Value="{DynamicResource TextOnAccentBrush}"/>
+                            <Setter TargetName="textToken" Property="FontWeight" Value="Bold"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

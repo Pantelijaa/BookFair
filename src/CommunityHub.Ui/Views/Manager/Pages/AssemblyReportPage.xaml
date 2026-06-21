@@ -7,24 +7,19 @@
       xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
       mc:Ignorable="d" 
       d:DesignHeight="700" d:DesignWidth="430"
-      Title="AssemblyReportPage" Background="White">
+      Title="AssemblyReportPage" Background="{DynamicResource BackgroundBrush}">
 
-    <Grid Margin="20">
+    <Grid Margin="16,16,16,24">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Zgrada -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="{loc:Translate AssemblyReportPageBuilding}"
-                       FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
-            <ComboBox Height="35"
-                      BorderBrush="Black" BorderThickness="1.5"
-                      ItemsSource="{Binding Buildings}"
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="{loc:Translate AssemblyReportPageBuilding}" Style="{DynamicResource FieldLabelStyle}"/>
+            <ComboBox ItemsSource="{Binding Buildings}"
                       SelectedItem="{Binding SelectedBuilding}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
@@ -36,66 +31,70 @@
             </ComboBox>
         </StackPanel>
 
-        <!-- Vremenski period - od -->
-        <StackPanel Grid.Row="1" Margin="0,0,0,15">
-            <TextBlock Text="{loc:Translate AssemblyReportPagePeriodFrom}"
-                       FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
-            <DatePicker Height="35"
-                        BorderBrush="Black" BorderThickness="1.5"
-                        SelectedDate="{Binding DateFrom, Mode=TwoWay}"
-                        VerticalContentAlignment="Center"/>
+        <StackPanel Grid.Row="1" Margin="0,0,0,16">
+            <TextBlock Text="{loc:Translate AssemblyReportPagePeriodFrom}" Style="{DynamicResource FieldLabelStyle}"/>
+            <DatePicker SelectedDate="{Binding DateFrom, Mode=TwoWay}"/>
         </StackPanel>
 
-        <!-- Vremenski period - do -->
-        <StackPanel Grid.Row="2" Margin="0,0,0,25">
-            <TextBlock Text="{loc:Translate AssemblyReportPagePeriodTo}"
-                       FontWeight="SemiBold" FontSize="14" Margin="0,0,0,5"/>
-            <DatePicker Height="35"
-                        BorderBrush="Black" BorderThickness="1.5"
-                        SelectedDate="{Binding DateTo, Mode=TwoWay}"
-                        VerticalContentAlignment="Center"/>
+        <StackPanel Grid.Row="2" Margin="0,0,0,26">
+            <TextBlock Text="{loc:Translate AssemblyReportPagePeriodTo}" Style="{DynamicResource FieldLabelStyle}"/>
+            <DatePicker SelectedDate="{Binding DateTo, Mode=TwoWay}"/>
         </StackPanel>
 
         <Button Grid.Row="3"
                 Command="{Binding GenerateReportCommand}"
-                Background="White"
-                BorderBrush="Black" BorderThickness="1.5"
-                Padding="15" Cursor="Hand">
+                Cursor="Hand">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            Padding="{TemplateBinding Padding}">
+                    <Border x:Name="bd"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1.5" CornerRadius="14"
+                            Padding="14">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="50"/>
+                                <ColumnDefinition Width="48"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="24"/>
                             </Grid.ColumnDefinitions>
 
-                            <Image Source="/Images/BuildingManager/Print.png"
-                                       Width="40" Height="40"
-                                       Stretch="Uniform"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"/>
+                            <Border Width="44" Height="44"
+                                    Background="{DynamicResource AccentLightBrush}"
+                                    CornerRadius="12">
+                                <Rectangle Width="22" Height="22" Fill="{DynamicResource AccentBrush}">
+                                    <Rectangle.OpacityMask>
+                                        <ImageBrush ImageSource="/Images/BuildingManager/Print.png" Stretch="Uniform"/>
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Border>
 
                             <StackPanel Grid.Column="1"
                                         VerticalAlignment="Center"
-                                        Margin="12,0,0,0">
+                                        Margin="14,0,0,0">
                                 <TextBlock Text="{loc:Translate AssemblyReportPageGeneratePdf}"
-                                           FontWeight="SemiBold" FontSize="14"/>
+                                           FontWeight="SemiBold" FontSize="14"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock Text="{loc:Translate AssemblyReportPageGeneratePdfSub}"
-                                           FontSize="12" Foreground="#666666" Margin="0,2,0,0"/>
+                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
 
                             <TextBlock Grid.Column="2"
                                        Text="›"
-                                       FontSize="24" FontWeight="Light"
+                                       FontSize="22" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextHintBrush}"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Right"/>
                         </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource DisabledBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
         </Button>

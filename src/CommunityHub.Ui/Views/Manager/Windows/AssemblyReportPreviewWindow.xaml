@@ -5,7 +5,7 @@
         Title="{loc:Translate AssemblyReportPreviewWindowTitle}"
         Height="800" Width="700"
         WindowStartupLocation="CenterScreen"
-        Background="White">
+        Background="{DynamicResource BackgroundBrush}">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -14,7 +14,10 @@
         </Grid.RowDefinitions>
 
         <!-- Toolbar -->
-        <Border Grid.Row="0" Background="#F5F5F5" BorderBrush="#DDDDDD" BorderThickness="0,0,0,1" Padding="10,8">
+        <Border Grid.Row="0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1" Padding="16,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -25,17 +28,14 @@
                            x:Name="FilePathText"
                            VerticalAlignment="Center"
                            FontSize="12"
-                           Foreground="#555555"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
                            TextTrimming="CharacterEllipsis"/>
 
                 <Button Grid.Column="1"
                         x:Name="OpenFolderButton"
                         Click="OpenFolderButton_Click"
-                        Height="32" Padding="14,0"
-                        Background="White"
-                        BorderBrush="Black" BorderThickness="1.5"
-                        FontWeight="SemiBold" FontSize="12"
-                        Cursor="Hand"
+                        Style="{DynamicResource SecondaryButtonStyle}"
+                        Padding="16,7" FontSize="12"
                         Content="{loc:Translate AssemblyReportPreviewWindowOpenFolder}"/>
             </Grid>
         </Border>
