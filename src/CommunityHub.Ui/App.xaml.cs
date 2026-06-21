@@ -1,8 +1,10 @@
 using CommunityHub.Application.API;
 using CommunityHub.Ui.Services;
 using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.ViewModels.Resident;
 using CommunityHub.Ui.Views;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System.Windows;
 
 namespace CommunityHub.Ui
@@ -30,6 +32,7 @@ namespace CommunityHub.Ui
             services.AddSingleton<ISwipeGestureService, SwipeGestureService>();
             services.AddSingleton<IAssemblyPrintService, AssemblyPrintService>();
             services.AddSingleton<IPopupService, PopupService>();
+            services.AddSingleton<IBackendExceptionHandler, BackendExceptionHandler>();
 
             services.AddTransient<LogInForm>();
 
@@ -152,8 +155,17 @@ namespace CommunityHub.Ui
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            DispatcherUnhandledException += OnDispatcherUnhandledException;
+
             MainWindow = ServiceProvider.GetRequiredService<LogInForm>();
             MainWindow.Show();
+        }
+
+        private void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+        {
+            var handler = ServiceProvider.GetRequiredService<IBackendExceptionHandler>();
+            handler.HandleUnhandled(e.Exception);
+            e.Handled = true;
         }
     }
 }

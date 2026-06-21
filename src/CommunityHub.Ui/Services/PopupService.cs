@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Windows;
 using CommunityHub.Ui.Services.Interfaces;
@@ -9,6 +10,8 @@ namespace CommunityHub.Ui.Services
     {
         private readonly ITranslationService _translationService;
 
+        public event EventHandler<ToastRequestedEventArgs>? ToastRequested;
+
         public PopupService(ITranslationService translationService)
         {
             _translationService = translationService;
@@ -19,7 +22,7 @@ namespace CommunityHub.Ui.Services
             var dialog = new ConfirmDialogWindow(
                 message,
                 title ?? _translationService["ConfirmDialogDefaultTitle"]);
-                
+
             Window? owner = System.Windows.Application.Current.Windows
                 .OfType<Window>()
                 .FirstOrDefault(w => w.IsActive)
@@ -31,6 +34,14 @@ namespace CommunityHub.Ui.Services
             }
 
             return dialog.ShowDialog() == true;
+        }
+
+        public void ShowToast(string message, double durationSeconds = 3.0, ToastKind kind = ToastKind.Error)
+        {
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                ToastRequested?.Invoke(this, new ToastRequestedEventArgs(message, durationSeconds, kind));
+            });
         }
     }
 }

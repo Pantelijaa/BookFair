@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager"
         xmlns:pages="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
+        xmlns:controls="clr-namespace:CommunityHub.Ui.Views.Manager.Controls"
         xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
         mc:Ignorable="d"
         Title="" Height="750" Width="430"
@@ -58,7 +59,10 @@
             </Grid>
         </Border>
 
-        <Frame Grid.Row="1" x:Name="navframe" NavigationUIVisibility="Hidden" Background="{DynamicResource BackgroundBrush}"/>
+        <Grid Grid.Row="1">
+            <Frame x:Name="navframe" NavigationUIVisibility="Hidden" Background="{DynamicResource BackgroundBrush}"/>
+            <controls:ToastHost x:Name="ToastHostControl"/>
+        </Grid>
 
         <Border Grid.Row="2"
                 BorderBrush="{DynamicResource DividerBrush}"
