@@ -465,6 +465,9 @@
   <data name="SettingsPageManagerRole" xml:space="preserve">
     <value>Upravnik zgrade</value>
   </data>
+  <data name="ManagerRole" xml:space="preserve">
+    <value>Upravnik zgrade</value>
+  </data>
   <data name="SettingsPageLanguage" xml:space="preserve">
     <value>JEZIK APLIKACIJE</value>
   </data>
@@ -578,5 +581,8 @@
   </data>
   <data name="AssemblyReportPageGeneratePdfSub" xml:space="preserve">
     <value>Skupštine + prisustvo stanara</value>
+  </data>
+  <data name="InitCapApartment" xml:space="preserve">
+    <value>Stan</value>
   </data>
 </root>

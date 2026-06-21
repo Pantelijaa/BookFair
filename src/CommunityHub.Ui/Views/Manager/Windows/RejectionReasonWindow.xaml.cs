@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace CommunityHub.Ui.Views.Manager.Pages
+namespace CommunityHub.Ui.Views.Manager.Windows
 {
     public partial class RejectionReasonWindow : Window
     {

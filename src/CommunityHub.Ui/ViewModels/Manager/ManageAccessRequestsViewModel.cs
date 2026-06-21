@@ -7,7 +7,7 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Services.Interfaces;
-using CommunityHub.Ui.Views.Manager.Pages;
+using CommunityHub.Ui.Views.Manager.Windows;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {

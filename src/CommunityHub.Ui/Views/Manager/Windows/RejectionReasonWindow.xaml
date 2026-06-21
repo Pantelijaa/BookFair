@@ -1,9 +1,10 @@
-﻿<Window x:Class="CommunityHub.Ui.Views.Manager.Pages.RejectionReasonWindow"
+﻿<Window x:Class="CommunityHub.Ui.Views.Manager.Windows.RejectionReasonWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
         Title="Reject Request" Height="260" Width="400"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        WindowStyle="None"
         Background="{DynamicResource BackgroundBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>

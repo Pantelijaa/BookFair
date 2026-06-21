@@ -1,5 +1,6 @@
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.Localization;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Views.Manager.Pages;
@@ -14,6 +15,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IAssemblyService _assemblyService;
         private readonly ICurrentUserSession _currentUserSession;
         private readonly INavigationService _navigationService;
+        private readonly ITranslationService _translationService;
 
         private ObservableCollection<AssemblyItemViewModel> _assemblies = new();
         public ObservableCollection<AssemblyItemViewModel> Assemblies
@@ -24,11 +26,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ICommand GenerateReportCommand { get; }
 
-        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession, INavigationService navigationService)
+        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession, INavigationService navigationService, ITranslationService translationService)
         {
             _assemblyService = assemblyService;
             _currentUserSession = currentUserSession;
             _navigationService = navigationService;
+            _translationService = translationService;
 
             GenerateReportCommand = new RelayCommand(_ => OpenGenerateReportPage());
 
@@ -77,13 +80,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             int total = dto.ApartmentResponses.Count;
             int accepted = dto.ApartmentResponses.Count(r => r.HasAccepted);
-            item.AttendanceSummary = $"{accepted}/{total} stanova";
+            item.AttendanceSummary = $"{accepted}/{total} {_translationService["BuldingCardApartments"]}";
             item.AttendancePercent = total > 0 ? (accepted / (double)total) * 348.0 : 0;
 
             foreach (var response in dto.ApartmentResponses)
                 item.ApartmentResponses.Add(new ApartmentAttendanceViewModel
                 {
-                    Label = $"Stan {response.ApartmentNumber}",
+                    Label = $"{_translationService["InitCapApartment"]} {response.ApartmentNumber}",
                     HasAccepted = response.HasAccepted
                 });
 

@@ -745,6 +745,15 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stan.
+        /// </summary>
+        public static string InitCapApartment {
+            get {
+                return ResourceManager.GetString("InitCapApartment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to stan.
         /// </summary>
         public static string InspectBuildingsPageApartment {
@@ -1065,6 +1074,15 @@ namespace CommunityHub.Ui.Localization {
         public static string ManageAccessRequestsPageTitle {
             get {
                 return ResourceManager.GetString("ManageAccessRequestsPageTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upravnik zgrade.
+        /// </summary>
+        public static string ManagerRole {
+            get {
+                return ResourceManager.GetString("ManagerRole", resourceCulture);
             }
         }
         

@@ -7,7 +7,7 @@
         xmlns:pages="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
         xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
         mc:Ignorable="d"
-        Title="Upravljanje Zgradama" Height="750" Width="430"
+        Title="" Height="750" Width="430"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundBrush}">
     <Grid>
@@ -29,7 +29,7 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock x:Name="PageTitleTextBlock"
-                           Text="Upravnik zgrade"
+                           Text="{loc:Translate ManagerRole}"
                            Foreground="{DynamicResource TextPrimaryBrush}"
                            FontWeight="Bold" FontSize="18"
                            VerticalAlignment="Center" />
