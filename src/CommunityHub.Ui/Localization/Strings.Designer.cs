@@ -889,7 +889,7 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Stranari.
+        ///   Looks up a localized string similar to Stranara.
         /// </summary>
         public static string InspectBuildingsPageResidents {
             get {

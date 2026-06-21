@@ -20,21 +20,14 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="6"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="16"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextOnAccentBrush}"
-                               Text="{loc:Translate HomePageManagerRole}"/>
-
-                    <TextBlock Grid.Row="2" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextOnAccentBrush}">
+                    <TextBlock Grid.Row="0" FontSize="22" FontWeight="Bold" Margin="0,7,0,16" Foreground="{DynamicResource TextOnAccentBrush}">
                         <Run Text="{loc:Translate HomePageWelcome}"/><Run Text="{Binding ManagerName, Mode=OneWay}"/>
                     </TextBlock>
 
-                    <Grid Grid.Row="4">
+                    <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="8"/>

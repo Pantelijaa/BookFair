@@ -120,7 +120,7 @@
                                                FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 </Grid>
 
-                                <Border Height="6" CornerRadius="3" Background="{DynamicResource NeutralLightBrush}" Margin="0,0,0,10">
+                                <Border Height="6" CornerRadius="3" Background="{DynamicResource NeutralLightBrush}" Width="{Binding AttendanceWidth, Mode=OneWayToSource}" Margin="0,0,0,10">
                                     <Border CornerRadius="3" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left"
                                             Width="{Binding AttendancePercent}"/>
                                 </Border>

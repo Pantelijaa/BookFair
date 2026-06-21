@@ -78,7 +78,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             int total = dto.ApartmentResponses.Count;
             int accepted = dto.ApartmentResponses.Count(r => r.HasAccepted);
             item.AttendanceSummary = $"{accepted}/{total} stanova";
-            item.AttendancePercent = total > 0 ? (accepted / (double)total) * 100.0 : 0;
+            item.AttendancePercent = total > 0 ? (accepted / (double)total) * 348.0 : 0;
 
             foreach (var response in dto.ApartmentResponses)
                 item.ApartmentResponses.Add(new ApartmentAttendanceViewModel
@@ -122,6 +122,19 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public string AttendanceSummary { get; set; } = string.Empty;
         public double AttendancePercent { get; set; }
         public ObservableCollection<ApartmentAttendanceViewModel> ApartmentResponses { get; set; } = new();
+
+        private double _attendanceWidth;
+        public double AttendanceWidth
+        {
+            get { return _attendanceWidth; }
+            set
+            {
+                if (SetProperty(ref _attendanceWidth, value))
+                {
+                    OnPropertyChanged(nameof(AttendanceWidth));
+                }
+            }
+        }
     }
 
     public class InitialThemeItemViewModel
