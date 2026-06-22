@@ -1,0 +1,99 @@
+﻿<Page x:Class="CommunityHub.Ui.Views.Citizen.Pages.HelpPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Pomoć i uputstva"
+      Background="#F4F6F8">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Naslov -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Pomoć i uputstva"
+                       Style="{StaticResource PageTitleStyle}"/>
+        </StackPanel>
+
+        <!-- Tooltip status kartica -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="Tooltip pomoć" FontSize="16" FontWeight="SemiBold"
+                               Foreground="#1A237E" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="txtTooltipStatus"
+                               Text="Status: Uključena — oznake ❓ se prikazuju pored kontrola."
+                               FontSize="16" Foreground="#546E7A"/>
+                </StackPanel>
+                <Button x:Name="btnToggleTooltips" Grid.Column="2"
+                        Content="Isključi tooltipe"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="btnToggleTooltips_Click"
+                        Padding="14,8" FontSize="16" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Dve kolone: lista tema | sadržaj odabrane teme -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Leva kolona — lista help tema -->
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <TextBlock Text="Odaberi temu" FontSize="16" FontWeight="SemiBold"
+                           Foreground="#1A237E" Margin="0,0,0,10"/>
+                <ListBox x:Name="lstTopics"
+                         SelectionChanged="lstTopics_SelectionChanged"
+                         BorderThickness="1" BorderBrush="#CFD8DC"
+                         Background="White" FontSize="16">
+                    <ListBoxItem Content="Pridruživanje kvartu" Tag="0"/>
+                    <ListBoxItem Content="Organizacija događaja" Tag="1"/>
+                    <ListBoxItem Content="Volontiranje" Tag="2"/>
+                    <ListBoxItem Content="Glasanje za sastanak" Tag="3"/>
+                    <ListBoxItem Content="Gradski objekti" Tag="4"/>
+                    <ListBoxItem Content="Donacije i budžet" Tag="5"/>
+                    <ListBoxItem Content="PDF izveštaji" Tag="6"/>
+                </ListBox>
+
+                <!-- Brze akcije -->
+                <TextBlock Text="Brze akcije" FontSize="16" FontWeight="SemiBold"
+                           Foreground="#1A237E" Margin="0,20,0,10"/>
+                <Button Content="▶  Video tutorijali"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Click="btnGoToTutorials_Click"
+                        HorizontalAlignment="Stretch"
+                        Padding="12,8" FontSize="16" Margin="0,0,0,8"/>
+                <Button Content="↺  Pokreni Wizard ponovo"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="btnRunWizard_Click"
+                        HorizontalAlignment="Stretch"
+                        Padding="12,8" FontSize="16"/>
+            </StackPanel>
+
+            <!-- Desna kolona — sadržaj help teme -->
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="pnlHelpContent">
+                        <TextBlock x:Name="txtHelpTitle"
+                                   Text="Odaberite temu sa liste"
+                                   FontSize="20" FontWeight="SemiBold"
+                                   Foreground="#1A237E" Margin="0,0,0,12"/>
+                        <TextBlock x:Name="txtHelpBody"
+                                   FontSize="16" Foreground="#37474F"
+                                   TextWrapping="Wrap" LineHeight="26"
+                                   Text="Kliknite na neku od tema sa liste sa leve strane da vidite detaljno uputstvo."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

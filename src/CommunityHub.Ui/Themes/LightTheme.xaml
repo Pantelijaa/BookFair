@@ -213,6 +213,47 @@
         </Setter>
     </Style>
 
+    <!-- Stepper dugme (±) za numerički unos -->
+    <Style x:Key="StepperButtonStyle" TargetType="Button">
+        <Setter Property="FontSize"        Value="18"/>
+        <Setter Property="FontWeight"      Value="SemiBold"/>
+        <Setter Property="Foreground"      Value="#1A237E"/>
+        <Setter Property="Background"      Value="#E8EAF6"/>
+        <Setter Property="BorderBrush"     Value="#C5CAE9"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding"         Value="0"/>
+        <Setter Property="Height"          Value="38"/>
+        <Setter Property="MinWidth"        Value="38"/>
+        <Setter Property="Cursor"          Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="5"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="#C5CAE9"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="#9FA8DA"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Background" Value="#F5F5F5"/>
+                            <Setter TargetName="bd" Property="BorderBrush" Value="#CFD8DC"/>
+                            <Setter Property="Foreground" Value="#B0BEC5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ===== STILOVI POLJA ===== -->
     <Style TargetType="TextBox">
         <Setter Property="FontSize"        Value="16"/>

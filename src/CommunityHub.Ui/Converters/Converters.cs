@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Data;
 
@@ -189,11 +190,11 @@ namespace CommunityHub.Ui.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (value as string) switch
+            return (value as string)?.ToLowerInvariant() switch
             {
-                "Pending" => "Čeka odobrenje",
-                "Accepted" => "Prihvaćen",
-                "Rejected" => " Odbijen",
+                "pending" => "Čeka odobrenje",
+                "approved" => "Prihvaćen",
+                "rejected" => "Odbijen",
                 _ => value ?? string.Empty
             };
         }
@@ -211,11 +212,11 @@ namespace CommunityHub.Ui.Converters
         {
             return (value?.ToString()) switch
             {
-                "NewInDistrict" => "🆕 Nov u kvartu",
-                "InactiveCitizen" => "○ Neaktivan građanin",
-                "ActiveCitizen" => "● Aktivan građanin",
-                "DistinguishedCitizen" => "★ Istaknut građanin",
-                "TrustedCitizen" => "★★ Građanin od poverenja",
+                "NewInDistrict" => "Nov u kvartu",
+                "InactiveCitizen" => "Neaktivan građanin",
+                "ActiveCitizen" => "Aktivan građanin",
+                "DistinguishedCitizen" => "Istaknut građanin",
+                "TrustedCitizen" => "Građanin od poverenja",
                 _ => value?.ToString() ?? string.Empty
             };
         }
@@ -241,6 +242,22 @@ namespace CommunityHub.Ui.Converters
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Vraća true samo ako su SVE vrednosti u multi-bindingu true (logičko I).
+    /// Koristi se npr. za IsEnabled koji zavisi od više uslova istovremeno.
+    /// </summary>
+    public class AllTrueMultiConverter : IMultiValueConverter
+    {
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (values == null) return false;
+            return values.All(v => v is bool b && b);
+        }
+
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
             throw new NotSupportedException();
     }
 }

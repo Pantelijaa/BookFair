@@ -52,7 +52,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set { if (SetProperty(ref _selectedRequest, value)) OnPropertyChanged(nameof(CanDelete)); }
         }
 
-        public bool CanDelete => _selectedRequest?.Status == "Pending";
+        public bool CanDelete => string.Equals(_selectedRequest?.Status, "pending", StringComparison.OrdinalIgnoreCase);
 
         // --- Messages ---
 
@@ -116,7 +116,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         private List<DistrictAccessRequestDto> ApplyStatusFilter(List<DistrictAccessRequestDto> list)
         {
             if (StatusFilter == "Svi statusi") return list;
-            return list.Where(r => r.Status == StatusFilter).ToList();
+            return list.Where(r => string.Equals(r.Status, StatusFilter, StringComparison.OrdinalIgnoreCase)).ToList();
         }
 
         private List<DistrictAccessRequestDto> ApplySort(List<DistrictAccessRequestDto> list)

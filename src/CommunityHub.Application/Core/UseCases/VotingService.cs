@@ -39,6 +39,9 @@ namespace CommunityHub.Application.Core.UseCases
             EnsureDateInRange(dto.NewPreferredDate, meeting);
 
             DistrictMeetingVote vote = GetVoteEntity(dto.CitizenId, dto.MeetingId);
+            if (vote.PreferredDate == dto.NewPreferredDate)
+                throw new InvalidOperationException("Već ste glasali za ovaj datum.");
+
             vote.ChangePreference(dto.NewPreferredDate);
             _voteRepo.Update(vote);
         }

@@ -23,6 +23,7 @@
             <conv:RequestStatusToSerbianConverter x:Key="RequestStatusToSerbianConverter"/>
             <conv:CitizenLevelToSerbianConverter x:Key="CitizenLevelToSerbianConverter"/>
             <conv:MeetingStatusIconConverter x:Key="MeetingStatusIconConverter"/>
+            <conv:AllTrueMultiConverter x:Key="AllTrueMultiConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

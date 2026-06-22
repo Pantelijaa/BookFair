@@ -27,7 +27,7 @@
                                Style="{StaticResource SectionTitleStyle}"
                                Margin="0" VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="1" x:Name="iconSearchHelp" Text=" ❓"
-                               FontSize="14" Foreground="#1565C0"
+                               FontSize="16" Foreground="#1565C0"
                                VerticalAlignment="Center" Cursor="Help"
                                ToolTip="Unesite jedan ili više kriterijuma. Sva polja su opcionalna — možete pretražiti samo po nazivu, samo po adresi, ili kombinovati."/>
                 </Grid>
@@ -96,7 +96,7 @@
                                        VerticalAlignment="Center"/>
                             <TextBlock x:Name="txtResultCount"
                                        DockPanel.Dock="Right"
-                                       FontSize="14" Foreground="#546E7A"
+                                       FontSize="16" Foreground="#546E7A"
                                        VerticalAlignment="Center" HorizontalAlignment="Right"/>
                         </DockPanel>
                     </Border>
@@ -135,9 +135,9 @@
                                                    Margin="0,0,0,4"/>
                                         <!-- Grad / Država - manje -->
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="📍 " FontSize="14"/>
+                                            <TextBlock Text="📍 " FontSize="16"/>
                                             <TextBlock Text="{Binding CityName}"
-                                                       FontSize="14" Foreground="#546E7A"/>
+                                                       FontSize="16" Foreground="#546E7A"/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -259,7 +259,7 @@
                                     ToolTip="Sledeća slika"/>
                         </Grid>
                         <TextBlock x:Name="txtImageCounter"
-                                   FontSize="15" Foreground="#546E7A"
+                                   FontSize="16" Foreground="#546E7A"
                                    HorizontalAlignment="Center" Margin="0,4,0,20"/>
 
                         <!-- Nevidljiv ItemsControl za kompatibilnost sa code-behind -->
@@ -281,7 +281,7 @@
                                     Style="{StaticResource SuccessButtonStyle}"
                                     Click="btnJoinDistrict_Click"/>
                             <TextBlock Grid.Column="1" x:Name="iconJoinHelp" Text=" ❓"
-                                       FontSize="14" Foreground="#1565C0"
+                                       FontSize="16" Foreground="#1565C0"
                                        VerticalAlignment="Center" Cursor="Help"
                                        ToolTip="Sistem proverava da li se vaša adresa stanovanja podudara sa ulicama kvarta. Ako se podudara, odmah postajete član. Ako ne — šalje se zahtev koordinatoru."/>
                         </Grid>

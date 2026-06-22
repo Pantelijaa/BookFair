@@ -5,7 +5,10 @@ using CommunityHub.Ui.ViewModels.Resident;
 using CommunityHub.Ui.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
+using System.Threading;
 using System.Windows;
+using System.Windows.Markup;
 
 namespace CommunityHub.Ui
 {
@@ -153,18 +156,18 @@ namespace CommunityHub.Ui
             base.OnStartup(e);
 
             // Osigurava da format datuma/vremena bude nezavisan od sistemskih podešavanja
-            var culture = new System.Globalization.CultureInfo("sr-Latn-RS");
+            var culture = new CultureInfo("sr-Latn-RS");
             culture.DateTimeFormat.ShortDatePattern = "dd.MM.yyyy";
             culture.DateTimeFormat.LongDatePattern = "dd. MMMM yyyy";
             culture.DateTimeFormat.ShortTimePattern = "HH:mm";
-            System.Threading.Thread.CurrentThread.CurrentCulture = culture;
-            System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+            Thread.CurrentThread.CurrentCulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
 
             // WPF StringFormat u XAML-u koristi FrameworkElement.Language — mora se eksplicitno postaviti
-            System.Windows.FrameworkElement.LanguageProperty.OverrideMetadata(
-                typeof(System.Windows.FrameworkElement),
-                new System.Windows.FrameworkPropertyMetadata(
-                    System.Windows.Markup.XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
+            FrameworkElement.LanguageProperty.OverrideMetadata(
+                typeof(FrameworkElement),
+                new FrameworkPropertyMetadata(
+                    XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
 
             MainWindow = ServiceProvider.GetRequiredService<LogInForm>();
             MainWindow.Show();

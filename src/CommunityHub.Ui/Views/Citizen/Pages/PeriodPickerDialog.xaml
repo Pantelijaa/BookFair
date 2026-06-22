@@ -27,12 +27,12 @@
                        FontSize="20" FontWeight="Bold" Foreground="#1A237E"
                        VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1" Text=" ❓"
-                       FontSize="14" Foreground="#1565C0"
+                       FontSize="16" Foreground="#1565C0"
                        VerticalAlignment="Center" Cursor="Help"
                        ToolTip="Generiše izveštaj I1: svi događaji vašeg kvarta u izabranom vremenskom periodu. Izveštaj se čuva kao PDF fajl koji možete odštampati ili sačuvati."/>
         </Grid>
         <TextBlock Grid.Row="1" Text="Izaberite vremenski period za koji želite izveštaj o događajima vašeg kvarta."
-                   FontSize="15" Foreground="#546E7A" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                   FontSize="16" Foreground="#546E7A" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
         <!-- Kvart (automatski, samo informativno) -->
         <StackPanel Grid.Row="2" Margin="0,0,0,12">
@@ -62,7 +62,7 @@
             </StackPanel>
         </Grid>
 
-        <TextBlock x:Name="txtError" Grid.Row="4" Foreground="#C62828" FontSize="14"
+        <TextBlock x:Name="txtError" Grid.Row="4" Foreground="#C62828" FontSize="16"
                    TextWrapping="Wrap" VerticalAlignment="Top" Margin="0,8,0,0"/>
 
         <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">

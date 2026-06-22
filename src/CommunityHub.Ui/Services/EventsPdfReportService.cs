@@ -105,10 +105,36 @@ namespace CommunityHub.Ui.Services
                 {
                     var ev = filtered[eventIndex];
 
-                    float blockHeight = 20 + 20 + 20 + 10; // naslov + redovi
-                    if (!string.IsNullOrWhiteSpace(ev.Description)) blockHeight += 40;
-                    if (ev.RequiredItems != null && ev.RequiredItems.Count > 0) blockHeight += 20;
-                    blockHeight += 20; // separator razmak
+                    string? desc = null;
+                    if (!string.IsNullOrWhiteSpace(ev.Description))
+                    {
+                        desc = ev.Description.Length > 180
+                            ? ev.Description[..180] + "..."
+                            : ev.Description;
+                    }
+
+                    string? itemsText = null;
+                    if (ev.RequiredItems != null && ev.RequiredItems.Count > 0)
+                    {
+                        var items = string.Join(", ", ev.RequiredItems.Select(i =>
+                            $"{i.Name} ({(i.IsTaken ? "✓ Već rezervisano" : "Slobodno")})"));
+                        itemsText = $"Potrebne stvari: {items}";
+                    }
+
+                    const float titleHeight = 20;
+                    const float metaHeight = 20;
+                    const float orgHeight = 20;
+
+                    // Stvarna visina teksta koji se prelama (umesto fiksnih procena) -
+                    // sprečava preklapanje sa narednim događajem kad je opis/lista stavki duža.
+                    float itemsHeight = itemsText != null
+                        ? g.MeasureString(itemsText, smallFont, (int)width).Height
+                        : 0;
+                    float descHeight = desc != null
+                        ? g.MeasureString(desc, smallFont, (int)width).Height
+                        : 0;
+
+                    float blockHeight = titleHeight + metaHeight + orgHeight + itemsHeight + descHeight + 20;
 
                     if (y + blockHeight > e.PageBounds.Height - margin)
                     {
@@ -117,35 +143,30 @@ namespace CommunityHub.Ui.Services
                     }
 
                     g.DrawString(ev.Title, headerFont, blackBrush, margin, y);
-                    y += 20;
+                    y += titleHeight;
 
                     g.DrawString(
                         $"Datum: {ev.Date:dd.MM.yyyy}    Vreme: {ev.StartTime:hh\\:mm}    Trajanje: {ev.Duration:hh\\:mm}    Status: {TranslateStatus(ev.Status)}",
                         smallFont, blackBrush, margin, y);
-                    y += 20;
+                    y += metaHeight;
 
                     g.DrawString(
                         $"Organizator: {ev.OrganizerName}    Volonteri: {ev.CurrentVolunteerCount}/{ev.MinVolunteers}",
                         smallFont, blackBrush, margin, y);
-                    y += 20;
+                    y += orgHeight;
 
-                    if (!string.IsNullOrWhiteSpace(ev.Description))
+                    if (itemsText != null)
                     {
-                        var desc = ev.Description.Length > 180
-                            ? ev.Description[..180] + "..."
-                            : ev.Description;
-                        g.DrawString(desc, smallFont, dimGrayBrush,
-                            new RectangleF(margin, y, width, 40));
-                        y += 40;
+                        g.DrawString(itemsText, smallFont, dimGrayBrush,
+                            new RectangleF(margin, y, width, itemsHeight));
+                        y += itemsHeight;
                     }
 
-                    if (ev.RequiredItems != null && ev.RequiredItems.Count > 0)
+                    if (desc != null)
                     {
-                        var items = string.Join(", ", ev.RequiredItems.Select(i =>
-                            $"{i.Name}{(i.IsTaken ? " ✓" : "")}"));
-                        g.DrawString($"Potrebne stvari: {items}", smallFont, dimGrayBrush,
-                            new RectangleF(margin, y, width, 20));
-                        y += 20;
+                        g.DrawString(desc, smallFont, dimGrayBrush,
+                            new RectangleF(margin, y, width, descHeight));
+                        y += descHeight;
                     }
 
                     y += 10;

@@ -23,13 +23,13 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock x:Name="txtStepCounter"
                        Text="Korak 1 od 5"
-                       FontSize="15" Foreground="#666666"
+                       FontSize="16" Foreground="#666666"
                        VerticalAlignment="Center"/>
             <Button Content="Preskoči vodič"
                     DockPanel.Dock="Right"
                     Click="SkipButton_Click"
                     Style="{StaticResource SecondaryButtonStyle}"
-                    Padding="12,6" FontSize="14"
+                    Padding="12,6" FontSize="16"
                     HorizontalAlignment="Right"
                     ToolTip="Zatvori vodič i ne prikazuj ga ponovo"/>
         </DockPanel>
@@ -74,12 +74,12 @@
                     Click="BackButton_Click"
                     Style="{StaticResource SecondaryButtonStyle}"
                     HorizontalAlignment="Left"
-                    MinWidth="110" FontSize="15"/>
+                    MinWidth="110" FontSize="16"/>
             <Button x:Name="btnNextStep" Grid.Column="1" Content="Sledeće ▶"
                     Click="NextButton_Click"
                     Style="{StaticResource PrimaryButtonStyle}"
                     HorizontalAlignment="Right"
-                    MinWidth="110" FontSize="15"/>
+                    MinWidth="110" FontSize="16"/>
         </Grid>
     </Grid>
 </Window>

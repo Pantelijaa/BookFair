@@ -23,10 +23,26 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             _vm = new CoordinatorReviewViewModel(reviewService, citizenService, userId);
             DataContext = _vm;
 
+            // Kada VM resetuje ocenu na 0 (npr. posle uspešnog submit-a), odznači sve RadioButton-e
+            _vm.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(_vm.NewRating) && _vm.NewRating == 0)
+                    ClearRatingSelection();
+            };
+
             _tooltipHelpService = App.ServiceProvider.GetRequiredService<ITooltipHelpService>();
             _tooltipHelpService.Changed += OnTooltipHelpChanged;
             Unloaded += (_, _) => _tooltipHelpService.Changed -= OnTooltipHelpChanged;
             UpdateTooltipIcons();
+        }
+
+        private void ClearRatingSelection()
+        {
+            rb1.IsChecked = false;
+            rb2.IsChecked = false;
+            rb3.IsChecked = false;
+            rb4.IsChecked = false;
+            rb5.IsChecked = false;
         }
 
         private void OnTooltipHelpChanged(object? sender, EventArgs e) => UpdateTooltipIcons();

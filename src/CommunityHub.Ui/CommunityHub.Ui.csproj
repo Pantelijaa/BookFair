@@ -76,6 +76,17 @@
     <None Update="Images\Buildings\building2.jpg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+	  <None Update="Images\Districts\district_image1.jpg">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Images\Districts\district_image2.jpg">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Images\Districts\district_image3.jpg">
+		  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
   </ItemGroup>
+	
+	
 
 </Project>

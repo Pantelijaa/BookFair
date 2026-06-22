@@ -161,6 +161,13 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                     return;
                 }
 
+                if (DonationAmount <= 0)
+                {
+                    ErrorMessage = "Iznos donacije mora biti veći od 0 RSD.";
+                    SuccessMessage = string.Empty;
+                    return;
+                }
+
                 var dto = new CreateDonationDto
                 {
                     CitizenId = _citizenId,

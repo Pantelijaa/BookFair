@@ -24,10 +24,44 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             {
                 if (e.PropertyName == nameof(_vm.Requests))
                     dgRequests.ItemsSource = _vm.Requests;
+                else if (e.PropertyName == nameof(_vm.ErrorMessage))
+                    ShowError(_vm.ErrorMessage);
+                else if (e.PropertyName == nameof(_vm.InfoMessage))
+                    ShowSuccess(_vm.InfoMessage);
             };
 
             // Pocetno punjenje
             dgRequests.ItemsSource = _vm.Requests;
+
+            // Prikaži eventualne inicijalne poruke
+            if (!string.IsNullOrWhiteSpace(_vm.ErrorMessage)) ShowError(_vm.ErrorMessage);
+            if (!string.IsNullOrWhiteSpace(_vm.InfoMessage)) ShowSuccess(_vm.InfoMessage);
+        }
+
+        // ── Inline prikaz poruka ──────────────────────────────────────────────
+
+        private void ShowError(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                pnlError.Visibility = Visibility.Collapsed;
+                return;
+            }
+            txtError.Text = message;
+            pnlError.Visibility = Visibility.Visible;
+            pnlSuccess.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowSuccess(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                pnlSuccess.Visibility = Visibility.Collapsed;
+                return;
+            }
+            txtSuccess.Text = message;
+            pnlSuccess.Visibility = Visibility.Visible;
+            pnlError.Visibility = Visibility.Collapsed;
         }
 
         // ── Filter / sort ────────────────────────────────────────────────────
@@ -61,6 +95,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             _vm.LoadRequests();
             dgRequests.ItemsSource = _vm.Requests;
+            ShowSuccess("Lista zahteva je osvežena.");
         }
 
         private void btnDelete_Click(object sender, RoutedEventArgs e)
@@ -75,10 +110,9 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
             _vm.DeleteCommand.Execute(null);
 
-            if (!string.IsNullOrWhiteSpace(_vm.ErrorMessage))
-                MessageBox.Show(_vm.ErrorMessage, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
-            else if (!string.IsNullOrWhiteSpace(_vm.InfoMessage))
-                MessageBox.Show(_vm.InfoMessage, "Uspeh", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Poruke se prikazuju inline (kroz PropertyChanged handler)
+            dgRequests.ItemsSource = _vm.Requests;
+            btnDelete.IsEnabled = _vm.CanDelete;
         }
     }
 }

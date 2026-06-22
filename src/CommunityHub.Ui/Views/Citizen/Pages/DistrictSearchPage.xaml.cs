@@ -153,7 +153,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             if (_imagePaths.Count == 0)
             {
-                imgCurrent.Source = null;
+                ShowPlaceholder();
                 txtImageCounter.Text = "Nema slika";
                 btnPrevImage.IsEnabled = false;
                 btnNextImage.IsEnabled = false;
@@ -165,17 +165,23 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
             try
             {
-                if (!Path.IsPathRooted(rawPath))
-                    resolvedPath = Path.GetFullPath(
-                        Path.Combine(AppDomain.CurrentDomain.BaseDirectory, rawPath));
-
-                if (!File.Exists(resolvedPath))
-                    resolvedPath = Path.GetFullPath(rawPath);
-
-                if (!File.Exists(resolvedPath))
+                // Pokušaj različite lokacije redom
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                var kandidati = new[]
                 {
-                    imgCurrent.Source = null;
-                    txtImageCounter.Text = $"{_currentImageIndex + 1} / {_imagePaths.Count} (nije pronađena)";
+                    Path.IsPathRooted(rawPath) ? rawPath : Path.GetFullPath(Path.Combine(baseDir, rawPath)),
+                    Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", rawPath)),
+                    Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "..", rawPath)),
+                    Path.GetFullPath(rawPath)
+                };
+
+                resolvedPath = kandidati.FirstOrDefault(File.Exists) ?? string.Empty;
+
+                if (string.IsNullOrEmpty(resolvedPath))
+                {
+                    // Slika nije pronađena - prikaži placeholder
+                    ShowPlaceholder();
+                    txtImageCounter.Text = $"{_currentImageIndex + 1} / {_imagePaths.Count}";
                     btnPrevImage.IsEnabled = _imagePaths.Count > 1;
                     btnNextImage.IsEnabled = _imagePaths.Count > 1;
                     return;
@@ -190,12 +196,38 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             }
             catch
             {
-                imgCurrent.Source = null;
+                ShowPlaceholder();
             }
 
             txtImageCounter.Text = $"{_currentImageIndex + 1} / {_imagePaths.Count}";
             btnPrevImage.IsEnabled = _imagePaths.Count > 1;
             btnNextImage.IsEnabled = _imagePaths.Count > 1;
+        }
+
+        private void ShowPlaceholder()
+        {
+            try
+            {
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                var lokacije = new[]
+                {
+                    Path.GetFullPath(Path.Combine(baseDir, "Images", "Districts", "district_placeholder.png")),
+                    Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "Images", "Districts", "district_placeholder.png")),
+                };
+                string? path = lokacije.FirstOrDefault(File.Exists);
+                if (path != null)
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.UriSource = new Uri(path, UriKind.Absolute);
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.EndInit();
+                    imgCurrent.Source = bmp;
+                    return;
+                }
+            }
+            catch { }
+            imgCurrent.Source = null;
         }
 
         private void btnPrevImage_Click(object sender, RoutedEventArgs e)

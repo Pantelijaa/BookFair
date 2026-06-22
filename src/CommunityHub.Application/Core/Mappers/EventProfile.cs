@@ -26,7 +26,8 @@ namespace CommunityHub.Application.Core.Mappers
                 .ForMember(dest => dest.MinVolunteers, opt => opt.MapFrom(src => src.MinVolunteers))
                 .ForMember(dest => dest.CurrentVolunteerCount, opt => opt.MapFrom(src => src.Applications.Count))
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
-                .ForMember(dest => dest.RequiredItems, opt => opt.MapFrom(src => src.RequiredItems));
+                .ForMember(dest => dest.RequiredItems, opt => opt.MapFrom(src => src.RequiredItems))
+                .ForMember(dest => dest.ApplicantCitizenIds, opt => opt.MapFrom(src => src.Applications.Select(a => a.CitizenId)));
         }
     }
 }

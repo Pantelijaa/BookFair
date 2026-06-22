@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Citizen;
@@ -37,6 +39,11 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
 
         // Lista stavki u formi za kreiranje
         private ObservableCollection<string> _formItems = new();
+
+        // --- Drag & Drop stanje ---
+        private Point _dragStartPoint;
+        private string? _draggedItem;
+        private bool _isDragging;
 
         public EventsPage(long userId)
         {
@@ -157,6 +164,93 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             Vm.Form.RequiredItems = string.Join(",", _formItems);
         }
 
+        // ---- Drag & Drop: reorder stavki u listi ----
+
+        private void lstItems_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _dragStartPoint = e.GetPosition(null);
+            _draggedItem = null;
+            _isDragging = false;
+
+            // Nađi koji ListBoxItem je kliknut
+            if (e.OriginalSource is DependencyObject src)
+            {
+                var container = FindAncestor<ListBoxItem>(src);
+                if (container != null)
+                    _draggedItem = container.DataContext as string;
+            }
+        }
+
+        private void lstItems_PreviewMouseMove(object sender, MouseEventArgs e)
+        {
+            if (_isDragging || _draggedItem == null) return;
+            if (e.LeftButton != MouseButtonState.Pressed) return;
+
+            var pos = e.GetPosition(null);
+            var diff = _dragStartPoint - pos;
+
+            // Pokreni drag samo ako je pomeraj dovoljno veliki (prag 5px)
+            if (Math.Abs(diff.X) < 5 && Math.Abs(diff.Y) < 5) return;
+
+            _isDragging = true;
+            var data = new DataObject(typeof(string), _draggedItem);
+            DragDrop.DoDragDrop(lstItems, data, DragDropEffects.Move);
+            _isDragging = false;
+        }
+
+        private void lstItems_DragEnter(object sender, DragEventArgs e)
+        {
+            if (!e.Data.GetDataPresent(typeof(string)))
+                e.Effects = DragDropEffects.None;
+            else
+                e.Effects = DragDropEffects.Move;
+            e.Handled = true;
+        }
+
+        private void lstItems_DragLeave(object sender, DragEventArgs e)
+        {
+            e.Handled = true;
+        }
+
+        private void lstItems_Drop(object sender, DragEventArgs e)
+        {
+            if (!e.Data.GetDataPresent(typeof(string))) return;
+            var droppedItem = e.Data.GetData(typeof(string)) as string;
+            if (droppedItem == null || _draggedItem == null) return;
+
+            // Nađi target element ispod kursora
+            var targetItem = GetItemUnderCursor(e.GetPosition(lstItems));
+            if (targetItem == null || targetItem == droppedItem) return;
+
+            // Reorder
+            var oldIndex = _formItems.IndexOf(droppedItem);
+            var newIndex = _formItems.IndexOf(targetItem);
+            if (oldIndex < 0 || newIndex < 0) return;
+
+            _formItems.Move(oldIndex, newIndex);
+            lstItems.SelectedItem = droppedItem;
+            SyncItemsToViewModel();
+            e.Handled = true;
+        }
+
+        private string? GetItemUnderCursor(Point position)
+        {
+            var hit = VisualTreeHelper.HitTest(lstItems, position);
+            if (hit == null) return null;
+            var container = FindAncestor<ListBoxItem>(hit.VisualHit);
+            return container?.DataContext as string;
+        }
+
+        private static T? FindAncestor<T>(DependencyObject current) where T : DependencyObject
+        {
+            while (current != null)
+            {
+                if (current is T t) return t;
+                current = VisualTreeHelper.GetParent(current);
+            }
+            return null;
+        }
+
         // ---- Kreiranje ----
         private void CreateEventButton_Click(object sender, RoutedEventArgs e)
         {
@@ -166,6 +260,13 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             {
                 pnlCreateForm.Visibility = Visibility.Collapsed;
                 _formItems.Clear();
+                MessageBox.Show(
+                    "Događaj je uspešno kreiran i sada je vidljiv svim članovima kvarta.\n\nPrijavite se kao volonter da biste učestvovali!",
+                    "Događaj kreiran", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(Vm.ErrorMessage, "Greška", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 

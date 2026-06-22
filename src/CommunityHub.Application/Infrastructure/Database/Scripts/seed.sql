@@ -31,7 +31,8 @@ INSERT INTO users (id, username, password, name, surname, birthday, role) VALUES
 (-31, 'neaktivan1',      'neakt123', 'Neaktivan', 'Neaktivić', '1988-03-15', 'Citizen'),
 (-32, 'aktivan1',        'aktiv123', 'Aktivan',  'Aktivović',  '1990-06-20', 'Citizen'),
 (-33, 'istaknut1',       'istaknuti123','Istaknut','Istaknović','1985-09-05', 'Citizen'),
-(-34, 'poverenje1',      'pover123', 'Poverenje','Poverović',  '1982-12-01', 'Citizen')
+(-34, 'poverenje1',      'pover123', 'Poverenje','Poverović',  '1982-12-01', 'Citizen'),
+(-35, 'beskvarta',       'beskvarta123', 'Bez', 'Kvarta', '1996-04-02', 'Citizen')
 ON CONFLICT DO NOTHING;
 
 -- ===== DRZAVE / GRADOVI / ADRESE =====
@@ -119,18 +120,21 @@ INSERT INTO street (id, name, start_number, end_number) VALUES
 (-2, 'Bulevar Kralja Aleksandra', 10, 150),
 (-3, 'Nemanjina', 5, 120),
 (-4, 'Ilica', 1, 200),
-(-5, 'Obala', 15, 180)
+(-5, 'Obala', 15, 180),
+(-6, 'Bulevar Oslobođenja', 1, 80)
 ON CONFLICT DO NOTHING;
 
 -- ===== KVARTOVI =====
 INSERT INTO district (id, coordinator_id, name, description, city_id, budget) VALUES
-(-1, -5, 'Vračar', 'Istorijski deo Beograda...', -1, 500000.00),
-(-2, -6, 'Stari Grad', 'Centralna opština...', -1, 450000.00),
-(-3, -5, 'Novo Polje', 'Moderniji deo Novog Sada...', -2, 350000.00)
+(-1, -5, 'Vračar', 'Istorijski deo Beograda poznat po kulturnim institucijama, kafićima i parkovima.', -1, 500000.00),
+(-2, -6, 'Stari Grad', 'Centralna opština Beograda sa brojnim istorijskim znamenitostima i pešačkim zonama.', -1, 450000.00),
+(-3, -5, 'Novo Polje', 'Moderniji deo Novog Sada sa uređenim ulicama i stambenim zgradama.', -2, 350000.00)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO district_street (district_id, street_id) VALUES
-(-1, -1), (-1, -2), (-2, -3), (-2, -4), (-3, -5)
+(-1, -1), (-1, -2),
+(-2, -3), (-2, -4),
+(-3, -5)
 ON CONFLICT DO NOTHING;
 
 -- ===== GRADJANI I CLANSTVA =====
@@ -138,7 +142,8 @@ INSERT INTO citizen (id, user_id, address_id, current_district_id) VALUES
 (-1, -7, -1, -1), (-2, -9, -2, -2), (-3, -10, -3, -3), (-4, -11, -3, -1), (-5, -12, -4, -2),
 (-6, -13, -1, -1), (-7, -14, -2, -2), (-8, -15, -3, -3), (-9, -16, -1, -1), (-10, -17, -2, -2),
 (-11, -18, -3, -3), (-12, -19, -1, -1), (-13, -20, -2, -2), (-14, -21, -3, -3), (-15, -22, -1, -1),
-(-30, -30, -1, -1), (-31, -31, -1, -1), (-32, -32, -1, -1), (-33, -33, -1, -1), (-34, -34, -1, -1)
+(-30, -30, -1, -1), (-31, -31, -1, -1), (-32, -32, -1, -1), (-33, -33, -1, -1), (-34, -34, -1, -1),
+(-35, -35, -1, NULL)
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO district_membership (id, citizen_id, district_id, join_date, last_activity_date, is_prominent, is_trusted) VALUES
@@ -165,12 +170,14 @@ INSERT INTO district_membership (id, citizen_id, district_id, join_date, last_ac
 ON CONFLICT DO NOTHING;
 
 INSERT INTO district_access_request (id, citizen_id, district_id, created_at, status, rejection_reason) VALUES
-(-1, -1, -1, '2026-02-22', 'pending', NULL),
-(-2, -2, -2, '2026-02-23', 'pending', NULL),
-(-3, -3, -3, '2026-02-24', 'pending', NULL),
-(-4, -4, -3, '2026-02-25', 'pending', NULL),
-(-6, -6, -1, '2026-03-01', 'approved', NULL),
-(-7, -7, -2, '2026-03-02', 'approved', NULL),
+(-1,  -1, -3, '2026-01-10', 'pending',  NULL),
+(-2,  -2, -2, '2026-02-23', 'pending',  NULL),
+(-3,  -3, -3, '2026-02-24', 'pending',  NULL),
+(-4,  -4, -3, '2026-02-25', 'pending',  NULL),
+(-5,  -1, -1, '2024-02-20', 'approved', NULL),
+(-6,  -6, -1, '2026-03-01', 'approved', NULL),
+(-7,  -7, -2, '2026-03-02', 'approved', NULL),
+(-8,  -1, -2, '2026-01-05', 'rejected', 'Adresa stanovanja se ne nalazi u opsegu ulica ovog kvarta.'),
 (-15, -15, -1, '2026-03-10', 'approved', NULL)
 ON CONFLICT DO NOTHING;
 
@@ -256,13 +263,13 @@ INSERT INTO district_event (id, organizer_citizen_id, district_id, title, descri
 (-247, -34, -1, 'Akcija -34 org #8', 'Postavljanje klupa',   '2023-10-10', '09:00', '02:00:00', 1, 'Finished'),
 (-248, -34, -1, 'Akcija -34 org #9', 'Farbanje ograde 2',    '2023-11-05', '09:00', '03:00:00', 1, 'Finished'),
 (-249, -34, -1, 'Akcija -34 org #10','Čišćenje kanala',      '2023-12-01', '08:00', '04:00:00', 1, 'Finished'),
-(-300, -1, -1, 'Priprema - nema vol. niti stavki', 'Događaj u pripremi...', '2026-07-10', '10:00', '03:00:00', 3, 'Preparation'),
-(-301, -1, -1, 'Priprema - dovoljno vol., čeka se poslednja stavka', 'Ima dovoljno volontera...', '2026-07-15', '09:00', '02:00:00', 3, 'Preparation'),
-(-302, -1, -1, 'Priprema - sve stavke ok, čekaju se volonteri', 'Sve stavke preuzete...', '2026-07-20', '11:00', '02:00:00', 2, 'Preparation'),
-(-303, -1, -1, 'Zakazan - uslov ispunjen', 'Zakazan događaj...', '2026-07-25', '09:00', '04:00:00', 2, 'Scheduled'),
-(-304, -1, -1, 'Otkazan - nedovoljno volontera', 'Otkazan jer nisu prijavljeni...', '2026-05-28', '10:00', '03:00:00', 3, 'Canceled'),
-(-305, -1, -1, 'Otkazan - neoznačene stavke', 'Otkazan jer nisu sve stavke...', '2026-05-29', '10:00', '02:00:00', 1, 'Canceled'),
-(-306, -1, -1, 'Završen - organizator beleži prisustvo', 'Završen događaj...', '2026-05-25', '09:00', '03:00:00', 2, 'Finished')
+(-300, -1, -1, 'Čišćenje dečjeg igrališta', 'U pripremi - nema prijavljenih volontera niti označenih stavki.', '2026-07-10', '10:00', '03:00:00', 3, 'Preparation'),
+(-301, -1, -1, 'Farbanje klupa u parku', 'U pripremi - ima dovoljno volontera, čeka se poslednja stavka.', '2026-07-15', '09:00', '02:00:00', 3, 'Preparation'),
+(-302, -1, -1, 'Uređenje cvetnih leja', 'U pripremi - sve stavke su preuzete, čekaju se volonteri.', '2026-07-20', '11:00', '02:00:00', 2, 'Preparation'),
+(-303, -1, -1, 'Postavljanje kanti za otpatke', 'Zakazan događaj - uslovi za održavanje su ispunjeni.', '2026-07-25', '09:00', '04:00:00', 2, 'Scheduled'),
+(-304, -1, -1, 'Sređivanje dečjeg parka', 'Otkazano jer se nije prijavio dovoljan broj volontera.', '2026-05-28', '10:00', '03:00:00', 3, 'Canceled'),
+(-305, -1, -1, 'Krečenje zida na igralištu', 'Otkazano jer nisu sve stavke bile označene na vreme.', '2026-05-29', '10:00', '02:00:00', 1, 'Canceled'),
+(-306, -1, -1, 'Čišćenje parka posle zime', 'Završen događaj - organizator je evidentirao prisustvo volontera.', '2026-05-25', '09:00', '03:00:00', 2, 'Finished')
 ON CONFLICT DO NOTHING;
 
 -- ===== STAVKE ZA DOGAĐAJE =====
@@ -576,16 +583,11 @@ WHERE id IN (-1, -2, -3);
 
 INSERT INTO district_expense (amount, category_id, description, recorded_at)
 VALUES
--- Uređenje ulica (-1): trošak 2000 (donacija 5000 → ostaje 3000)
 (2000.00, -1, 'Asfaltiranje trotoara u Ulici Kneza Miloša.',         NOW() - INTERVAL '25 days'),
--- Uređenje parkova (-2): trošak 1200 (donacija 3000 → ostaje 1800)
 (1200.00, -2, 'Postavljanje novih klupa i staza u parku.',           NOW() - INTERVAL '15 days'),
--- Rasveta (-3): trošak 800 (donacija 1500 → ostaje 700)
 ( 800.00, -3, 'Zamena 8 javnih svetiljki na Bulevaru Oslobođenja.',  NOW() - INTERVAL '7 days'),
--- Čistoća (-4): bez troška (donacija 2000 → ostaje 2000) — testiranje kategorije sa 0 troška
--- Zelenilo (-5): trošak 600 (donacija 1000 → ostaje 400)
+( 500.00, -4, 'Nabavka kanti za reciklažu i postavljanje na ulicama.', NOW() - INTERVAL '5 days'),
 ( 600.00, -5, 'Sadnja 20 novih stabala duž ulice.',                  NOW() - INTERVAL '2 days')
--- Hitne popravke (-6): bez troška (donacija 800 → ostaje 800) — prikazuje pun iznos
 ON CONFLICT DO NOTHING;
 
     -- ============================================================

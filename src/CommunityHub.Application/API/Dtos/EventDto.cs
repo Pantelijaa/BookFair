@@ -15,6 +15,7 @@
         public int CurrentVolunteerCount { get; set; }
         public string Status { get; set; }
         public List<EventItemDto> RequiredItems { get; set; }
+        public List<long> ApplicantCitizenIds { get; set; } = new();
     }
 
     public class EventItemDto

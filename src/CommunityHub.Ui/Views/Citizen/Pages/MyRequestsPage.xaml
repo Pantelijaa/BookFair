@@ -8,56 +8,77 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Naslov -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <TextBlock Text="Moji zahtevi za pristup kvartovima"
                        Style="{StaticResource PageTitleStyle}"/>
             <TextBlock Text="Pregledajte i upravljajte svojim zahtevima. Zahteve u statusu 'Ceka odobrenje' možete obrisati."
                        FontSize="16" Foreground="#546E7A" TextWrapping="Wrap"/>
         </StackPanel>
 
+        <!-- Poruke -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,10">
+            <Border x:Name="pnlError"
+                    Visibility="Collapsed"
+                    Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
+                    CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
+                <TextBlock x:Name="txtError" Foreground="#C62828" FontSize="16" TextWrapping="Wrap"/>
+            </Border>
+            <Border x:Name="pnlSuccess"
+                    Visibility="Collapsed"
+                    Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
+                    CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
+                <TextBlock x:Name="txtSuccess" Foreground="#2E7D32" FontSize="16" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+
         <!-- Filteri -->
-        <GroupBox Grid.Row="1" Header="Filteri i sortiranje" Margin="0,0,0,16">
-            <Grid Margin="8,8,8,8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="180"/>
-                    <ColumnDefinition Width="40"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="180"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Filteri i sortiranje"
+                           Style="{StaticResource SectionTitleStyle}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="40"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="Status:"
-                           Style="{StaticResource FieldLabelStyle}"
-                           VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox x:Name="cmbStatusFilter" Grid.Column="1"
-                          FontSize="16" Height="32"
-                          SelectionChanged="cmbStatusFilter_SelectionChanged">
-                    <ComboBoxItem Content="Svi statusi" Tag="Svi statusi" IsSelected="True"/>
-                    <ComboBoxItem Content="Čeka odobrenje" Tag="Pending"/>
-                    <ComboBoxItem Content="Prihvaćen" Tag="Accepted"/>
-                    <ComboBoxItem Content="Odbijen" Tag="Rejected"/>
-                </ComboBox>
+                    <TextBlock Grid.Column="0" Text="Status:"
+                               Style="{StaticResource FieldLabelStyle}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox x:Name="cmbStatusFilter" Grid.Column="1"
+                              FontSize="16" Height="36"
+                              SelectionChanged="cmbStatusFilter_SelectionChanged">
+                        <ComboBoxItem Content="Svi statusi" Tag="Svi statusi" IsSelected="True"/>
+                        <ComboBoxItem Content="Čeka odobrenje" Tag="pending"/>
+                        <ComboBoxItem Content="Prihvaćen"     Tag="approved"/>
+                        <ComboBoxItem Content="Odbijen"       Tag="rejected"/>
+                    </ComboBox>
 
-                <TextBlock Grid.Column="3" Text="Sortiranje po datumu:"
-                           Style="{StaticResource FieldLabelStyle}"
-                           VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <ComboBox x:Name="cmbDateSort" Grid.Column="4"
-                          FontSize="16" Height="32"
-                          SelectionChanged="cmbDateSort_SelectionChanged">
-                    <ComboBoxItem Content="Najnoviji prvi" IsSelected="True"/>
-                    <ComboBoxItem Content="Najstariji prvi"/>
-                </ComboBox>
-            </Grid>
-        </GroupBox>
+                    <TextBlock Grid.Column="3" Text="Sortiranje po datumu:"
+                               Style="{StaticResource FieldLabelStyle}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox x:Name="cmbDateSort" Grid.Column="4"
+                              FontSize="16" Height="36"
+                              SelectionChanged="cmbDateSort_SelectionChanged">
+                        <ComboBoxItem Content="Najnoviji prvi" IsSelected="True"/>
+                        <ComboBoxItem Content="Najstariji prvi"/>
+                    </ComboBox>
+                </Grid>
+            </StackPanel>
+        </Border>
 
         <!-- Tabela zahteva -->
-        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="0">
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="0">
             <DataGrid x:Name="dgRequests" AutoGenerateColumns="False"
                       IsReadOnly="True" SelectionMode="Single"
                       SelectionChanged="dgRequests_SelectionChanged"
@@ -93,8 +114,8 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Grid>
-                                    <Border CornerRadius="12" Padding="0,4"
-                                            Width="110"
+                                    <Border CornerRadius="12" Padding="8,4"
+                                            MinWidth="130"
                                             HorizontalAlignment="Center"
                                             VerticalAlignment="Center">
                                         <Border.Style>
@@ -104,7 +125,7 @@
                                                     <DataTrigger Binding="{Binding Status}" Value="Pending">
                                                         <Setter Property="Background" Value="#FFF3E0"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Accepted">
+                                                    <DataTrigger Binding="{Binding Status}" Value="Approved">
                                                         <Setter Property="Background" Value="#E8F5E9"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Status}" Value="Rejected">
@@ -114,7 +135,7 @@
                                             </Style>
                                         </Border.Style>
                                         <TextBlock Text="{Binding Status, Converter={StaticResource RequestStatusToSerbianConverter}}"
-                                                   FontSize="14" FontWeight="SemiBold"
+                                                   FontSize="16" FontWeight="SemiBold"
                                                    TextAlignment="Center"
                                                    HorizontalAlignment="Center">
                                             <TextBlock.Style>
@@ -124,7 +145,7 @@
                                                         <DataTrigger Binding="{Binding Status}" Value="Pending">
                                                             <Setter Property="Foreground" Value="#E65100"/>
                                                         </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Accepted">
+                                                        <DataTrigger Binding="{Binding Status}" Value="Approved">
                                                             <Setter Property="Foreground" Value="#2E7D32"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Status}" Value="Rejected">
@@ -147,7 +168,7 @@
         </Border>
 
         <!-- Dugmad -->
-        <StackPanel Grid.Row="3" Orientation="Horizontal"
+        <StackPanel Grid.Row="4" Orientation="Horizontal"
                     HorizontalAlignment="Right" Margin="0,16,0,0">
             <Button x:Name="btnRefresh" Content="Osveži"
                     Style="{StaticResource SecondaryButtonStyle}"

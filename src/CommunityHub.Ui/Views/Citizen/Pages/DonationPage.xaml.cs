@@ -11,6 +11,7 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
     public partial class DonationPage : Page
     {
         private readonly ITooltipHelpService _tooltipHelpService;
+        private DonationViewModel Vm => (DonationViewModel)DataContext;
 
         public DonationPage(long userId)
         {
@@ -34,6 +35,33 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         {
             var vis = _tooltipHelpService.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
             if (iconDonationHelp != null) iconDonationHelp.Visibility = vis;
+        }
+
+        private void DonateButton_Click(object sender, RoutedEventArgs e)
+        {
+            var vm = Vm;
+
+            // Prvo pokreni validaciju u VM-u (iznos, kategorija)
+            // VM postavlja ErrorMessage ako nešto nije u redu — ne nastavljamo dalje
+            if (vm.DonationAmount <= 0 || vm.SelectedCategory == null)
+            {
+                vm.DonateCommand.Execute(null); // VM će postaviti ErrorMessage
+                return;
+            }
+
+            // Validacija prošla — prikaži potvrdu
+            var categoryName = vm.SelectedCategory.Name;
+            var amount = vm.DonationAmount;
+
+            var confirm = MessageBox.Show(
+                $"Da li ste sigurni da želite da uplatite {amount:N2} RSD za kategoriju \"{categoryName}\"?\n\nOva akcija se ne može poništiti.",
+                "Potvrda donacije",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm != MessageBoxResult.Yes) return;
+
+            vm.DonateCommand.Execute(null);
         }
     }
 }

@@ -191,7 +191,7 @@
                                                Style="{StaticResource SectionTitleStyle}"
                                                Margin="0" VerticalAlignment="Center"/>
                                     <TextBlock Grid.Column="1" x:Name="iconVoteHelp" Text=" ❓"
-                                               FontSize="14" Foreground="#1565C0"
+                                               FontSize="16" Foreground="#1565C0"
                                                VerticalAlignment="Center" Cursor="Help"
                                                ToolTip="Označite datum iz ponuđenog opsega koji vam najviše odgovara. Vaš glas utiče na konačan termin sastanka. Glas možete promeniti najkasnije 24h pre početka opsega."/>
                                 </Grid>
@@ -251,7 +251,7 @@
                                         <TextBlock Text="✓  Termin sastanka je zakazan"
                                                    FontSize="16" FontWeight="SemiBold"
                                                    Foreground="#2E7D32" Margin="0,0,0,6"/>
-                                        <TextBlock TextWrapping="Wrap" FontSize="15" Foreground="#546E7A">
+                                        <TextBlock TextWrapping="Wrap" FontSize="16" Foreground="#546E7A">
                                             Glasanje za ovaj sastanak je završeno. Konačan datum
                                             je određen na osnovu glasova svih članova kvarta.
                                         </TextBlock>

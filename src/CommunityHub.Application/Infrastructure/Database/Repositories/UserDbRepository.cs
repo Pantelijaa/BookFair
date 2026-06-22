@@ -7,7 +7,7 @@ namespace CommunityHub.Application.Infrastructure.Database.Repositories;
 
 public class UserDbRepository : BaseDbRepository, IUserRepository
 {
-    public UserDbRepository(IDbSession dbSession) : base(dbSession) {}
+    public UserDbRepository(IDbSession dbSession) : base(dbSession) { }
 
     public long? GetIdByCredentials(string username, string password)
     {
@@ -33,13 +33,16 @@ public class UserDbRepository : BaseDbRepository, IUserRepository
     {
         IDbCommand command = CreateCommand("SELECT id, username, password, name, surname, birthday, role FROM users WHERE id = @userId");
         AddParameter(command, "@userId", userId);
-        
+
         return ReadSingle(command, MapReaderToUser);
     }
 
     public Role? GetRoleById(long userId)
     {
-        IDbCommand command = CreateCommand("SELECT role FROM users WHERE id = @userId");
+        // role je Postgres ENUM (user_role) - Npgsql ne ume da ga pročita kao
+        // System.Object preko ExecuteScalar bez eksplicitnog mapiranja tipa,
+        // pa ga eksplicitno kastujemo u text u samom upitu.
+        IDbCommand command = CreateCommand("SELECT role::text FROM users WHERE id = @userId");
 
         AddParameter(command, "@userId", userId);
 

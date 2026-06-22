@@ -228,7 +228,7 @@
                                             </Style>
                                         </Border.Style>
                                         <TextBlock Text="{Binding Level, Converter={StaticResource CitizenLevelToSerbianConverter}}"
-                                                   FontSize="15" FontWeight="SemiBold"
+                                                   FontSize="16" FontWeight="SemiBold"
                                                    Foreground="#37474F"
                                                    TextWrapping="NoWrap"/>
                                     </Border>

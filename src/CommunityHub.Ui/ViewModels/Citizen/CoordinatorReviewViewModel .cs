@@ -33,7 +33,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         }
 
         // --- Nova recenzija ---
-        private int _newRating = 5;
+        private int _newRating = 0;
         public int NewRating
         {
             get => _newRating;
@@ -63,7 +63,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         }
 
         // --- Computed ---
-        public bool IsExplanationRequired => NewRating < 3;
+        public bool IsExplanationRequired => NewRating > 0 && NewRating < 3;
 
         public System.Collections.Generic.List<int> AvailableRatings => new() { 1, 2, 3, 4, 5 };
 
@@ -136,6 +136,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 return;
             }
 
+            // Validacija: ocena mora biti odabrana
+            if (NewRating == 0)
+            {
+                ErrorMessage = "Molimo odaberite ocenu (1–5) pre objavljivanja recenzije.";
+                SuccessMessage = string.Empty;
+                return;
+            }
+
             // Validacija: obrazloženje obavezno za ocene ispod 3
             if (NewRating < 3 && string.IsNullOrWhiteSpace(NewExplanation))
             {
@@ -158,7 +166,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
                 SuccessMessage = "Recenzija je uspešno dodata!";
                 ErrorMessage = string.Empty;
-                NewRating = 5;
+                NewRating = 0;
                 NewExplanation = string.Empty;
                 LoadReviews();
             }

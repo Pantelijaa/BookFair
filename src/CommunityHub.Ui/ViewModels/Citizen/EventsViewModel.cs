@@ -208,6 +208,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             OnPropertyChanged(nameof(CanRecordAttendance));
             OnPropertyChanged(nameof(IsPreparation));
             OnPropertyChanged(nameof(IsFinished));
+            OnPropertyChanged(nameof(IsScheduled));
+            OnPropertyChanged(nameof(IsCancelled));
+            OnPropertyChanged(nameof(HasAlreadyApplied));
             LoadItemStatuses();
             LoadVolunteers();
         }
@@ -250,9 +253,14 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         public bool IsPreparation => SelectedEvent?.Status == "Preparation";
         public bool IsFinished => SelectedEvent?.Status == "Finished";
+        public bool IsScheduled => SelectedEvent?.Status == "Scheduled";
+        public bool IsCancelled => SelectedEvent?.Status == "Cancelled";
+
+        public bool HasAlreadyApplied =>
+            SelectedEvent != null && SelectedEvent.ApplicantCitizenIds.Contains(_citizenId);
 
         public bool CanApply =>
-            SelectedEvent != null && SelectedEvent.Status == "Preparation";
+            SelectedEvent != null && SelectedEvent.Status == "Preparation" && !HasAlreadyApplied;
 
         public bool CanRecordAttendance =>
             SelectedEvent != null &&

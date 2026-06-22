@@ -11,7 +11,7 @@
             <!-- Nav bar -->
             <RowDefinition Height="52"/>
             <!-- Breadcrumb -->
-            <RowDefinition Height="30"/>
+            <RowDefinition Height="40"/>
             <!-- Content -->
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
@@ -74,14 +74,13 @@
 
         <!-- Breadcrumb + Tooltip pomoć toggle -->
         <Border Grid.Row="2" Background="#E8EAF0" BorderBrush="#C5CAE9" BorderThickness="0,0,0,1"
-                Padding="20,0">
-            <DockPanel>
-                <TextBlock x:Name="BreadcrumbText" Text="KvartApp / Pretraga kvartova"
-                           FontSize="16" Foreground="#5C6BC0" VerticalAlignment="Center"/>
+                Padding="12,0">
+            <DockPanel LastChildFill="True">
 
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"
-                            HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock VerticalAlignment="Center" FontSize="14" Foreground="#546E7A"
+                <!-- Tooltip toggle mora biti PRVI u DockPanel-u kad je Dock=Right -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="8,0,0,0">
+                    <TextBlock VerticalAlignment="Center" FontSize="16" Foreground="#546E7A"
                                Margin="0,0,8,0">
                         <Run Text="Tooltip pomoć: "/>
                         <Run x:Name="txtTooltipStatus" Text="Uključena" FontWeight="Bold"/>
@@ -90,9 +89,14 @@
                             Content="Isključi tooltipe"
                             Click="ToggleTooltips_Click"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Padding="8,2" FontSize="13"
+                            Padding="12,4" FontSize="16"
                             ToolTip="Uključi ili isključi prikaz pomoćnih oznaka (?) na formama"/>
                 </StackPanel>
+
+                <!-- Breadcrumb — LastChildFill dobija ostatak prostora -->
+                <TextBlock x:Name="BreadcrumbText" Text="KvartApp / Pretraga kvartova"
+                           FontSize="16" Foreground="#5C6BC0" VerticalAlignment="Center"/>
+
             </DockPanel>
         </Border>
 

@@ -150,8 +150,15 @@ namespace CommunityHub.Ui.Views.Citizen
 
         private void HelpButton_Click(object sender, RoutedEventArgs e)
         {
-            ShowOnboardingWizard();
+            SetActiveNav(null);
+            SetLocation("Pomoć", "pomoc");
+            ContentFrame.Navigate(new HelpPage());
         }
+
+        /// <summary>
+        /// Omogućava strancama (npr. HelpPage) da pokrenu onboarding wizard.
+        /// </summary>
+        public void ShowOnboardingWizardPublic() => ShowOnboardingWizard();
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
@@ -242,7 +249,7 @@ namespace CommunityHub.Ui.Views.Citizen
         }
 
         // ---- Ostale metode ----
-        private void SetActiveNav(Button button)
+        private void SetActiveNav(Button? button)
         {
             foreach (var btn in new[] { btnNavSearch, btnNavRequests, btnNavEvents, btnNavCityObjects, btnNavMeetings, btnNavTrust, btnNavReviews, btnNavDonations })
                 btn.Background = btn == button ? System.Windows.Media.Brushes.SteelBlue : null;
