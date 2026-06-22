@@ -22,7 +22,7 @@
         <!-- Breadcrumb -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
             <TextBlock FontSize="16" Foreground="#546E7A">
-                <Hyperlink x:Name="lnkBackToHelp" Click="lnkBackToHelp_Click" Foreground="#1A237E">Pomoć</Hyperlink>
+                <Hyperlink x:Name="lnkBackToHelp" Command="{Binding BackToHelpCommand}" Foreground="#1A237E">Pomoć</Hyperlink>
             </TextBlock>
             <TextBlock Text=" / Tutorijali" FontSize="16" Foreground="#546E7A"/>
         </StackPanel>
@@ -53,7 +53,7 @@
                                Text="Kako pretražiti kvartove, pregledati detalje i podneti zahtev za pristup."/>
                     <Button Content="▶  Pusti video"
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Tag="1" Click="BtnPlay_Click"
+                            Tag="1" Command="{Binding PlayCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource Self}}"
                             HorizontalAlignment="Left" Padding="16,8" FontSize="16"/>
                 </StackPanel>
             </Border>
@@ -80,7 +80,7 @@
                                Text="Kako organizovati novi događaj, prijaviti se kao volonter i pratiti aktivnosti."/>
                     <Button Content="▶  Pusti video"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Tag="2" Click="BtnPlay_Click"
+                            Tag="2" Command="{Binding PlayCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource Self}}"
                             HorizontalAlignment="Left" Padding="16,8" FontSize="16"/>
                 </StackPanel>
             </Border>
@@ -107,7 +107,7 @@
                                Text="Kako uplatiti donaciju, pratiti budžet kvarta i istoriju troškova."/>
                     <Button Content="▶  Pusti video"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Tag="3" Click="BtnPlay_Click"
+                            Tag="3" Command="{Binding PlayCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource Self}}"
                             HorizontalAlignment="Left" Padding="16,8" FontSize="16"/>
                 </StackPanel>
             </Border>

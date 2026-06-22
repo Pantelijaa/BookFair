@@ -1,6 +1,7 @@
 ﻿<Page x:Class="CommunityHub.Ui.Views.Citizen.Pages.TutorialPlayerPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:conv="clr-namespace:CommunityHub.Ui.Converters"
       Title="Tutorijal - video plejer"
       Background="#F4F6F8">
 
@@ -18,18 +19,17 @@
         <!-- Breadcrumb -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBlock FontSize="16" Foreground="#546E7A">
-                <Hyperlink x:Name="lnkHelp" Click="lnkHelp_Click" Foreground="#1A237E">Pomoć</Hyperlink>
+                <Hyperlink Command="{Binding GoToHelpCommand}" Foreground="#1A237E">Pomoc</Hyperlink>
             </TextBlock>
             <TextBlock Text=" / " FontSize="16" Foreground="#546E7A"/>
             <TextBlock FontSize="16" Foreground="#546E7A">
-                <Hyperlink x:Name="lnkTutorials" Click="lnkTutorials_Click" Foreground="#1A237E">Tutorijali</Hyperlink>
+                <Hyperlink Command="{Binding GoToTutorialsCommand}" Foreground="#1A237E">Tutorijali</Hyperlink>
             </TextBlock>
-            <TextBlock x:Name="txtBreadcrumbCurrent" Text=" / Tutorijal 1" FontSize="16" Foreground="#546E7A"/>
+            <TextBlock Text="{Binding BreadcrumbCurrent}" FontSize="16" Foreground="#546E7A"/>
         </StackPanel>
 
         <!-- Naslov -->
-        <TextBlock x:Name="txtTitle" Grid.Row="1"
-                   Text="Tutorijal 1: Pridruživanje kvartu"
+        <TextBlock Grid.Row="1" Text="{Binding Title}"
                    Style="{StaticResource PageTitleStyle}"
                    Margin="0,0,0,16"/>
 
@@ -44,20 +44,18 @@
                               MediaEnded="mediaPlayer_MediaEnded"
                               MediaFailed="mediaPlayer_MediaFailed"/>
 
-                <!-- Prikazuje se dok se video ne učita ili ako fajl nije pronađen -->
-                <StackPanel x:Name="pnlPlaceholder"
+                <!-- Placeholder dok se video ne ucita / greska -->
+                <StackPanel Visibility="{Binding PlaceholderVisible, Converter={StaticResource BoolToVisibilityConverter}}"
                             HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock x:Name="txtPlayIcon" Text="▶"
+                    <TextBlock Text="{Binding PlayIcon}"
                                FontSize="72" Foreground="White"
                                HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="txtVideoStatus"
-                               Text="Učitavanje videa..."
+                    <TextBlock Text="{Binding VideoStatusText}"
                                FontSize="16" Foreground="#AAAAAA"
                                HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                    <TextBlock x:Name="txtVideoSubtitle"
+                    <TextBlock Text="{Binding VideoSubtitleText}"
                                FontSize="16" Foreground="#777777"
-                               HorizontalAlignment="Center" Margin="0,8,0,0"
-                               Text="Glasovna naracija + titlovi uvek dostupni"/>
+                               HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -68,57 +66,61 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="#E0E0E0" CornerRadius="3" Height="8"
+            <Border x:Name="progressTrack" Grid.Column="0" Background="#E0E0E0" CornerRadius="3" Height="8"
                     VerticalAlignment="Center" Margin="0,0,12,0">
                 <Border x:Name="progressFill" Background="#1A237E" CornerRadius="3"
-                        HorizontalAlignment="Left" Width="100"/>
+                        HorizontalAlignment="Left" Width="0"/>
             </Border>
-            <TextBlock x:Name="txtTime" Grid.Column="1"
-                       Text="0:00 / 3:20" FontSize="16" Foreground="#546E7A"
+            <TextBlock Grid.Column="1" Text="{Binding TimeText}"
+                       FontSize="16" Foreground="#546E7A"
                        VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Kontrole plejera -->
         <Border Grid.Row="4" Style="{StaticResource CardStyle}" Margin="0,0,0,12">
             <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button x:Name="btnRewind" Content="⏪  −10s"
+                <Button x:Name="btnRewind" Content="&#x23EA;  -10s"
                         Style="{StaticResource SecondaryButtonStyle}"
+                        IsEnabled="{Binding ControlsEnabled}"
                         Click="btnRewind_Click"
                         Padding="14,8" FontSize="16" Margin="0,0,8,0"/>
-                <Button x:Name="btnPlayPause" Content="▶  Pusti"
+                <Button x:Name="btnPlayPause"
+                        Content="{Binding PlayPauseLabel}"
                         Style="{StaticResource PrimaryButtonStyle}"
+                        IsEnabled="{Binding ControlsEnabled}"
                         Click="btnPlayPause_Click"
                         Padding="20,8" FontSize="16" Margin="0,0,8,0"/>
-                <Button x:Name="btnForward" Content="+10s  ⏩"
+                <Button x:Name="btnForward" Content="+10s  &#x23E9;"
                         Style="{StaticResource SecondaryButtonStyle}"
+                        IsEnabled="{Binding ControlsEnabled}"
                         Click="btnForward_Click"
                         Padding="14,8" FontSize="16" Margin="0,0,16,0"/>
-                <Button x:Name="btnCaptions" Content="CC  Titlovi: Uključeni"
+                <Button Content="{Binding CaptionsLabel}"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Click="btnCaptions_Click"
                         Padding="14,8" FontSize="16" Margin="0,0,8,0"/>
-                <Button x:Name="btnFullscreen" Content="⛶  Puno ekransko"
+                <Button Content="&#x26F6;  Puno ekransko"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Click="btnFullscreen_Click"
                         Padding="14,8" FontSize="16"/>
             </WrapPanel>
         </Border>
 
-        <!-- Titlovi (prikaz teksta) -->
-        <Border x:Name="pnlCaptions" Grid.Row="5"
+        <!-- Titlovi -->
+        <Border Grid.Row="5"
                 Background="#1A1A1A" CornerRadius="6"
-                Padding="16,10" Margin="0,0,0,16">
-            <TextBlock x:Name="txtCaptionText"
-                       FontSize="17" Foreground="White"
+                Padding="16,10" Margin="0,0,0,16"
+                Visibility="{Binding CaptionsVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock FontSize="17" Foreground="White"
                        TextWrapping="Wrap" TextAlignment="Center"
-                       Text="[ Titlovi će se prikazivati ovde tokom reprodukcije videa ]"/>
+                       Text="[ Titlovi ce se prikazivati ovde tokom reprodukcije videa ]"/>
         </Border>
 
         <!-- Navigacija -->
         <StackPanel Grid.Row="6" Orientation="Horizontal">
-            <Button Content="◀  Nazad na listu tutorijala"
+            <Button Content="&#x25C4;  Nazad na listu tutorijala"
                     Style="{StaticResource SecondaryButtonStyle}"
-                    Click="btnBackToList_Click"
+                    Command="{Binding BackToListCommand}"
                     Padding="16,8" FontSize="16"/>
         </StackPanel>
     </Grid>

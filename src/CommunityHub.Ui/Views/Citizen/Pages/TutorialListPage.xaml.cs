@@ -1,6 +1,5 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Navigation;
+﻿using System.Windows.Controls;
+using CommunityHub.Ui.ViewModels.Citizen;
 
 namespace CommunityHub.Ui.Views.Citizen.Pages
 {
@@ -9,19 +8,11 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
         public TutorialListPage()
         {
             InitializeComponent();
-        }
+            var vm = new TutorialListViewModel();
+            DataContext = vm;
 
-        private void BtnPlay_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button btn && btn.Tag is string tag && int.TryParse(tag, out int tutorialId))
-            {
-                NavigationService?.Navigate(new TutorialPlayerPage(tutorialId));
-            }
-        }
-
-        private void lnkBackToHelp_Click(object sender, RoutedEventArgs e)
-        {
-            NavigationService?.Navigate(new HelpPage());
+            vm.PlayRequested += id => NavigationService?.Navigate(new TutorialPlayerPage(id));
+            vm.BackToHelpRequested += () => NavigationService?.Navigate(new HelpPage());
         }
     }
 }
