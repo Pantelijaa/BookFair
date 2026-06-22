@@ -122,6 +122,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set => SetProperty(ref _isNeighborhoodEnabled, value);
         }
 
+        public List<FloorDto> Floors { get; private set; } = new();
+        public List<string> SelectedImages { get; private set; } = new();
+
+        public void SetFloors(List<FloorDto> floors) => Floors = floors ?? new();
+        public void SetImages(List<string> images) => SelectedImages = images ?? new();
+
         public ICommand RegisterCommand { get; }
         public ICommand CancelCommand { get; }
 
@@ -146,7 +152,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
             _cities = new ObservableCollection<CityDto>();
             _neighborhoods = new ObservableCollection<NeighborhoodDto>();
 
-            RegisterCommand = new RelayCommand(RegisterBuilding);
+            RegisterCommand = new RelayCommand(
+                _ => RegisterBuilding(),
+                _ => ValidateInputs(Floors, SelectedImages, out int streetNum, out int floorsNum));
             CancelCommand = new RelayCommand(_ => CancelAddBuilding());
         }
 
@@ -162,7 +170,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             }
         }
 
-        private void RegisterBuilding(object? parameter)
+        private void RegisterBuilding()
         {
             bool confirmed = _popupService.Confirm(
                 _translationService["ConfirmRegisterBuildingMessage"],
@@ -171,9 +179,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             if (!confirmed)
                 return;
 
-            ExtractParameters(parameter, out List<FloorDto> floors, out List<string> images);
-
-            if (!ValidateInputs(floors, images, out int streetNum, out int floorsNum)) 
+            if (!ValidateInputs(Floors, SelectedImages, out int streetNum, out int floorsNum)) 
                 return;
 
             var dto = new RegisterBuildingDto
@@ -185,8 +191,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 CityId = SelectedCity!.Id,
                 CityName = SelectedCity.Name,
                 NumberOfFloors = floorsNum,
-                Floors = floors,
-                ImagePaths = images
+                Floors = Floors,
+                ImagePaths = SelectedImages
             };
 
             try 
@@ -204,20 +210,17 @@ namespace CommunityHub.Ui.ViewModels.Manager
         {
             streetNum = 0; floorsNum = 0;
 
-            if (!IsLocationSelected()) 
-                return ShowError("Please select a City and Neighborhood.", "Missing Information");
+            if (!IsLocationSelected())
+                return false;
             
-            if (!AreTextInputsFilled()) 
-                return ShowError("Please fill out all address and floor details.", "Missing Information");
-            
-            if (!AreNumericInputsValid(out streetNum, out floorsNum)) 
-                return ShowError("Street Number and Number of Floors must be numbers.", "Invalid Information");
-            
+            if (!AreTextInputsFilled())
+                return false;
+            if (!AreNumericInputsValid(out streetNum, out floorsNum))
+                return false;
             if (!AreImagesAvailable(images)) 
-                return ShowError("Please select at least one image.", "Missing Image");
-            
+                return false;
             if (!AreFloorsValid(floors)) 
-                return ShowError("Every floor must have at least one room.", "Missing Room");
+                return false;
 
             return true;
         }
@@ -252,24 +255,6 @@ namespace CommunityHub.Ui.ViewModels.Manager
         {
             return floors == null 
                 || !floors.Exists(f => f.ApartmentNumbers == null || f.ApartmentNumbers.Count == 0);
-        }
-
-        private bool ShowError(string message, string title)
-        {
-            MessageBox.Show(message, title, MessageBoxButton.OK);
-            return false;
-        }
-
-        private void ExtractParameters(object? parameter, out List<FloorDto> floors, out List<string> images)
-        {
-            floors = new List<FloorDto>();
-            images = new List<string>();
-
-            if (parameter is object[] values && values.Length == 2)
-            {
-                floors = values[0] as List<FloorDto> ?? new List<FloorDto>();
-                images = values[1] as List<string> ?? new List<string>();
-            }
         }
     }
 }

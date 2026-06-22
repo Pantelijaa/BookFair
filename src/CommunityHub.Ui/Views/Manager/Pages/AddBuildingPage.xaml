@@ -111,7 +111,7 @@
                 <Button Grid.Column="0" Content="{loc:Translate Cancel}"
                         Style="{DynamicResource SecondaryButtonStyle}" Command="{Binding CancelCommand}"/>
                 <Button Grid.Column="2" Content="{loc:Translate AddBuildingPageRegister}"
-                        Style="{DynamicResource PrimaryButtonStyle}" Click="RegisterButton_Click"/>
+                        Style="{DynamicResource PrimaryButtonStyle}" Command="{Binding RegisterCommand}"/>
             </Grid>
 
         </StackPanel>

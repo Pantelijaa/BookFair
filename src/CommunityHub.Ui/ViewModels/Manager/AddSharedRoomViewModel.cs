@@ -96,7 +96,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             _translationService = translationService;
             var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
-            AddCommand = new RelayCommand(_ => AddSharedRoom());
+            AddCommand = new RelayCommand(_ => AddSharedRoom(), _ => ValidateInput());
             CancelCommand = new RelayCommand(_ => NavigateToInspectBuilding());
         }
 
@@ -108,6 +108,15 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 List<FloorDto> floorsList = _buildingService.GetAllFloorsInBuilding(_selectedBuilding.Id);
                 Floors = new ObservableCollection<FloorDto>(floorsList);
             }
+        }
+
+        private bool ValidateInput()
+        {
+            return !string.IsNullOrWhiteSpace(RoomName) &&
+                   !string.IsNullOrWhiteSpace(RoomDescription) &&
+                   SelectedBuilding != null &&
+                   SelectedFloor != null &&
+                   (IsSingleDayRent || IsMultiDayRent);
         }
 
         private void AddSharedRoom()

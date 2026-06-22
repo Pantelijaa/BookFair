@@ -585,6 +585,15 @@
   <data name="InitCapApartment" xml:space="preserve">
     <value>Stan</value>
   </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Došlo je do greške. Pokušajte ponovo.</value>
+  </data>
+  <data name="ErrorUnauthorized" xml:space="preserve">
+    <value>Nemate dozvolu za izvršenje ove akcije.</value>
+  </data>
+  <data name="ErrorTimeout" xml:space="preserve">
+    <value>Server ne odgovara. Proverite konekciju i pokušajte ponovo.</value>
+  </data>
   <data name="ConfirmDialogDefaultTitle" xml:space="preserve">
     <value>Potvrda akcije</value>
   </data>

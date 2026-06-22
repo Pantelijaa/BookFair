@@ -835,6 +835,33 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Došlo je do greške. Pokušajte ponovo..
+        /// </summary>
+        public static string ErrorGeneric {
+            get {
+                return ResourceManager.GetString("ErrorGeneric", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Server ne odgovara. Proverite konekciju i pokušajte ponovo..
+        /// </summary>
+        public static string ErrorTimeout {
+            get {
+                return ResourceManager.GetString("ErrorTimeout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nemate dozvolu za izvršenje ove akcije..
+        /// </summary>
+        public static string ErrorUnauthorized {
+            get {
+                return ResourceManager.GetString("ErrorUnauthorized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Svi ({0}).
         /// </summary>
         public static string FilterAll {

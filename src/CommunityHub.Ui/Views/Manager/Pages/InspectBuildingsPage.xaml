@@ -193,20 +193,119 @@
                         </StackPanel>
 
                         <TextBlock Text="{loc:Translate InspectBuildingsPageGallery}" Style="{DynamicResource SectionTitleStyle}"/>
-                        <ItemsControl ItemsSource="{Binding SelectedBuilding.ImagePaths}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border CornerRadius="10" Margin="0,0,10,10" ClipToBounds="True">
-                                        <Image Source="{Binding Converter={StaticResource StringToImageSource}}" Width="100" Height="100" Stretch="UniformToFill"/>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+
+                        <Border x:Name="GalleryContainer"
+                                Background="{DynamicResource SurfaceAltBrush}"
+                                CornerRadius="14"
+                                ClipToBounds="True"
+                                Height="260"
+                                Margin="0,0,0,10"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <!-- Main image -->
+                                <Image x:Name="GalleryImage"
+                                       Stretch="UniformToFill"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                                <Rectangle VerticalAlignment="Bottom" Height="48">
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0"/>
+                                            <GradientStop Color="#66000000" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
+
+                                <Button x:Name="GalleryPrevButton"
+                                        Click="GalleryPrev_Click"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Margin="10,0,0,0"
+                                        Width="34" Height="34"
+                                        Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bd"
+                                                    Background="#88000000"
+                                                    CornerRadius="17">
+                                                <Path Data="M 10 0 L 2 8 L 10 16"
+                                                      Stroke="White" StrokeThickness="2"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Margin="2,0,0,0"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="#BB000000"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Button x:Name="GalleryNextButton"
+                                        Click="GalleryNext_Click"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,10,0"
+                                        Width="34" Height="34"
+                                        Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bd"
+                                                    Background="#88000000"
+                                                    CornerRadius="17">
+                                                <Path Data="M 2 0 L 10 8 L 2 16"
+                                                      Stroke="White" StrokeThickness="2"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      StrokeLineJoin="Round"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Margin="0,0,2,0"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="#BB000000"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Bottom"
+                                            Margin="0,0,0,10">
+                                    <ItemsControl x:Name="GalleryDots">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Ellipse Width="7" Height="7" Margin="3,0"
+                                                         Fill="{Binding}"
+                                                         Cursor="Hand"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="GalleryEmpty"
+                                Background="{DynamicResource SurfaceAltBrush}"
+                                CornerRadius="14" Height="90"
+                                Margin="0,0,0,10"
+                                Visibility="Collapsed">
+                            <TextBlock Text="{loc:Translate InspectBuildingsPageNoImages}"
+                                       Foreground="{DynamicResource TextHintBrush}"
+                                       FontSize="13" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
                     </StackPanel>
                 </TabItem>
 

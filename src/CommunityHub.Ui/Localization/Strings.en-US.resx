@@ -585,6 +585,15 @@
   <data name="InitCapApartment" xml:space="preserve">
     <value>Apartment</value>
   </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Something went wrong. Please try again.</value>
+  </data>
+  <data name="ErrorUnauthorized" xml:space="preserve">
+    <value>You are not authorized to perform this action.</value>
+  </data>
+  <data name="ErrorTimeout" xml:space="preserve">
+    <value>The server is not responding. Check your connection and try again.</value>
+  </data>
   <data name="ConfirmDialogDefaultTitle" xml:space="preserve">
     <value>Confirm Action</value>
   </data>
