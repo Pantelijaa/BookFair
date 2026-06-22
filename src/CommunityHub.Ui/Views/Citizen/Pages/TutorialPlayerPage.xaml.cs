@@ -51,6 +51,14 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             mediaPlayer.Source = new Uri(videoPath, UriKind.Absolute);
             mediaPlayer.Position = TimeSpan.Zero;
             mediaPlayer.Volume = 1.0;
+
+            // ← OVO JE KLJUČNO: LoadedBehavior=Manual ne pokreće učitavanje
+            // dok ne pozovemo Play() ili Pause() eksplicitno.
+            // MediaOpened event se okida tek NAKON ovog poziva.
+            mediaPlayer.Play();
+            // Odmah pauziramo jer ne želimo da video krene bez korisnika
+            // (MediaOpened handler će ga ponovo pustiti)
+            // ALI: ne pauziramo ovde jer MediaOpened vec poziva Play()
         }
 
         private static string? ResolveVideoPath(string fileName)
@@ -58,10 +66,13 @@ namespace CommunityHub.Ui.Views.Citizen.Pages
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             var candidates = new[]
             {
-                Path.GetFullPath(Path.Combine(baseDir, "Videos", fileName)),
-                Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "Videos", fileName)),
-                Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "..", "Videos", fileName)),
-            };
+        Path.GetFullPath(Path.Combine(baseDir, "Videos", fileName)),
+        Path.GetFullPath(Path.Combine(baseDir, "..", "Videos", fileName)),
+        Path.GetFullPath(Path.Combine(baseDir, "..", "..", "Videos", fileName)),
+        Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "Videos", fileName)),
+        Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "Videos", fileName)),
+        Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "..", "Videos", fileName)),
+    };
             return candidates.FirstOrDefault(File.Exists);
         }
 

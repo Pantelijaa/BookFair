@@ -46,7 +46,7 @@
                                FontSize="18" FontWeight="SemiBold" Foreground="#1A237E"
                                TextWrapping="Wrap" Margin="0,0,0,6"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <TextBlock Text="⏱ Trajanje: 3:20" FontSize="16" Foreground="#546E7A" Margin="0,0,12,0"/>
+                        <TextBlock Text="⏱ Trajanje: 1:42" FontSize="16" Foreground="#546E7A" Margin="0,0,12,0"/>
                         <TextBlock Text="CC Titlovi" FontSize="16" Foreground="#546E7A"/>
                     </StackPanel>
                     <TextBlock FontSize="16" Foreground="#37474F" TextWrapping="Wrap" Margin="0,0,0,16"
@@ -73,7 +73,7 @@
                                FontSize="18" FontWeight="SemiBold" Foreground="#1A237E"
                                TextWrapping="Wrap" Margin="0,0,0,6"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <TextBlock Text="⏱ Trajanje: 4:10" FontSize="16" Foreground="#546E7A" Margin="0,0,12,0"/>
+                        <TextBlock Text="⏱ Trajanje: 1:09" FontSize="16" Foreground="#546E7A" Margin="0,0,12,0"/>
                         <TextBlock Text="CC Titlovi" FontSize="16" Foreground="#546E7A"/>
                     </StackPanel>
                     <TextBlock FontSize="16" Foreground="#37474F" TextWrapping="Wrap" Margin="0,0,0,16"
@@ -100,7 +100,7 @@
                                FontSize="18" FontWeight="SemiBold" Foreground="#1A237E"
                                TextWrapping="Wrap" Margin="0,0,0,6"/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <TextBlock Text="⏱ Trajanje: 2:45" FontSize="16" Foreground="#546E7A" Margin="0,0,12,0"/>
+                        <TextBlock Text="⏱ Trajanje: 0:52" FontSize="16" Foreground="#546E7A" Margin="0,0,12,0"/>
                         <TextBlock Text="CC Titlovi" FontSize="16" Foreground="#546E7A"/>
                     </StackPanel>
                     <TextBlock FontSize="16" Foreground="#37474F" TextWrapping="Wrap" Margin="0,0,0,16"

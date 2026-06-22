@@ -24,18 +24,7 @@
         </Grid>
 
         <!-- Poruke -->
-        <StackPanel Grid.Row="1" Margin="0,0,0,8">
-            <Border Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"
-                    Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
-                    CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="16"/>
-            </Border>
-            <Border Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibilityConverter}}"
-                    Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
-                    CornerRadius="6" Padding="14,10" Margin="0,0,0,6">
-                <TextBlock Text="{Binding SuccessMessage}" Foreground="#2E7D32" FontSize="16"/>
-            </Border>
-        </StackPanel>
+       
 
         <!-- Forma za kreiranje (u expanderu) -->
         <Border x:Name="pnlCreateForm" Grid.Row="2"
@@ -297,6 +286,18 @@
                         <TextBlock FontSize="16" Foreground="#665500" TextWrapping="Wrap">
                             Stavke se prikazuju volonterima pri prijavi. Svako može odabrati šta donosi.
                         </TextBlock>
+                    </Border>
+
+                    <!-- Poruke validacije (unutar forme da ne pomjeraju layout) -->
+                    <Border Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}"
+        Background="#FFEBEE" BorderBrush="#EF9A9A" BorderThickness="1"
+        CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding ErrorMessage}" Foreground="#C62828" FontSize="16"/>
+                    </Border>
+                    <Border Visibility="{Binding SuccessMessage, Converter={StaticResource StringToVisibilityConverter}}"
+        Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
+        CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding SuccessMessage}" Foreground="#2E7D32" FontSize="16"/>
                     </Border>
 
                     <!-- Napomena + dugmad -->
