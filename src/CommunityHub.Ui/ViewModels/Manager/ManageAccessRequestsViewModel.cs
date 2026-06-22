@@ -141,12 +141,16 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmApproveAccessRequestMessage"],
                 _translationService["ConfirmApproveAccessRequestTitle"]);
 
-            if (confirmed)
+            if (!confirmed)
             {
-                _buildingAccessRequestService.ApproveRequest(request.Id);
-                request.Status = "Approved";
-                LoadData();
+                _popupService.ShowToast(_translationService["ApproveAccessRequestCancelledMessage"], kind:ToastKind.Info);
+                return;
             }
+
+            _buildingAccessRequestService.ApproveRequest(request.Id);
+            request.Status = "Approved";
+            _popupService.ShowToast(_translationService["ApproveAccessRequestSuccessMessage"], kind: ToastKind.Success);
+            LoadData();
         }
 
         public void RejectRequest(BuildingAccessRequestItemViewModel request)
@@ -155,7 +159,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmRejectAccessRequestMessage"],
                 _translationService["ConfirmRejectAccessRequestTitle"]);
 
-            if (!confirmed) return;
+            if (!confirmed)
+            {
+                _popupService.ShowToast(_translationService["RejectAccessRequestCancelledMessage"], kind:ToastKind.Info);
+                return;
+            }
 
             var dialog = new RejectionReasonWindow($"{request.ResidentName} {request.ResidentSurname}");
             
@@ -170,7 +178,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _buildingAccessRequestService.RejectRequest(request.Id, rejectionReason);
                 request.Status = "Rejected";
                 request.RejectionReason = rejectionReason;
+                _popupService.ShowToast(_translationService["RejectAccessRequestSuccessMessage"], kind: ToastKind.Success);
                 LoadData();
+            } else 
+            {
+                _popupService.ShowToast(_translationService["RejectAccessRequestCancelledMessage"], kind: ToastKind.Info);
             }
         }
     }

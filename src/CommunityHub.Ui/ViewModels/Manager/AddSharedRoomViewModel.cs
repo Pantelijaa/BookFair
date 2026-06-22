@@ -126,7 +126,10 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmAddSharedRoomTitle"]);
 
             if (!confirmed)
+            {
+                _popupService.ShowToast(_translationService["AddSharedRoomCancelledMessage"], kind: ToastKind.Info);
                 return;
+            }
 
             RegisterSharedRoomDto dto = new RegisterSharedRoomDto()
             {
@@ -139,6 +142,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             };
 
             _sharedRoomService.Register(dto);
+            _popupService.ShowToast(_translationService["AddSharedRoomSuccessMessage"], kind: ToastKind.Success);
             NavigateToInspectBuilding();
         }
 
@@ -153,6 +157,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             if (_selectedBuilding != null)
             {
+                _popupService.ShowToast(_translationService["AddSharedRoomCancelledMessage"], kind: ToastKind.Info);
                 _navigationService.NavigateToWithData<InspectBuildingsPage, long>(
                     (page, id) => page.InitializeData(id),
                     _selectedBuilding.Id

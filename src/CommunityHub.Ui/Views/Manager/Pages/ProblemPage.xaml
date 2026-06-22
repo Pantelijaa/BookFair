@@ -84,8 +84,11 @@
                                         Background="{DynamicResource AccentLightBrush}"
                                         BorderThickness="0" Padding="10,3" CornerRadius="6"
                                         VerticalAlignment="Top">
-                                    <TextBlock Text="{Binding Priority}" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource AccentBrush}"/>
+
+                                    <TextBlock FontSize="11" FontWeight="SemiBold">
+                                        <Run Text="{loc:Translate Priority}"></Run>:
+                                        <Run Text="{Binding Priority}" Foreground="{DynamicResource AccentBrush}"></Run>
+                                    </TextBlock>
                                 </Border>
 
                                 <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,8,4" FontSize="15" FontWeight="SemiBold"

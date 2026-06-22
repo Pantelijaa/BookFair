@@ -160,6 +160,15 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Otkazano dodavanje zajedničke prostorije!.
+        /// </summary>
+        public static string AddSharedRoomCancelledMessage {
+            get {
+                return ResourceManager.GetString("AddSharedRoomCancelledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Zgrada *.
         /// </summary>
         public static string AddSharedRoomPageBuilding {
@@ -228,6 +237,15 @@ namespace CommunityHub.Ui.Localization {
         public static string AddSharedRoomPageSingleDay {
             get {
                 return ResourceManager.GetString("AddSharedRoomPageSingleDay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zajednička prostorija uspešno dodata!.
+        /// </summary>
+        public static string AddSharedRoomSuccessMessage {
+            get {
+                return ResourceManager.GetString("AddSharedRoomSuccessMessage", resourceCulture);
             }
         }
         
@@ -376,6 +394,24 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Otkazano odobravanje zahteva!.
+        /// </summary>
+        public static string ApproveAccessRequestCancelledMessage {
+            get {
+                return ResourceManager.GetString("ApproveAccessRequestCancelledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uspešno odobren zahtev!.
+        /// </summary>
+        public static string ApproveAccessRequestSuccessMessage {
+            get {
+                return ResourceManager.GetString("ApproveAccessRequestSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to DODATNE TEME.
         /// </summary>
         public static string AssemblyPageAdditionalThemes {
@@ -480,6 +516,60 @@ namespace CommunityHub.Ui.Localization {
         public static string AssemblyReportPreviewWindowTitle {
             get {
                 return ResourceManager.GetString("AssemblyReportPreviewWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazano prihvatanje zahteva za bukiranje!.
+        /// </summary>
+        public static string BookingRequestCancelledMessage {
+            get {
+                return ResourceManager.GetString("BookingRequestCancelledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Procesurian zahtev za bukiranje!.
+        /// </summary>
+        public static string BookingRequestProcessedMessage {
+            get {
+                return ResourceManager.GetString("BookingRequestProcessedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazano odbijanje zahteva za bukiranje!.
+        /// </summary>
+        public static string BookingRequestRejectedCancelledMessage {
+            get {
+                return ResourceManager.GetString("BookingRequestRejectedCancelledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zahtev za bukiranje odbijen!.
+        /// </summary>
+        public static string BookingRequestRejectedMessage {
+            get {
+                return ResourceManager.GetString("BookingRequestRejectedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazana registracija zgrade!.
+        /// </summary>
+        public static string BuildingRegisteredCanceledMessage {
+            get {
+                return ResourceManager.GetString("BuildingRegisteredCanceledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zgrada uspešno registrovana!.
+        /// </summary>
+        public static string BuildingRegisteredSuccessMessage {
+            get {
+                return ResourceManager.GetString("BuildingRegisteredSuccessMessage", resourceCulture);
             }
         }
         
@@ -930,6 +1020,15 @@ namespace CommunityHub.Ui.Localization {
         public static string FilterResolvedLabel {
             get {
                 return ResourceManager.GetString("FilterResolvedLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazano generisanje izveštaja!.
+        /// </summary>
+        public static string GenerateReportCancelledMessage {
+            get {
+                return ResourceManager.GetString("GenerateReportCancelledMessage", resourceCulture);
             }
         }
         
@@ -1411,6 +1510,24 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Otkazano rešavanje problema.
+        /// </summary>
+        public static string MarkProblemResolvedCancelledMessage {
+            get {
+                return ResourceManager.GetString("MarkProblemResolvedCancelledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Problem potencijalno rešen!.
+        /// </summary>
+        public static string MarkProblemResolvedSuccessMessage {
+            get {
+                return ResourceManager.GetString("MarkProblemResolvedSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Skupštine.
         /// </summary>
         public static string Meetings {
@@ -1425,6 +1542,15 @@ namespace CommunityHub.Ui.Localization {
         public static string MyBuildings {
             get {
                 return ResourceManager.GetString("MyBuildings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prioritet.
+        /// </summary>
+        public static string Priority {
+            get {
+                return ResourceManager.GetString("Priority", resourceCulture);
             }
         }
         
@@ -1537,6 +1663,24 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Otkazano odbijanje zahteva!.
+        /// </summary>
+        public static string RejectAccessRequestCancelledMessage {
+            get {
+                return ResourceManager.GetString("RejectAccessRequestCancelledMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uspešno odbijen zahtev!.
+        /// </summary>
+        public static string RejectAccessRequestSuccessMessage {
+            get {
+                return ResourceManager.GetString("RejectAccessRequestSuccessMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Potvrdi.
         /// </summary>
         public static string RejectionReasonWindowConfirm {
@@ -1560,6 +1704,15 @@ namespace CommunityHub.Ui.Localization {
         public static string Requests {
             get {
                 return ResourceManager.GetString("Requests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Otkazano zakazivanje skupštine!.
+        /// </summary>
+        public static string ScheduleAssemblyCancelledMessage {
+            get {
+                return ResourceManager.GetString("ScheduleAssemblyCancelledMessage", resourceCulture);
             }
         }
         
@@ -1623,6 +1776,15 @@ namespace CommunityHub.Ui.Localization {
         public static string ScheduleAssemblyPageTitle {
             get {
                 return ResourceManager.GetString("ScheduleAssemblyPageTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uspešno zakazana skupština!.
+        /// </summary>
+        public static string ScheduleAssemblySuccessMessage {
+            get {
+                return ResourceManager.GetString("ScheduleAssemblySuccessMessage", resourceCulture);
             }
         }
         

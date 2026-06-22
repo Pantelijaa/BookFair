@@ -144,8 +144,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmScheduleAssemblyMessage"],
                 _translationService["ConfirmScheduleAssemblyTitle"]);
 
-            if (!confirmed) return;
-
+            if (!confirmed)
+            {
+                _popupService.ShowToast(_translationService["ScheduleAssemblyCancelledMessage"], kind: ToastKind.Info);
+                return;
+            }
             var scheduleDto = new ScheduleAssemblyDto
             {
                 ManagerId = _currentUserSession.UserId,
@@ -155,6 +158,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             };
 
             _assemblyService.Schedule(scheduleDto);
+            _popupService.ShowToast(_translationService["ScheduleAssemblySuccessMessage"], kind: ToastKind.Success);
             NaviagteBack();
         }
 
@@ -183,6 +187,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmCancelScheduleAssemblyMessage"],
                 _translationService["ConfirmCancelScheduleAssemblyTitle"]);
 
+            if (!confirmed) 
+            {                
+                return;
+            }
+            _popupService.ShowToast(_translationService["ScheduleAssemblyCancelledMessage"], kind: ToastKind.Info);
             _navigationService.NavigateTo(typeof(AssemblyPage));
         }
     }

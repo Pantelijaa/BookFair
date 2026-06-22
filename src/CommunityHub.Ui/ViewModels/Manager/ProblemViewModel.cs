@@ -84,9 +84,14 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmMarkProblemResolvedMessage"],
                 _translationService["ConfirmMarkProblemResolvedTitle"]);
 
-            if (!confirmed) return;
+            if (!confirmed) 
+            {
+                _popupService.ShowToast(_translationService["MarkProblemResolvedCancelledMessage"], kind: ToastKind.Info);
+                return;
+            }
 
             _problemService.MarkAsOptionallyResolved(problemId);
+            _popupService.ShowToast(_translationService["MarkProblemResolvedSuccessMessage"], kind: ToastKind.Success);
             LoadProblemsForSelectedBuilding(_selectedBuilding.Id);
         }
     }

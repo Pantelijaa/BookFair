@@ -256,7 +256,10 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmProcessBookingRequestMessage"],
                 _translationService["ConfirmProcessBookingRequestTitle"]);
 
-            if (!confirmed) return;
+            if (!confirmed) {
+                _popupService.ShowToast(_translationService["BookingRequestCancelledMessage"], kind: ToastKind.Info);
+                return;
+            }
 
             DateOnly startDate = request.SelectedWindow.StartDate;
             DateOnly endDate = request.SelectedWindow.EndDate;
@@ -270,6 +273,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _sharedRoomBookingRequestService.ChangeDatesForMultiDayRequest(request.Id, startDate, endDate);
             }
 
+            _popupService.ShowToast(_translationService["BookingRequestProcessedMessage"], kind: ToastKind.Success);
             List<SharedRoomBookingRequestDTO> updated = _sharedRoomBookingRequestService.GetAllInBuilding(_selectedBuilding.Id);
             LoadRequestsData(updated);
         }
@@ -280,9 +284,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmRejectBookingRequestMessage"],
                 _translationService["ConfirmRejectBookingRequestTitle"]);
 
-            if (!confirmed) return;
+            if (!confirmed) {
+                _popupService.ShowToast(_translationService["BookingRequestRejectedCancelledMessage"], kind: ToastKind.Info);
+                return;
+            }
 
             _sharedRoomBookingRequestService.Reject(request.Id);
+            _popupService.ShowToast(_translationService["BookingRequestRejectedMessage"], kind: ToastKind.Success);
             List<SharedRoomBookingRequestDTO> sharedRooomBookingRequestsDtos = _sharedRoomBookingRequestService.GetAllInBuilding(_selectedBuilding.Id);
             LoadRequestsData(sharedRooomBookingRequestsDtos);
         }
@@ -311,7 +319,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             _dto = dto ?? throw new ArgumentNullException(nameof(dto));
             _parent = parent ?? throw new ArgumentNullException(nameof(parent));
 
-            ProccessRequestCommand = new RelayCommand(param => _parent.ProccessRequest(this));
+            ProccessRequestCommand = new RelayCommand(param => _parent.ProccessRequest(this), param => SelectedWindow != null);
             RejectCommand = new RelayCommand(_ => _parent.RejectRequest(this));
         }
 

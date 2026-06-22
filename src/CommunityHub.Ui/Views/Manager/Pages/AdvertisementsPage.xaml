@@ -225,15 +225,6 @@
                                     </StackPanel>
                                 </Border>
                             </Grid>
-
-                            <Border Style="{StaticResource StatCardStyle}">
-                                <StackPanel>
-                                    <TextBlock FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10">
-                                        <Run Text="{loc:Translate AdvertisementsPageByCategories}"/><Run Text="{Binding SelectedMonth}"/> <Run Text="{Binding SelectedYear}"/>.
-                                    </TextBlock>
-                                    <Border Height="110" CornerRadius="8" Background="{DynamicResource NeutralLightBrush}" />
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

@@ -5,6 +5,7 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Services.Interfaces;
+using CommunityHub.Ui.Views.Manager.Pages;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
@@ -16,6 +17,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly ICurrentUserSession _userSession;
         private readonly IPopupService _popupService;
         private readonly ITranslationService _translationService;
+        private readonly INavigationService _navigationService;
 
         private string _streetName = string.Empty;
         public string StreetName
@@ -139,7 +141,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
             IBuildingService buildingService,
             ICurrentUserSession userSession,
             IPopupService popupService,
-            ITranslationService translationService)
+            ITranslationService translationService,
+            INavigationService navigationService)
         {
             _countryService = countryService;
             _neighborhoodService = neighborhoodService;
@@ -147,6 +150,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             _userSession = userSession;
             _popupService = popupService;
             _translationService = translationService;
+            _navigationService = navigationService;
 
             _countries = new ObservableCollection<CountryDto>(_countryService.GetAllWithCities());
             _cities = new ObservableCollection<CityDto>();
@@ -166,6 +170,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             if (confirmed)
             {
+                _popupService.ShowToast(_translationService["BuildingRegisteredCanceledMessage"], kind: ToastKind.Info);
                 CancelConfirmed?.Invoke();
             }
         }
@@ -177,7 +182,10 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmRegisterBuildingTitle"]);
 
             if (!confirmed)
+            {
+                _popupService.ShowToast(_translationService["BuildingRegisteredCanceledMessage"], kind: ToastKind.Info);
                 return;
+            }
 
             if (!ValidateInputs(Floors, SelectedImages, out int streetNum, out int floorsNum)) 
                 return;
@@ -198,11 +206,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
             try 
             {
                 _buildingService.Register(dto, _userSession.UserId);
-                MessageBox.Show("Building successfully registered!", "Success", MessageBoxButton.OK);
+                _popupService.ShowToast(_translationService["BuildingRegisteredSuccessMessage"], kind:ToastKind.Success);
+                _navigationService.NavigateTo(typeof(HomePage));
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to register. Error: {ex.Message}", "Error", MessageBoxButton.OK);
+                _popupService.ShowToast(_translationService["BuildingRegisteredCanceledMessage"], kind:ToastKind.Error);
             }
         }
 

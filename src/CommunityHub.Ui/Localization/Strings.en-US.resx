@@ -603,21 +603,6 @@
   <data name="ConfirmRegisterBuildingTitle" xml:space="preserve">
     <value>Register Building</value>
   </data>
-  <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
-    <value>Are you sure you want to register this building?</value>
-  </data>
-  <data name="ConfirmCancelAddBuildingTitle" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="ConfirmCancelScheduleAssemblyTitle" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="ConfirmCancelAddSharedRoomTitle" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="ConfirmCancelAddBuildingMessage" xml:space="preserve">
-    <value>Are you sure you want to cancel? Entered data will not be saved.</value>
-  </data>
   <data name="ConfirmCancelScheduleAssemblyMessage" xml:space="preserve">
     <value>Are you sure you want to cancel? Entered data will not be saved.</value>
   </data>
@@ -692,5 +677,74 @@
   </data>
   <data name="ErrorApprovingTheme" xml:space="preserve">
     <value>Error while approving theme!</value>
+  </data>
+  <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
+    <value>Are you sure you want to register this building?</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingTitle" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConfirmCancelScheduleAssemblyTitle" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConfirmCancelAddSharedRoomTitle" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingMessage" xml:space="preserve">
+    <value>Are you sure you want to cancel? Entered data will not be saved.</value>
+  </data>
+  <data name="AddSharedRoomCancelledMessage" xml:space="preserve">
+    <value>Canceled adding shared room!</value>
+  </data>
+  <data name="AddSharedRoomSuccessMessage" xml:space="preserve">
+    <value>Shared room successfully added!</value>
+  </data>
+  <data name="BuildingRegisteredSuccessMessage" xml:space="preserve">
+    <value>Building successfully registered!</value>
+  </data>
+  <data name="BuildingRegisteredCanceledMessage" xml:space="preserve">
+    <value>Cancelled building register!</value>
+  </data>
+  <data name="GenerateReportCancelledMessage" xml:space="preserve">
+    <value>Cancelled report generation</value>
+  </data>
+  <data name="MarkProblemResolvedCancelledMessage" xml:space="preserve">
+    <value>Cancelled problem resolving!</value>
+  </data>
+  <data name="MarkProblemResolvedSuccessMessage" xml:space="preserve">
+    <value>Problem potentially resolved!</value>
+  </data>
+  <data name="ApproveAccessRequestCancelledMessage" xml:space="preserve">
+    <value>Cancelled requesr approvement!</value>
+  </data>
+  <data name="ApproveAccessRequestSuccessMessage" xml:space="preserve">
+    <value>Successfully approved request!</value>
+  </data>
+  <data name="RejectAccessRequestCancelledMessage" xml:space="preserve">
+    <value>Cancelled request rejection!</value>
+  </data>
+  <data name="RejectAccessRequestSuccessMessage" xml:space="preserve">
+    <value>Successfully rejected request!</value>
+  </data>
+  <data name="ScheduleAssemblyCancelledMessage" xml:space="preserve">
+    <value>Assembly scheduling rejected!</value>
+  </data>
+  <data name="ScheduleAssemblySuccessMessage" xml:space="preserve">
+    <value>Successfully scheduled assembly!</value>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="BookingRequestCancelledMessage" xml:space="preserve">
+    <value>Cancelled booking request!</value>
+  </data>
+  <data name="BookingRequestProcessedMessage" xml:space="preserve">
+    <value>Booking request processed!</value>
+  </data>
+  <data name="BookingRequestRejectedCancelledMessage" xml:space="preserve">
+    <value>Cancelled booking request rejection!</value>
+  </data>
+  <data name="BookingRequestRejectedMessage" xml:space="preserve">
+    <value>Rejected booking request!</value>
   </data>
 </root>

@@ -603,21 +603,6 @@
   <data name="ConfirmRegisterBuildingTitle" xml:space="preserve">
     <value>Registracija zgrade</value>
   </data>
-  <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
-    <value>Da li ste sigurni da želite da registrujete ovu zgradu?</value>
-  </data>
-  <data name="ConfirmCancelAddBuildingTitle" xml:space="preserve">
-    <value>Otkazivanje</value>
-  </data>
-  <data name="ConfirmCancelScheduleAssemblyTitle" xml:space="preserve">
-    <value>Otkazivanje</value>
-  </data>
-  <data name="ConfirmCancelAddSharedRoomTitle" xml:space="preserve">
-    <value>Otkazivanje</value>
-  </data>
-  <data name="ConfirmCancelAddBuildingMessage" xml:space="preserve">
-    <value>Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani.</value>
-  </data>
   <data name="ConfirmCancelScheduleAssemblyMessage" xml:space="preserve">
     <value>Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani.</value>
   </data>
@@ -692,5 +677,74 @@
   </data>
   <data name="ErrorApprovingTheme" xml:space="preserve">
     <value>Greška pri odobravanju teme</value>
+  </data>
+  <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da registrujete ovu zgradu?</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingTitle" xml:space="preserve">
+    <value>Otkazivanje</value>
+  </data>
+  <data name="ConfirmCancelScheduleAssemblyTitle" xml:space="preserve">
+    <value>Otkazivanje</value>
+  </data>
+  <data name="ConfirmCancelAddSharedRoomTitle" xml:space="preserve">
+    <value>Otkazivanje</value>
+  </data>
+  <data name="ConfirmCancelAddBuildingMessage" xml:space="preserve">
+    <value>Da li ste sigurni da želite da otkažete? Uneti podaci neće biti sačuvani.</value>
+  </data>
+  <data name="AddSharedRoomCancelledMessage" xml:space="preserve">
+    <value>Otkazano dodavanje zajedničke prostorije!</value>
+  </data>
+  <data name="AddSharedRoomSuccessMessage" xml:space="preserve">
+    <value>Zajednička prostorija uspešno dodata!</value>
+  </data>
+  <data name="BuildingRegisteredSuccessMessage" xml:space="preserve">
+    <value>Zgrada uspešno registrovana!</value>
+  </data>
+  <data name="BuildingRegisteredCanceledMessage" xml:space="preserve">
+    <value>Otkazana registracija zgrade!</value>
+  </data>
+  <data name="GenerateReportCancelledMessage" xml:space="preserve">
+    <value>Otkazano generisanje izveštaja!</value>
+  </data>
+  <data name="MarkProblemResolvedCancelledMessage" xml:space="preserve">
+    <value>Otkazano rešavanje problema</value>
+  </data>
+  <data name="MarkProblemResolvedSuccessMessage" xml:space="preserve">
+    <value>Problem potencijalno rešen!</value>
+  </data>
+  <data name="ApproveAccessRequestCancelledMessage" xml:space="preserve">
+    <value>Otkazano odobravanje zahteva!</value>
+  </data>
+  <data name="ApproveAccessRequestSuccessMessage" xml:space="preserve">
+    <value>Uspešno odobren zahtev!</value>
+  </data>
+  <data name="RejectAccessRequestCancelledMessage" xml:space="preserve">
+    <value>Otkazano odbijanje zahteva!</value>
+  </data>
+  <data name="RejectAccessRequestSuccessMessage" xml:space="preserve">
+    <value>Uspešno odbijen zahtev!</value>
+  </data>
+  <data name="ScheduleAssemblyCancelledMessage" xml:space="preserve">
+    <value>Otkazano zakazivanje skupštine!</value>
+  </data>
+  <data name="ScheduleAssemblySuccessMessage" xml:space="preserve">
+    <value>Uspešno zakazana skupština!</value>
+  </data>
+  <data name="Priority" xml:space="preserve">
+    <value>Prioritet</value>
+  </data>
+  <data name="BookingRequestCancelledMessage" xml:space="preserve">
+    <value>Otkazano prihvatanje zahteva za bukiranje!</value>
+  </data>
+  <data name="BookingRequestProcessedMessage" xml:space="preserve">
+    <value>Procesurian zahtev za bukiranje!</value>
+  </data>
+  <data name="BookingRequestRejectedCancelledMessage" xml:space="preserve">
+    <value>Otkazano odbijanje zahteva za bukiranje!</value>
+  </data>
+  <data name="BookingRequestRejectedMessage" xml:space="preserve">
+    <value>Zahtev za bukiranje odbijen!</value>
   </data>
 </root>
