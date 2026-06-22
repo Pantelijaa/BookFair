@@ -52,9 +52,12 @@
                         <TextBlock Grid.Column="0" Text="Uplati donaciju"
                                    Style="{StaticResource SectionTitleStyle}"
                                    Margin="0" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" x:Name="iconDonationHelp" Text=" ❓"
+
+                        <!-- Povezano na IsTooltipEnabled i oslobođeno x:Name repa -->
+                        <TextBlock Grid.Column="1" Text=" ❓"
                                    FontSize="16" Foreground="#1565C0"
                                    VerticalAlignment="Center" Cursor="Help"
+                                   Visibility="{Binding IsTooltipEnabled, Converter={StaticResource BoolToVisibilityConverter}}"
                                    ToolTip="Unesite iznos i izaberite kategoriju za koju se novac koristi. Donacija se odmah dodaje budžetu kvarta. Istoriju možete videti u desnom panelu."/>
                     </Grid>
 
@@ -72,8 +75,9 @@
                               Padding="10,8" FontSize="16"
                               Margin="0,0,0,20"/>
 
+                    <!-- Prebačeno na DonateCommand -->
                     <Button Content="💳  Uplati donaciju"
-                            Click="DonateButton_Click"
+                            Command="{Binding DonateCommand}"
                             Style="{StaticResource SuccessButtonStyle}"
                             Padding="0,12" FontSize="16" FontWeight="Bold"/>
 

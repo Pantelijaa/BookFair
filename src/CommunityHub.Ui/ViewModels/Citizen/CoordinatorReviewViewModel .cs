@@ -4,13 +4,15 @@ using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Services.Interfaces;
 
 namespace CommunityHub.Ui.ViewModels.Citizen
 {
-    public class CoordinatorReviewViewModel : ViewModelBase
+    public class CoordinatorReviewViewModel : ViewModelBase, IDisposable
     {
         private readonly ICoordinatorReviewService _reviewService;
         private readonly ICitizenService _citizenService;
+        private readonly ITooltipHelpService _tooltipHelpService;
         private readonly long _userId;
 
         private long _citizenId;
@@ -24,20 +26,24 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _reviews, value);
         }
 
-        // --- Selektovana recenzija ---
-        private CoordinatorReviewDto? _selectedReview;
-        public CoordinatorReviewDto? SelectedReview
-        {
-            get => _selectedReview;
-            set => SetProperty(ref _selectedReview, value);
-        }
-
         // --- Nova recenzija ---
         private int _newRating = 0;
         public int NewRating
         {
             get => _newRating;
-            set => SetProperty(ref _newRating, value);
+            set
+            {
+                if (SetProperty(ref _newRating, value))
+                {
+                    OnPropertyChanged(nameof(IsExplanationRequired));
+                    // Automatski osvežavamo stanja za sve RadioButton bindinge u XAML-u
+                    OnPropertyChanged(nameof(IsRating1Checked));
+                    OnPropertyChanged(nameof(IsRating2Checked));
+                    OnPropertyChanged(nameof(IsRating3Checked));
+                    OnPropertyChanged(nameof(IsRating4Checked));
+                    OnPropertyChanged(nameof(IsRating5Checked));
+                }
+            }
         }
 
         private string _newExplanation = string.Empty;
@@ -62,30 +68,49 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _successMessage, value);
         }
 
-        // --- Computed ---
-        public bool IsExplanationRequired => NewRating > 0 && NewRating < 3;
+        // --- Tooltip Vidljivost ---
+        public bool IsTooltipEnabled => _tooltipHelpService.IsEnabled;
 
-        public System.Collections.Generic.List<int> AvailableRatings => new() { 1, 2, 3, 4, 5 };
+        // --- RadioButton Helper Properties (MVVM zamena za IsChecked) ---
+        public bool IsRating1Checked { get => NewRating == 1; set { if (value) NewRating = 1; } }
+        public bool IsRating2Checked { get => NewRating == 2; set { if (value) NewRating = 2; } }
+        public bool IsRating3Checked { get => NewRating == 3; set { if (value) NewRating = 3; } }
+        public bool IsRating4Checked { get => NewRating == 4; set { if (value) NewRating = 4; } }
+        public bool IsRating5Checked { get => NewRating == 5; set { if (value) NewRating = 5; } }
+
+        public bool IsExplanationRequired => NewRating > 0 && NewRating < 3;
 
         // --- Commands ---
         public ICommand SubmitReviewCommand { get; }
         public ICommand ReportReviewCommand { get; }
         public ICommand RefreshCommand { get; }
+        public ICommand SelectRatingCommand { get; }
 
         public CoordinatorReviewViewModel(
             ICoordinatorReviewService reviewService,
             ICitizenService citizenService,
+            ITooltipHelpService tooltipHelpService,
             long userId)
         {
             _reviewService = reviewService;
             _citizenService = citizenService;
+            _tooltipHelpService = tooltipHelpService;
             _userId = userId;
 
             SubmitReviewCommand = new RelayCommand(_ => ExecuteSubmitReview());
             ReportReviewCommand = new RelayCommand(p => ExecuteReportReview(p));
             RefreshCommand = new RelayCommand(_ => LoadReviews());
+            SelectRatingCommand = new RelayCommand(p => { if (p != null) NewRating = Convert.ToInt32(p); });
+
+            // Pretplata na promenu tooltip servisa
+            _tooltipHelpService.Changed += OnTooltipHelpChanged;
 
             InitializeCitizen();
+        }
+
+        private void OnTooltipHelpChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(IsTooltipEnabled));
         }
 
         private void InitializeCitizen()
@@ -136,7 +161,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 return;
             }
 
-            // Validacija: ocena mora biti odabrana
             if (NewRating == 0)
             {
                 ErrorMessage = "Molimo odaberite ocenu (1–5) pre objavljivanja recenzije.";
@@ -144,7 +168,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 return;
             }
 
-            // Validacija: obrazloženje obavezno za ocene ispod 3
             if (NewRating < 3 && string.IsNullOrWhiteSpace(NewExplanation))
             {
                 ErrorMessage = "Za ocenu ispod 3 morate navesti obrazloženje.";
@@ -166,7 +189,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
                 SuccessMessage = "Recenzija je uspešno dodata!";
                 ErrorMessage = string.Empty;
-                NewRating = 0;
+                NewRating = 0; // Ovo okida reset svih IsRatingXChecked svojstava i prazni RadioButtons na UI!
                 NewExplanation = string.Empty;
                 LoadReviews();
             }
@@ -182,7 +205,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             if (parameter is not long reviewId) return;
             if (_districtId == 0) return;
 
-            // Uvijek resetuj poruke prije akcije da korisnik vidi svježi status
             SuccessMessage = string.Empty;
             ErrorMessage = string.Empty;
 
@@ -200,6 +222,9 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             }
         }
 
-        public string GetRatingStars(int rating) => new string('★', rating) + new string('☆', 5 - rating);
+        public void Dispose()
+        {
+            _tooltipHelpService.Changed -= OnTooltipHelpChanged;
+        }
     }
 }

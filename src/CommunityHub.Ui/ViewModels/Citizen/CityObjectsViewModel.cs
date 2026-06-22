@@ -64,46 +64,23 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                     // Reset period na tekuci kad se promeni tip
                     _currentYear = DateTime.Today.Year;
                     _currentMonth = DateTime.Today.Month;
+
+                    // Obaveštavamo UI da su se promenili filteri i labela
+                    NotifyFilterAndPeriodChanged();
                     LoadStatistics();
                 }
             }
         }
+
+        // Helperi koje XAML koristi za automatsko aktiviranje stilova dugmića
+        public bool IsMonthlySelected => StatisticsFilter == "месечно";
+        public bool IsYearlySelected => StatisticsFilter == "годиšnje";
 
         private int _currentYear = DateTime.Today.Year;
         private int _currentMonth = DateTime.Today.Month;
 
         public int CurrentYear => _currentYear;
         public int CurrentMonth => _currentMonth;
-
-        public void GoToPrevPeriod()
-        {
-            if (StatisticsFilter == "месечно")
-            {
-                _currentMonth--;
-                if (_currentMonth < 1) { _currentMonth = 12; _currentYear--; }
-            }
-            else
-            {
-                _currentYear--;
-            }
-            LoadStatistics();
-            OnPropertyChanged(nameof(StatisticsPeriodLabel));
-        }
-
-        public void GoToNextPeriod()
-        {
-            if (StatisticsFilter == "месечно")
-            {
-                _currentMonth++;
-                if (_currentMonth > 12) { _currentMonth = 1; _currentYear++; }
-            }
-            else
-            {
-                _currentYear++;
-            }
-            LoadStatistics();
-            OnPropertyChanged(nameof(StatisticsPeriodLabel));
-        }
 
         public string StatisticsPeriodLabel
         {
@@ -144,14 +121,17 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         // --- Computed State ---
         public bool CanVote => SelectedCityObject != null;
-
         public bool HasReservationHistory => ReservationHistory.Count > 0;
         public bool HasStatisticsObjects => Statistics?.ObjectVisitCounts?.Count > 0;
 
-        // --- Commands ---
+        // --- Nove i postojeće Komande ---
         public ICommand VoteCommand { get; }
         public ICommand RefreshCommand { get; }
         public ICommand SelectObjectCommand { get; }
+        public ICommand SetMonthlyFilterCommand { get; }
+        public ICommand SetYearlyFilterCommand { get; }
+        public ICommand PrevPeriodCommand { get; }
+        public ICommand NextPeriodCommand { get; }
 
         public CityObjectsViewModel(
             ICityObjectService cityObjectService,
@@ -162,13 +142,58 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             _citizenService = citizenService;
             _userId = userId;
 
+            // Inicijalizacija starih komandi
             VoteCommand = new RelayCommand(ExecuteVote);
             RefreshCommand = new RelayCommand(_ => LoadCityObjects());
             SelectObjectCommand = new RelayCommand(obj => SelectedCityObject = obj as CityObjectDto);
 
+            // Inicijalizacija novih komandi koje menjaju Code-Behind evente
+            SetMonthlyFilterCommand = new RelayCommand(_ => StatisticsFilter = "месечно");
+            SetYearlyFilterCommand = new RelayCommand(_ => StatisticsFilter = "годиšnje");
+            PrevPeriodCommand = new RelayCommand(_ => ExecutePrevPeriod());
+            NextPeriodCommand = new RelayCommand(_ => ExecuteNextPeriod());
+
             InitializeCitizen();
         }
 
+        private void ExecutePrevPeriod()
+        {
+            if (StatisticsFilter == "месечно")
+            {
+                _currentMonth--;
+                if (_currentMonth < 1) { _currentMonth = 12; _currentYear--; }
+            }
+            else
+            {
+                _currentYear--;
+            }
+            NotifyFilterAndPeriodChanged();
+            LoadStatistics();
+        }
+
+        private void ExecuteNextPeriod()
+        {
+            if (StatisticsFilter == "месечно")
+            {
+                _currentMonth++;
+                if (_currentMonth > 12) { _currentMonth = 1; _currentYear++; }
+            }
+            else
+            {
+                _currentYear++;
+            }
+            NotifyFilterAndPeriodChanged();
+            LoadStatistics();
+        }
+
+        private void NotifyFilterAndPeriodChanged()
+        {
+            OnPropertyChanged(nameof(StatisticsPeriodLabel));
+            OnPropertyChanged(nameof(IsMonthlySelected));
+            OnPropertyChanged(nameof(IsYearlySelected));
+        }
+
+        // --- Ostatak tvoje logike (servisi, učitavanje) ostaje nepromenjen ---
         private void InitializeCitizen()
         {
             try

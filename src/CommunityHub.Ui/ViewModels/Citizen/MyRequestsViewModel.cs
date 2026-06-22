@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 
 namespace CommunityHub.Ui.ViewModels.Citizen
@@ -14,12 +15,10 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         private readonly IDistrictAccessRequestService _requestService;
         private readonly ICitizenService _citizenService;
         private readonly long _userId;
-
         private long _citizenId;
         private List<DistrictAccessRequestDto> _allRequests = new();
 
         // --- Filter / sort state ---
-
         private string _statusFilter = "Svi statusi";
         public string StatusFilter
         {
@@ -35,7 +34,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         }
 
         // --- Displayed list ---
-
         private ObservableCollection<DistrictAccessRequestDto> _requests = new();
         public ObservableCollection<DistrictAccessRequestDto> Requests
         {
@@ -44,7 +42,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         }
 
         // --- Selected ---
-
         private DistrictAccessRequestDto? _selectedRequest;
         public DistrictAccessRequestDto? SelectedRequest
         {
@@ -55,7 +52,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public bool CanDelete => string.Equals(_selectedRequest?.Status, "pending", StringComparison.OrdinalIgnoreCase);
 
         // --- Messages ---
-
         private string _errorMessage = string.Empty;
         public string ErrorMessage { get => _errorMessage; set => SetProperty(ref _errorMessage, value); }
 
@@ -63,7 +59,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         public string InfoMessage { get => _infoMessage; set => SetProperty(ref _infoMessage, value); }
 
         // --- Commands ---
-
         public ICommand RefreshCommand { get; }
         public ICommand DeleteCommand { get; }
 
@@ -129,6 +124,13 @@ namespace CommunityHub.Ui.ViewModels.Citizen
         private void DeleteSelected()
         {
             if (_selectedRequest == null || !CanDelete) return;
+
+            var result = MessageBox.Show(
+                $"Da li ste sigurni da želite da obrišete zahtev za kvart '{_selectedRequest.DistrictName}'?",
+                "Potvrda brisanja", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes) return;
+
             try
             {
                 _requestService.Delete(_selectedRequest.Id, _citizenId);

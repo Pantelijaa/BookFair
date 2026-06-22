@@ -12,6 +12,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+
         <!-- Naslov + dugme za novi događaj -->
         <Grid Grid.Row="0" Margin="0,0,0,4">
             <TextBlock Text="Događaji kvarta" Style="{StaticResource PageTitleStyle}"
@@ -41,7 +42,7 @@
                 Style="{StaticResource CardStyle}"
                 Visibility="Collapsed" Margin="0,0,0,16">
             <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="520">
-                <StackPanel>
+            <StackPanel>
                     <!-- Zaglavlje forme -->
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
@@ -574,7 +575,7 @@
                                                FontSize="17" FontWeight="SemiBold"
                                                Foreground="#1565C0" Margin="0,0,0,6"/>
                                     <TextBlock TextWrapping="Wrap" FontSize="16" Foreground="#546E7A">
-                                        Prijavu ste već podneli, pa stavke ispod možete samo pregledati,
+                                        Prijavu ste već podneli, pa stavke iznad možete samo pregledati,
                                         ne i menjati.
                                     </TextBlock>
                                 </StackPanel>

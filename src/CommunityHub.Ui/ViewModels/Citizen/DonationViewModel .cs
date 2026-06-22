@@ -1,18 +1,21 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Windows; // Potrebno za MessageBox
 using System.Windows.Input;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Services.Interfaces;
 
 namespace CommunityHub.Ui.ViewModels.Citizen
 {
-    public class DonationViewModel : ViewModelBase
+    public class DonationViewModel : ViewModelBase, IDisposable
     {
         private readonly IDonationService _donationService;
         private readonly ICitizenService _citizenService;
         private readonly IBudgetCategoryService _budgetCategoryService;
+        private readonly ITooltipHelpService _tooltipHelpService;
         private readonly long _userId;
 
         private long _citizenId;
@@ -42,7 +45,7 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _donationAmount, value);
         }
 
-        // Kategorije se učitavaju iz baze (district_category)
+        // Kategorije se učitavaju iz baze
         public ObservableCollection<BudgetCategoryDto> AvailableCategories { get; } = new();
 
         private BudgetCategoryDto? _selectedCategory;
@@ -74,6 +77,16 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             set => SetProperty(ref _lastDonationInfo, value);
         }
 
+        // --- Tooltip Vidljivost ---
+        public bool IsTooltipEnabled => _tooltipHelpService.IsEnabled;
+
+        // --- Funkcija za potvrdu (Omogućava lakše pisanje Unit Testova) ---
+        public Func<string, string, bool> ConfirmAction { get; set; } = (message, title) =>
+        {
+            var result = MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question);
+            return result == MessageBoxResult.Yes;
+        };
+
         // --- Commands ---
         public ICommand DonateCommand { get; }
         public ICommand RefreshCommand { get; }
@@ -82,17 +95,26 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             IDonationService donationService,
             ICitizenService citizenService,
             IBudgetCategoryService budgetCategoryService,
+            ITooltipHelpService tooltipHelpService,
             long userId)
         {
             _donationService = donationService;
             _citizenService = citizenService;
             _budgetCategoryService = budgetCategoryService;
+            _tooltipHelpService = tooltipHelpService;
             _userId = userId;
 
             DonateCommand = new RelayCommand(_ => ExecuteDonate());
             RefreshCommand = new RelayCommand(_ => LoadData());
 
+            _tooltipHelpService.Changed += OnTooltipHelpChanged;
+
             InitializeCitizen();
+        }
+
+        private void OnTooltipHelpChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(IsTooltipEnabled));
         }
 
         private void InitializeCitizen()
@@ -125,7 +147,6 @@ namespace CommunityHub.Ui.ViewModels.Citizen
             if (_districtId == 0) return;
             try
             {
-                // Učitaj kategorije iz baze
                 var categories = _budgetCategoryService.GetCategoriesForDistrict(_districtId);
                 AvailableCategories.Clear();
                 foreach (var cat in categories)
@@ -153,21 +174,30 @@ namespace CommunityHub.Ui.ViewModels.Citizen
 
         private void ExecuteDonate()
         {
+            // 1. Validacija podataka
+            if (SelectedCategory == null)
+            {
+                ErrorMessage = "Odaberite kategoriju donacije.";
+                SuccessMessage = string.Empty;
+                return;
+            }
+
+            if (DonationAmount <= 0)
+            {
+                ErrorMessage = "Iznos donacije mora biti veći od 0 RSD.";
+                SuccessMessage = string.Empty;
+                return;
+            }
+
+            // 2. Potvrda preko akcije (koja poziva MessageBox na UI nivou)
+            string msg = $"Da li ste sigurni da želite da uplatite {DonationAmount:N2} RSD za kategoriju \"{SelectedCategory.Name}\"?\n\nOva akcija se ne može poništiti.";
+            bool isConfirmed = ConfirmAction.Invoke(msg, "Potvrda donacije");
+
+            if (!isConfirmed) return;
+
+            // 3. Izvršavanje donacije
             try
             {
-                if (SelectedCategory == null)
-                {
-                    ErrorMessage = "Odaberite kategoriju donacije.";
-                    return;
-                }
-
-                if (DonationAmount <= 0)
-                {
-                    ErrorMessage = "Iznos donacije mora biti veći od 0 RSD.";
-                    SuccessMessage = string.Empty;
-                    return;
-                }
-
                 var dto = new CreateDonationDto
                 {
                     CitizenId = _citizenId,
@@ -189,6 +219,11 @@ namespace CommunityHub.Ui.ViewModels.Citizen
                 ErrorMessage = ex.Message;
                 SuccessMessage = string.Empty;
             }
+        }
+
+        public void Dispose()
+        {
+            _tooltipHelpService.Changed -= OnTooltipHelpChanged;
         }
     }
 }
