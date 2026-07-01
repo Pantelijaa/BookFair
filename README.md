@@ -10,7 +10,7 @@ handle budgets and donations, and review one another.
 
 The project was built as a team assignment for the course **Software
 Specification and Modeling (Specifikacija i modeliranje softvera) 2025/2026**,
-following the provided project specification.
+following the provided project specification `Specifikacija projekta za petočlane timove - 2026.pdf`. 
 
 ## Tech Stack
 
