@@ -676,7 +676,7 @@
     <value>Cannot unapprove theme!</value>
   </data>
   <data name="ErrorApprovingTheme" xml:space="preserve">
-    <value>Error while approving theme!</value>
+    <value>Error while approving theme! (less than 24h until assembly)</value>
   </data>
   <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
     <value>Are you sure you want to register this building?</value>
@@ -746,5 +746,8 @@
   </data>
   <data name="BookingRequestRejectedMessage" xml:space="preserve">
     <value>Rejected booking request!</value>
+  </data>
+  <data name="ApprovalCancelled" xml:space="preserve">
+    <value>Cancelled theme approvement!</value>
   </data>
 </root>

@@ -81,8 +81,10 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _translationService["ConfirmGenerateReportTitle"]);
 
             if (!confirmed)
+            {
                 _popupService.ShowToast(_translationService["GenerateReportCancelledMessage"], kind: ToastKind.Info);
-            return;
+                return;
+            }
 
             try
             {

@@ -385,6 +385,15 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Otkazano odobravanje teme!.
+        /// </summary>
+        public static string ApprovalCancelled {
+            get {
+                return ResourceManager.GetString("ApprovalCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Odobri.
         /// </summary>
         public static string Approve {
@@ -916,7 +925,7 @@ namespace CommunityHub.Ui.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Greška pri odobravanju teme.
+        ///   Looks up a localized string similar to Greška pri odobravanju teme! (manje od 24h do skupštine).
         /// </summary>
         public static string ErrorApprovingTheme {
             get {

@@ -113,6 +113,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             if (!confirmed)
             {
+                _popupService.ShowToast(_translationService["ApprovalCancelled"], kind: ToastKind.Info);
                 theme?.SetApprovedSilently(!isApproved);
                 theme?.RaiseIsApprovedChanged();
                 return;
@@ -135,7 +136,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
             {
                 _popupService.ShowToast(_translationService["CompletedAddingAssemblyTheme"], kind: ToastKind.Success);
             }
-
+            LoadAssemblies();
         }
 
         private void OpenGenerateReportPage()

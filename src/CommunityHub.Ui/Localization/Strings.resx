@@ -676,7 +676,7 @@
     <value>Ne možete otkazati temu!</value>
   </data>
   <data name="ErrorApprovingTheme" xml:space="preserve">
-    <value>Greška pri odobravanju teme</value>
+    <value>Greška pri odobravanju teme! (manje od 24h do skupštine)</value>
   </data>
   <data name="ConfirmRegisterBuildingMessage" xml:space="preserve">
     <value>Da li ste sigurni da želite da registrujete ovu zgradu?</value>
@@ -746,5 +746,8 @@
   </data>
   <data name="BookingRequestRejectedMessage" xml:space="preserve">
     <value>Zahtev za bukiranje odbijen!</value>
+  </data>
+  <data name="ApprovalCancelled" xml:space="preserve">
+    <value>Otkazano odobravanje teme!</value>
   </data>
 </root>
