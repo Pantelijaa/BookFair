@@ -10,16 +10,19 @@ public partial class HomeWindow : Window
 {
     private readonly INavigationService _navigationService;
     private readonly ISwipeGestureService _swipeGestureService;
+    private readonly IPopupService _popupService;
 
 
-    public HomeWindow(INavigationService navigationService, ISwipeGestureService swipeGestureService)
+    public HomeWindow(INavigationService navigationService, ISwipeGestureService swipeGestureService, IPopupService popupService)
     {
         InitializeComponent();
         _navigationService = navigationService;
         _swipeGestureService = swipeGestureService;
+        _popupService = popupService;
 
         _navigationService.SetFrame(navframe);
         _swipeGestureService.AttachToFrame(navframe, NavigateRelative);
+        ToastHostControl.AttachTo(_popupService);
         BottomBar.SelectedIndex = 0;
         navframe.Navigated += NavFrame_Navigated;
     }

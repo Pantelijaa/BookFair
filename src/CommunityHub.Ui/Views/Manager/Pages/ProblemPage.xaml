@@ -5,19 +5,41 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:CommunityHub.Ui.Views.Manager.Pages"
       xmlns:converters="clr-namespace:CommunityHub.Ui.Converters"
+      xmlns:loc="clr-namespace:CommunityHub.Ui.Localization"
       mc:Ignorable="d" 
       d:DesignHeight="700" d:DesignWidth="430"
-      Title="ProblemPage" Background="White">
+      Title="ProblemPage" Background="{DynamicResource BackgroundBrush}">
+
+    <Page.Resources>
+        <Style x:Key="FilterPillStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1.5" CornerRadius="16"
+                                Padding="16,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Hidden">
-        <Grid Margin="15">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+        <StackPanel Margin="16,16,16,24">
 
-            <ComboBox Grid.Row="1" ItemsSource="{Binding Buildings}" SelectedItem="{Binding SelectedBuilding}" Height="35" Margin="0,0,0,5" Padding="5" FontSize="14" BorderBrush="Black" BorderThickness="1.5">
+            <ComboBox ItemsSource="{Binding Buildings}" SelectedItem="{Binding SelectedBuilding}" Margin="0,0,0,16">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock>
@@ -26,127 +48,120 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            
-            <Grid Grid.Row="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="PRIJAVE PROBLEMA" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
+            <TextBlock Text="{loc:Translate ProblemPageTitle}" Style="{DynamicResource PageTitleStyle}"/>
 
-                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
-                    <Button Content="Svi (4)" Margin="0,0,5,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="15"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
-                    <Button Content="Nerešeni (2)" Margin="0,0,5,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="15"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
-                    <Button Content="Rešeni (1)" Margin="0,0,0,0" Padding="15,5" Background="White" BorderBrush="Black" BorderThickness="1.5">
-                        <Button.Resources>
-                            <Style TargetType="Border">
-                                <Setter Property="CornerRadius" Value="15"/>
-                            </Style>
-                        </Button.Resources>
-                    </Button>
-                </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <Button Content="{loc:Translate ProblemPageAll}" Style="{StaticResource FilterPillStyle}"
+                        Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+                <Button Content="{loc:Translate ProblemPageUnresolved}" Style="{StaticResource FilterPillStyle}"
+                        Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+                <Button Content="{loc:Translate ProblemPageResolved}" Style="{StaticResource FilterPillStyle}" Margin="0"
+                        Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+            </StackPanel>
 
-                <ItemsControl Grid.Row="2" ItemsSource="{Binding Problems}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border BorderBrush="Black" BorderThickness="1.5" CornerRadius="15" Margin="0,0,0,15" Padding="15" Background="White">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
+            <ItemsControl ItemsSource="{Binding Problems}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="14"
+                                Margin="0,0,0,12" Padding="16,14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
 
-                                    <Border Grid.Row="0" Grid.Column="1" BorderBrush="Black" BorderThickness="1.5" Padding="10,2" CornerRadius="3" Background="White" VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding Priority}" FontSize="12"/>
-                                    </Border>
+                                <Border Grid.Row="0" Grid.Column="1"
+                                        Background="{DynamicResource AccentLightBrush}"
+                                        BorderThickness="0" Padding="10,3" CornerRadius="6"
+                                        VerticalAlignment="Top">
 
-                                    <TextBlock  Grid.Row="0" Grid.Column="0" Margin="0,0,0,5" FontSize="14">
-                                        <Run Text="{Binding ResidentName}" /> <Run Text="{Binding ResidentSurname}"/>
+                                    <TextBlock FontSize="11" FontWeight="SemiBold">
+                                        <Run Text="{loc:Translate Priority}"></Run>:
+                                        <Run Text="{Binding Priority}" Foreground="{DynamicResource AccentBrush}"></Run>
                                     </TextBlock>
+                                </Border>
 
-                                    <TextBlock  Grid.Row="1" Grid.Column="0" Margin="0,0,0,5" FontSize="14">
-                                        <Run Text="{Binding BuiuldingStreet}" /> <Run Text="{Binding BuildingNumber}"/>
-                                    </TextBlock>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,8,4" FontSize="15" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}">
+                                    <Run Text="{Binding ResidentName}" /> <Run Text="{Binding ResidentSurname}"/>
+                                </TextBlock>
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,0,0,5" FontSize="14"/>
-                                    
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,15" FontSize="12">
-                                        Prijavljeno <Run Text="{Binding CreatedAt, StringFormat=dd.MM.yyyy.}" /> · Status: <Run Text="{Binding Status}" />
-                                    </TextBlock>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,6" FontSize="13"
+                                           Foreground="{DynamicResource TextSecondaryBrush}">
+                                    <Run Text="{Binding BuiuldingStreet}" /> <Run Text="{Binding BuildingNumber}"/>
+                                </TextBlock>
 
-                                    <Button Grid.Row="4" Grid.Column="0" Content="Označi kao rešeno" HorizontalAlignment="Left" Padding="15,8" Background="White" BorderBrush="Black" BorderThickness="1.5" FontWeight="Bold" 
-                                            Command="{Binding DataContext.MarkAsResolvedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Id}">
-                                        <Button.Style>
-                                            <Style TargetType="Button">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Unresolved">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                        <Button.Resources>
-                                            <Style TargetType="Border">
-                                                <Setter Property="CornerRadius" Value="0"/>
-                                            </Style>
-                                        </Button.Resources>
-                                    </Button>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}"
+                                           TextWrapping="Wrap" Margin="0,0,0,8" FontSize="14"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Text="Čeka potvrdu stanara" FontSize="14" Margin="0,0,0,5">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Status}" Value="OptionallyResolved">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,12" FontSize="12"
+                                           Foreground="{DynamicResource TextHintBrush}">
+                                    <Run Text="{loc:Translate ProblemPageReported}"/> <Run Text="{Binding CreatedAt, StringFormat=dd.MM.yyyy.}" /> <Run Text="{loc:Translate ProblemPageStatus}"/><Run Text="{Binding Status}" />
+                                </TextBlock>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Text="Problem je rešen!" FontSize="14" Margin="0,0,0,5">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Status}" Value="Resolved">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                <Button Grid.Row="4" Grid.Column="0" Content="{loc:Translate ProblemPageMarkResolved}"
+                                        HorizontalAlignment="Left" Padding="16,8" FontSize="12"
+                                        Command="{Binding DataContext.MarkAsResolvedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Id}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Unresolved">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
 
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Grid>
-        </Grid>
+                                <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                        Background="{DynamicResource WarningLightBrush}" CornerRadius="8" Padding="10,7">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="OptionallyResolved">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{loc:Translate ProblemPageAwaitingConfirmation}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource WarningBrush}"/>
+                                </Border>
+
+                                <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                        Background="{DynamicResource SuccessLightBrush}" CornerRadius="8" Padding="10,7">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Resolved">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{loc:Translate ProblemPageIsResolved}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                </Border>
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
     </ScrollViewer>
 </Page>

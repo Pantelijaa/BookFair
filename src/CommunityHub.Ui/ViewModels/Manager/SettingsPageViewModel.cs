@@ -12,6 +12,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IThemeService _themeService;
         private readonly ITranslationService _translationService;
         private readonly IWindowService _windowService;
+        private readonly IPopupService _popupService;
 
 
         private string _managerName;
@@ -27,12 +28,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public ICommand SetDarkThemeCommand { get; }
         public ICommand LogoutCommand { get; }
 
-        public SettingsPageViewModel(ICurrentUserSession currentUserSession , IThemeService themeService, ITranslationService translationService, IWindowService windowService)
+        public SettingsPageViewModel(ICurrentUserSession currentUserSession , IThemeService themeService, ITranslationService translationService, IWindowService windowService, IPopupService popupService)
         {
             _currentUserSession = currentUserSession;
             _themeService = themeService;
             _translationService = translationService;
             _windowService = windowService;
+            _popupService = popupService;
 
             ManagerName = _currentUserSession.FullName;
 
@@ -45,6 +47,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void LogoutUser()
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmLogoutMessage"],
+                _translationService["ConfirmLogoutTitle"]);
+
+            if (!confirmed) return;
+
             _currentUserSession.Logout();
 
             HomeWindow? currentWindow = System.Windows.Application.Current.Windows.OfType<HomeWindow>().FirstOrDefault();

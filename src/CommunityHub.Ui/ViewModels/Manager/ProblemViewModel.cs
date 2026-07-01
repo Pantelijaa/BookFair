@@ -12,6 +12,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly IProblemService _problemService;
         private readonly IBuildingService _buildingService;
         private readonly ICurrentUserSession _currentUserSession;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -44,11 +46,18 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ICommand MarkAsResolvedCommand { get; }
 
-        public ProblemViewModel(IProblemService problemService, IBuildingService buildingService, ICurrentUserSession currentUserSession)
+        public ProblemViewModel(
+            IProblemService problemService,
+            IBuildingService buildingService,
+            ICurrentUserSession currentUserSession,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
             _problemService = problemService;
             _buildingService = buildingService;
             _currentUserSession = currentUserSession;
+            _popupService = popupService;
+            _translationService = translationService;
             var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
             SelectedBuilding = Buildings.FirstOrDefault() ?? throw new InvalidOperationException("No building found for the current manager.");
@@ -71,7 +80,18 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void MarkAsResolved(long problemId)
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmMarkProblemResolvedMessage"],
+                _translationService["ConfirmMarkProblemResolvedTitle"]);
+
+            if (!confirmed) 
+            {
+                _popupService.ShowToast(_translationService["MarkProblemResolvedCancelledMessage"], kind: ToastKind.Info);
+                return;
+            }
+
             _problemService.MarkAsOptionallyResolved(problemId);
+            _popupService.ShowToast(_translationService["MarkProblemResolvedSuccessMessage"], kind: ToastKind.Success);
             LoadProblemsForSelectedBuilding(_selectedBuilding.Id);
         }
     }

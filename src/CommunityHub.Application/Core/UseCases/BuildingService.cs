@@ -43,10 +43,14 @@ namespace CommunityHub.Application.Core.UseCases
             return _mapper.Map<List<BuildingDto>>(_buildingRepo.GetAll(addressFilter, neighborhoodFilter, cityFilter, countryFilter));
         }
 
-        public Building GetById(long id)
+        public BuildingDto GetById(long id)
         {
-            return _buildingRepo.GetById(id)
-                ?? throw new InvalidOperationException("Building not found.");
+            Building? building = _buildingRepo.GetById(id);
+            if (building == null) {
+            throw new InvalidOperationException("Building not found.");
+            }
+            return _mapper.Map<BuildingDto>(building);
+            
         }
 
         public int? GetApartmentFloorNumber(long buildingId, int apartmentNumber)

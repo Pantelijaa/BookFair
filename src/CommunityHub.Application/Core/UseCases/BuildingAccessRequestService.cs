@@ -12,19 +12,19 @@ namespace CommunityHub.Application.Core.UseCases
         private readonly IBuildingAccessRequestRepository _buildingAccessRequestRepo;
         private readonly IUserService _userService;
         private readonly IBuildingMembershipService _buildingMembershipService;
-        private readonly IBuildingService _buildingService;
+        private readonly IBuildingRepository _buildingRepository;
         private readonly IMapper _mapper;
 
         public BuildingAccessRequestService(
             IBuildingAccessRequestRepository buildingAccessRequestRepo,
             IUserService userService,
-            IBuildingMembershipService buildingMembershipService, IMapper mapper, IBuildingService buildingService)
+            IBuildingMembershipService buildingMembershipService, IMapper mapper, IBuildingRepository buildingRepository)
         {
             _buildingAccessRequestRepo = buildingAccessRequestRepo;
             _userService = userService;
             _buildingMembershipService = buildingMembershipService;
             _mapper = mapper;
-            _buildingService = buildingService;
+            _buildingRepository = buildingRepository;
         }
 
         public List<BuildingAccessRequestDto> GetRequestsForManager(long managerId, BuildingAccessRequestQuery query)
@@ -94,7 +94,7 @@ namespace CommunityHub.Application.Core.UseCases
             User resident = _userService.GetById(residentId)
                 ?? throw new InvalidOperationException("Resident not found.");
 
-            Building building = _buildingService.GetById(buildingId)
+            Building building = _buildingRepository.GetById(buildingId)
                 ?? throw new InvalidOperationException("Building not found.");
 
             BuildingAccessRequest request = new(resident, building, apartmentNumber);

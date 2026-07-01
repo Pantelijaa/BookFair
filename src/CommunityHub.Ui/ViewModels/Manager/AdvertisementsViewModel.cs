@@ -14,6 +14,7 @@ namespace CommunityHub.Ui.ViewModels.Manager
         private readonly ICurrentUserSession _currentUserSession;
         private readonly IAdvertisementService _advertisementService;
         private readonly IAdvertisementStatisticsService _advertisementStatisticsService;
+        private readonly IBackendExceptionHandler _exceptionHandler;
 
         private ObservableCollection<BuildingDto> _buildings;
         public ObservableCollection<BuildingDto> Buildings
@@ -28,18 +29,29 @@ namespace CommunityHub.Ui.ViewModels.Manager
             get => _selectedBuilding;
             set
             {
-                SetProperty(ref _selectedBuilding, value);
-                if (value != null)
+                BuildingDto? previous = _selectedBuilding;
+                bool changed = SetProperty(ref _selectedBuilding, value);
+
+                if (changed && value != null)
                 {
-                    LoadActiveAdvertisement(_selectedBuilding.Id);
-                    LoadArchivedAdvertisement(_selectedBuilding.Id);
-                    LoadMostActiveResident(_selectedBuilding.Id);
-                    LoadActiveCategoryStats(_selectedBuilding.Id);
-                    DateOnly oldestDate = _advertisementStatisticsService.GetOldestStartDateInBuilding(_selectedBuilding.Id);
-                    LoadDateFilters(oldestDate);
-                    UpdateDateRange();
+                    _exceptionHandler.Execute(
+                        () => LoadAdvertisementsForSelectedBuilding(value.Id),
+                        rollback: () =>
+                        {
+                            SetProperty(ref _selectedBuilding, previous, nameof(SelectedBuilding));
+                        });
                 }
             }
+        }
+
+        private void LoadAdvertisementsForSelectedBuilding(long buildingId)
+        {
+            LoadActiveAdvertisement(buildingId);
+            LoadArchivedAdvertisement(buildingId);
+            LoadMostActiveResident(buildingId);
+            LoadActiveCategoryStats(buildingId);
+            DateOnly oldestDate = _advertisementStatisticsService.GetOldestStartDateInBuilding(buildingId);
+            LoadDateFilters(oldestDate);
         }
 
         private List<AdvertisementDto> _activeAdvertisements;
@@ -104,9 +116,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
             get => _selectedMonth;
             set 
             { 
+                string? previous = _selectedMonth;
                 if (SetProperty(ref _selectedMonth, value))
                 {
-                    UpdateDateRange();
+                    _exceptionHandler.Execute(
+                        UpdateDateRange,
+                        rollback: () => SetProperty(ref _selectedMonth, previous, nameof(SelectedMonth)));
                 }
             }
         }
@@ -117,9 +132,12 @@ namespace CommunityHub.Ui.ViewModels.Manager
             get => _selectedYear;
             set 
             { 
+                int previous = _selectedYear;
                 if (SetProperty(ref _selectedYear, value))
                 {
-                    UpdateDateRange();
+                    _exceptionHandler.Execute(
+                        UpdateDateRange,
+                        rollback: () => SetProperty(ref _selectedYear, previous, nameof(SelectedYear)));
                 }
             }
         }
@@ -165,20 +183,22 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public AdvertisementsViewModel(IBuildingService buildingService,
             IAdvertisementService advertisementService,
             IAdvertisementStatisticsService advertisementStatisticsService,
-            ICurrentUserSession currentUserSession)
+            ICurrentUserSession currentUserSession,
+            IBackendExceptionHandler exceptionHandler)
         {
             _buildingService = buildingService;
             _advertisementService = advertisementService;
             _advertisementStatisticsService = advertisementStatisticsService;
             _currentUserSession = currentUserSession;
+            _exceptionHandler = exceptionHandler;
             var buildingsList = _buildingService.GetAllByManagerId(_currentUserSession.UserId);
             Buildings = new ObservableCollection<BuildingDto>(buildingsList);
             SelectedBuilding = Buildings.Count > 0 ? Buildings[0] : null!;
 
             IsMonthEnabled = true;
 
-            SetYearlyModeCommand = new RelayCommand(_ => { IsMonthEnabled = false; SelectedMonth = null!; UpdateDateRange(); });
-            SetMonthlyModeCommand = new RelayCommand(_ => { IsMonthEnabled = true; SelectedMonth = Months[DateTime.Now.Month - 1]; UpdateDateRange(); });
+            SetYearlyModeCommand = new SafeRelayCommand(_exceptionHandler, _ => { IsMonthEnabled = false; SelectedMonth = null!; UpdateDateRange(); });
+            SetMonthlyModeCommand = new SafeRelayCommand(_exceptionHandler, _ => { IsMonthEnabled = true; SelectedMonth = Months[DateTime.Now.Month - 1]; UpdateDateRange(); });
         }
 
         private void UpdateDateRange()

@@ -7,7 +7,7 @@ using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
 using CommunityHub.Ui.ViewModels.Base;
 using CommunityHub.Ui.Services.Interfaces;
-using CommunityHub.Ui.Views.Manager.Pages;
+using CommunityHub.Ui.Views.Manager.Windows;
 
 namespace CommunityHub.Ui.ViewModels.Manager
 {
@@ -15,6 +15,8 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         private readonly IBuildingAccessRequestService _buildingAccessRequestService;
         private readonly long _managerId;
+        private readonly IPopupService _popupService;
+        private readonly ITranslationService _translationService;
 
         public ObservableCollection<BuildingAccessRequestItemViewModel> AccessRequests { get; } = new ObservableCollection<BuildingAccessRequestItemViewModel>();
 
@@ -72,10 +74,16 @@ namespace CommunityHub.Ui.ViewModels.Manager
             set => SetProperty(ref _rejectedCount, value);
         }
 
-        public ManageAccessRequestsViewModel(IBuildingAccessRequestService buildingAccessRequestService, ICurrentUserSession userSession)
+        public ManageAccessRequestsViewModel(
+            IBuildingAccessRequestService buildingAccessRequestService,
+            ICurrentUserSession userSession,
+            IPopupService popupService,
+            ITranslationService translationService)
         {
             _buildingAccessRequestService = buildingAccessRequestService;
             _managerId = userSession.UserId;
+            _popupService = popupService;
+            _translationService = translationService;
 
             SetFilterCommand = new RelayCommand(ExecuteSetFilter);
 
@@ -129,18 +137,34 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public void ApproveRequest(BuildingAccessRequestItemViewModel request)
         {
-            MessageBoxResult dialog = MessageBox.Show($"Are you sure you want to approve the access request from {request.ResidentName} {request.ResidentSurname}?", 
-                "Confirm Approval", MessageBoxButton.YesNo);
-            if (dialog == MessageBoxResult.Yes)
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmApproveAccessRequestMessage"],
+                _translationService["ConfirmApproveAccessRequestTitle"]);
+
+            if (!confirmed)
             {
-                _buildingAccessRequestService.ApproveRequest(request.Id);
-                request.Status = "Approved";
-                LoadData();
+                _popupService.ShowToast(_translationService["ApproveAccessRequestCancelledMessage"], kind:ToastKind.Info);
+                return;
             }
+
+            _buildingAccessRequestService.ApproveRequest(request.Id);
+            request.Status = "Approved";
+            _popupService.ShowToast(_translationService["ApproveAccessRequestSuccessMessage"], kind: ToastKind.Success);
+            LoadData();
         }
 
         public void RejectRequest(BuildingAccessRequestItemViewModel request)
         {
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmRejectAccessRequestMessage"],
+                _translationService["ConfirmRejectAccessRequestTitle"]);
+
+            if (!confirmed)
+            {
+                _popupService.ShowToast(_translationService["RejectAccessRequestCancelledMessage"], kind:ToastKind.Info);
+                return;
+            }
+
             var dialog = new RejectionReasonWindow($"{request.ResidentName} {request.ResidentSurname}");
             
             if (System.Windows.Application.Current.MainWindow != null)
@@ -154,7 +178,11 @@ namespace CommunityHub.Ui.ViewModels.Manager
                 _buildingAccessRequestService.RejectRequest(request.Id, rejectionReason);
                 request.Status = "Rejected";
                 request.RejectionReason = rejectionReason;
+                _popupService.ShowToast(_translationService["RejectAccessRequestSuccessMessage"], kind: ToastKind.Success);
                 LoadData();
+            } else 
+            {
+                _popupService.ShowToast(_translationService["RejectAccessRequestCancelledMessage"], kind: ToastKind.Info);
             }
         }
     }

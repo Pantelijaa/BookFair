@@ -81,6 +81,14 @@ namespace CommunityHub.Application.Core.UseCases
             }).ToList();
         }
 
+        public List<AssemblyDto> GetAssembliesForBuildingInRange(long buildingId, DateTime startDate, DateTime endDate)
+        {
+            CancelUnconfirmedAssembliesApproachingDeadline(buildingId);
+            List<Assembly> assemblies = _assemblyRepository.GetAllByBuildingIdInRange(buildingId, startDate, endDate);
+            List <AssemblyDto> assemblyDtos = _mapper.Map<List<AssemblyDto>>(assemblies);
+            return assemblyDtos;
+        }
+
         [Transactional]
         public List<AssemblyDto> GetAllForManager(long managerId)
         {
