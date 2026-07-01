@@ -1,122 +1,169 @@
-Ovaj repozitorijum sadrži početni projekat za izradu desktop aplikacije sa pristupom bazi podataka. Projekat koristi .NET 10 i WPF (Windows Presentation Foundation) za korisnički interfejs i PostgreSQL za skladištenje podataka.
+# CommunityHub
 
-## Struktura Projekta
+CommunityHub is a desktop application for managing residential and neighborhood
+communities. It brings together the different actors of a local community —
+building managers, residents, district coordinators, citizens and service
+providers — into a single platform where they can manage buildings and
+districts, request and grant access, organize events and assemblies, book shared
+rooms and city objects, exchange help through classified ads, report problems,
+handle budgets and donations, and review one another.
 
-Projekat je organizovan u dva glavna dela:
+The project was built as a team assignment for the course **Software
+Specification and Modeling (Specifikacija i modeliranje softvera) 2025/2026**,
+following the provided project specification.
+
+## Tech Stack
+
+- **.NET 10**
+- **WPF (Windows Presentation Foundation)** — desktop UI, built with the MVVM pattern
+- **PostgreSQL** — data storage
+- **Npgsql** — PostgreSQL data access (raw SQL via repositories, no ORM)
+- **AutoMapper** — mapping between domain entities and DTOs
+- **Castle.Core** — dynamic proxies used for the transactional interceptor
+- **Microsoft.Extensions.DependencyInjection / Logging** — DI container and logging
+
+## Roles & Features
+
+The application supports five user roles. All users log in through the same
+login form; after authentication, the screen shown depends on the user's role.
+
+### 1. Building Manager (`Upravnik zgrade`) &rarr; <a href="https://github.com/Pantelijaa" target="_blank">Pantelijaa</a>
+- Register buildings (address, neighborhood, location, floors, apartments per floor, images).
+- Review, filter, approve or reject building access requests; approval creates a resident membership.
+- Create and manage shared rooms per building, including a per-room availability calendar.
+- Handle shared-room booking requests, including automatic approval and proposing alternative date ranges when a room is not free.
+- View classified-ad boards for their buildings with yearly/monthly statistics per category and current state.
+- Schedule resident assemblies with themes, manage suggested themes, and track attendance.
+- Review reported problems and mark them as "potentially resolved".
+- Mobile-like UI
+- English / Serbian Localization
+- Light / Dark Themne
+
+### 2. Building Resident (`Stanar`) &rarr; <a href="https://github.com/ndjuricic1" target="_blank">ndjuricic1</a>
+- Browse and search all buildings by address, neighborhood and location.
+- Submit and track building access requests (with duplicate-apartment warnings).
+- Use the per-building help board: post classified ads offering/requesting help, with categories and date ranges, and get automatic matching of overlapping ads.
+- Book help time slots from matching ads and receive notifications when someone books their ad.
+- Request shared-room rentals, accept proposed schedule changes, and cancel pending requests.
+- Report problems with priority levels and confirm resolution.
+- Register and confirm attendance at assemblies and suggest assembly themes.
+
+### 3. District Coordinator (`Koordinator kvarta`) &rarr; <a href="https://github.com/CodyTAA" target="_blank">CodyTAA</a>
+- Register districts (name, description, streets with number ranges, location, images); each district starts with a budget of 0.
+- Review, filter, approve or reject district access requests; approval creates a citizen membership.
+- View citizen statistics per trust level and schedule welcome/motivation meetings with voting on dates.
+- Book services offered by district servicers (per-hour or per-service pricing, with current price resolution).
+- Reserve city objects (cinema, pool, amusement park, etc.) for group visits, with automatic free-slot lookup.
+- Read anonymous citizen reviews and manage per-category budgets and expenses.
+- Review district servicers (quality & communication scores plus a comment).
+
+### 4. Citizen (`Građanin`) &rarr; <a href="https://github.com/vasopetrovic" target="_blank">vasopetrovic</a>
+- Browse and search districts by name, address and location.
+- Submit and track district access requests (with automatic membership when the home address matches a district street).
+- Organize events (with required volunteers and item lists), volunteer for events, and confirm volunteer attendance.
+- Accumulate an automatic **trust record** (New / Inactive / Active / Distinguished / Trusted) based on organized/volunteered events.
+- Vote on meeting dates and express interest in city objects, with reservation statistics and history.
+- Review the district coordinator and make donations toward specific budget categories.
+
+### 5. District Servicer (`Serviser kvarta`) &rarr; <a href="https://github.com/srkicp3" target="_blank">srkicp3</a>
+- Register the services they offer (name, description, price list with valid date ranges, billing type, location, work images).
+- Use servicer forums per location: open/close forums, comment, and react (like/dislike) to comments.
+- View and fulfill scheduled services, update price lists, and see statistics on completed services.
+- Request time off (with an approval flow and automatic substitute lookup for urgent leave).
+- Receive notifications about leave and substitutions, read coordinator reviews, and have reviews transferred to substitutes.
+
+## Project Structure
 
 ```
 CommunityHub/
 ├── src/
-│   ├── CommunityHub.Application/ # Poslovna logika i pristup bazi
-│   └── CommunityHub.Ui/          # Korisnički interfejs (WPF)
+│   ├── CommunityHub.Application/   # Business logic & data access
+│   └── CommunityHub.Ui/            # WPF user interface (MVVM)
 └── CommunityHub.slnx
 ```
 
 ### CommunityHub.Application
 
-Projekat koji sadrži domenski model, poslovnu logiku i klase za pristup bazi podataka.
+Organized following a clean-architecture style, split into API, Core and
+Infrastructure layers.
 
-#### Database/
-- **PostgresConnection.cs** - Statička klasa za kreiranje konekcije na bazu
-  - Čita konekcioni string za pristup bazi podataka iz `appsettings.json`
-  - Metoda `CreateConnection()` se poziva od strane repozitorijumskih klasa i vraća otvoren IDbConnection
-  - Ovu klasu ne treba menjati
-
-#### Database/Repositories/
-Repozitorijumske klase koje interaguju sa bazom podatka.
-
-- **UserDbRepository.cs** - Primer repozitorijuma za dobavljanje podataka o korisnicima.
-  - `GetIdByCredentials(username, password)` - Vraća ID korisnika ili -1 ako ne postoji
-  - `GetWithPosts(userId)` - Učitava korisnika sa svim njegovim objavama koristeći SQL JOIN
-
-#### Database/Scripts/
-Skripte za definisanje šeme baze podataka i početnih torki radi jednostavnijeg testiranja softvera.
-
-- **database.sql** - SQL skripta za kreiranje tabela
-  - Tabela `users` - Korisnički podaci
-  - Tabela `posts` - Objave korisnika
-  - **Pokrenuti pre prvog startovanja aplikacije!**
-
-- **seed.sql** - SQL skripta za popunjavanje testnim podacima
-  - 8 testnih korisnika (marko/marko123, ana/ana123, itd.)
-  - 20 testnih objava raspoređenih između korisnika
-  - **Pokrenuti nakon database.sql!**
-
-#### Domain/
-Model podataka i poslovne logike koja radi nad tim podacima.
-
-- **User.cs** - Domenski model korisnika
-  - Svojstva: Id, Username, Password, Name, Surname, BirthDay, Posts
-  - Metoda `AddPost(post)` - Povezuje objavu sa korisnikom
-  - **Obratiti pažnju:** Sva svojstva imaju `private set` za kontrolu pristupa
-
-- **Post.cs** - Domenski model objave
-  - Svojstva: Id, Title, Content, CreatedAt, User
-  - **Obratiti pažnju:** `User` je referenca na vlasnika objave
-
-#### appsettings.json
-Konfiguracioni fajl sa podacima za pristup bazi.
+- **API/**
+  - `Dtos/` — data transfer objects exchanged with the UI.
+  - `Public/` — public service interfaces (`I...Service`) the UI depends on.
+  - `StartupConfiguration.cs` — `ConfigureApplicationModule()` extension that wires up the whole module for DI.
+- **Core/**
+  - `Domain/` — domain entities (Building, District, Assembly, Event, Advertisement, Donation, etc.) and `RepositoryInterfaces/`.
+  - `UseCases/` — application services implementing the public interfaces.
+  - `Mappers/` — AutoMapper profiles.
+  - `ReadModels/` — read-optimized models for queries/statistics.
+  - `Attributes/` — e.g. `[Transactional]` to mark transactional service methods.
+- **Infrastructure/**
+  - `Database/PostgresConnection.cs` — creates connections from `appsettings.json`.
+  - `Database/Repositories/` — Npgsql repository implementations.
+  - `Database/Scripts/` — `database.sql` (schema) and `seed.sql` (test data).
+  - `Session/` — `IDbSession` / `PostgresSession` for connection & transaction scope.
+  - `Interceptor/` — Castle-based `TransactionInterceptor` that wraps `[Transactional]` methods in a DB transaction.
 
 ### CommunityHub.Ui
 
-WPF projekat koji sadrži sve prozore i korisničku interakciju.
+WPF front-end following the MVVM pattern.
 
-#### App.xaml / App.xaml.cs
-- Ulazna tačka aplikacije
-- `StartupUri="/Views/LogInForm.xaml"` - Prvi prozor koji se otvara
+- `ViewModels/` — view models grouped by role (`Manager`, `Resident`, `Coordinator`, `Citizen`) plus a shared `Base/`.
+- `Views/` — XAML windows and pages grouped by role.
+- `Services/` — UI-side services (navigation, dialogs, session, etc.).
+- `Converters/` — WPF value converters.
+- `Localization/` — resource-based localization (`Strings.resx`, `Strings.en-US.resx`) with a `TranslateExtension` markup extension.
+- `Themes/` — shared styles and resource dictionaries.
 
-#### Views/
-- **LogInForm.xaml** - Forma za prijavu korisnika
-- **LogInForm.xaml.cs** - Code-behind logika
-  - Poziva `UserDbRepository.GetIdByCredentials()` pri kliku na dugme
-  - Ako korisnik postoji, otvara `HomeWindow` i zatvara login formu
-  - Ako ne postoji, prikazuje poruku o grešci
+## Getting Started
 
-- **HomeWindow.xaml** - Početna stranica nakon prijave
-- **HomeWindow.xaml.cs** - Code-behind logika
-  - **Obratiti pažnju:** Prima `userId` u konstruktoru
-  - Dugme "Profil" otvara ProfileWindow
-  - Dugme "Odjavi se" vraća na LogInForm
+### Prerequisites
+- [.NET 10 SDK](https://dotnet.microsoft.com/)
+- A running **PostgreSQL** server at `localhost:5432`
+- Windows (WPF is Windows-only)
 
-- **ProfileWindow.xaml** - Profil korisnika sa objavama
-  - **Obratiti pažnju:** Koristi ItemsControl sa DataTemplate za prikaz objava
-- **ProfileWindow.xaml.cs** - Code-behind logika
-  - Poziva `UserDbRepository.GetWithPosts()` da učita podatke
-  - Povezuje Posts listu sa ItemsControl kroz ItemsSource
+### 1. Configure the database connection
+Edit the connection string in
+`src/CommunityHub.Application/appsettings.json`:
 
-## Pokretanje Projekta
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=communityhub;Username=postgres;Password=postgres"
+  }
+}
+```
 
-### Preduslovi
+### 2. Create the schema and seed data
+Run the SQL scripts against your PostgreSQL database, in order:
 
-1. **.NET 10 SDK** instaliran
-2. **PostgreSQL** instaliran i pokrenut na localhost:5432
-3. **Kreirana baza podataka** sa imenom `communityhub`
-4. **Definisanje šeme i početnih podataka** kroz pgAdmin alat puštanjem `database.sql` i `seed.sql` skripti.
+```bash
+psql -U postgres -d communityhub -f src/CommunityHub.Application/Infrastructure/Database/Scripts/database.sql
+psql -U postgres -d communityhub -f src/CommunityHub.Application/Infrastructure/Database/Scripts/seed.sql
+```
 
-Za korake 2-4 instaliracij PostgreSQL i upoznaj se sa pgAdmin alatom. Za instalaciju je potrebno:
+> Run `database.sql` **before** the first launch, and `seed.sql` afterwards to
+> populate the database with test data.
 
-1. Preuzeti instalaciju najnovije verzije sa <a href="https://www.enterprisedb.com/downloads/postgres-postgresql-downloads" target="_blank">sledećeg linka</a>, gde biraš instalaciju za svoj operativni sistem (npr. Windows x86-64).
-2. Pokrenuti i kompletirati proces instalacije. Preporuka je da korisničko ime i lozinka budu `postgres`, a port `5432`.
+### 3. Build and run
 
-Uz PostgresSQL bazu podataka dobijaš i **pgAdmin** aplikaciju kroz koju možeš da formiraš i sprovodiš SQL naredbe. <a href="https://youtu.be/Q3yDPIEV1R4" target="_blank"><b>Sledeći video</b></a> demonstrira kako se kreira baza podataka i tabele i izvršavaju SQL naredbe.
+```bash
+dotnet build CommunityHub.slnx
+dotnet run --project src/CommunityHub.Ui/CommunityHub.Ui.csproj
+```
 
-### Pokretanje Aplikacije
+You can also open `CommunityHub.slnx` in Visual Studio (2022+/with .NET 10
+support), set `CommunityHub.Ui` as the startup project, and run it.
 
-1. Otvorite `CommunityHub.slnx` u Visual Studio
-2. Postavite `CommunityHub.Ui` kao StartUp project
-3. Pokrenite aplikaciju (F5)
-4. Prijavite se sa nekim od korisnika (npr. "ana", "ana123")
+## Architecture Notes
 
-## Česte Greške i Rešenja
-
-### Greška: "Connection refused"
-- **Uzrok:** PostgreSQL nije pokrenut ili ne radi na localhost:5432
-- **Rešenje:** Pokrenite PostgreSQL servis ili proverite port u appsettings.json
-
-### Greška: "Relation 'users' does not exist"
-- **Uzrok:** Database skripta nije pokrenuta
-- **Rešenje:** Pokrenite `database.sql` koristeći pgAdmin
-
-### Greška: "Invalid username or password"
-- **Uzrok:** Seed skripta nije pokrenuta ili korisnički podaci ne postoje
-- **Rešenje:** Pokrenite `seed.sql` koristeći pgAdmin
+- **Layered / clean architecture:** the UI depends only on the `API/Public`
+  service interfaces; concrete implementations live in `Core/UseCases` and are
+  wired through DI in `StartupConfiguration`.
+- **Repository pattern over raw SQL:** all persistence goes through repository
+  interfaces implemented with Npgsql — no ORM.
+- **Declarative transactions:** service methods annotated with `[Transactional]`
+  are automatically wrapped in a database transaction
+  `TransactionInterceptor`, using the shared `IDbSession`.
+- **MVVM:** views bind to role-scoped view models; navigation and cross-cutting
+  concerns are handled by UI services.
