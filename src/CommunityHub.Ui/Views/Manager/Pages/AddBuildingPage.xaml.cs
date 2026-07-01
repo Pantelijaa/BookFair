@@ -6,7 +6,6 @@ using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Ui.ViewModels.Manager;
-using System.Collections.Generic;
 
 namespace CommunityHub.Ui.Views.Manager.Pages
 {
@@ -16,12 +15,13 @@ namespace CommunityHub.Ui.Views.Manager.Pages
     public partial class AddBuildingPage : Page
     {
         private static readonly Regex _numberOnly = new(@"^[0-9]+");
-        private List<string> _selectedImages = new List<string>();
+        private AddBuildingViewModel ViewModel => (AddBuildingViewModel)DataContext;
 
         public AddBuildingPage(AddBuildingViewModel viewModel)
         {
             InitializeComponent();
             this.DataContext = viewModel;
+            viewModel.CancelConfirmed += () => NavigationService?.GoBack();
         }
 
         /// <summary>Prevent non-numeric input into TextBox.</summary>
@@ -48,11 +48,6 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             }
         }
 
-        /// <summary>
-        /// Rebuild the floor rows whenever the number-of-floors field changes.
-        /// Each floor row is styled consistently with the rest of the form:
-        /// a SemiBold label above a WrapPanel of apartment-number TextBoxes.
-        /// </summary>
         private void NumberOfFloorsTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (FloorsPanel == null) return;
@@ -60,7 +55,10 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             FloorsPanel.Children.Clear();
 
             if (!int.TryParse(NumberOfFloorsTextBox.Text, out int floors) || floors <= 0)
+            {
+                ViewModel.SetFloors(new List<FloorDto>());
                 return;
+            }
 
             for (int i = 0; i < floors; i++)
             {
@@ -88,6 +86,8 @@ namespace CommunityHub.Ui.Views.Manager.Pages
 
                 FloorsPanel.Children.Add(floorSection);
             }
+
+            SyncFloorsToViewModel();
         }
 
         private void AddRoomTextBox(Panel parentPanel)
@@ -128,11 +128,13 @@ namespace CommunityHub.Ui.Views.Manager.Pages
             {
                 panel.Children.Remove(textBox);
             }
+
+            SyncFloorsToViewModel();
         }
 
         /// <summary>
         /// Open a multi-select image dialog and display thumbnails in the gallery.
-        /// This handler is bound to the "Dodaj slike" button (line 52 in the XAML).
+        /// This handler is bound to the "Dodaj slike" button.
         /// </summary>
         private void SelectMultipleImagesButton_Click(object sender, RoutedEventArgs e)
         {
@@ -150,7 +152,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
         private void ProcessSelectedImages(string[] filePaths)
         {
             var images = new List<BitmapImage>();
-            _selectedImages.Clear();
+            var imagePaths = new List<string>();
 
             foreach (string filePath in filePaths)
             {
@@ -163,7 +165,7 @@ namespace CommunityHub.Ui.Views.Manager.Pages
                     bitmap.EndInit();
                     images.Add(bitmap);
 
-                    _selectedImages.Add(
+                    imagePaths.Add(
                         System.IO.Path.GetRelativePath(AppDomain.CurrentDomain.BaseDirectory, filePath));
                 }
                 catch (Exception ex)
@@ -174,23 +176,17 @@ namespace CommunityHub.Ui.Views.Manager.Pages
 
             ImageGalleryControl.ItemsSource = images;
             ImageGalleryBorder.Visibility = images.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            ViewModel.SetImages(imagePaths);
         }
 
-
-        private void CancelButton_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Extracts floor/apartment data from the dynamic FloorsPanel UI and pushes it
+        /// into the ViewModel so RegisterCommand can access it without a parameter.
+        /// </summary>
+        private void SyncFloorsToViewModel()
         {
-            NavigationService?.GoBack();
-        }
-
-        private void RegisterButton_Click(object sender, RoutedEventArgs e)
-        {
-            var floors = ExtractFloorApartmentDtoInfo();
-
-            if (this.DataContext is AddBuildingViewModel viewModel
-                && viewModel.RegisterCommand.CanExecute(null))
-            {
-                viewModel.RegisterCommand.Execute(new object[] { floors, _selectedImages });
-            }
+            ViewModel.SetFloors(ExtractFloorApartmentDtoInfo());
         }
 
         private List<FloorDto> ExtractFloorApartmentDtoInfo()

@@ -11,6 +11,7 @@ namespace CommunityHub.Application.Core.Domain.RepositoryInterfaces
         List<Assembly> GetAll();
         Assembly Insert(Assembly assembly);
         List<Assembly> GetAllByBuildingId(long buildingId);
+        List<Assembly> GetAllByBuildingIdInRange(long buildingId, DateTime startDate, DateTime endDate);
         Assembly Update(Assembly assembly);
 
     }

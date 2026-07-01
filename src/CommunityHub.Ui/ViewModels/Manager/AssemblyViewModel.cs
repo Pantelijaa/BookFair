@@ -1,7 +1,9 @@
 using CommunityHub.Application.API.Dtos;
 using CommunityHub.Application.API.Public;
+using CommunityHub.Ui.Localization;
 using CommunityHub.Ui.Services.Interfaces;
 using CommunityHub.Ui.ViewModels.Base;
+using CommunityHub.Ui.Views.Manager.Pages;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 
@@ -12,6 +14,9 @@ namespace CommunityHub.Ui.ViewModels.Manager
     {
         private readonly IAssemblyService _assemblyService;
         private readonly ICurrentUserSession _currentUserSession;
+        private readonly INavigationService _navigationService;
+        private readonly ITranslationService _translationService;
+        private readonly IPopupService _popupService;
 
         private ObservableCollection<AssemblyItemViewModel> _assemblies = new();
         public ObservableCollection<AssemblyItemViewModel> Assemblies
@@ -22,12 +27,15 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         public ICommand GenerateReportCommand { get; }
 
-        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession)
+        public AssemblyViewModel(IAssemblyService assemblyService, ICurrentUserSession currentUserSession, INavigationService navigationService, ITranslationService translationService, IPopupService popupService)
         {
             _assemblyService = assemblyService;
             _currentUserSession = currentUserSession;
+            _navigationService = navigationService;
+            _translationService = translationService;
+            _popupService = popupService;
 
-            GenerateReportCommand = new RelayCommand(_ => { /* TODO */ });
+            GenerateReportCommand = new RelayCommand(_ => OpenGenerateReportPage());
 
             LoadAssemblies();
         }
@@ -74,13 +82,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
             int total = dto.ApartmentResponses.Count;
             int accepted = dto.ApartmentResponses.Count(r => r.HasAccepted);
-            item.AttendanceSummary = $"{accepted}/{total} stanova";
-            item.AttendancePercent = total > 0 ? (accepted / (double)total) * 100.0 : 0;
+            item.AttendanceSummary = $"{accepted}/{total} {_translationService["BuldingCardApartments"]}";
+            item.AttendancePercent = total > 0 ? (accepted / (double)total) * 348.0 : 0;
 
             foreach (var response in dto.ApartmentResponses)
                 item.ApartmentResponses.Add(new ApartmentAttendanceViewModel
                 {
-                    Label = $"Stan {response.ApartmentNumber}",
+                    Label = $"{_translationService["InitCapApartment"]} {response.ApartmentNumber}",
                     HasAccepted = response.HasAccepted
                 });
 
@@ -89,17 +97,51 @@ namespace CommunityHub.Ui.ViewModels.Manager
 
         private void OnThemeApprovalChanged(long assemblyId, long themeId, bool isApproved)
         {
-            if (!isApproved) return;
-
-            bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
-            if (success) return;
+            if (!isApproved)
+            {
+                _popupService.ShowToast(_translationService["CannotUnapprovedTheme"], kind: ToastKind.Warning);
+                return;
+            }
 
             var theme = Assemblies
                 .SelectMany(a => a.SuggestedThemes)
                 .FirstOrDefault(t => t.Id == themeId);
 
+            bool confirmed = _popupService.Confirm(
+                _translationService["ConfirmApproveThemeMessage"],
+                _translationService["ConfirmApproveThemeTitle"]);
+
+            if (!confirmed)
+            {
+                _popupService.ShowToast(_translationService["ApprovalCancelled"], kind: ToastKind.Info);
+                theme?.SetApprovedSilently(!isApproved);
+                theme?.RaiseIsApprovedChanged();
+                return;
+            }
+
+            bool success = _assemblyService.ApproveSuggestedTheme(assemblyId, themeId);
+
+            if (!success)
+            {
+                theme?.SetApprovedSilently(!isApproved);
+                theme?.RaiseIsApprovedChanged();
+                _popupService.ShowToast(_translationService["ErrorApprovingTheme"], kind: ToastKind.Error);
+                return;
+            }
+
             theme?.SetApprovedSilently(!isApproved);
             theme?.RaiseIsApprovedChanged();
+
+            if (success && isApproved)
+            {
+                _popupService.ShowToast(_translationService["CompletedAddingAssemblyTheme"], kind: ToastKind.Success);
+            }
+            LoadAssemblies();
+        }
+
+        private void OpenGenerateReportPage()
+        {
+            _navigationService.NavigateTo(typeof(AssemblyReportPage));
         }
     }
 
@@ -114,6 +156,19 @@ namespace CommunityHub.Ui.ViewModels.Manager
         public string AttendanceSummary { get; set; } = string.Empty;
         public double AttendancePercent { get; set; }
         public ObservableCollection<ApartmentAttendanceViewModel> ApartmentResponses { get; set; } = new();
+
+        private double _attendanceWidth;
+        public double AttendanceWidth
+        {
+            get { return _attendanceWidth; }
+            set
+            {
+                if (SetProperty(ref _attendanceWidth, value))
+                {
+                    OnPropertyChanged(nameof(AttendanceWidth));
+                }
+            }
+        }
     }
 
     public class InitialThemeItemViewModel
@@ -135,9 +190,13 @@ namespace CommunityHub.Ui.ViewModels.Manager
             get => _isApproved;
             set
             {
-                if (!value) return;
                 if (!SetProperty(ref _isApproved, value)) return;
                 OnApprovalChanged?.Invoke(AssemblyId, Id, value);
+                if (!value)
+                {
+                    SetApprovedSilently(true);
+                    RaiseIsApprovedChanged();
+                }
             }
         }
 
